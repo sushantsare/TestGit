@@ -37,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,7 +49,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavGraph
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -107,15 +107,10 @@ val SAFE_ROUTE = Regex("^(home|items|settings|about|diagnostics|items\\?add=true
 fun NavHostController.go(route: String) = navigate(route) { launchSingleTop = !route.contains('/') && !route.contains('?') }
 
 fun NavHostController.tab(route: String) = navigate(route) {
-    popUpTo(graph.findStart().id) { saveState = true }
+    // pop to Home (the first tab), not the graph's start: on a first install the start is "setup", which is gone
+    popUpTo("home") { saveState = true }
     launchSingleTop = true
     restoreState = true
-}
-
-private fun NavGraph.findStart(): androidx.navigation.NavDestination {
-    var d: androidx.navigation.NavDestination = this
-    while (d is NavGraph) d = d.findNode(d.startDestinationId) ?: break
-    return d
 }
 
 /** Rail (window size class medium+) needs width and height for the destinations; otherwise the bottom bar. */
@@ -132,7 +127,8 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
     val scope = rememberCoroutineScope()
     val snack = remember { Snack(host, scope) }
     val s by vm.settings.collectAsStateWithLifecycle()
-    val start = remember { if (s.setupDone) "home" else "setup" }
+    // saveable: after a configuration change (rotation, font size) the restored back stack must match the graph
+    val start = rememberSaveable { if (s.setupDone) "home" else "setup" }
     val rail = railShown()
     val back by nav.currentBackStackEntryAsState()
     val route = back?.destination?.route?.substringBefore('?')?.substringBefore('/')

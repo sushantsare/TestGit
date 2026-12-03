@@ -72,7 +72,7 @@ class ScreenshotTest {
     @Test fun segmentsUnselectedFont20() = segments("segments_unsel_f200", 2f, 1)
 
     private fun segments(name: String, scale: Float, selected: Int) = shot(name, ThemeMode.LIGHT, fontScale = scale) {
-        SegmentRow(listOf("Follow phone", "Light", "Dark"), selected, "t", Modifier.padding(LocalSpacing.current.l)) {}
+        SegmentRow(listOf("System", "Light", "Dark"), selected, "t", Modifier.padding(LocalSpacing.current.l)) {}
     }
 
     @Config(qualifiers = "w1280dp-h800dp-xhdpi")

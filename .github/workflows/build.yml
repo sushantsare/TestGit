@@ -240,8 +240,8 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:lintRelease -q > /tmp/out/audit/lint.log 2>&1 || true
           cp app/build/reports/lint-results-release.* /tmp/out/audit/ 2>/dev/null || true
-          E=$(grep -c 'severity="Error"' /tmp/out/audit/lint-results-release.xml 2>/dev/null || echo 0)
-          W=$(grep -c 'severity="Warning"' /tmp/out/audit/lint-results-release.xml 2>/dev/null || echo 0)
+          E=$(grep -c 'severity="Error"' /tmp/out/audit/lint-results-release.xml 2>/dev/null || true); E=${E:-0}
+          W=$(grep -c 'severity="Warning"' /tmp/out/audit/lint-results-release.xml 2>/dev/null || true); W=${W:-0}
           echo "lint errors=$E warnings=$W" | tee /tmp/out/audit/T1-summary.txt
       - name: detekt + ktlint (T1)
         continue-on-error: true
@@ -253,9 +253,9 @@ jobs:
           CFG="$GITHUB_WORKSPACE/.github/lint/detekt.yml"; [ -f detekt.yml ] && CFG="detekt.yml"
           /tmp/detekt-cli-${DETEKT_VERSION}/bin/detekt-cli --input app/src/main/java --config "$CFG" --build-upon-default-config \
             --report md:/tmp/out/audit/detekt.md --report xml:/tmp/out/audit/detekt.xml > /tmp/out/audit/detekt.log 2>&1 || true
-          D=$(grep -c '<error ' /tmp/out/audit/detekt.xml 2>/dev/null || echo 0)
+          D=$(grep -c '<error ' /tmp/out/audit/detekt.xml 2>/dev/null || true); D=${D:-0}
           /tmp/ktlint --editorconfig="$GITHUB_WORKSPACE/.editorconfig" "app/src/**/*.kt" --reporter=plain > /tmp/out/audit/ktlint.txt 2>&1 || true
-          K=$(grep -c ':[0-9]*:[0-9]*:' /tmp/out/audit/ktlint.txt 2>/dev/null || echo 0)
+          K=$(grep -c ':[0-9]*:[0-9]*:' /tmp/out/audit/ktlint.txt 2>/dev/null || true); K=${K:-0}
           echo "detekt issues=$D ktlint issues=$K" | tee -a /tmp/out/audit/T1-summary.txt
       - name: Design-token / copy / manifest check (T1, BP5, EXP2, REL7)
         continue-on-error: true
