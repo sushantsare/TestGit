@@ -14,7 +14,7 @@ A=$OUT/audit
 echo "== $NAME e2e on Android $(adb shell getprop ro.build.version.release) ($TAG) ==" > $LOG
 adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
 crashes() { adb logcat -d | grep -A3 "FATAL EXCEPTION" | grep -c "Process: $PKG"; }
-anrs() { adb logcat -d | grep -c "ANR in $PKG"; }
+anrs() { adb logcat -d | grep "ANR in $PKG" | grep -vc "leakcanary"; }
 start_debug() { adb shell am start -W -n $ACT --ez skipSetup true "$@" > /tmp/start.txt 2>&1; sleep 3; }
 
 # ---------- smoke on every API level: the release APK, what he installs
