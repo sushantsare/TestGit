@@ -106,9 +106,25 @@ val SAFE_ROUTE = Regex("^(home|items|settings|about|diagnostics|items\\?add=true
 
 fun NavHostController.go(route: String) = navigate(route) { launchSingleTop = !route.contains('/') && !route.contains('?') }
 
-fun NavHostController.tab(route: String) = navigate(route) {
-    // pop to Home (the first tab), not the graph's start: on a first install the start is "setup", which is gone
-    popUpTo("home") { saveState = true }
+/** Bottom bar / rail: each tab keeps its own back stack. Home is the root, so going Home just pops back to it
+ *  (restoring Home's saved state would bring the other tab's screens back). */
+fun NavHostController.tab(route: String) {
+    if (route == "home") {
+        if (!popBackStack("home", inclusive = false)) navigate("home") { launchSingleTop = true }
+        return
+    }
+    navigate(route) {
+        popUpTo("home") { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+/** Notifications, shortcuts, deep links and re-tapping the active tab: that tab's top screen, nothing stacked on it. */
+fun NavHostController.root(route: String) {
+    popBackStack("home", inclusive = false)
+    if (route != "home") navigate(route) { launchSingleTop = true }
+}
     launchSingleTop = true
     restoreState = true
 }
@@ -148,7 +164,7 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
         if (back == null) return@LaunchedEffect
         onRouteConsumed()
         if (!s.setupDone || !SAFE_ROUTE.matches(r)) return@LaunchedEffect
-        if (r in TAB_ROUTES) nav.tab(r) else nav.go(r)
+        if (r in TAB_ROUTES) nav.root(r) else nav.go(r)
     }
 
     CompositionLocalProvider(LocalSnack provides snack, LocalNav provides nav) {
@@ -161,7 +177,7 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
                 NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     tabs.forEach { t ->
                         NavigationRailItem(
-                            selected = route == t.route, onClick = { nav.tab(t.route) },
+                            selected = route == t.route, onClick = { if (route == t.route) nav.root(t.route) else nav.tab(t.route) },
                             icon = { Icon(if (route == t.route) t.selectedIcon else t.icon, null) },
                             label = { FitText(stringResource(t.label)) },
                             modifier = Modifier.testTag("tab_${t.route}"),
@@ -184,7 +200,7 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
                     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                         tabs.forEach { t ->
                             NavigationBarItem(
-                                selected = me == t.route, onClick = { nav.tab(t.route) },
+                                selected = me == t.route, onClick = { if (me == t.route) nav.root(t.route) else nav.tab(t.route) },
                                 icon = { Icon(if (me == t.route) t.selectedIcon else t.icon, null) },
                                 label = { FitText(stringResource(t.label)) },
                                 modifier = Modifier.testTag("tab_${t.route}"),
