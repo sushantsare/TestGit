@@ -135,7 +135,7 @@ private fun Guide(vm: AppVm) {
     val nextLabel = stringResource(
         when (step) { 1 -> R.string.setup_start; STEPS -> R.string.setup_open; else -> R.string.setup_next },
     )
-    BackHandler(step > 1) { go(step - 1) }   // system Back goes to the previous step, not out of the app
+    BackHandler(step > 1) { go(step - 1) } // system Back goes to the previous step, not out of the app
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = sp.xs), verticalAlignment = Alignment.CenterVertically) {
@@ -159,6 +159,7 @@ private fun Guide(vm: AppVm) {
                         Feature(Icons.Outlined.Search, stringResource(R.string.setup_feature_2))
                         Feature(Icons.Outlined.Palette, stringResource(R.string.setup_feature_3))
                     }
+
                     2 -> Page(stringResource(R.string.setup_look_title), stringResource(R.string.setup_look_body)) {
                         SegmentRow(
                             listOf(stringResource(R.string.theme_system), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)),
@@ -174,6 +175,7 @@ private fun Guide(vm: AppVm) {
                             ) { vm.setPureBlack(it) }
                         }
                     }
+
                     else -> Done()
                 }
             }

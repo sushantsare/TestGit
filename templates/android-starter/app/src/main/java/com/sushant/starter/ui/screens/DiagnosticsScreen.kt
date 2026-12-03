@@ -44,10 +44,10 @@ import com.sushant.starter.ui.components.AppCard
 import com.sushant.starter.ui.components.ScreenScaffold
 import com.sushant.starter.ui.components.SectionHeader
 import com.sushant.starter.ui.theme.LocalSpacing
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 private const val PREVIEW_CHARS = 1_500
 
@@ -67,6 +67,7 @@ fun DiagnosticsScreen(vm: AppVm) {
     val counters = remember(refresh) { Diagnostics.counters(ctx) }
     val cleared = stringResource(R.string.diag_cleared)
     val shareTitle = stringResource(R.string.diag_share_title)
+    val appName = stringResource(R.string.app_name)
     ScreenScaffold(stringResource(R.string.diag_title), onBack = { nav.popBackStack() }) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = sp.screen)) {
             SectionHeader(stringResource(R.string.diag_device))
@@ -97,7 +98,7 @@ fun DiagnosticsScreen(vm: AppVm) {
                         val file = withContext(Dispatchers.IO) {
                             val text = BugReport.build(
                                 BugReport.Facts(
-                                    app = ctx.getString(R.string.app_name), versionName = BuildConfig.VERSION_NAME, versionCode = BuildConfig.VERSION_CODE,
+                                    app = appName, versionName = BuildConfig.VERSION_NAME, versionCode = BuildConfig.VERSION_CODE,
                                     android = Build.VERSION.RELEASE, api = Build.VERSION.SDK_INT, device = "${Build.MANUFACTURER} ${Build.MODEL}",
                                     fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,
                                     theme = s.theme.name, pureBlack = s.pureBlack, counters = Diagnostics.counters(ctx),

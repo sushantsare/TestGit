@@ -51,6 +51,7 @@ fun AppTheme(mode: ThemeMode = ThemeMode.SYSTEM, pureBlack: Boolean = false, con
                 colorScheme = scheme, motionScheme = MotionScheme.expressive(),
                 shapes = AppShapes, typography = AppTypography, content = inner,
             )
+
             AppStyle.EXPRESSIVE -> MaterialExpressiveTheme(
                 colorScheme = scheme, motionScheme = MotionScheme.expressive(),
                 shapes = AppShapes, typography = AppTypography, content = inner,

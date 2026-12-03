@@ -34,8 +34,12 @@ start_debug --ei seed 40
 adb shell monkey -p $PKG -s 42 --throttle 80 --pct-syskeys 0 -v 5000 > $A/T3-monkey.txt 2>&1
 echo "T3 crashes=$(crashes) anrs=$(anrs)" | tee -a $LOG > $A/T3.txt
 # T4 StrictMode / T5 leaks (debug build logs them)
-adb logcat -d | grep "StrictMode policy violation" > $A/T4-strictmode.txt; echo "T4 violations=$(wc -l < $A/T4-strictmode.txt)" >> $LOG
-adb logcat -d | grep -E "HEAP ANALYSIS RESULT|leak" > $A/T5-leaks.txt; echo "T5 lines=$(wc -l < $A/T5-leaks.txt)" >> $LOG
+# only this app's violations: blocks whose stack mentions the app's own package
+adb logcat -d -s StrictMode:D | grep -A30 "policy violation" > $A/T4-strictmode-all.txt
+V=$(awk -v p="$PKG" '/policy violation/{if(b&&hit)n++; b=1; hit=0} index($0,"at " p){hit=1} END{if(b&&hit)n++; print n+0}' $A/T4-strictmode-all.txt)
+echo "T4 app_violations=$V" >> $LOG
+adb logcat -d -s LeakCanary:D | grep -oE "[0-9]+ APPLICATION LEAKS" > $A/T5-leaks.txt
+L=$(awk '{s+=$1} END{print s+0}' $A/T5-leaks.txt); echo "T5 app_leaks=$L" >> $LOG
 # T6 startup (release APK = what ships)
 adb uninstall $PKG >/dev/null 2>&1; adb install -r "$REL" >/dev/null 2>&1
 for i in $(seq 1 10); do adb shell am force-stop $PKG; sleep 1; adb shell am start -W -n $ACT | grep TotalTime | awk '{print $2}'; done > $A/T6-cold.txt
@@ -78,7 +82,7 @@ adb shell wm size 1280x800; adb shell wm density 240; sleep 3; adb exec-out scre
 adb shell wm size reset; adb shell wm density reset; sleep 2
 echo "T14 crashes=$(crashes) anrs=$(anrs)" >> $LOG
 
-FAILS=$(grep -cE "=FAILED|crashes=[1-9]|anrs=[1-9]" $LOG)
+FAILS=$(grep -cE "=FAILED|crashes=[1-9]|anrs=[1-9]|app_leaks=[1-9]" $LOG)
 [ "$FAILS" = "0" ] && echo PASSED > $OUT/E2E || echo FAILED > $OUT/E2E
 adb logcat -d -t 3000 > $OUT/logcat-e2e.txt || true
 cat $LOG

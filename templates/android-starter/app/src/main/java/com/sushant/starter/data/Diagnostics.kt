@@ -50,8 +50,11 @@ object Diagnostics {
 
     fun counters(context: Context): Map<String, Long> = read(File(context.filesDir, "counters.txt"))
 
-    private fun read(f: File): Map<String, Long> = if (!f.exists()) emptyMap() else
+    private fun read(f: File): Map<String, Long> = if (!f.exists()) {
+        emptyMap()
+    } else {
         f.readLines().mapNotNull { l -> l.split('=').takeIf { it.size == 2 }?.let { it[0] to (it[1].toLongOrNull() ?: 0L) } }.toMap()
+    }
 
     /** The app's own last log lines (an app may read its own logcat; no permission needed). */
     fun recentLog(lines: Int = LOG_LINES): String = runCatching {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Starter</string>
+    <string name="app_name" translatable="false">Starter</string>
     <!-- tabs -->
     <string name="tab_home">Home</string>
     <string name="tab_items">Items</string>
@@ -49,7 +49,7 @@
     <string name="cd_delete_item">Delete %s</string>
     <!-- settings -->
     <string name="settings_appearance">Appearance</string>
-    <string name="theme_system">Follow phone</string>
+    <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="pure_black">Pure black</string>

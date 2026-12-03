@@ -42,7 +42,7 @@
     <string name="item_deleted">आइटम हटाया गया</string>
     <string name="cd_delete_item">%s हटाएँ</string>
     <string name="settings_appearance">रूप-रंग</string>
-    <string name="theme_system">फ़ोन जैसा</string>
+    <string name="theme_system">सिस्टम</string>
     <string name="theme_light">लाइट</string>
     <string name="theme_dark">डार्क</string>
     <string name="pure_black">पूरा काला</string>

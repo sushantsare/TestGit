@@ -5,6 +5,8 @@ package com.sushant.startersample.ui.components
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.View
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -42,8 +44,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -197,7 +197,13 @@ fun MorphButton(step: Int, last: Boolean, label: String, onClick: () -> Unit) {
     val shape = step % 3
     val round = Dimens.morphButtonHeight / 2
     val tl by animateDpAsState(if (shape == 1) LocalSpacing.current.l else round, AppMotion.morph(), label = "tl")
-    val tr by animateDpAsState(if (shape == 2) LocalSpacing.current.xs else if (shape == 1) LocalSpacing.current.l else round, AppMotion.morph(), label = "tr")
+    val tr by animateDpAsState(if (shape == 2) {
+        LocalSpacing.current.xs
+    } else if (shape == 1) {
+        LocalSpacing.current.l
+    } else {
+        round
+    }, AppMotion.morph(), label = "tr")
     val turn by animateFloatAsState(step * 90f, AppMotion.turn(), label = "turn")
     val sp = LocalSpacing.current
     Row(
@@ -234,4 +240,3 @@ fun IconBadge(icon: ImageVector, modifier: Modifier = Modifier) {
 fun ScreenColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxSize().padding(horizontal = LocalSpacing.current.screen), content = content)
 }
-

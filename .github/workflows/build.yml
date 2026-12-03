@@ -95,8 +95,8 @@ jobs:
       ALL_SECRETS: ${{ toJSON(secrets) }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '21' }   # Robolectric: Android SDK 36 needs Java 21
       - uses: gradle/actions/setup-gradle@v4
         with: { cache-read-only: true }
       - name: Build release APK (+ AAB for Play apps)
@@ -154,7 +154,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { cache-read-only: true }
@@ -184,7 +184,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4   # saves the Gradle cache (on main)
       - name: Unit tests
@@ -229,7 +229,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4   # saves the Gradle cache (on main)
       - name: Android Lint (T1)
@@ -267,7 +267,8 @@ jobs:
         working-directory: ${{ needs.target.outputs.dir }}
         run: |
           printf 'allprojects { dependencyLocking { lockAllConfigurations() } }\n' > /tmp/lock.init.gradle.kts
-          ./gradlew -q -I /tmp/lock.init.gradle.kts :app:dependencies --write-locks > /dev/null 2>&1 || true
+          # only what ships in the release APK (build tools such as lint/R8/AGP are not shipped and are not counted)
+          ./gradlew -q -I /tmp/lock.init.gradle.kts :app:dependencies --configuration releaseRuntimeClasspath --write-locks > /dev/null 2>&1 || true
           curl -sSLo /tmp/osv https://github.com/google/osv-scanner/releases/latest/download/osv-scanner_linux_amd64 && chmod +x /tmp/osv
           if [ -f app/gradle.lockfile ]; then
             /tmp/osv scan --lockfile app/gradle.lockfile --format table > /tmp/out/audit/T17-osv.txt 2>&1 || true

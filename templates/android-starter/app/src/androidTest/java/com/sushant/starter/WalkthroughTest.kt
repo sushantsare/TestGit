@@ -84,7 +84,7 @@ class WalkthroughTest {
         // fresh install state: setup not done, light theme, no items
         runBlocking { app.settings.setSetupDone(false); app.settings.setTheme(ThemeMode.LIGHT); app.settings.setPureBlack(false); app.db.clearAllTables() }
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        if (has("intro")) shot("intro")   // CI disables animations, so the intro is skipped there
+        if (has("intro")) shot("intro") // CI disables animations, so the intro is skipped there
         waitTag("step_count", 10_000); shot("setup_1_welcome")
         click("setup_next"); settle(); shot("setup_2_look")
         click("setup_theme_2"); settle(); shot("setup_2_look_dark")
@@ -96,7 +96,7 @@ class WalkthroughTest {
         // home (empty) → add first item from the empty state
         waitTag("empty_first_time"); shot("home_empty")
         click("empty_action"); settle(); shot("items_add_dialog")
-        click("save"); settle(); shot("items_add_error")   // Save always enabled: shows the error, saves nothing
+        click("save"); settle(); shot("items_add_error") // Save always enabled: shows the error, saves nothing
         compose.onNodeWithTag("field_title").performTextInput("Milk and bread"); click("save"); settle()
         waitTag("items_list"); shot("items_one")
         click("fab_add"); settle(); compose.onNodeWithTag("field_title").performTextInput("दवाई लेनी है"); click("save"); settle()
@@ -124,12 +124,13 @@ class WalkthroughTest {
         if (waitTag("diag_export")) shot("diagnostics")
         back(); back()
 
-        // large fonts: every tab at 1.4 and 2.0, and the VIS8 selected/unselected shots of the longest label
+        // large fonts: every screen at 1.4 and 2.0 (opened by route: the font change recreates the activity),
+        // and the VIS8 selected/unselected shots of the longest label
         listOf("1.4", "2.0").forEach { f ->
             shell("settings put system font_scale $f")
-            settle()
-            listOf("home", "items", "settings").forEach { t -> click("tab_$t"); settle(); shot("font${f}_$t") }
-            click("theme_0"); settle(); shot("font${f}_segment_longest_selected")
+            scenario.recreate(); settle()
+            listOf("home", "items", "settings", "about").forEach { r -> open(r); shot("font${f}_$r") }
+            open("settings"); click("theme_0"); settle(); shot("font${f}_segment_longest_selected")
             click("theme_1"); settle(); shot("font${f}_segment_longest_unselected")
         }
         shell("settings put system font_scale 1.0")

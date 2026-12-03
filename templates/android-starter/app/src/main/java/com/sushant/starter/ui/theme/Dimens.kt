@@ -18,7 +18,7 @@ val LocalSpacing = staticCompositionLocalOf { Spacing() }
 object Dimens {
     val zero: Dp = 0.dp
     val border: Dp = 1.dp
-    val bottomBarLift: Dp = 80.dp
+    val bottomBarLift: Dp = 152.dp // bottom bar + FAB
     val morphButton: Dp = 48.dp
     val morphButtonHeight: Dp = 60.dp
     val introShape: Dp = 88.dp

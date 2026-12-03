@@ -106,21 +106,19 @@ fun ItemsContent(items: List<Item>, pad: PaddingValues, onAdd: () -> Unit, onDel
         Modifier.fillMaxSize().padding(pad).testTag("items_list"),
         contentPadding = PaddingValues(start = sp.screen, end = sp.screen, bottom = sp.huge + sp.xxl),
     ) {
-        item(key = "card") {
-            AppCard(Modifier.fillMaxWidth()) {
-                items.forEach { item ->
-                    ListItem(
-                        headlineContent = { Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = item.note.takeIf { it.isNotBlank() }?.let { n -> { Text(n, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
-                        trailingContent = {
-                            IconButton(onClick = { onDelete(item) }, modifier = Modifier.testTag("delete_${item.id}")) {
-                                Icon(Icons.Outlined.Delete, stringResource(R.string.cd_delete_item, item.title))
-                            }
-                        },
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0f)),
-                        modifier = Modifier.testTag("item_${item.id}"),
-                    )
-                }
+        items(items, key = { it.id }) { item ->
+            AppCard(Modifier.fillMaxWidth().padding(bottom = sp.s)) {
+                ListItem(
+                    headlineContent = { Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    supportingContent = item.note.takeIf { it.isNotBlank() }?.let { n -> { Text(n, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
+                    trailingContent = {
+                        IconButton(onClick = { onDelete(item) }, modifier = Modifier.testTag("delete_${item.id}")) {
+                            Icon(Icons.Outlined.Delete, stringResource(R.string.cd_delete_item, item.title))
+                        }
+                    },
+                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0f)),
+                    modifier = Modifier.testTag("item_${item.id}"),
+                )
             }
         }
     }

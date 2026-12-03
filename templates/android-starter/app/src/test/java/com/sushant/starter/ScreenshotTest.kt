@@ -53,15 +53,22 @@ class ScreenshotTest {
     }
 
     @Test fun itemsLight() = shot("items_light", ThemeMode.LIGHT) { ItemsContent(sample, PaddingValues(), {}, {}) }
+
     @Test fun itemsDark() = shot("items_dark", ThemeMode.DARK) { ItemsContent(sample, PaddingValues(), {}, {}) }
+
     @Test fun itemsPureBlack() = shot("items_black", ThemeMode.DARK, black = true) { ItemsContent(sample, PaddingValues(), {}, {}) }
+
     @Test fun itemsEmpty() = shot("items_empty_light", ThemeMode.LIGHT) { ItemsContent(emptyList(), PaddingValues(), {}, {}) }
+
     @Test fun itemsFont2x() = shot("items_font200", ThemeMode.LIGHT, fontScale = 2f) { ItemsContent(sample, PaddingValues(), {}, {}) }
 
     // VIS8: the longest label selected and not selected, at 1.4x and 2.0x — equal side space in both states
     @Test fun segmentsSelectedFont14() = segments("segments_sel_f140", 1.4f, 0)
+
     @Test fun segmentsUnselectedFont14() = segments("segments_unsel_f140", 1.4f, 1)
+
     @Test fun segmentsSelectedFont20() = segments("segments_sel_f200", 2f, 0)
+
     @Test fun segmentsUnselectedFont20() = segments("segments_unsel_f200", 2f, 1)
 
     private fun segments(name: String, scale: Float, selected: Int) = shot(name, ThemeMode.LIGHT, fontScale = scale) {
@@ -69,5 +76,6 @@ class ScreenshotTest {
     }
 
     @Config(qualifiers = "w1280dp-h800dp-xhdpi")
-    @Test fun itemsTablet() = shot("items_tablet", ThemeMode.LIGHT) { ItemsContent(sample, PaddingValues(), {}, {}) }
+    @Test
+    fun itemsTablet() = shot("items_tablet", ThemeMode.LIGHT) { ItemsContent(sample, PaddingValues(), {}, {}) }
 }
