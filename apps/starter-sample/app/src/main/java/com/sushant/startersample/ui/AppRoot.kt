@@ -125,9 +125,6 @@ fun NavHostController.root(route: String) {
     popBackStack("home", inclusive = false)
     if (route != "home") navigate(route) { launchSingleTop = true }
 }
-    launchSingleTop = true
-    restoreState = true
-}
 
 /** Rail (window size class medium+) needs width and height for the destinations; otherwise the bottom bar. */
 @Composable
