@@ -96,7 +96,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: '21' }   # Robolectric: Android SDK 36 needs Java 21
+        with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { cache-read-only: true }
       - name: Build release APK (+ AAB for Play apps)
@@ -185,7 +185,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: '17' }
+        with: { distribution: temurin, java-version: '21' }   # Robolectric: Android SDK 36 needs Java 21
       - uses: gradle/actions/setup-gradle@v4   # saves the Gradle cache (on main)
       - name: Unit tests
         continue-on-error: true
