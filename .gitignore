@@ -14,3 +14,10 @@ apps/tarang/**/*.keystore
 apps/pageone/**/*.jks
 apps/pageone/**/*.keystore
 !apps/pageone/debug.keystore
+# any app: release keys never in git (debug.keystore is fine)
+apps/**/*.jks
+apps/**/*.keystore
+!apps/**/debug.keystore
+templates/**/*.jks
+!templates/**/debug.keystore
+**/gradle.lockfile

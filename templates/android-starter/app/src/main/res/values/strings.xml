@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Starter</string>
+    <!-- tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_items">Items</string>
+    <string name="tab_settings">Settings</string>
+    <!-- common -->
+    <string name="cd_back">Back</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="undo">Undo</string>
+    <!-- setup guide (fresh installs only) -->
+    <string name="setup_skip">Skip setup</string>
+    <string name="setup_start">Get started</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_open">Open the app</string>
+    <string name="setup_step">Step %1$d of %2$d</string>
+    <string name="setup_welcome_title">Welcome</string>
+    <string name="setup_welcome_body">A quick setup, then you are ready to go.</string>
+    <string name="setup_feature_1">Keep your items in one place</string>
+    <string name="setup_feature_2">Find anything in a second</string>
+    <string name="setup_feature_3">Light, dark or pure black, your choice</string>
+    <string name="setup_look_title">Your look</string>
+    <string name="setup_look_body">Light, dark, or the same as your phone. Dark can go pure black on OLED screens.</string>
+    <string name="setup_done_title">You are all set</string>
+    <string name="setup_done_body">Everything here can be changed later in Settings.</string>
+    <!-- home -->
+    <string name="home_empty_title">Nothing here yet</string>
+    <string name="home_empty_body">Add your first item and it will show up here.</string>
+    <string name="home_empty_action">Add your first item</string>
+    <string name="home_total">Total</string>
+    <string name="home_open_items">Open items</string>
+    <string name="home_recent">Recent</string>
+    <plurals name="items_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <!-- items -->
+    <string name="items_empty_title">No items yet</string>
+    <string name="items_empty_body">Tap Add item to save your first one.</string>
+    <string name="item_add">Add item</string>
+    <string name="item_title">Title</string>
+    <string name="item_note_optional">Note (optional)</string>
+    <string name="item_title_error_empty">Enter a title</string>
+    <string name="item_title_error_long">Keep the title under %d characters</string>
+    <string name="item_deleted">Item deleted</string>
+    <string name="cd_delete_item">Delete %s</string>
+    <!-- settings -->
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_system">Follow phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="pure_black">Pure black</string>
+    <string name="pure_black_sub">Darker dark mode for OLED screens</string>
+    <string name="pure_black_sub_off">Available in dark mode</string>
+    <string name="settings_language">Language</string>
+    <string name="lang_english" translatable="false">English</string>
+    <string name="lang_hindi" translatable="false">हिंदी</string>
+    <string name="settings_about">About</string>
+    <!-- about (developer contact: name + email only) -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %s</string>
+    <string name="developed_by">Developed by</string>
+    <string name="developer_name" translatable="false">Sushant Kumar</string>
+    <string name="developer_email" translatable="false">sushant.sare@gmail.com</string>
+    <string name="no_mail_app">No email app found</string>
+    <string name="licences">Open-source licences</string>
+    <string name="licences_body">Built with Jetpack Compose, Material 3, AndroidX (Room, DataStore, Navigation, Lifecycle) and Kotlin coroutines, all under the Apache License 2.0. Manrope font under the SIL Open Font License 1.1.</string>
+    <!-- hidden diagnostics -->
+    <string name="diag_title">Diagnostics</string>
+    <string name="diag_device">This phone</string>
+    <string name="diag_counters">Usage counters</string>
+    <string name="diag_none">None yet</string>
+    <string name="diag_crashes">Crashes (%d)</string>
+    <string name="diag_no_crash">No crash recorded</string>
+    <string name="diag_export">Export bug report</string>
+    <string name="diag_share_title">Send bug report</string>
+    <string name="diag_clear">Clear log</string>
+    <string name="diag_cleared">Crash log cleared</string>
+</resources>

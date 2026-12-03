@@ -1,0 +1,2 @@
+# allowed permissions (one per line) — verify_apk.sh fails on anything else in the APK
+com.sushant.startersample.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION

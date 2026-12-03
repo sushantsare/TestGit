@@ -4,6 +4,8 @@
 #   ui    - installs the prebuilt debug + test APKs and runs the instrumented tests (walkthrough)
 #   audit - runs the app's e2e.sh main run (audit evidence T3-T15) on its own emulator
 #   e2e   - runs e2e.sh <api> (smoke / real-world checks on that Android version)
+#   tablet- the walkthrough on pixel_tablet; results kept apart (UI_TESTS_TABLET, screens-tablet/)
+# The audit role also runs T19: the minified release APK under monkey (catches missing R8 keep rules).
 ROLE=$1
 API=$2
 OUT=/tmp/out
@@ -45,8 +47,33 @@ run_ui() {
   adb logcat -d | grep -E "Walk|TestRunner|AndroidJUnitRunner|BahiNav" > $OUT/walk-log.txt 2>&1 || true
   adb pull /sdcard/Pictures/GymShots/. $OUT/screens/ || true
   adb pull /sdcard/Pictures/AppShots/. $OUT/screens/ || true
+  adb shell rm -rf /sdcard/Pictures/AppShots >/dev/null 2>&1 || true
   adb logcat -d -t 3000 > $OUT/logcat.txt || true
   if [ ! -f e2e.sh ]; then adb logcat -d -s GrabbitE2E:I > $OUT/e2e-results.txt || true; fi
+}
+
+keep_ui_tablet() {
+  mv $OUT/UI_TESTS $OUT/UI_TESTS_TABLET 2>/dev/null
+  mv $OUT/UI_TESTS_SUMMARY $OUT/UI_TESTS_SUMMARY_TABLET 2>/dev/null
+  mv $OUT/ui-tests.log $OUT/ui-tests-tablet.log 2>/dev/null
+  mv $OUT/walk-log.txt $OUT/walk-log-tablet.txt 2>/dev/null
+  mv $OUT/logcat.txt $OUT/logcat-tablet.txt 2>/dev/null
+  mkdir -p $OUT/screens-tablet && mv $OUT/screens/* $OUT/screens-tablet/ 2>/dev/null
+}
+
+release_smoke() {   # T19
+  local REL PKG BT
+  REL=$(ls $OUT/*.apk 2>/dev/null | head -1)
+  [ -z "$REL" ] && { echo "T19 release_apk=MISSING" > $OUT/audit/T19.txt; return; }
+  BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+  PKG=$("$BT/aapt" dump badging "$REL" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+  adb uninstall $PKG >/dev/null 2>&1; adb install -r "$REL" >/dev/null 2>&1; adb logcat -c
+  adb shell monkey -p $PKG -s 19 --throttle 80 --pct-syskeys 0 -v 2000 > $OUT/audit/T19-monkey.txt 2>&1
+  local C A
+  C=$(adb logcat -d | grep -A3 "FATAL EXCEPTION" | grep -c "Process: $PKG")
+  A=$(adb logcat -d | grep -c "ANR in $PKG")
+  echo "T19 release_crashes=$C anrs=$A" > $OUT/audit/T19.txt
+  adb logcat -d | grep -B2 -A30 "FATAL EXCEPTION" | head -120 >> $OUT/audit/T19.txt
 }
 
 keep_ui_by_api() {
@@ -62,7 +89,8 @@ keep_ui_by_api() {
 
 case $ROLE in
   ui)    run_ui; keep_ui_by_api ;;
-  audit) bash e2e.sh || true; adb logcat -d -t 3000 > $OUT/logcat-audit.txt || true ;;
+  audit) bash e2e.sh || true; adb logcat -d -t 3000 > $OUT/logcat-audit.txt || true; release_smoke ;;
+  tablet) run_ui; keep_ui_tablet ;;
   e2e)   bash e2e.sh "$API" || true ;;
   *)     echo "unknown role: $ROLE"; exit 1 ;;
 esac

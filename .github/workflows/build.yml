@@ -1,19 +1,33 @@
 name: Build APK
-# Parallel pipeline: the release build, the debug + test APK build, unit tests and lint run
-# at the same time on separate runners. Then every emulator run (walkthrough, audit,
-# Android 17 and 16 checks) gets its own emulator, all at once, booting from a cached
-# AVD snapshot and installing the APKs built above instead of recompiling.
-# Results are merged and published to the apk-builds branch in the same layout as before.
+# Parallel, parallel-safe pipeline (Dec 2026).
+# Which app: workflow_dispatch input > branch build/<app>/<anything> > "[build:<app>]" in the commit message >
+#            the one app folder the last commit changed > .build-target (legacy).
+# Results go to branch builds/<app> (one per app, so two chats building different apps never collide).
+# Legacy pushes (resolved through .build-target) ALSO publish to apk-builds, so older skill versions keep working.
+# Every automated audit check T1–T19 comes from a job here:
+#   lint: T1 (lintRelease + detekt + ktlint + design-token check) and T17 (OSV-Scanner)
+#   unit: unit tests + T16 (Roborazzi) · build-release: T15 (verify_apk.sh) + T18 (baseline profile in APK)
+#   emulators (phone, two newest Android versions): T2–T14 (walkthrough + e2e audit) and T19 (release smoke)
+#   tablet (pixel_tablet): tablet screenshots for the adaptive checks
 on:
   push:
     branches: [main, 'build/**']
   workflow_dispatch:
+    inputs:
+      app:
+        description: 'App folder under apps/ (e.g. saveo)'
+        required: false
 
 permissions:
   contents: read
 
+concurrency:
+  group: build-${{ github.ref }}-${{ inputs.app }}
+  cancel-in-progress: false
+
 env:
   AVD_CACHE_VERSION: v1
+  DETEKT_VERSION: 2.0.0-alpha.6
 
 jobs:
   target:
@@ -22,27 +36,52 @@ jobs:
     outputs:
       dir: ${{ steps.t.outputs.dir }}
       name: ${{ steps.t.outputs.name }}
+      key: ${{ steps.t.outputs.key }}
+      legacy: ${{ steps.t.outputs.legacy }}
+      play: ${{ steps.t.outputs.play }}
       matrix: ${{ steps.t.outputs.matrix }}
       primary: ${{ steps.t.outputs.primary }}
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: apps, sparse-checkout-cone-mode: true }
-      - name: Read build target and plan emulator runs
+        with: { fetch-depth: 2 }
+      - name: Pick the app and plan emulator runs
         id: t
+        env:
+          INPUT_APP: ${{ inputs.app }}
+          REF: ${{ github.ref_name }}
+          MSG: ${{ github.event.head_commit.message }}
         run: |
-          APP_DIR=$(head -n1 .build-target | tr -d '[:space:]')
-          echo "dir=$APP_DIR" >> "$GITHUB_OUTPUT"
-          echo "name=$(basename "$APP_DIR")" >> "$GITHUB_OUTPUT"
-          # Emulators run ONLY on the two newest stable Android versions (Nov 2026: Android 17 = API
-          # "37.0", Android 16 = API 36). Nothing older. An app can list its own runs in emulators.json
-          # (same two versions only). The first "ui" entry is the primary walkthrough.
-          if [ -f "$APP_DIR/emulators.json" ]; then
-            M=$(jq -c '{include: .}' "$APP_DIR/emulators.json")
-            P=$(jq -r '[.[] | select(.role=="ui")][0].api // ""' "$APP_DIR/emulators.json")
-          elif [ -f "$APP_DIR/e2e.sh" ]; then
-            M='{"include":[{"role":"ui","api":"37.0"},{"role":"ui","api":36},{"role":"audit","api":36},{"role":"e2e","api":"37.0"}]}'; P=37.0
+          APP=""; SRC=""
+          if [ -n "$INPUT_APP" ]; then APP="$INPUT_APP"; SRC=dispatch
+          elif [[ "$REF" =~ ^build/([a-z0-9-]+)/ ]]; then APP="${BASH_REMATCH[1]}"; SRC=branch
+          elif [[ "$MSG" =~ \[build:([a-z0-9-]+)\] ]]; then APP="${BASH_REMATCH[1]}"; SRC=commit
           else
-            M='{"include":[{"role":"ui","api":"37.0"},{"role":"ui","api":36}]}'; P=37.0
+            CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | sed -n 's#^apps/\([^/]*\)/.*#\1#p' | sort -u)
+            if [ "$(echo "$CHANGED" | sed '/^$/d' | wc -l)" = "1" ]; then APP="$CHANGED"; SRC=paths; fi
+          fi
+          LEGACY=false
+          if [ -z "$APP" ] || [ ! -d "apps/$APP" ]; then
+            APP=$(basename "$(head -n1 .build-target | tr -d '[:space:]')"); SRC=legacy; LEGACY=true
+          fi
+          # a legacy chat still flips .build-target: keep apk-builds updated when it names this app
+          [ "$(basename "$(head -n1 .build-target | tr -d '[:space:]')")" = "$APP" ] && [ "$SRC" = "paths" ] && LEGACY=true
+          DIR="apps/$APP"
+          echo "app=$APP via $SRC (legacy publish: $LEGACY)"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "name=$APP" >> "$GITHUB_OUTPUT"
+          echo "key=$(echo "$APP" | tr -d '-' | tr '[:lower:]' '[:upper:]')" >> "$GITHUB_OUTPUT"
+          echo "legacy=$LEGACY" >> "$GITHUB_OUTPUT"
+          PLAY=false
+          grep -qs "Distribution: *play" "$DIR/blueprint/app-spec.md" "$DIR/NOTES.md" && PLAY=true
+          echo "play=$PLAY" >> "$GITHUB_OUTPUT"
+          # Emulators ONLY on the two newest stable Android versions (Dec 2026: 17 = API "37.0", 16 = API 36).
+          if [ -f "$DIR/emulators.json" ]; then
+            M=$(jq -c '{include: [.[] | .device = (.device // "pixel_6")]}' "$DIR/emulators.json")
+            P=$(jq -r '[.[] | select(.role=="ui")][0].api // ""' "$DIR/emulators.json")
+          elif [ -f "$DIR/e2e.sh" ]; then
+            M='{"include":[{"role":"ui","api":"37.0","device":"pixel_6"},{"role":"ui","api":36,"device":"pixel_6"},{"role":"audit","api":36,"device":"pixel_6"},{"role":"e2e","api":"37.0","device":"pixel_6"},{"role":"tablet","api":"37.0","device":"pixel_tablet"}]}'; P=37.0
+          else
+            M='{"include":[{"role":"ui","api":"37.0","device":"pixel_6"},{"role":"ui","api":36,"device":"pixel_6"},{"role":"tablet","api":"37.0","device":"pixel_tablet"}]}'; P=37.0
           fi
           echo "matrix=$M" >> "$GITHUB_OUTPUT"
           echo "primary=$P" >> "$GITHUB_OUTPUT"
@@ -53,47 +92,56 @@ jobs:
     timeout-minutes: 30
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      TARANG_KEYSTORE_B64: ${{ secrets.TARANG_KEYSTORE_B64 }}
-      TARANG_KEYSTORE_PASSWORD: ${{ secrets.TARANG_KEYSTORE_PASSWORD }}
-      TARANG_KEY_ALIAS: ${{ secrets.TARANG_KEY_ALIAS }}
-      TARANG_KEY_PASSWORD: ${{ secrets.TARANG_KEY_PASSWORD }}
-      PAGEONE_KEYSTORE_B64: ${{ secrets.PAGEONE_KEYSTORE_B64 }}
-      PAGEONE_KEYSTORE_PASSWORD: ${{ secrets.PAGEONE_KEYSTORE_PASSWORD }}
-      PAGEONE_KEY_ALIAS: ${{ secrets.PAGEONE_KEY_ALIAS }}
-      PAGEONE_KEY_PASSWORD: ${{ secrets.PAGEONE_KEY_PASSWORD }}
+      ALL_SECRETS: ${{ toJSON(secrets) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-        with: { cache-read-only: true }   # restores the shared cache; saving is left to jobs nobody waits on
-      - name: Build release APK
+        with: { cache-read-only: true }
+      - name: Build release APK (+ AAB for Play apps)
         working-directory: ${{ needs.target.outputs.dir }}
         run: |
-          mkdir -p /tmp/out && echo FAILED > /tmp/out/STATUS
+          mkdir -p /tmp/out/audit && echo FAILED > /tmp/out/STATUS
           chmod +x gradlew
           set -o pipefail
-          # Tarang: permanent release key from secrets only (never in git); without them the debug key signs
-          if [ "${{ needs.target.outputs.name }}" = "tarang" ] && [ -n "$TARANG_KEYSTORE_B64" ]; then
-            echo "$TARANG_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tarang.jks"
-            export TARANG_KEYSTORE_FILE="$RUNNER_TEMP/tarang.jks"
-          fi
-          # PageOne: same rule (permanent key from secrets only)
-          if [ "${{ needs.target.outputs.name }}" = "pageone" ] && [ -n "$PAGEONE_KEYSTORE_B64" ]; then
-            echo "$PAGEONE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/pageone.jks"
-            export PAGEONE_KEYSTORE_FILE="$RUNNER_TEMP/pageone.jks"
+          # Permanent release key from secrets <KEY>_KEYSTORE_B64 / _KEYSTORE_PASSWORD / _KEY_ALIAS / _KEY_PASSWORD
+          # (never in git). Exported under both the app's own names and generic RELEASE_* names.
+          KEY="${{ needs.target.outputs.key }}"
+          sec() { echo "$ALL_SECRETS" | jq -r --arg k "$1" '.[$k] // empty'; }
+          B64=$(sec "${KEY}_KEYSTORE_B64")
+          if [ -n "$B64" ]; then
+            echo "$B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            export "${KEY}_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" "RELEASE_KEYSTORE_FILE=$RUNNER_TEMP/release.jks"
+            for f in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do v=$(sec "${KEY}_$f"); export "${KEY}_$f=$v" "RELEASE_$f=$v"; done
             echo "release-key" > /tmp/out/SIGNING
           else
             echo "debug-key" > /tmp/out/SIGNING
           fi
-          ./gradlew :app:assembleRelease --stacktrace 2>&1 | tee /tmp/out/build.log
-          # Apps with per-CPU APKs: deliver the 64-bit phone APK, keep all variants in apks/
+          TASKS=":app:assembleRelease"
+          [ "${{ needs.target.outputs.play }}" = "true" ] && TASKS="$TASKS :app:bundleRelease"
+          ./gradlew $TASKS --stacktrace 2>&1 | tee /tmp/out/build.log
+          NAME="${{ needs.target.outputs.name }}"
           main=$(ls app/build/outputs/apk/release/*arm64-v8a*.apk 2>/dev/null | head -1 || true)
           [ -z "$main" ] && main=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          cp "$main" "/tmp/out/${{ needs.target.outputs.name }}.apk"
+          cp "$main" "/tmp/out/$NAME.apk"
           mkdir -p /tmp/out/apks && cp app/build/outputs/apk/release/*.apk /tmp/out/apks/
+          ls app/build/outputs/bundle/release/*.aab >/dev/null 2>&1 && cp app/build/outputs/bundle/release/*.aab "/tmp/out/$NAME.aab" || true
+          # R8 mapping: makes release stack traces readable (keep it with every delivered build)
+          [ -f app/build/outputs/mapping/release/mapping.txt ] && mkdir -p /tmp/out/mapping && cp app/build/outputs/mapping/release/mapping.txt /tmp/out/mapping/ || true
           [ -d app/schemas ] && cp -r app/schemas /tmp/out/schemas || true
           echo BUILT > /tmp/out/STATUS
+      - name: APK checks (T15) and baseline profile (T18)
+        if: always()
+        continue-on-error: true
+        working-directory: ${{ needs.target.outputs.dir }}
+        run: |
+          NAME="${{ needs.target.outputs.name }}"
+          [ -f "/tmp/out/$NAME.apk" ] || exit 0
+          unzip -l "/tmp/out/$NAME.apk" | grep -q "assets/dexopt/baseline.prof" && echo PRESENT > /tmp/out/audit/T18-baseline-prof.txt || echo MISSING > /tmp/out/audit/T18-baseline-prof.txt
+          ALLOWED=""; [ -f permissions.txt ] && ALLOWED=permissions.txt
+          bash "$GITHUB_WORKSPACE/.github/scripts/verify_apk.sh" "/tmp/out/$NAME.apk" $ALLOWED > /tmp/out/audit/T15-apk-checks.txt 2>&1 || true
+          tail -3 /tmp/out/audit/T15-apk-checks.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: out-release, path: /tmp/out, retention-days: 3 }
@@ -149,14 +197,26 @@ jobs:
           set -o pipefail
           ./gradlew :app:testDebugUnitTest --stacktrace 2>&1 | tee /tmp/out/unit-tests.log
           echo PASSED > /tmp/out/UNIT_TESTS
+      - name: Screenshot regression (T16, Roborazzi)
+        continue-on-error: true
+        working-directory: ${{ needs.target.outputs.dir }}
+        run: |
+          if ! grep -q "roborazzi" app/build.gradle.kts; then echo NOT_SET_UP > /tmp/out/ROBORAZZI; exit 0; fi
+          set -o pipefail
+          if ls app/src/test/screenshots/*.png >/dev/null 2>&1; then
+            ./gradlew :app:verifyRoborazziDebug --stacktrace 2>&1 | tee /tmp/out/roborazzi.log && echo VERIFIED > /tmp/out/ROBORAZZI || echo FAILED > /tmp/out/ROBORAZZI
+          else
+            # first build: record baselines; the builder reviews them against design/mockups and commits them
+            ./gradlew :app:recordRoborazziDebug --stacktrace 2>&1 | tee /tmp/out/roborazzi.log && echo RECORDED > /tmp/out/ROBORAZZI || echo FAILED > /tmp/out/ROBORAZZI
+          fi
       - name: Collect unit reports
         if: always()
         working-directory: ${{ needs.target.outputs.dir }}
         run: |
-          mkdir -p /tmp/out/reports /tmp/out/screens
+          mkdir -p /tmp/out/reports /tmp/out/roborazzi
           cp -r app/build/test-results /tmp/out/reports/unit 2>/dev/null || true
+          cp app/src/test/screenshots/*.png /tmp/out/roborazzi/ 2>/dev/null || true
           cp -r app/build/outputs/roborazzi /tmp/out/reports/roborazzi 2>/dev/null || true
-          find app/build -name '*.png' -path '*robolectric*' -exec cp {} /tmp/out/screens/ \; 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: out-unit, path: /tmp/out, retention-days: 3 }
@@ -172,25 +232,62 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4   # saves the Gradle cache (on main)
-      - name: Android Lint (audit T1)
+      - name: Android Lint (T1)
         continue-on-error: true
         working-directory: ${{ needs.target.outputs.dir }}
         run: |
           mkdir -p /tmp/out/audit
           chmod +x gradlew
-          ./gradlew :app:lintDebug -q > /tmp/out/audit/lint.log 2>&1
-      - name: Collect lint reports
-        if: always()
+          ./gradlew :app:lintRelease -q > /tmp/out/audit/lint.log 2>&1 || true
+          cp app/build/reports/lint-results-release.* /tmp/out/audit/ 2>/dev/null || true
+          E=$(grep -c 'severity="Error"' /tmp/out/audit/lint-results-release.xml 2>/dev/null || echo 0)
+          W=$(grep -c 'severity="Warning"' /tmp/out/audit/lint-results-release.xml 2>/dev/null || echo 0)
+          echo "lint errors=$E warnings=$W" | tee /tmp/out/audit/T1-summary.txt
+      - name: detekt + ktlint (T1)
+        continue-on-error: true
         working-directory: ${{ needs.target.outputs.dir }}
         run: |
-          mkdir -p /tmp/out/audit
-          cp app/build/reports/lint-results-debug.* /tmp/out/audit/ 2>/dev/null || true
+          cd /tmp && curl -sSLo detekt.zip "https://github.com/detekt/detekt/releases/download/v${DETEKT_VERSION}/detekt-cli-${DETEKT_VERSION}.zip" && unzip -q -o detekt.zip
+          curl -sSLo /tmp/ktlint https://github.com/pinterest/ktlint/releases/latest/download/ktlint && chmod +x /tmp/ktlint
+          cd "$GITHUB_WORKSPACE/${{ needs.target.outputs.dir }}"
+          CFG="$GITHUB_WORKSPACE/.github/lint/detekt.yml"; [ -f detekt.yml ] && CFG="detekt.yml"
+          /tmp/detekt-cli-${DETEKT_VERSION}/bin/detekt-cli --input app/src/main/java --config "$CFG" --build-upon-default-config \
+            --report md:/tmp/out/audit/detekt.md --report xml:/tmp/out/audit/detekt.xml > /tmp/out/audit/detekt.log 2>&1 || true
+          D=$(grep -c '<error ' /tmp/out/audit/detekt.xml 2>/dev/null || echo 0)
+          /tmp/ktlint --editorconfig="$GITHUB_WORKSPACE/.editorconfig" "app/src/**/*.kt" --reporter=plain > /tmp/out/audit/ktlint.txt 2>&1 || true
+          K=$(grep -c ':[0-9]*:[0-9]*:' /tmp/out/audit/ktlint.txt 2>/dev/null || echo 0)
+          echo "detekt issues=$D ktlint issues=$K" | tee -a /tmp/out/audit/T1-summary.txt
+      - name: Design-token / copy / manifest check (T1, BP5, EXP2, REL7)
+        continue-on-error: true
+        run: |
+          python3 .github/scripts/check_design_tokens.py "${{ needs.target.outputs.dir }}" > /tmp/out/audit/tokens.txt 2>&1 || true
+          tail -1 /tmp/out/audit/tokens.txt | tee -a /tmp/out/audit/T1-summary.txt
+      - name: Dependency vulnerabilities (T17, OSV-Scanner)
+        continue-on-error: true
+        working-directory: ${{ needs.target.outputs.dir }}
+        run: |
+          printf 'allprojects { dependencyLocking { lockAllConfigurations() } }\n' > /tmp/lock.init.gradle.kts
+          ./gradlew -q -I /tmp/lock.init.gradle.kts :app:dependencies --write-locks > /dev/null 2>&1 || true
+          curl -sSLo /tmp/osv https://github.com/google/osv-scanner/releases/latest/download/osv-scanner_linux_amd64 && chmod +x /tmp/osv
+          if [ -f app/gradle.lockfile ]; then
+            /tmp/osv scan --lockfile app/gradle.lockfile --format table > /tmp/out/audit/T17-osv.txt 2>&1 || true
+            /tmp/osv scan --lockfile app/gradle.lockfile --format json > /tmp/out/audit/T17-osv.json 2>/dev/null || true
+          else
+            echo "no lockfile produced" > /tmp/out/audit/T17-osv.txt
+          fi
+          tail -5 /tmp/out/audit/T17-osv.txt
+      - name: CHECKS verdict
+        if: always()
+        run: |
+          S=/tmp/out/audit/T1-summary.txt
+          if grep -qE "errors=[1-9]|issues=[1-9]|[1-9][0-9]* error\(s\)" $S 2>/dev/null; then echo FAILED > /tmp/out/CHECKS; else echo PASSED > /tmp/out/CHECKS; fi
+          cat $S /tmp/out/CHECKS 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: out-lint, path: /tmp/out, retention-days: 3 }
 
   emulator:
-    name: emulator ${{ matrix.role }} (API ${{ matrix.api }})
+    name: emulator ${{ matrix.role }} (API ${{ matrix.api }}, ${{ matrix.device }})
     needs: [target, build-release, build-debug]
     if: ${{ always() && needs.build-release.result == 'success' }}
     runs-on: ubuntu-latest
@@ -224,7 +321,7 @@ jobs:
             ~/.android/avd/*
             ~/.android/adb*
             /usr/local/lib/android/sdk/system-images/android-${{ matrix.api }}
-          key: avd-${{ env.AVD_CACHE_VERSION }}-${{ matrix.api }}-google_apis-x86_64-pixel_6
+          key: avd-${{ env.AVD_CACHE_VERSION }}-${{ matrix.api }}-google_apis-x86_64-${{ matrix.device }}
 
       - name: Create emulator snapshot (first run only)
         if: steps.avd-cache.outputs.cache-hit != 'true'
@@ -233,7 +330,7 @@ jobs:
           api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
-          profile: pixel_6
+          profile: ${{ matrix.device }}
           force-avd-creation: false
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
@@ -243,12 +340,13 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           CI_SPLIT: '1'   # tells e2e.sh that lint and the walkthrough log are handled by other jobs
-          UI_PRIMARY: ${{ needs.target.outputs.primary }}   # other ui runs keep their results under their API number
+          UI_PRIMARY: ${{ needs.target.outputs.primary }}
+          APP_NAME: ${{ needs.target.outputs.name }}
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
-          profile: pixel_6
+          profile: ${{ matrix.device }}
           force-avd-creation: false
           disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
@@ -257,11 +355,11 @@ jobs:
 
       - name: Keep only this run's results
         if: always()
-        run: rm -rf /tmp/out/apks /tmp/out/*.apk /tmp/out/STATUS /tmp/out/build.log
+        run: rm -rf /tmp/out/apks /tmp/out/*.apk /tmp/out/*.aab /tmp/out/STATUS /tmp/out/build.log /tmp/out/SIGNING /tmp/out/mapping /tmp/out/schemas /tmp/out/audit/T15-apk-checks.txt /tmp/out/audit/T18-baseline-prof.txt
 
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'out-emu-${{ matrix.role }}-${{ matrix.api }}', path: /tmp/out, retention-days: 3 }
+        with: { name: 'out-emu-${{ matrix.role }}-${{ matrix.api }}-${{ matrix.device }}', path: /tmp/out, retention-days: 3 }
 
   publish:
     needs: [target, build-release, build-debug, unit, lint, emulator]
@@ -269,7 +367,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write   # only this job pushes (to apk-builds)
+      contents: write   # only this job pushes (to builds/<app>, and apk-builds for legacy pushes)
     steps:
       - name: Merge results from all jobs
         continue-on-error: true
@@ -280,29 +378,34 @@ jobs:
         run: |
           mkdir -p /tmp/out/screens && cd /tmp/out
           echo "${GITHUB_SHA}" > SOURCE_SHA
+          echo "${{ needs.target.outputs.name }}" > APP
           [ -f STATUS ] || echo FAILED > STATUS
+          [ -f CHECKS ] || echo NOT_RUN > CHECKS
           [ -f UNIT_TESTS ] || echo FAILED > UNIT_TESTS
+          [ -f ROBORAZZI ] || echo NOT_RUN > ROBORAZZI
           [ -f UI_TESTS ] || echo NOT_RUN > UI_TESTS
-          # extra walkthrough runs on other Android versions: any failure fails the whole UI result
+          # extra walkthrough runs on other Android versions: any failure fails the whole UI result (tablet reported apart)
           for f in UI_TESTS_*; do
-            case $f in *SUMMARY*) continue;; esac
+            case $f in *SUMMARY*|*TABLET*) continue;; esac
             [ -f "$f" ] || continue
             echo "$f=$(cat $f) $(cat ${f/UI_TESTS_/UI_TESTS_SUMMARY_} 2>/dev/null)" >> UI_TESTS_ALL
             grep -q PASSED "$f" || echo FAILED > UI_TESTS
           done
-          for f in build.log debug-build.log unit-tests.log ui-tests.log; do
+          for f in build.log debug-build.log unit-tests.log ui-tests.log roborazzi.log; do
             [ -f $f ] && tail -c 80000 $f > $f.tmp && mv $f.tmp $f
           done
           {
             echo "release=${{ needs.build-release.result }} debug=${{ needs.build-debug.result }}"
             echo "unit=${{ needs.unit.result }} lint=${{ needs.lint.result }} emulators=${{ needs.emulator.result }}"
           } > JOBS
-          echo "STATUS=$(cat STATUS) UNIT_TESTS=$(cat UNIT_TESTS) UI_TESTS=$(cat UI_TESTS)"
+          echo "STATUS=$(cat STATUS) CHECKS=$(cat CHECKS) UNIT_TESTS=$(cat UNIT_TESTS) ROBORAZZI=$(cat ROBORAZZI) UI_TESTS=$(cat UI_TESTS)"
 
-      - name: Publish to apk-builds branch
+      - name: Publish to builds/<app> (and apk-builds for legacy pushes)
         run: |
           cd /tmp/out
-          git init -q -b apk-builds
+          git init -q -b result
           git add -A
-          git -c user.name=ci -c user.email=ci@local commit -qm "Build of ${GITHUB_SHA}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apk-builds
+          git -c user.name=ci -c user.email=ci@local commit -qm "Build of ${GITHUB_SHA} (${{ needs.target.outputs.name }})"
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          git push -f "$URL" "result:refs/heads/builds/${{ needs.target.outputs.name }}"
+          if [ "${{ needs.target.outputs.legacy }}" = "true" ]; then git push -f "$URL" "result:refs/heads/apk-builds"; fi

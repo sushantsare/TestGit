@@ -1,0 +1,4 @@
+# Baseline Profile (audit T18): compiled into assets/dexopt/baseline.prof of the release APK by AGP +
+# profileinstaller. Startup path of the app; AndroidX libraries ship their own profiles.
+HSPLcom/sushant/starter/**->**(**)**
+Lcom/sushant/starter/**;
