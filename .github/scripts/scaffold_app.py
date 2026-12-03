@@ -58,7 +58,7 @@ def main():
         if f.name == 'settings.gradle.kts':
             n = n.replace('rootProject.name = "Starter"', f'rootProject.name = "{a.name}"')
         if f.name == 'strings.xml' and f.parent.name == 'values':
-            n = n.replace('<string name="app_name">Starter</string>', f'<string name="app_name">{a.name}</string>')
+            n = re.sub(r'(<string name="app_name"[^>]*>)Starter(</string>)', lambda m: m.group(1) + a.name + m.group(2), n)
         if f.name == 'Theme.kt':
             n = re.sub(r'val APP_STYLE = AppStyle\.\w+', f'val APP_STYLE = {style}', n)
         if f.name == 'NOTES.md':
