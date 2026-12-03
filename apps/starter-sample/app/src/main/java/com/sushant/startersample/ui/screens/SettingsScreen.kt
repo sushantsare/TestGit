@@ -1,5 +1,6 @@
 package com.sushant.startersample.ui.screens
 
+import android.os.StrictMode
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -63,7 +64,13 @@ fun SettingsScreen(vm: AppVm) {
                 if (lang.startsWith("hi")) 1 else 0, "lang",
             ) { i ->
                 lang = if (i == 1) "hi" else "en"
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(lang))
+                // must run on the main thread; the system LocaleManager reads its own file there (allowed, nothing else)
+                val old = StrictMode.allowThreadDiskReads()
+                try {
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(lang))
+                } finally {
+                    StrictMode.setThreadPolicy(old)
+                }
             }
             SectionHeader(stringResource(R.string.settings_about))
             AppCard(Modifier.fillMaxWidth()) {
