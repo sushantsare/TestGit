@@ -16,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.PlayArrow
@@ -25,7 +26,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
@@ -321,14 +321,17 @@ fun ResumeFab(vm: MainVm, visible: Boolean = true) {
                 Spacer(Modifier.width(sp.m))
                 LaunchedEffect(tip) { kotlinx.coroutines.delay(2500); tip = false }
             }
-            Box(
-                Modifier.size(Dimens.resumeFab)
-                    .graphicsLayer { shadowElevation = sp.s.toPx(); shape = cookie; clip = true } // shadow drawn with the button, in the same layer
-                    .background(vp.saffron)
-                    .combinedClickable(onClick = { if (item != null) vm.resumeLast(ctx) }, onLongClick = { haptics.longPress(); tip = true })
-                    .semantics { contentDescription = label }.testTag("resume_fab"),
-                contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Filled.PlayArrow, null, tint = vp.onSaffron, modifier = Modifier.size(Dimens.iconLarge)) }
+            // The shadow is cast by a plain circle under the cookie, never by the cookie itself: a shadow on a concave
+            // shape is re-tessellated by the GPU every frame, and while the window scales (back swipe) that froze the app.
+            Box(Modifier.size(Dimens.resumeFab), contentAlignment = Alignment.Center) {
+                Box(Modifier.matchParentSize().padding(sp.xs).graphicsLayer { shadowElevation = sp.s.toPx(); shape = CircleShape }.background(vp.saffron, CircleShape))
+                Box(
+                    Modifier.matchParentSize().clip(cookie).background(vp.saffron)
+                        .combinedClickable(onClick = { if (item != null) vm.resumeLast(ctx) }, onLongClick = { haptics.longPress(); tip = true })
+                        .semantics { contentDescription = label }.testTag("resume_fab"),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Filled.PlayArrow, null, tint = vp.onSaffron, modifier = Modifier.size(Dimens.iconLarge)) }
+            }
         }
     }
 }
