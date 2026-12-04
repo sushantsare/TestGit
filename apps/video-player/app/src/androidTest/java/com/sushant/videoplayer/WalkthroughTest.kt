@@ -199,7 +199,12 @@ class WalkthroughTest {
         click("libtab_2"); settle(); shot("library_recent")
 
         // the other pages
-        listOf("network", "playlists", "search", "addserver", "tabs", "private", "hidden").forEach { r -> open(r); shot("page_$r"); back() }
+        listOf("network", "playlists", "search", "addserver", "tabs", "private", "hidden").forEach { r ->
+            open(r); shot("page_$r")
+            if (r == "search") inst.uiAutomation.executeShellCommand("input keyevent KEYCODE_ESCAPE").close() // keyboard first
+            back()
+            open("home")
+        }
 
         // settings and its sub-pages in light, dark, pure black
         open("settings"); shot("settings_light")

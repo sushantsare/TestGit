@@ -87,7 +87,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.sushant.videoplayer.ui.components.AppCard
 import com.sushant.videoplayer.ui.components.IconBadge
 import com.sushant.videoplayer.ui.components.MorphButton
-import com.sushant.videoplayer.ui.components.SegmentRow
+import com.sushant.videoplayer.ui.components.ConnectedChoice
 import com.sushant.videoplayer.ui.components.SwitchRow
 import com.sushant.videoplayer.ui.theme.AppMotion
 import com.sushant.videoplayer.ui.theme.Dimens
@@ -202,13 +202,9 @@ private fun Guide(vm: MainVm) {
                         if (access) {
                             Feature(Icons.Outlined.CheckCircle, stringResource(R.string.perm_files_granted))
                         } else {
-                            Feature(Icons.Outlined.FolderOpen, stringResource(if (filesSkipped) R.string.perm_files_denied_b else R.string.perm_files_b))
-                            Spacer(Modifier.height(sp.l))
-                            Button(onClick = { if (!Access.openAllFilesPage(ctx)) legacy.launch(Access.legacyPermissions) }, modifier = Modifier.fillMaxWidth().testTag("setup_allow_files")) {
-                                Text(stringResource(R.string.setup_files_allow))
-                            }
-                            Spacer(Modifier.height(sp.s))
-                            OutlinedButton(onClick = { filesSkipped = true; go(3) }, modifier = Modifier.fillMaxWidth().testTag("setup_skip_files")) {
+                            if (filesSkipped) Feature(Icons.Outlined.FolderOpen, stringResource(R.string.perm_files_denied_b))
+                            // the big button at the bottom asks for access; this is the only other choice (no duplicate Allow button)
+                            TextButton(onClick = { filesSkipped = true; go(3) }, modifier = Modifier.testTag("setup_skip_files")) {
                                 Text(stringResource(R.string.setup_files_skip))
                             }
                         }
@@ -219,7 +215,7 @@ private fun Guide(vm: MainVm) {
                     }
 
                     4 -> Page(stringResource(R.string.setup_look_title), stringResource(R.string.setup_look_body)) {
-                        SegmentRow(
+                        ConnectedChoice(
                             listOf(stringResource(R.string.theme_system), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)),
                             s.theme.ordinal, "setup_theme",
                         ) { i -> vm.updateSettings { it.copy(theme = ThemeMode.entries[i]) } }

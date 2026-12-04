@@ -194,8 +194,8 @@
     <string name="layout_clean">Clean + Tools panel</string>
     <string name="layout_clean_b">Less on the video; one Tools button opens everything</string>
     <string name="layout_clean_short">Clean + Tools</string>
-    <string name="layout_every">Everything on screen</string>
-    <string name="layout_every_b">Subtitles, audio, bookmark, speed, fit and A-B always visible</string>
+    <string name="layout_every">MX style</string>
+    <string name="layout_every_b">Play, previous and next in the bottom row; subtitles, audio and speed always on screen</string>
     <string name="layout_every_short">Everything</string>
     <string name="lectures">Lectures</string>
     <string name="library_privacy">Library and privacy</string>
