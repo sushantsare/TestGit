@@ -97,7 +97,7 @@ class WalkthroughTest {
         }
         assets.open("Lecture 1 - Intro.mp4").use { i -> File(hidden, "secret.mp4").outputStream().use { i.copyTo(it) } }
         File(hidden, ".nomedia").writeText("")
-        val files = (course.listFiles().orEmpty() + hidden.listFiles().orEmpty()).map { it.absolutePath }.toTypedArray()
+        val files = (course.listFiles().orEmpty().toList() + hidden.listFiles().orEmpty().toList()).map { it.absolutePath }.toTypedArray()
         val done = java.util.concurrent.CountDownLatch(files.size)
         android.media.MediaScannerConnection.scanFile(app, files, null) { _, _ -> done.countDown() }
         done.await(20, java.util.concurrent.TimeUnit.SECONDS)
