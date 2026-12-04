@@ -1,4 +1,4 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 
 package com.sushant.videoplayer.ui.components
 
@@ -92,6 +92,7 @@ fun WavyBar(fraction: Float, modifier: Modifier = Modifier, color: Color = Local
 
 /** Video thumbnail with duration label and wavy progress. Gradient placeholder of the same size while loading. */
 @Composable
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 fun Thumb(video: Video?, width: Dp, height: Dp, modifier: Modifier = Modifier, showDuration: Boolean = true, progress: Float = video?.progress ?: 0f, seed: Int = 0, shape: Shape = VpShapes.thumb) {
     val app = LocalContext.current.applicationContext as VpApp
     val sp = LocalSpacing.current

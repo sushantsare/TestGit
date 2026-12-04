@@ -1,4 +1,4 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 
 package com.sushant.videoplayer.ui.player
 
@@ -547,6 +547,7 @@ private fun ToolbarSep() {
 
 /** MX-format quick tools: a sideways-scrolling row of chips under the top bar. */
 @Composable
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 private fun QuickRow(ui: PlayerUi, activity: PlayerActivity, onPanel: (Panel) -> Unit, onShot: () -> Unit, onPopup: () -> Unit, onBackground: () -> Unit, onSkipSilence: () -> Unit) {
     val sp = LocalSpacing.current
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = sp.s), horizontalArrangement = Arrangement.spacedBy(sp.s)) {

@@ -1,5 +1,3 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
-
 package com.sushant.videoplayer.widget
 
 import android.content.Context
@@ -24,6 +22,7 @@ import com.sushant.videoplayer.data.Fmt
 import com.sushant.videoplayer.data.PlayStateEntity
 
 /** Home-screen widget: the last 3 unfinished videos with progress. Tap one to continue it. */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class ContinueWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
