@@ -10,7 +10,7 @@ permissions:
 env:
   MEDIA3_TAG: '1.11.1'
   FFMPEG_BRANCH: 'release/6.0'
-  NDK_VERSION: '26.3.11579264'
+  NDK_VERSION: '28.2.13676358'
   ANDROID_ABI: '26'
 jobs:
   aar:
