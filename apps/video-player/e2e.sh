@@ -133,6 +133,10 @@ adb shell wm size 1280x800; adb shell wm density 240; sleep 3; adb exec-out scre
 adb shell wm size reset; adb shell wm density reset; sleep 2
 echo "T14 crashes=$(crashes) anrs=$(anrs)" >> $LOG
 
+# keep any freeze stacks Android wrote (emulator images allow root): the main thread shows what blocked
+adb root >/dev/null 2>&1; sleep 3; mkdir -p $OUT/audit/anr; adb pull /data/anr/. $OUT/audit/anr/ >/dev/null 2>&1 || true
+for f in $OUT/audit/anr/*; do [ -f "$f" ] && grep -l "$PKG" "$f" >/dev/null 2>&1 || rm -f "$f"; done
+
 FAILS=$(grep -cE "=FAILED|crashes=[1-9]|anrs=[1-9]|app_leaks=[1-9]" $LOG)
 [ "$FAILS" = "0" ] && echo PASSED > $OUT/E2E || echo FAILED > $OUT/E2E
 adb logcat -d -t 3000 > $OUT/logcat-e2e.txt || true
