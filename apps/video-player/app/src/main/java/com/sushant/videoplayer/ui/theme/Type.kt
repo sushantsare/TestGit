@@ -1,15 +1,15 @@
 package com.sushant.videoplayer.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
-import com.sushant.videoplayer.data.SubSize
 import com.sushant.videoplayer.R
+import com.sushant.videoplayer.data.SubSize
 
 val Manrope = FontFamily(
     Font(R.font.manrope_regular, FontWeight.Normal), Font(R.font.manrope_medium, FontWeight.Medium),
@@ -30,7 +30,6 @@ val AppTypography = Typography(
     labelLarge = t(14, 20, FontWeight.Bold, 0.1), labelMedium = t(12, 16, FontWeight.Bold, 0.3),
     labelSmall = t(11, 16, FontWeight.Bold, 0.5),
 )
-
 
 /** Big numbers in the player (seek preview, volume %, speed). */
 val PlayerNumber = TextStyle(fontFamily = Manrope, fontSize = 40.sp, lineHeight = 46.sp, fontWeight = FontWeight.ExtraBold)

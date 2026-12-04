@@ -1,7 +1,5 @@
 package com.sushant.videoplayer.ui.screens
 
-import com.sushant.videoplayer.ui.theme.Space
-import com.sushant.videoplayer.ui.theme.Dimens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,7 +38,9 @@ import com.sushant.videoplayer.R
 import com.sushant.videoplayer.data.*
 import com.sushant.videoplayer.ui.*
 import com.sushant.videoplayer.ui.components.*
+import com.sushant.videoplayer.ui.theme.Dimens
 import com.sushant.videoplayer.ui.theme.LocalVp
+import com.sushant.videoplayer.ui.theme.Space
 
 // ---------------------------------------------------------------- Search
 
@@ -59,8 +59,12 @@ fun SearchScreen(vm: MainVm) {
     LaunchedEffect(Unit) { focus.requestFocus() }
     LaunchedEffect(q) { kotlinx.coroutines.delay(250); debounced = q.trim() }
     val results = remember(debounced, lib) {
-        if (debounced.isEmpty()) emptyList() else lib.videos.filter { it.e.title.contains(debounced, true) || Fmt.folderName(it.e.folder).contains(debounced, true) }
-            .sortedWith(NaturalOrder.by { it.e.title })
+        if (debounced.isEmpty()) {
+            emptyList()
+        } else {
+            lib.videos.filter { it.e.title.contains(debounced, true) || Fmt.folderName(it.e.folder).contains(debounced, true) }
+                .sortedWith(NaturalOrder.by { it.e.title })
+        }
     }
     Scaffold(containerColor = MaterialTheme.colorScheme.background, snackbarHost = { SnackbarHost(LocalSnack.current.host) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
@@ -80,9 +84,13 @@ fun SearchScreen(vm: MainVm) {
                                 Text(r, Modifier.weight(1f)); IconButton(onClick = { recent = recent - r }) { Icon(Icons.Outlined.Close, stringResource(R.string.remove)) }
                             }
                         }
-                    } else EmptyState(Icons.Outlined.Search, stringResource(R.string.search_t), stringResource(R.string.search_b), Modifier.padding(top = Dimens.avatar))
+                    } else {
+                        EmptyState(Icons.Outlined.Search, stringResource(R.string.search_t), stringResource(R.string.search_b), Modifier.padding(top = Dimens.avatar))
+                    }
                 }
+
                 results.isEmpty() -> EmptyState(Icons.Outlined.SearchOff, stringResource(R.string.no_results_for, debounced), stringResource(R.string.no_results_b), Modifier.padding(top = Dimens.avatar))
+
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = Space.xl)) {
                     item { SectionLabel(pluralStringResourceSafe(R.plurals.results_count, results.size)) }
                     items(results, key = { it.key }) { v ->
@@ -233,19 +241,31 @@ fun CustomizeTabsScreen(vm: MainVm) {
     val notInBar = BuiltIn.all.filter { it.key !in slots }.map { it.key } + tabs.map { "custom:${it.id}" }.filter { it !in slots }
 
     fun labelOf(key: String): Triple<String, androidx.compose.ui.graphics.vector.ImageVector, Int> =
-        if (key.startsWith("custom:")) tabs.firstOrNull { "custom:${it.id}" == key }?.let { Triple(it.name, TabIcons.of(it.icon), it.color) } ?: Triple("?", Icons.Outlined.Tab, -1)
-        else BuiltIn.all.first { it.key == key }.let { Triple(it.label, it.icon, -1) }
+        if (key.startsWith("custom:")) {
+            tabs.firstOrNull { "custom:${it.id}" == key }?.let { Triple(it.name, TabIcons.of(it.icon), it.color) } ?: Triple("?", Icons.Outlined.Tab, -1)
+        } else {
+            BuiltIn.all.first { it.key == key }.let { Triple(it.label, it.icon, -1) }
+        }
 
     @Composable fun TabLine(key: String, fixed: Boolean, inBar: Boolean, index: Int = -1) {
-        val (label, icon, color) = if (key == "library") Triple(BuiltIn.library.label, BuiltIn.library.icon, -1) else if (key == "settings") Triple(BuiltIn.settings.label, BuiltIn.settings.icon, -1) else labelOf(key)
+        val (label, icon, color) = if (key == "library") {
+            Triple(BuiltIn.library.label, BuiltIn.library.icon, -1)
+        } else if (key == "settings") {
+            Triple(BuiltIn.settings.label, BuiltIn.settings.icon, -1)
+        } else {
+            labelOf(key)
+        }
         val (bg, fg) = if (color >= 0) vp.cat[color % vp.cat.size] else MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
         Row(Modifier.fillMaxWidth().heightIn(min = Space.huge).padding(start = Space.l, end = Space.s).testTag("tabrow:$label"), verticalAlignment = Alignment.CenterVertically) {
-            if (fixed) Icon(Icons.Outlined.Lock, stringResource(R.string.fixed), tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(Dimens.iconSmall))
-            else Column {
-                IconButton(onClick = { if (index > 0) vm.setSlots(slots.toMutableList().apply { add(index - 1, removeAt(index)) }) }, enabled = inBar && index > 0, modifier = Modifier.size(Space.xxl)) {
-                    Icon(Icons.Outlined.KeyboardArrowUp, stringResource(R.string.move_up), modifier = Modifier.size(Dimens.iconSmall)) }
-                IconButton(onClick = { if (index in 0 until slots.lastIndex) vm.setSlots(slots.toMutableList().apply { add(index + 1, removeAt(index)) }) }, enabled = inBar && index in 0 until slots.lastIndex, modifier = Modifier.size(Space.xxl)) {
-                    Icon(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.move_down), modifier = Modifier.size(Dimens.iconSmall)) }
+            if (fixed) {
+                Icon(Icons.Outlined.Lock, stringResource(R.string.fixed), tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(Dimens.iconSmall))
+            } else {
+                Column {
+                    IconButton(onClick = { if (index > 0) vm.setSlots(slots.toMutableList().apply { add(index - 1, removeAt(index)) }) }, enabled = inBar && index > 0, modifier = Modifier.size(Space.xxl)) {
+                        Icon(Icons.Outlined.KeyboardArrowUp, stringResource(R.string.move_up), modifier = Modifier.size(Dimens.iconSmall)) }
+                    IconButton(onClick = { if (index in 0 until slots.lastIndex) vm.setSlots(slots.toMutableList().apply { add(index + 1, removeAt(index)) }) }, enabled = inBar && index in 0 until slots.lastIndex, modifier = Modifier.size(Space.xxl)) {
+                        Icon(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.move_down), modifier = Modifier.size(Dimens.iconSmall)) }
+                }
             }
             Spacer(Modifier.width((Space.s + Space.xxs)))
             Box(Modifier.size(Dimens.avatar).clip(RoundedCornerShape(Space.m)).background(bg), contentAlignment = Alignment.Center) { Icon(icon, null, tint = fg) }
@@ -263,9 +283,12 @@ fun CustomizeTabsScreen(vm: MainVm) {
                 if (key.startsWith("custom:")) {
                     IconButton(onClick = { nav.navigate("tabedit?id=${key.removePrefix("custom:")}&add=") }) { Icon(Icons.Outlined.Edit, stringResource(R.string.edit_x, label)) }
                 }
-                if (inBar) IconButton(onClick = { vm.setSlots(slots - key) }, modifier = Modifier.testTag("remove:$label")) { Icon(Icons.Outlined.RemoveCircleOutline, stringResource(R.string.remove_from_bar, label)) }
-                else IconButton(onClick = { if (slots.size < 3) vm.setSlots(slots + key) else vm.say("The bar is full. Remove a tab first.") }, modifier = Modifier.testTag("add:$label")) {
-                    Icon(Icons.Outlined.AddCircleOutline, stringResource(R.string.add_to_bar, label)) }
+                if (inBar) {
+                    IconButton(onClick = { vm.setSlots(slots - key) }, modifier = Modifier.testTag("remove:$label")) { Icon(Icons.Outlined.RemoveCircleOutline, stringResource(R.string.remove_from_bar, label)) }
+                } else {
+                    IconButton(onClick = { if (slots.size < 3) vm.setSlots(slots + key) else vm.say("The bar is full. Remove a tab first.") }, modifier = Modifier.testTag("add:$label")) {
+                        Icon(Icons.Outlined.AddCircleOutline, stringResource(R.string.add_to_bar, label)) }
+                }
             }
         }
     }

@@ -73,9 +73,12 @@ class MainVm(application: Application) : AndroidViewModel(application) {
 
     val navTabs: StateFlow<List<NavTab>> = combine(settings, customTabs) { s, tabs ->
         val mid = s.tabSlots.mapNotNull { key ->
-            if (key.startsWith("custom:")) tabs.firstOrNull { it.id == key.removePrefix("custom:").toLongOrNull() }
-                ?.let { NavTab(key, "custom/${it.id}", it.name, TabIcons.of(it.icon), it.color) }
-            else BuiltIn.all.firstOrNull { it.key == key }
+            if (key.startsWith("custom:")) {
+                tabs.firstOrNull { it.id == key.removePrefix("custom:").toLongOrNull() }
+                    ?.let { NavTab(key, "custom/${it.id}", it.name, TabIcons.of(it.icon), it.color) }
+            } else {
+                BuiltIn.all.firstOrNull { it.key == key }
+            }
         }.take(3)
         listOf(BuiltIn.library) + mid + BuiltIn.settings
     }.stateIn(viewModelScope, SharingStarted.Eagerly, listOf(BuiltIn.library, BuiltIn.courses, BuiltIn.network, BuiltIn.playlists, BuiltIn.settings))
@@ -149,16 +152,22 @@ class MainVm(application: Application) : AndroidViewModel(application) {
 
     fun share(context: Context, videos: List<Video>) {
         val uris = ArrayList(videos.map { android.net.Uri.parse(it.e.uri) })
-        val i = if (uris.size == 1) Intent(Intent.ACTION_SEND).setType("video/*").putExtra(Intent.EXTRA_STREAM, uris[0])
-        else Intent(Intent.ACTION_SEND_MULTIPLE).setType("video/*").putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+        val i = if (uris.size == 1) {
+            Intent(Intent.ACTION_SEND).setType("video/*").putExtra(Intent.EXTRA_STREAM, uris[0])
+        } else {
+            Intent(Intent.ACTION_SEND_MULTIPLE).setType("video/*").putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+        }
         context.startActivity(Intent.createChooser(i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
     }
 
     // ------------------------------------------------------------------ playlists
     fun newPlaylist(name: String, add: List<Video> = emptyList()) = viewModelScope.launch {
         val id = dao.addPlaylist(PlaylistEntity(name = name, createdAt = System.currentTimeMillis()))
-        if (add.isNotEmpty()) addToPlaylist(id, add)
-        else say("Playlist created")
+        if (add.isNotEmpty()) {
+            addToPlaylist(id, add)
+        } else {
+            say("Playlist created")
+        }
     }
     fun addToPlaylist(id: Long, videos: List<Video>) = viewModelScope.launch {
         var pos = dao.maxPos(id)
@@ -193,9 +202,11 @@ class MainVm(application: Application) : AndroidViewModel(application) {
     fun saveTab(t: CustomTabEntity, addToBar: Boolean, onSaved: (Long) -> Unit = {}) = viewModelScope.launch {
         val id = dao.putTab(t)
         val realId = if (t.id == 0L) id else t.id
-        if (addToBar) updateSettings { s ->
-            val key = "custom:$realId"
-            if (key in s.tabSlots || s.tabSlots.size >= 3) s else s.copy(tabSlots = s.tabSlots + key)
+        if (addToBar) {
+            updateSettings { s ->
+                val key = "custom:$realId"
+                if (key in s.tabSlots || s.tabSlots.size >= 3) s else s.copy(tabSlots = s.tabSlots + key)
+            }
         }
         onSaved(realId)
     }

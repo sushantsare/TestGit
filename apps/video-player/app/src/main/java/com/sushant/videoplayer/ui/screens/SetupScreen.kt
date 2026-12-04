@@ -1,7 +1,10 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.sushant.videoplayer.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
@@ -33,15 +36,24 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Contrast
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.VideoLibrary
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,46 +65,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.sushant.videoplayer.R
-import com.sushant.videoplayer.data.ThemeMode
-import com.sushant.videoplayer.ui.MainVm
-import com.sushant.videoplayer.data.Access
-import com.sushant.videoplayer.data.PlayerLayout
-import androidx.media3.common.util.UnstableApi
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.toShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.outlined.VideoLibrary
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.media3.common.util.UnstableApi
+import com.sushant.videoplayer.R
+import com.sushant.videoplayer.data.Access
+import com.sushant.videoplayer.data.PlayerLayout
+import com.sushant.videoplayer.data.ThemeMode
+import com.sushant.videoplayer.ui.MainVm
 import com.sushant.videoplayer.ui.components.AppCard
+import com.sushant.videoplayer.ui.components.ConnectedChoice
 import com.sushant.videoplayer.ui.components.IconBadge
 import com.sushant.videoplayer.ui.components.MorphButton
-import com.sushant.videoplayer.ui.components.ConnectedChoice
 import com.sushant.videoplayer.ui.components.SwitchRow
 import com.sushant.videoplayer.ui.theme.AppMotion
 import com.sushant.videoplayer.ui.theme.Dimens
-import com.sushant.videoplayer.ui.theme.LocalVp
 import com.sushant.videoplayer.ui.theme.LocalSpacing
+import com.sushant.videoplayer.ui.theme.LocalVp
 import com.sushant.videoplayer.ui.theme.isDark
 import com.sushant.videoplayer.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.delay
@@ -160,8 +161,10 @@ private fun Guide(vm: MainVm) {
     val next: () -> Unit = {
         when {
             step == STEPS -> vm.finishSetup()
+
             // the core permission step moves on only once access is allowed or "Not now" was tapped
             step == 2 && !access && !filesSkipped -> { if (!Access.openAllFilesPage(ctx)) legacy.launch(Access.legacyPermissions) }
+
             else -> go(step + 1)
         }
     }

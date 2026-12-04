@@ -28,9 +28,9 @@ class LogicTest {
     }
 
     @Test fun resumeAndWatched() {
-        assertEquals(0L, Fmt.resumeFrom(3_000, 600_000))          // too early to bother
+        assertEquals(0L, Fmt.resumeFrom(3_000, 600_000)) // too early to bother
         assertEquals(120_000L, Fmt.resumeFrom(120_000, 600_000))
-        assertEquals(0L, Fmt.resumeFrom(595_000, 600_000))        // at the very end: start again
+        assertEquals(0L, Fmt.resumeFrom(595_000, 600_000)) // at the very end: start again
         assertTrue(Fmt.isWatched(540_000, 600_000))
         assertFalse(Fmt.isWatched(100_000, 600_000))
     }

@@ -3,8 +3,6 @@ package com.sushant.videoplayer
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
-import com.sushant.videoplayer.data.SEED_ROOT
-import com.sushant.videoplayer.data.VideoEntity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,6 +17,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
 import com.sushant.videoplayer.data.Access
+import com.sushant.videoplayer.data.SEED_ROOT
+import com.sushant.videoplayer.data.VideoEntity
 import com.sushant.videoplayer.ui.AppRoot
 import com.sushant.videoplayer.ui.MainVm
 import com.sushant.videoplayer.ui.screens.looksLikeUrl
@@ -75,8 +75,11 @@ class MainActivity : AppCompatActivity() {
                 val url = Regex("https?://\\S+").find(text)?.value
                 if (url != null && looksLikeUrl(url)) vm.playUrl(this, url) else startRoute = "network"
             }
+
             ACTION_OPEN_URL -> startRoute = "network"
+
             ACTION_PRIVATE -> startRoute = "private"
+
             else -> i.getStringExtra(EXTRA_ROUTE)?.let { startRoute = it }
         }
     }
@@ -91,7 +94,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) vm.privateUnlocked.value = false   // the Private folder locks when you leave the app
+        if (!isChangingConfigurations) vm.privateUnlocked.value = false // the Private folder locks when you leave the app
     }
 
     /** Debug builds only (tests and the e2e audit): --ez skipSetup true, --ei seed N (N fake videos for the large-data check). */
@@ -101,12 +104,14 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             app.prefs.set { it.copy(setupDone = true) }
             if (seed > 0) app.repo.keepSeeded = true
-            if (seed > 0) app.db.dao().putVideos(List(seed) { n ->
-                val folder = "${SEED_ROOT}Folder ${n / 50 + 1}"
-                VideoEntity(path = "$folder/Video ${n + 1}.mp4", uri = "file://$folder/Video ${n + 1}.mp4", folder = folder,
-                    title = "Video ${n + 1}", fileName = "Video ${n + 1}.mp4", durationMs = 60_000L * (n % 90 + 1), size = 1_000_000L * (n % 700 + 1),
-                    width = 1920, height = 1080, dateAdded = System.currentTimeMillis() - n * 3_600_000L, mediaId = -1L - n)
-            })
+            if (seed > 0) {
+                app.db.dao().putVideos(List(seed) { n ->
+                    val folder = "${SEED_ROOT}Folder ${n / 50 + 1}"
+                    VideoEntity(path = "$folder/Video ${n + 1}.mp4", uri = "file://$folder/Video ${n + 1}.mp4", folder = folder,
+                        title = "Video ${n + 1}", fileName = "Video ${n + 1}.mp4", durationMs = 60_000L * (n % 90 + 1), size = 1_000_000L * (n % 700 + 1),
+                        width = 1920, height = 1080, dateAdded = System.currentTimeMillis() - n * 3_600_000L, mediaId = -1L - n)
+                })
+            }
         }
     }
 

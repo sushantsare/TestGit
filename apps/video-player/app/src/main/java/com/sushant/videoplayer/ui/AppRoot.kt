@@ -8,10 +8,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -148,6 +148,7 @@ fun AppRoot(vm: MainVm, startRoute: String?, onRouteConsumed: () -> Unit) {
 /** Width classes: compact phones use a bottom bar; ≥ 600 dp wide and ≥ 480 dp tall use a navigation rail. */
 @Composable
 fun isWide(): Boolean = LocalConfiguration.current.let { it.screenWidthDp >= Dimens.railMinWidth && it.screenHeightDp >= Dimens.railMinHeight }
+
 @Composable
 fun isExpanded(): Boolean = LocalConfiguration.current.screenWidthDp >= Dimens.expandedWidth
 
@@ -172,9 +173,15 @@ fun TabScaffold(
         if (r == "home") { if (!nav.popBackStack("home", inclusive = false)) nav.navigate("home") { launchSingleTop = true }; return }
         nav.navigate(r) { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true }
     }
+
     @Composable fun pillColor(t: NavTab, on: Boolean): Pair<Color, Color> =
-        if (!on) Color.Transparent to MaterialTheme.colorScheme.onSurfaceVariant
-        else if (t.color >= 0) vp.cat[t.color % vp.cat.size] else MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        if (!on) {
+            Color.Transparent to MaterialTheme.colorScheme.onSurfaceVariant
+        } else if (t.color >= 0) {
+            vp.cat[t.color % vp.cat.size]
+        } else {
+            MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        }
 
     Row(Modifier.fillMaxSize()) {
         if (wide) {
@@ -196,15 +203,17 @@ fun TabScaffold(
             floatingActionButton = fab,
             snackbarHost = { SnackbarHost(LocalSnack.current.host) },
             bottomBar = {
-                if (!wide) NavigationBar(containerColor = vp.nav, tonalElevation = Dimens.zero) {
-                    tabs.forEach { t ->
-                        val on = t.route == route
-                        val (bg, fg) = pillColor(t, on)
-                        NavigationBarItem(selected = on, onClick = { go(t.route) },
-                            icon = { Icon(t.icon, null, tint = fg) },
-                            label = { FitText(t.label, style = MaterialTheme.typography.labelMedium) },
-                            colors = NavigationBarItemDefaults.colors(indicatorColor = bg, selectedTextColor = MaterialTheme.colorScheme.onSurface, unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant),
-                            modifier = Modifier.testTag("nav:${t.key}"))
+                if (!wide) {
+                    NavigationBar(containerColor = vp.nav, tonalElevation = Dimens.zero) {
+                        tabs.forEach { t ->
+                            val on = t.route == route
+                            val (bg, fg) = pillColor(t, on)
+                            NavigationBarItem(selected = on, onClick = { go(t.route) },
+                                icon = { Icon(t.icon, null, tint = fg) },
+                                label = { FitText(t.label, style = MaterialTheme.typography.labelMedium) },
+                                colors = NavigationBarItemDefaults.colors(indicatorColor = bg, selectedTextColor = MaterialTheme.colorScheme.onSurface, unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant),
+                                modifier = Modifier.testTag("nav:${t.key}"))
+                        }
                     }
                 }
             },
@@ -232,8 +241,10 @@ fun InnerScaffold(
         topBar = {
             TopAppBar(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge) },
-                navigationIcon = { IconButton(onClick = { onBack?.invoke() ?: nav.popBackStack() }, modifier = Modifier.testTag("back")) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } },
+                navigationIcon = {
+                    IconButton(onClick = { onBack?.invoke() ?: nav.popBackStack() }, modifier = Modifier.testTag("back")) {
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+                },
                 actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background, scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer),
             )

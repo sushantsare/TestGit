@@ -140,8 +140,10 @@ fun VideoRow(
     ) {
         Box {
             if (card) Thumb(v, Dimens.thumbCardW, Dimens.thumbCardH) else Thumb(v, Dimens.thumbW, Dimens.thumbH)
-            if (selected == true) Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.align(Alignment.TopStart).padding(sp.xs).background(MaterialTheme.colorScheme.surface, CircleShape))
+            if (selected == true) {
+                Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.align(Alignment.TopStart).padding(sp.xs).background(MaterialTheme.colorScheme.surface, CircleShape))
+            }
         }
         Spacer(Modifier.width(sp.m + sp.xxs))
         Column(Modifier.weight(1f)) {
@@ -153,8 +155,10 @@ fun VideoRow(
                     v.inProgress -> Text(stringResource(R.string.in_progress), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     v.isNew -> Badge(stringResource(R.string.new_badge))
                 }
-                if (sub.isNotEmpty()) Text((if (v.watched || v.inProgress || v.isNew) " · " else "") + sub, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (sub.isNotEmpty()) {
+                    Text((if (v.watched || v.inProgress || v.isNew) " · " else "") + sub, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
         if (selected == null) IconButton(onClick = onMenu) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_options_for, v.e.title), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -186,8 +190,10 @@ fun VideoCell(v: Video, onClick: () -> Unit, onMenu: () -> Unit, modifier: Modif
             val w = maxWidth
             Box {
                 Thumb(v, w, w * 9 / 16, shape = VpShapes.thumbSmall)
-                if (selected == true) Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.align(Alignment.TopStart).padding(sp.s).background(MaterialTheme.colorScheme.surface, CircleShape))
+                if (selected == true) {
+                    Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.align(Alignment.TopStart).padding(sp.s).background(MaterialTheme.colorScheme.surface, CircleShape))
+                }
             }
         }
         Row(verticalAlignment = Alignment.Top) {
@@ -313,7 +319,7 @@ fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifie
 /** Settings row: rounded icon tile, title, optional subtitle, and a switch / value / chevron on the right. */
 @Composable
 fun SettingRow(icon: ImageVector?, title: String, subtitle: String? = null, value: String? = null, checked: Boolean? = null, chevron: Boolean = false,
-               danger: Boolean = false, tag: String? = null, onClick: () -> Unit) {
+    danger: Boolean = false, tag: String? = null, onClick: () -> Unit) {
     val color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     val sp = LocalSpacing.current
     val haptics = rememberHaptics()
@@ -337,8 +343,12 @@ fun SettingRow(icon: ImageVector?, title: String, subtitle: String? = null, valu
         when {
             checked != null -> Switch(checked = checked, onCheckedChange = null, thumbContent = if (checked) {
                 { Icon(Icons.Filled.Check, null, Modifier.size(SwitchDefaults.IconSize)) }
-            } else null)
+            } else {
+                null
+            })
+
             value != null -> Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+
             chevron -> Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -384,7 +394,7 @@ fun ShapedIcon(icon: ImageVector, shape: Shape, container: Color, content: Color
 /** Text input dialog (rename, new playlist, bookmark note...). */
 @Composable
 fun InputDialog(title: String, label: String, initial: String = "", confirm: String, maxLen: Int = 200, keyboard: KeyboardType = KeyboardType.Text,
-                onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+    onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var text by rememberSaveable { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,

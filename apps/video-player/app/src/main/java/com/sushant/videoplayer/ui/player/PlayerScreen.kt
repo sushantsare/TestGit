@@ -13,12 +13,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,7 +33,11 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,10 +50,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -59,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -73,22 +79,16 @@ import com.sushant.videoplayer.playback.PlayerUi
 import com.sushant.videoplayer.ui.components.SubtitleText
 import com.sushant.videoplayer.ui.theme.Dimens
 import com.sushant.videoplayer.ui.theme.LocalSpacing
-import com.sushant.videoplayer.ui.theme.Space
-import com.sushant.videoplayer.ui.theme.VpShapes
+import com.sushant.videoplayer.ui.theme.PlayerColors
 import com.sushant.videoplayer.ui.theme.PlayerMotion
 import com.sushant.videoplayer.ui.theme.PlayerNumber
 import com.sushant.videoplayer.ui.theme.PlayerNumberSmall
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.toShape
-import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.input.pointer.positionChanged
-import androidx.compose.runtime.saveable.rememberSaveable
-import com.sushant.videoplayer.ui.theme.PlayerColors
+import com.sushant.videoplayer.ui.theme.Space
+import com.sushant.videoplayer.ui.theme.VpShapes
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 enum class RotationMode { AUTO, LANDSCAPE, PORTRAIT }
 enum class Aspect(val label: Int) { FIT(R.string.a_fit), CROP(R.string.a_crop), STRETCH(R.string.a_stretch), R16_9(R.string.a_169), R4_3(R.string.a_43), ORIGINAL(R.string.a_original) }
@@ -123,7 +123,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
     var hud by remember { mutableStateOf<Hud?>(null) }
     var seekPreview by remember { mutableStateOf<Long?>(null) }
     var holding by remember { mutableStateOf(false) }
-    var tapSide by remember { mutableStateOf<Pair<Boolean, Int>?>(null) }   // left?, seconds
+    var tapSide by remember { mutableStateOf<Pair<Boolean, Int>?>(null) } // left?, seconds
     var bookmarkDialog by remember { mutableStateOf(false) }
     var noticeHidden by remember(ui.item?.key) { mutableStateOf(false) }
     var texture by remember { mutableStateOf<TextureView?>(null) }
@@ -227,7 +227,13 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
                     val max = cur.boostMax / 100f
                     vStartLevel = (vStartLevel + deltaFraction * 1.4f).coerceIn(0f, max)
                     val l = activity.setVolumeLevel(vStartLevel)
-                    hud = Hud(if (l > 1f) Icons.Filled.VolumeUp else if (l == 0f) Icons.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                    hud = Hud(if (l > 1f) {
+                        Icons.Filled.VolumeUp
+                    } else if (l == 0f) {
+                        Icons.Filled.VolumeOff
+                    } else {
+                        Icons.AutoMirrored.Filled.VolumeUp
+                    },
                         "${(l * 100).roundToInt()}%", l / max, boost = l > 1f)
                 }
             }
@@ -236,7 +242,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
             override fun onSeek(totalFraction: Float) {
                 if (seekPreview == null) return
                 val dur = engine.ui.value.durationMs.coerceAtLeast(1)
-                val range = minOf(dur, 180_000L).coerceAtLeast(60_000L)   // full swipe = up to 3 minutes
+                val range = minOf(dur, 180_000L).coerceAtLeast(60_000L) // full swipe = up to 3 minutes
                 seekPreview = (seekStart + (totalFraction * range).toLong()).coerceIn(0, dur)
             }
             override fun onSeekEnd() { seekPreview?.let { engine.seekTo(it) }; seekPreview = null }
@@ -306,13 +312,21 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
                     onSkipSilence = { engine.setSkipSilence(!ui.skipSilence); say(res.getString(if (!ui.skipSilence) R.string.skip_silence_on else R.string.skip_silence_off)) },
                     onRepeat = { engine.setRepeatOne(!ui.repeatOne) },
                     onKids = { panel = Panel.NONE; controls = false; kidsLocked = true; kids.reset(); kidsBanner = true })
+
                 Panel.SPEED -> SpeedPanel(app, ui)
+
                 Panel.SUBS -> SubsPanel(app, ui)
+
                 Panel.BOOKMARKS -> BookmarksPanel(app, ui, onAdd = { bookmarkDialog = true })
+
                 Panel.ASPECT -> AspectPanel(aspect, zoom) { a -> if (a == null) { zoom = 1f; pan = Offset.Zero } else { aspect = a; zoom = 1f; pan = Offset.Zero }; say(res.getString(a?.label ?: R.string.zoom_reset)) }
+
                 Panel.SOUND -> SoundPanel(app, ui)
+
                 Panel.SLEEP -> SleepPanel(app, ui) { panel = Panel.NONE }
+
                 Panel.SYNC -> SyncPanel(app, ui)
+
                 Panel.NONE -> {}
             }
         }
@@ -331,8 +345,10 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = Dimens.heroIcon, start = Space.xxl, end = Space.xxl).clip(RoundedCornerShape(Space.m)).background(PC.sheet).padding(horizontal = (Space.m + Space.xxs), vertical = Space.s).testTag("toast"))
         }
         if (ui.buffering && ui.error == null) CircularProgressIndicator(color = PC.accent, modifier = Modifier.align(Alignment.Center).size(Dimens.searchBarHeight))
-        ui.error?.let { err -> ErrorOverlay(err, ui.canTrySoftware, onRetry = { engine.clearError(); engine.player.prepare(); engine.player.play() },
-            onSoftware = { engine.clearError(); engine.trySoftwareDecoder() }, onNext = if (engine.hasNext()) ({ engine.clearError(); engine.next(); Unit }) else null, onBack = onBack) }
+        ui.error?.let { err ->
+            ErrorOverlay(err, ui.canTrySoftware, onRetry = { engine.clearError(); engine.player.prepare(); engine.player.play() },
+                onSoftware = { engine.clearError(); engine.trySoftwareDecoder() }, onNext = if (engine.hasNext()) ({ engine.clearError(); engine.next(); Unit }) else null, onBack = onBack)
+        }
         if (ui.ended && ui.error == null) EndedOverlay(engine.hasNext(), onReplay = { engine.seekTo(0); engine.player.play() }, onNext = { engine.next() }, onBack = onBack)
         // ---------------- kids lock: swallows every touch; tap the four corners clockwise to unlock
         if (kidsLocked) {
@@ -343,10 +359,12 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
                 }, onLongPress = { kidsBanner = true })
             }.pointerInput(Unit) { awaitPointerEventScope { while (true) { awaitPointerEvent().changes.forEach { if (it.positionChanged()) it.consume() } } } }
                 .semantics { contentDescription = res.getString(R.string.kids_locked) }.testTag("kids_lock"))
-            if (kidsBanner) Row(Modifier.align(Alignment.TopCenter).padding(top = Space.huge).clip(VpShapes.chipOn).background(PC.chipBg).padding(horizontal = Space.l, vertical = Space.s),
-                verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.ChildCare, null, tint = PC.accent); Spacer(Modifier.width(Space.s))
-                Text(stringResource(R.string.kids_locked), color = PC.text, style = MaterialTheme.typography.labelLarge)
+            if (kidsBanner) {
+                Row(Modifier.align(Alignment.TopCenter).padding(top = Space.huge).clip(VpShapes.chipOn).background(PC.chipBg).padding(horizontal = Space.l, vertical = Space.s),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.ChildCare, null, tint = PC.accent); Spacer(Modifier.width(Space.s))
+                    Text(stringResource(R.string.kids_locked), color = PC.text, style = MaterialTheme.typography.labelLarge)
+                }
             }
         }
     }
@@ -356,14 +374,18 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         var note by remember { mutableStateOf("") }
         AlertDialog(onDismissRequest = { bookmarkDialog = false }, title = { Text(stringResource(R.string.bookmark_at, Fmt.duration(pos))) },
             text = { OutlinedTextField(note, { note = it.take(300) }, label = { Text(stringResource(R.string.note_optional)) }, modifier = Modifier.fillMaxWidth().testTag("bookmarkNote")) },
-            confirmButton = { TextButton(onClick = {
-                val item = ui.item
-                if (item != null) scope.launch {
-                    app.repo.dao.addBookmark(BookmarkEntity(videoKey = item.key, videoTitle = item.title, folder = item.folder, positionMs = pos, note = note.trim(), createdAt = System.currentTimeMillis()))
-                    say(res.getString(R.string.bookmark_saved))
-                }
-                bookmarkDialog = false
-            }, modifier = Modifier.testTag("saveBookmark")) { Text(stringResource(R.string.save)) } },
+            confirmButton = {
+                TextButton(onClick = {
+                    val item = ui.item
+                    if (item != null) {
+                        scope.launch {
+                            app.repo.dao.addBookmark(BookmarkEntity(videoKey = item.key, videoTitle = item.title, folder = item.folder, positionMs = pos, note = note.trim(), createdAt = System.currentTimeMillis()))
+                            say(res.getString(R.string.bookmark_saved))
+                        }
+                    }
+                    bookmarkDialog = false
+                }, modifier = Modifier.testTag("saveBookmark")) { Text(stringResource(R.string.save)) }
+            },
             dismissButton = { TextButton(onClick = { bookmarkDialog = false }) { Text(stringResource(R.string.cancel)) } })
     }
 }
@@ -575,9 +597,21 @@ private fun QuickChip(icon: ImageVector, label: String, tag: String, on: Boolean
 
 @Composable
 private fun PIcon(icon: ImageVector, desc: String, tag: String, big: Boolean = false, active: Boolean = false, enabled: Boolean = true, tonal: Boolean = false, onClick: () -> Unit) {
-    Box(Modifier.size(if (big) Dimens.playerControl else Dimens.touchTarget).clip(CircleShape).background(if (big || tonal) PC.chip else if (active) PC.toolbarOn else Color.Transparent)
+    Box(Modifier.size(if (big) Dimens.playerControl else Dimens.touchTarget).clip(CircleShape).background(if (big || tonal) {
+        PC.chip
+    } else if (active) {
+        PC.toolbarOn
+    } else {
+        Color.Transparent
+    })
         .clickable(enabled = enabled, onClick = onClick).semantics { contentDescription = desc }.testTag("p:$tag"), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = if (!enabled) PC.sub else if (active) PC.accent else PC.text, modifier = Modifier.size(if (big) Dimens.iconMedium else Dimens.icon))
+        Icon(icon, null, tint = if (!enabled) {
+            PC.sub
+        } else if (active) {
+            PC.accent
+        } else {
+            PC.text
+        }, modifier = Modifier.size(if (big) Dimens.iconMedium else Dimens.icon))
     }
 }
 
@@ -667,8 +701,10 @@ private fun ErrorOverlay(msg: String, canSoftware: Boolean, onRetry: () -> Unit,
             Spacer(Modifier.height((Space.m + Space.xxs)))
             Text(msg, color = PC.text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.testTag("errorText"))
             Spacer(Modifier.height(Dimens.iconSmall))
-            if (canSoftware) Button(onClick = onSoftware, colors = ButtonDefaults.buttonColors(containerColor = PC.accent, contentColor = PC.onAccent), modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.touchTarget)) {
-                Text(stringResource(R.string.try_software)) }
+            if (canSoftware) {
+                Button(onClick = onSoftware, colors = ButtonDefaults.buttonColors(containerColor = PC.accent, contentColor = PC.onAccent), modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.touchTarget)) {
+                    Text(stringResource(R.string.try_software)) }
+            }
             Row(Modifier.padding(top = Space.s), horizontalArrangement = Arrangement.spacedBy((Space.s + Space.xxs))) {
                 OutlinedButton(onClick = onRetry, modifier = Modifier.heightIn(min = Dimens.touchTarget)) { Text(stringResource(R.string.retry), color = PC.text) }
                 if (onNext != null) OutlinedButton(onClick = onNext, modifier = Modifier.heightIn(min = Dimens.touchTarget)) { Text(stringResource(R.string.next_video), color = PC.text) }
@@ -740,7 +776,7 @@ private fun Tile(icon: ImageVector, label: String, tag: String, active: Boolean 
 @UnstableApi
 @Composable
 private fun ToolsPanel(ui: PlayerUi, activity: PlayerActivity, side: Boolean, onPick: (Panel) -> Unit, onShot: () -> Unit, onBackground: () -> Unit,
-                       onPopup: () -> Unit, onLock: () -> Unit, onSkipSilence: () -> Unit, onRepeat: () -> Unit, onKids: () -> Unit) {
+    onPopup: () -> Unit, onLock: () -> Unit, onSkipSilence: () -> Unit, onRepeat: () -> Unit, onKids: () -> Unit) {
     data class T(val icon: ImageVector, val label: String, val tag: String, val active: Boolean, val go: () -> Unit)
     val tools = listOf(
         T(Icons.Outlined.Speed, stringResource(R.string.speed_x, Fmt.speed(ui.speed)), "speed", ui.speed != 1f) { onPick(Panel.SPEED) },
@@ -871,8 +907,10 @@ private fun BookmarksPanel(app: VpApp, ui: PlayerUi, onAdd: () -> Unit) {
     LazyColumn {
         item {
             PanelTitle(Icons.Outlined.Bookmarks, stringResource(R.string.bookmarks)) {
-                if (marks.isNotEmpty()) TextButton(onClick = { com.sushant.videoplayer.data.Export.shareText(ctx, ui.item?.title ?: "Video", com.sushant.videoplayer.data.Export.text(ui.item?.title ?: "Video", marks)) }) {
-                    Text(stringResource(R.string.export), color = PC.accent) }
+                if (marks.isNotEmpty()) {
+                    TextButton(onClick = { com.sushant.videoplayer.data.Export.shareText(ctx, ui.item?.title ?: "Video", com.sushant.videoplayer.data.Export.text(ui.item?.title ?: "Video", marks)) }) {
+                        Text(stringResource(R.string.export), color = PC.accent) }
+                }
             }
         }
         item {
@@ -948,7 +986,9 @@ private fun SoundPanel(app: VpApp, ui: PlayerUi) {
                     repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-        } else Text(stringResource(R.string.eq_unavailable), color = PC.sub, style = MaterialTheme.typography.bodySmall)
+        } else {
+            Text(stringResource(R.string.eq_unavailable), color = PC.sub, style = MaterialTheme.typography.bodySmall)
+        }
         SectionHead(stringResource(R.string.bass_boost))
         Slider(s.bassBoost.toFloat(), { v -> app.prefs.update { it.copy(bassBoost = v.toInt()) }; e.applyFx() }, valueRange = 0f..1000f,
             colors = SliderDefaults.colors(thumbColor = PC.accent, activeTrackColor = PC.accent, inactiveTrackColor = PC.panelBorder))

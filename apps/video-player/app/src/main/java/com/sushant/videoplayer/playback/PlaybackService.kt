@@ -29,8 +29,9 @@ class PlaybackService : MediaSessionService() {
             .apply { setSmallIcon(R.drawable.ic_notification) })
         scope.launch {
             app.engine.playerFlow.collectLatest { p ->
-                if (p == null) { session?.release(); session = null; stopSelf() }
-                else if (session?.player !== p) session?.player = p
+                if (p == null) { session?.release(); session = null; stopSelf() } else if (session?.player !== p) {
+                    session?.player = p
+                }
             }
         }
     }
@@ -43,7 +44,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
-        session?.release()   // the player itself belongs to the Engine
+        session?.release() // the player itself belongs to the Engine
         session = null
         scope.cancel()
         super.onDestroy()

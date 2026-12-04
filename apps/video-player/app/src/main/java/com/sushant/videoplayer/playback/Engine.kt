@@ -14,12 +14,12 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
 import com.sushant.videoplayer.data.*
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.*
 import java.io.File
 import kotlin.math.log10
 import kotlin.math.roundToInt
+import kotlinx.coroutines.*
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.*
 
 /** Something to play: a phone file, a link or a file on a shared folder. */
 data class PlayItem(
@@ -50,7 +50,7 @@ data class PlayerUi(
     val ended: Boolean = false,
     val audioTracks: List<TrackOption> = emptyList(),
     val textTracks: List<TrackOption> = emptyList(),
-    val externalSubs: List<String> = emptyList(),     // file names
+    val externalSubs: List<String> = emptyList(), // file names
     val externalSel: Int = -1,
     val embeddedTextOn: Boolean = false,
     val subtitle: String = "",
@@ -97,6 +97,7 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     private var loud: LoudnessEnhancer? = null
 
     private var needsRebuild = false
+
     /** Decoder or skip-step settings changed: build a fresh player the next time something is opened. */
     fun rebuildIfIdle() { needsRebuild = true }
     fun rebuildSeekIncrements() { needsRebuild = true }
@@ -120,8 +121,10 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         val p = player
         counted = false
         cues = emptyList(); embeddedCue = ""
-        set { it.copy(item = item, index = index, count = queue.size, error = null, canTrySoftware = false, ended = false, ab = AbLoop(),
-            externalSubs = emptyList(), externalSel = -1, subtitle = "", subDelayMs = 0, audioNotice = null, positionMs = 0, durationMs = item.durationMs) }
+        set {
+            it.copy(item = item, index = index, count = queue.size, error = null, canTrySoftware = false, ended = false, ab = AbLoop(),
+                externalSubs = emptyList(), externalSel = -1, subtitle = "", subDelayMs = 0, audioNotice = null, positionMs = 0, durationMs = item.durationMs)
+        }
         val mi = MediaItem.Builder().setUri(Uri.parse(item.uri)).setMediaId(item.key)
             .setMediaMetadata(MediaMetadata.Builder().setTitle(item.title).setArtist(Fmtx.folderLabel(item)).build())
         val lower = item.uri.lowercase()
@@ -225,8 +228,10 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         val v = (s * 100).roundToInt() / 100f
         player.playbackParameters = PlaybackParameters(v.coerceIn(0.25f, 4f))
         set { it.copy(speed = v) }
-        if (remember) current?.folder?.takeIf { it.isNotEmpty() }?.let { f ->
-            scope.launch { val fo = repo.dao.folder(f); if (fo?.isCourse == true) repo.setFolderSpeed(f, v) }
+        if (remember) {
+            current?.folder?.takeIf { it.isNotEmpty() }?.let { f ->
+                scope.launch { val fo = repo.dao.folder(f); if (fo?.isCourse == true) repo.setFolderSpeed(f, v) }
+            }
         }
     }
 
@@ -265,8 +270,11 @@ class Engine(private val context: Context, private val repo: Repo, private val p
             eq?.let { e ->
                 e.enabled = s.eqEnabled
                 if (s.eqEnabled) {
-                    if (s.eqPreset >= 0 && s.eqPreset < e.numberOfPresets) e.usePreset(s.eqPreset.toShort())
-                    else s.eqBands.forEachIndexed { i, mb -> if (i < e.numberOfBands) e.setBandLevel(i.toShort(), mb.toShort()) }
+                    if (s.eqPreset >= 0 && s.eqPreset < e.numberOfPresets) {
+                        e.usePreset(s.eqPreset.toShort())
+                    } else {
+                        s.eqBands.forEachIndexed { i, mb -> if (i < e.numberOfBands) e.setBandLevel(i.toShort(), mb.toShort()) }
+                    }
                 }
             }
         }
@@ -300,7 +308,7 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         val p = ExoPlayer.Builder(context, VpRenderersFactory(context, dec))
             .setMediaSourceFactory(DefaultMediaSourceFactory(ds, extractors))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
-            .setHandleAudioBecomingNoisy(s.pauseOnUnplug)   // pause when headphones disconnect (setting)
+            .setHandleAudioBecomingNoisy(s.pauseOnUnplug) // pause when headphones disconnect (setting)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .setSeekBackIncrementMs(s.doubleTapSec * 1000L)
             .setSeekForwardIncrementMs(s.doubleTapSec * 1000L)
@@ -332,8 +340,9 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     private inner class Listener : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             set { it.copy(isPlaying = isPlaying) }
-            if (!isPlaying) saveNow()
-            else if (!counted) { counted = true; Diagnostics.count(context, "videos_played") }
+            if (!isPlaying) {
+                saveNow()
+            } else if (!counted) { counted = true; Diagnostics.count(context, "videos_played") }
         }
 
         override fun onPlaybackStateChanged(state: Int) {
@@ -369,13 +378,16 @@ class Engine(private val context: Context, private val repo: Repo, private val p
                             if (firstAudioMime == null) firstAudioMime = f.sampleMimeType
                             audio += TrackOption(gi, ti, Fmtx.audioLabel(f, audio.size), g.isTrackSelected(ti), g.isTrackSupported(ti))
                         }
+
                         C.TRACK_TYPE_TEXT -> text += TrackOption(gi, ti, Fmtx.textLabel(f, text.size), g.isTrackSelected(ti), g.isTrackSupported(ti))
                     }
                 }
             }
-            val notice = if (audioGroups > 0 && playableAudio == 0)
+            val notice = if (audioGroups > 0 && playableAudio == 0) {
                 "This audio (${Fmt.audioCodec(firstAudioMime)}) can't be played on this phone. The video keeps playing without sound."
-            else null
+            } else {
+                null
+            }
             set { it.copy(audioTracks = audio, textTracks = text, audioNotice = notice) }
         }
 
@@ -399,7 +411,13 @@ class Engine(private val context: Context, private val repo: Repo, private val p
                 val pos = p.currentPosition
                 val u = _ui.value
                 u.ab.check(pos)?.let { p.seekTo(it) }
-                val sub = if (cues.isNotEmpty()) SubtitleParser.at(cues, pos, u.subDelayMs) else if (u.embeddedTextOn) embeddedCue else ""
+                val sub = if (cues.isNotEmpty()) {
+                    SubtitleParser.at(cues, pos, u.subDelayMs)
+                } else if (u.embeddedTextOn) {
+                    embeddedCue
+                } else {
+                    ""
+                }
                 set { it.copy(positionMs = pos, bufferedMs = p.bufferedPosition, durationMs = if (p.duration > 0) p.duration else it.durationMs, subtitle = sub) }
                 if (p.isPlaying) {
                     watchMs += dt.coerceAtMost(1000); if (watchMs >= 60_000) { Diagnostics.count(context, "watch_minutes"); watchMs -= 60_000 }
@@ -433,7 +451,13 @@ class Engine(private val context: Context, private val repo: Repo, private val p
 
 /** Labels and plain-word error messages. */
 object Fmtx {
-    fun folderLabel(item: PlayItem) = if (item.folder.isNotEmpty()) Fmt.folderName(item.folder) else if (item.isStream) "Link" else ""
+    fun folderLabel(item: PlayItem) = if (item.folder.isNotEmpty()) {
+        Fmt.folderName(item.folder)
+    } else if (item.isStream) {
+        "Link"
+    } else {
+        ""
+    }
 
     private fun lang(f: Format): String {
         val l = f.language
@@ -451,16 +475,25 @@ object Fmtx {
     fun errorMessage(e: PlaybackException, item: PlayItem?): String = when (e.errorCode) {
         PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
             if (item?.uri?.startsWith("smb") == true) "Can't reach the computer. Check it's on and on the same Wi-Fi." else "No connection. Check your internet and try again."
+
         PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "The link isn't working (the website refused it)."
+
         PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND -> "This video file is missing. It may have been moved or deleted."
+
         PlaybackException.ERROR_CODE_IO_NO_PERMISSION -> "The app isn't allowed to open this file."
+
         PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED, PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED -> "This video file is damaged and can't be played."
+
         PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED, PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED -> "This file type isn't supported."
+
         PlaybackException.ERROR_CODE_DRM_UNSPECIFIED, PlaybackException.ERROR_CODE_DRM_SCHEME_UNSUPPORTED, PlaybackException.ERROR_CODE_DRM_CONTENT_ERROR ->
             "This video is copy-protected (DRM) and can only play in its own app."
+
         PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES ->
             "This phone can't decode this video's picture format."
+
         PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, PlaybackException.ERROR_CODE_DECODING_FAILED -> "The video decoder stopped."
+
         else -> "Couldn't play this video (${e.errorCodeName.removePrefix("ERROR_CODE_").lowercase().replace('_', ' ')})."
     }
 }

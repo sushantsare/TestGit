@@ -1,14 +1,11 @@
 package com.sushant.videoplayer.ui.screens
 
-import com.sushant.videoplayer.ui.theme.ThumbScrim
-import com.sushant.videoplayer.ui.theme.Space
-import com.sushant.videoplayer.ui.theme.Dimens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.*
@@ -30,7 +27,10 @@ import com.sushant.videoplayer.R
 import com.sushant.videoplayer.data.*
 import com.sushant.videoplayer.ui.*
 import com.sushant.videoplayer.ui.components.*
+import com.sushant.videoplayer.ui.theme.Dimens
 import com.sushant.videoplayer.ui.theme.LocalVp
+import com.sushant.videoplayer.ui.theme.Space
+import com.sushant.videoplayer.ui.theme.ThumbScrim
 
 @UnstableApi
 @Composable
@@ -45,8 +45,10 @@ fun PlaylistsScreen(vm: MainVm) {
     var tabFor by remember { mutableStateOf<PlaylistEntity?>(null) }
     val vp = LocalVp.current
     TabScaffold(vm, "playlists", topBar = { TabTopBar(stringResource(R.string.playlists)) }, fab = {
-        if (lists.isNotEmpty()) ExtendedFloatingActionButton(onClick = { naming = true }, containerColor = vp.saffron, contentColor = vp.onSaffron, modifier = Modifier.testTag("newPlaylist")) {
-            Icon(Icons.Outlined.Add, null); Spacer(Modifier.width(Space.s)); Text(stringResource(R.string.new_playlist))
+        if (lists.isNotEmpty()) {
+            ExtendedFloatingActionButton(onClick = { naming = true }, containerColor = vp.saffron, contentColor = vp.onSaffron, modifier = Modifier.testTag("newPlaylist")) {
+                Icon(Icons.Outlined.Add, null); Spacer(Modifier.width(Space.s)); Text(stringResource(R.string.new_playlist))
+            }
         }
     }) { pad ->
         if (lists.isEmpty()) {
@@ -82,8 +84,10 @@ fun PlaylistsScreen(vm: MainVm) {
             }
         }
     }
-    if (naming) InputDialog(stringResource(R.string.new_playlist), stringResource(R.string.name), "", stringResource(R.string.create), 60, onDismiss = { naming = false }) {
-        if (it.isNotBlank()) vm.newPlaylist(it); naming = false
+    if (naming) {
+        InputDialog(stringResource(R.string.new_playlist), stringResource(R.string.name), "", stringResource(R.string.create), 60, onDismiss = { naming = false }) {
+            if (it.isNotBlank()) vm.newPlaylist(it); naming = false
+        }
     }
     menuFor?.let { p ->
         AlertDialog(onDismissRequest = { menuFor = null }, title = { Text(p.name) }, text = {
@@ -94,8 +98,10 @@ fun PlaylistsScreen(vm: MainVm) {
             }
         }, confirmButton = { TextButton(onClick = { menuFor = null }) { Text(stringResource(R.string.close)) } })
     }
-    renaming?.let { p -> InputDialog(stringResource(R.string.rename), stringResource(R.string.name), p.name, stringResource(R.string.save), 60, onDismiss = { renaming = null }) {
-        if (it.isNotBlank()) vm.renamePlaylist(p.id, it); renaming = null } }
+    renaming?.let { p ->
+        InputDialog(stringResource(R.string.rename), stringResource(R.string.name), p.name, stringResource(R.string.save), 60, onDismiss = { renaming = null }) {
+            if (it.isNotBlank()) vm.renamePlaylist(p.id, it); renaming = null }
+    }
     tabFor?.let { p -> AddToTabSheet(vm, "PLAYLIST", p.id.toString(), p.name) { tabFor = null } }
 }
 

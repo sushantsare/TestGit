@@ -61,8 +61,8 @@ import androidx.compose.ui.semantics.semantics
 import com.sushant.videoplayer.R
 import com.sushant.videoplayer.ui.theme.AppMotion
 import com.sushant.videoplayer.ui.theme.Dimens
-import com.sushant.videoplayer.ui.theme.LocalVp
 import com.sushant.videoplayer.ui.theme.LocalSpacing
+import com.sushant.videoplayer.ui.theme.LocalVp
 
 /** One haptics map for the whole app (android-ui-designer §18). No VIBRATE permission needed. */
 class Haptics(private val view: View) {

@@ -1,7 +1,5 @@
 package com.sushant.videoplayer.ui.screens
 
-import com.sushant.videoplayer.ui.theme.Space
-import com.sushant.videoplayer.ui.theme.Dimens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,7 +32,9 @@ import com.sushant.videoplayer.data.*
 import com.sushant.videoplayer.playback.PlayItem
 import com.sushant.videoplayer.ui.*
 import com.sushant.videoplayer.ui.components.*
+import com.sushant.videoplayer.ui.theme.Dimens
 import com.sushant.videoplayer.ui.theme.LocalVp
+import com.sushant.videoplayer.ui.theme.Space
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -120,8 +120,10 @@ fun NetworkScreen(vm: MainVm) {
             }
         }
     }
-    if (help) AlertDialog(onDismissRequest = { help = false }, title = { Text(stringResource(R.string.network_help_t)) }, text = { Text(stringResource(R.string.network_help_b)) },
-        confirmButton = { TextButton(onClick = { help = false }) { Text(stringResource(R.string.close)) } })
+    if (help) {
+        AlertDialog(onDismissRequest = { help = false }, title = { Text(stringResource(R.string.network_help_t)) }, text = { Text(stringResource(R.string.network_help_b)) },
+            confirmButton = { TextButton(onClick = { help = false }) { Text(stringResource(R.string.close)) } })
+    }
 }
 
 @UnstableApi
@@ -194,8 +196,10 @@ fun AddServerScreen(vm: MainVm, id: Long) {
             Spacer(Modifier.height(Space.xl))
         }
     }
-    if (confirmDel && existing != null) ConfirmDialog(stringResource(R.string.remove_computer_q), stringResource(R.string.remove_computer_b), stringResource(R.string.remove), onDismiss = { confirmDel = false }) {
-        vm.deleteServer(existing.id); confirmDel = false; nav.popBackStack()
+    if (confirmDel && existing != null) {
+        ConfirmDialog(stringResource(R.string.remove_computer_q), stringResource(R.string.remove_computer_b), stringResource(R.string.remove), onDismiss = { confirmDel = false }) {
+            vm.deleteServer(existing.id); confirmDel = false; nav.popBackStack()
+        }
     }
 }
 
@@ -229,8 +233,11 @@ fun SmbBrowseScreen(vm: MainVm, id: Long, path: String) {
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(Dimens.iconSmall, 0.dp, Dimens.iconSmall, (Space.s + Space.xxs)))
             when {
                 error != null -> EmptyState(Icons.Outlined.WifiOff, stringResource(R.string.cant_reach_t), error!!, Modifier.padding(top = Space.xl), action = stringResource(R.string.retry), onAction = { reload++ })
+
                 entries == null -> Box(Modifier.fillMaxWidth().padding(Dimens.avatar), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+
                 entries!!.isEmpty() -> EmptyState(Icons.Outlined.FolderOpen, stringResource(R.string.no_videos_here_t), stringResource(R.string.no_videos_here_b), Modifier.padding(top = Space.xl))
+
                 else -> {
                     val list = entries!!
                     val vids = list.filter { !it.isDir && Scanner.isVideo(it.name) }

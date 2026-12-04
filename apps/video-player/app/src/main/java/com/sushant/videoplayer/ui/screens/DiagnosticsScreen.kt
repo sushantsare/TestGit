@@ -33,15 +33,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.media3.common.util.UnstableApi
 import com.sushant.videoplayer.BuildConfig
 import com.sushant.videoplayer.R
 import com.sushant.videoplayer.data.BugReport
 import com.sushant.videoplayer.data.Diagnostics
-import com.sushant.videoplayer.ui.MainVm
-import androidx.media3.common.util.UnstableApi
 import com.sushant.videoplayer.playback.VpRenderersFactory
 import com.sushant.videoplayer.ui.LocalNav
 import com.sushant.videoplayer.ui.LocalSnack
+import com.sushant.videoplayer.ui.MainVm
 import com.sushant.videoplayer.ui.components.AppCard
 import com.sushant.videoplayer.ui.components.ScreenScaffold
 import com.sushant.videoplayer.ui.components.SectionHeader

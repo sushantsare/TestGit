@@ -1,7 +1,5 @@
 package com.sushant.videoplayer.ui.screens
 
-import com.sushant.videoplayer.ui.theme.Space
-import com.sushant.videoplayer.ui.theme.Dimens
 import android.app.Activity
 import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -45,7 +43,9 @@ import com.sushant.videoplayer.data.*
 import com.sushant.videoplayer.playback.PlayItem
 import com.sushant.videoplayer.ui.*
 import com.sushant.videoplayer.ui.components.*
+import com.sushant.videoplayer.ui.theme.Dimens
 import com.sushant.videoplayer.ui.theme.LocalVp
+import com.sushant.videoplayer.ui.theme.Space
 import kotlinx.coroutines.delay
 
 /** Blocks screenshots and the Recents preview while a private screen is visible. */
@@ -73,10 +73,13 @@ fun PrivateGate(vm: MainVm, asTab: Boolean) {
             }
         }
     }
-    if (asTab) TabScaffold(vm, "privatetab", topBar = { TabTopBar(stringResource(R.string.private_folder)) }, content = body)
-    else InnerScaffold(stringResource(R.string.private_folder), actions = {
-        if (unlocked) IconButton(onClick = { vm.privateUnlocked.value = false }) { Icon(Icons.Outlined.Lock, stringResource(R.string.lock_now)) }
-    }, content = body)
+    if (asTab) {
+        TabScaffold(vm, "privatetab", topBar = { TabTopBar(stringResource(R.string.private_folder)) }, content = body)
+    } else {
+        InnerScaffold(stringResource(R.string.private_folder), actions = {
+            if (unlocked) IconButton(onClick = { vm.privateUnlocked.value = false }) { Icon(Icons.Outlined.Lock, stringResource(R.string.lock_now)) }
+        }, content = body)
+    }
 }
 
 @Composable
@@ -135,8 +138,9 @@ private fun SetPin(onDone: (String) -> Unit) {
             mismatch = false
             if (pin.length < 4) pin += d
             if (pin.length == 4) {
-                if (!confirming) { first = pin; pin = ""; confirming = true }
-                else if (pin == first) onDone(pin) else { mismatch = true; pin = ""; first = ""; confirming = false }
+                if (!confirming) { first = pin; pin = ""; confirming = true } else if (pin == first) {
+                    onDone(pin)
+                } else { mismatch = true; pin = ""; first = ""; confirming = false }
             }
         }, { pin = pin.dropLast(1) }, null)
     }
@@ -164,7 +168,13 @@ private fun PinPad(vm: MainVm, onUnlock: () -> Unit) {
     LaunchedEffect(Unit) { if (bioOk) bio() }
     LaunchedEffect(wrong) { if (wrong) { delay(700); wrong = false; pin = "" } }
     Column(Modifier.fillMaxSize().padding(top = Space.xl), horizontalAlignment = Alignment.CenterHorizontally) {
-        LockHeader(title, stringResource(if (tries >= 3) R.string.pin_wrong_many else if (bioOk) R.string.enter_pin_or_bio else R.string.enter_pin))
+        LockHeader(title, stringResource(if (tries >= 3) {
+            R.string.pin_wrong_many
+        } else if (bioOk) {
+            R.string.enter_pin_or_bio
+        } else {
+            R.string.enter_pin
+        }))
         PinDots(pin.length, 4, wrong)
         Spacer(Modifier.height(Dimens.iconMedium))
         Keypad({ d ->
@@ -173,8 +183,10 @@ private fun PinPad(vm: MainVm, onUnlock: () -> Unit) {
         }, { pin = pin.dropLast(1) }, if (bioOk) { { bio() } } else null)
         TextButton(onClick = { forgot = true }, modifier = Modifier.padding(top = Space.m)) { Text(stringResource(R.string.forgot_pin)) }
     }
-    if (forgot) AlertDialog(onDismissRequest = { forgot = false }, title = { Text(stringResource(R.string.forgot_pin)) }, text = { Text(stringResource(R.string.forgot_pin_b)) },
-        confirmButton = { TextButton(onClick = { forgot = false }) { Text(stringResource(R.string.ok)) } })
+    if (forgot) {
+        AlertDialog(onDismissRequest = { forgot = false }, title = { Text(stringResource(R.string.forgot_pin)) }, text = { Text(stringResource(R.string.forgot_pin_b)) },
+            confirmButton = { TextButton(onClick = { forgot = false }) { Text(stringResource(R.string.ok)) } })
+    }
 }
 
 @UnstableApi
@@ -196,8 +208,11 @@ private fun PrivateList(vm: MainVm) {
                     }
                 }
             }
-            if (items.isEmpty()) item { EmptyState(Icons.Outlined.Lock, stringResource(R.string.private_empty_t), stringResource(R.string.private_empty_b), Modifier.padding(top = Space.xl), tint = vp.info to vp.onInfo) }
-            else item { SectionLabel(pluralStringResourceSafe(R.plurals.videos_count, items.size)) }
+            if (items.isEmpty()) {
+                item { EmptyState(Icons.Outlined.Lock, stringResource(R.string.private_empty_t), stringResource(R.string.private_empty_b), Modifier.padding(top = Space.xl), tint = vp.info to vp.onInfo) }
+            } else {
+                item { SectionLabel(pluralStringResourceSafe(R.plurals.videos_count, items.size)) }
+            }
             items(items, key = { it.privatePath }) { p ->
                 val v = Video(VideoEntity(p.privatePath, android.net.Uri.fromFile(java.io.File(p.privatePath)).toString(), "", p.title, p.title, p.durationMs, p.size, 0, 0, p.addedAt, 0), null)
                 VideoRow(v, onClick = {

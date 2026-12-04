@@ -66,7 +66,7 @@ object Fmt {
 
     /** A video counts as watched once 90% has been played (or within the last 20 s of a short clip). */
     fun isWatched(positionMs: Long, durationMs: Long): Boolean =
-        durationMs > 0 && (positionMs >= durationMs * 0.9 || durationMs - positionMs < 20_000 && positionMs > durationMs / 2)
+        durationMs > 0 && (positionMs >= durationMs * 0.9 || (durationMs - positionMs < 20_000 && positionMs > durationMs / 2))
 
     /** Resume only if meaningful: past 5 s and before the end. */
     fun resumeFrom(positionMs: Long, durationMs: Long): Long =
@@ -103,6 +103,7 @@ data class AbLoop(val a: Long = -1, val b: Long = -1) {
         b < 0 -> if (pos > a + 500) AbLoop(a, pos) else this
         else -> AbLoop(pos, -1)
     }
+
     /** Where to seek, or null to keep playing. */
     fun check(pos: Long): Long? = if (active && pos >= b) a else null
 }
@@ -172,7 +173,6 @@ object SubtitleParser {
     }
 }
 
-
 /** Volume ramp used on start and after a seek (pure, unit-tested): starts at 15 %, eases up to full in ~400 ms. */
 object Fade {
     const val STEPS = 10
@@ -196,6 +196,7 @@ object NewTag {
 class KidsUnlock {
     enum class Corner { TOP_LEFT, TOP_RIGHT, BOTTOM_RIGHT, BOTTOM_LEFT }
     private var next = 0
+
     /** Returns true when the sequence is complete. A wrong corner restarts (or counts as the first tap). */
     fun tap(c: Corner): Boolean {
         val want = Corner.entries[next]

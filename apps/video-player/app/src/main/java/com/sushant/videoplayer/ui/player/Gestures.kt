@@ -55,15 +55,18 @@ fun Modifier.playerGestures(key: Any, g: PlayerGestures): Modifier = this
                     if (!c.pressed) { up = true; return@withTimeoutOrNull true }
                     if ((c.position - start).getDistance() > slop) { moved = true; return@withTimeoutOrNull true }
                 }
-                @Suppress("UNREACHABLE_CODE") true
+                @Suppress("UNREACHABLE_CODE")
+                true
             }
             when {
-                first == null -> {                         // held still: 2× while held
+                first == null -> { // held still: 2× while held
                     g.onHoldStart()
                     while (true) { val ev = awaitPointerEvent(); ev.changes.forEach { it.consume() }; if (ev.changes.none { it.pressed }) break }
                     g.onHoldEnd()
                 }
+
                 up -> g.onTap(start, size.width)
+
                 multi -> {
                     while (true) {
                         val ev = awaitPointerEvent()
@@ -72,6 +75,7 @@ fun Modifier.playerGestures(key: Any, g: PlayerGestures): Modifier = this
                         ev.changes.forEach { it.consume() }
                     }
                 }
+
                 moved -> {
                     var last = start
                     var horizontal: Boolean? = null
@@ -84,8 +88,11 @@ fun Modifier.playerGestures(key: Any, g: PlayerGestures): Modifier = this
                             horizontal = abs(d.x) > abs(d.y)
                             if (horizontal) g.onSeekStart() else g.onVerticalStart(start.x < size.width / 2f)
                         }
-                        if (horizontal == true) g.onSeek((c.position.x - start.x) / size.width)
-                        else g.onVertical(-(c.position.y - last.y) / size.height)
+                        if (horizontal == true) {
+                            g.onSeek((c.position.x - start.x) / size.width)
+                        } else {
+                            g.onVertical(-(c.position.y - last.y) / size.height)
+                        }
                         last = c.position
                         c.consume()
                         if (!c.pressed) break

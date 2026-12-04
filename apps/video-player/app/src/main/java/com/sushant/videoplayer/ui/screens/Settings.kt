@@ -11,9 +11,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -111,11 +111,15 @@ fun SettingsScreen(vm: MainVm) {
     }
     when (pick) {
         "layout" -> LayoutPickDialog(s.playerLayout, { pick = null }) { v -> vm.updateSettings { it.copy(playerLayout = v) }; pick = null }
+
         "skip" -> ChoiceDialog(stringResource(R.string.double_tap_skips), listOf(5, 10, 15, 30).map { it to stringResource(R.string.seconds_long, it) }, s.doubleTapSec, { pick = null }) { v ->
             vm.updateSettings { it.copy(doubleTapSec = v) }; vm.app.engine.rebuildSeekIncrements(); pick = null }
+
         "speed" -> ChoiceDialog(stringResource(R.string.default_speed), listOf(0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f).map { it to Fmt.speed(it) }, s.defaultSpeed, { pick = null }) { v -> vm.updateSettings { it.copy(defaultSpeed = v) }; pick = null }
+
         "decoder" -> ChoiceDialog(stringResource(R.string.decoder), listOf(Decoder.AUTO to stringResource(R.string.dec_auto_long), Decoder.HW to stringResource(R.string.dec_hw_long), Decoder.SW to stringResource(R.string.dec_sw_long)),
             s.decoder, { pick = null }) { v -> vm.updateSettings { it.copy(decoder = v) }; vm.app.engine.rebuildIfIdle(); pick = null }
+
         "new" -> ChoiceDialog(stringResource(R.string.new_tag), listOf(0 to stringResource(R.string.off), 3 to stringResource(R.string.days_n, 3), 7 to stringResource(R.string.days_n, 7), 14 to stringResource(R.string.days_n, 14), 30 to stringResource(R.string.days_n, 30)),
             s.newTagDays, { pick = null }) { v -> vm.updateSettings { it.copy(newTagDays = v) }; pick = null }
     }
@@ -237,8 +241,9 @@ fun SoundScreen(vm: MainVm) {
             SettingsGroup(rows = listOf(
                 { SettingRow(Icons.Outlined.Equalizer, stringResource(R.string.equalizer), stringResource(R.string.equalizer_b), checked = s.eqEnabled, tag = "eq_on") { vm.updateSettings { it.copy(eqEnabled = !it.eqEnabled) }; vm.app.engine.applyFx() } },
             ), modifier = Modifier.padding(top = sp.s))
-            if (eq == null) Text(stringResource(R.string.eq_after_play), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = sp.xl, vertical = sp.s))
-            else {
+            if (eq == null) {
+                Text(stringResource(R.string.eq_after_play), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = sp.xl, vertical = sp.s))
+            } else {
                 GroupTitle(stringResource(R.string.preset))
                 val presets = (0 until eq.numberOfPresets).map { it to eq.getPresetName(it.toShort()) }
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = sp.l), horizontalArrangement = Arrangement.spacedBy(sp.s)) {
@@ -276,16 +281,19 @@ fun HiddenFoldersScreen(vm: MainVm) {
     val lib by vm.library.collectAsStateWithLifecycle()
     val sp = LocalSpacing.current
     InnerScaffold(stringResource(R.string.hidden_folders)) { pad ->
-        if (lib.hiddenFolders.isEmpty()) Box(Modifier.padding(pad).fillMaxSize()) { EmptyState(Icons.Outlined.FolderOff, stringResource(R.string.no_hidden_t), stringResource(R.string.no_hidden_b), Modifier.padding(top = sp.xxl + sp.s)) }
-        else LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(top = sp.s, bottom = sp.xl)) {
-            item {
-                GroupedList(lib.hiddenFolders.toList()) { p, shape ->
-                    GroupRow(shape) {
-                        Row(Modifier.fillMaxWidth().heightIn(min = Dimens.listRowMin - sp.s).padding(start = sp.l, end = sp.s), verticalAlignment = Alignment.CenterVertically) {
-                            ShapedIcon(Icons.Outlined.FolderOff, VpShapes.folderIcon(p.hashCode()), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, Dimens.avatar)
-                            Spacer(Modifier.width(sp.l))
-                            Column(Modifier.weight(1f)) { Text(Fmt.folderName(p), style = MaterialTheme.typography.titleMedium); Text(p, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-                            TextButton(onClick = { vm.unhideFolder(p) }, modifier = Modifier.testTag("unhide_${Fmt.folderName(p)}")) { Text(stringResource(R.string.show)) }
+        if (lib.hiddenFolders.isEmpty()) {
+            Box(Modifier.padding(pad).fillMaxSize()) { EmptyState(Icons.Outlined.FolderOff, stringResource(R.string.no_hidden_t), stringResource(R.string.no_hidden_b), Modifier.padding(top = sp.xxl + sp.s)) }
+        } else {
+            LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(top = sp.s, bottom = sp.xl)) {
+                item {
+                    GroupedList(lib.hiddenFolders.toList()) { p, shape ->
+                        GroupRow(shape) {
+                            Row(Modifier.fillMaxWidth().heightIn(min = Dimens.listRowMin - sp.s).padding(start = sp.l, end = sp.s), verticalAlignment = Alignment.CenterVertically) {
+                                ShapedIcon(Icons.Outlined.FolderOff, VpShapes.folderIcon(p.hashCode()), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, Dimens.avatar)
+                                Spacer(Modifier.width(sp.l))
+                                Column(Modifier.weight(1f)) { Text(Fmt.folderName(p), style = MaterialTheme.typography.titleMedium); Text(p, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                                TextButton(onClick = { vm.unhideFolder(p) }, modifier = Modifier.testTag("unhide_${Fmt.folderName(p)}")) { Text(stringResource(R.string.show)) }
+                            }
                         }
                     }
                 }

@@ -21,6 +21,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sushant.videoplayer.data.PlayerLayout
 import com.sushant.videoplayer.data.ThemeMode
+import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -28,7 +29,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * Clicks through EVERY page like a user (standing rule: every page is tested) and saves screenshots to
@@ -171,8 +171,11 @@ class WalkthroughTest {
             click("saveBookmark"); settle() }
         back(); click("playerSurface"); settle(); shot("player_bookmark_dot")
         val bm = runBlocking { app.db.dao().bookmarkCount() }
-        if (bm < 1) problem("bookmark not saved")
-        else if (compose.onAllNodesWithTag("seekbar", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) problem("no seek bar")
+        if (bm < 1) {
+            problem("bookmark not saved")
+        } else if (compose.onAllNodesWithTag("seekbar", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) {
+            problem("no seek bar")
+        }
         // kids lock: locks every touch; four corners clockwise unlock it
         click("p:tools"); settle(); click("tool:kidsLock"); settle(); shot("kids_locked")
         tap(0.5f, 0.5f); settle(); if (!has("kids_lock")) problem("kids lock opened by a centre tap")

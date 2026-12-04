@@ -33,14 +33,18 @@ fun splitShare(share: String): Pair<String, String> {
 object SmbPool {
     private class Live(val client: SMBClient, val conn: Connection, val session: Session, val share: DiskShare)
     private val live = ConcurrentHashMap<Long, Live>()
+
     @Volatile var lookup: (suspend (Long) -> SmbServerEntity?)? = null
 
     private fun open(s: SmbServerEntity, password: String): Live {
         val client = SMBClient(SmbConfig.builder().withTimeout(20, TimeUnit.SECONDS).withSoTimeout(30, TimeUnit.SECONDS).build())
         val conn = client.connect(s.host.trim())
         val user = s.username.trim()
-        val auth = if (user.isEmpty()) AuthenticationContext.guest()
-        else AuthenticationContext(user.substringAfter('\\'), password.toCharArray(), if (user.contains('\\')) user.substringBefore('\\') else null)
+        val auth = if (user.isEmpty()) {
+            AuthenticationContext.guest()
+        } else {
+            AuthenticationContext(user.substringAfter('\\'), password.toCharArray(), if (user.contains('\\')) user.substringBefore('\\') else null)
+        }
         val session = conn.authenticate(auth)
         val share = session.connectShare(splitShare(s.share).first) as DiskShare
         return Live(client, conn, session, share)
@@ -76,10 +80,14 @@ object SmbPool {
         val m = (e.message ?: e.javaClass.simpleName).lowercase()
         return when {
             "status_logon_failure" in m || "logon" in m -> "Wrong username or password."
+
             "bad_network_name" in m -> "That shared folder name doesn't exist on the computer."
+
             "access_denied" in m -> "The computer refused access to this folder."
+
             "timeout" in m || "timed out" in m || "unreachable" in m || "no route" in m || "connect" in m ->
                 "Can't reach the computer. Check it's on, on the same Wi-Fi, and file sharing is turned on."
+
             else -> "Couldn't connect: ${e.message ?: "unknown error"}"
         }
     }

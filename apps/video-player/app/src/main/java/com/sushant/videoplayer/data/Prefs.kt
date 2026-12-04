@@ -52,21 +52,21 @@ data class Settings(
     val subBottomPad: Int = 24,
     // audio
     val eqEnabled: Boolean = false,
-    val eqPreset: Int = -1,              // -1 = custom
-    val eqBands: List<Int> = emptyList(),// millibels per band
-    val bassBoost: Int = 0,              // 0..1000
-    val boostMax: Int = 200,             // 100..200 %
+    val eqPreset: Int = -1, // -1 = custom
+    val eqBands: List<Int> = emptyList(), // millibels per band
+    val bassBoost: Int = 0, // 0..1000
+    val boostMax: Int = 200, // 100..200 %
     // library
     val sortBy: SortBy = SortBy.DATE,
     val sortAsc: Boolean = false,
     val libraryGrid: Boolean = false,
     val folderGrid: Boolean = false,
     val showHiddenFolders: Boolean = false,
-    val respectNomedia: Boolean = true,       // folders with a .nomedia file stay out of the library
-    val newTagDays: Int = 7,                  // "NEW" badge on unplayed videos added in the last N days (0 = off)
+    val respectNomedia: Boolean = true, // folders with a .nomedia file stay out of the library
+    val newTagDays: Int = 7, // "NEW" badge on unplayed videos added in the last N days (0 = off)
     // playback polish
-    val pauseOnUnplug: Boolean = true,        // pause when wired or Bluetooth headphones disconnect
-    val fadeIn: Boolean = true,               // short volume rise on start and after a seek
+    val pauseOnUnplug: Boolean = true, // pause when wired or Bluetooth headphones disconnect
+    val fadeIn: Boolean = true, // short volume rise on start and after a seek
     val setupDone: Boolean = false,
     // bottom bar: middle slots, e.g. "builtin:courses", "custom:3"
     val tabSlots: List<String> = listOf("builtin:courses", "builtin:network", "builtin:playlists"),
@@ -108,7 +108,7 @@ class Prefs(private val context: Context, private val scope: CoroutineScope) {
 
     /** Suspending write for tests and the setup guide, so the value is on disk before the next step. */
     suspend fun set(f: (Settings) -> Settings) {
-        _loaded.first { it }   // never let the first disk read overwrite this change
+        _loaded.first { it } // never let the first disk read overwrite this change
         val n = f(_settings.value)
         _settings.value = n
         context.settingsStore.edit { it[key] = json.encodeToString(Settings.serializer(), n) }

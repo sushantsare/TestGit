@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
+import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,12 +29,10 @@ import com.sushant.videoplayer.ui.MainVm
 import com.sushant.videoplayer.ui.TabIcons
 import com.sushant.videoplayer.ui.components.*
 import com.sushant.videoplayer.ui.enc
-import com.sushant.videoplayer.ui.theme.LocalVp
 import com.sushant.videoplayer.ui.theme.Dimens
 import com.sushant.videoplayer.ui.theme.LocalSpacing
+import com.sushant.videoplayer.ui.theme.LocalVp
 import com.sushant.videoplayer.ui.theme.VpShapes
-import androidx.compose.material.icons.automirrored.outlined.ViewList
-import androidx.compose.ui.platform.testTag
 
 /** Everything you can do with one video: ⋮ sheet plus its follow-up dialogs. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,14 +69,21 @@ fun VideoMenu(vm: MainVm, v: Video, queue: List<Video>, onDismiss: () -> Unit) {
                 SheetItem(Icons.Outlined.Delete, stringResource(R.string.delete), danger = true, tag = "menu:delete") { step = "delete" }
             }
         }
+
         "tab" -> AddToTabSheet(vm, "VIDEO", v.key, v.e.title, onDismiss)
+
         "playlist" -> AddToPlaylistSheet(vm, listOf(v), onDismiss)
+
         "rename" -> InputDialog(stringResource(R.string.rename), stringResource(R.string.name), v.e.title, stringResource(R.string.rename), 120, onDismiss = onDismiss) {
             if (it.isNotBlank()) vm.rename(v, it); onDismiss()
         }
+
         "move" -> MoveDialog(vm, v, onDismiss)
+
         "hide" -> HideConfirm(vm, v, onDismiss)
+
         "details" -> DetailsDialog(v, onDismiss)
+
         "delete" -> ConfirmDialog(stringResource(R.string.delete_q), stringResource(R.string.delete_body, v.e.fileName), stringResource(R.string.delete), onDismiss = onDismiss) {
             vm.delete(listOf(v)); onDismiss()
         }
@@ -91,8 +98,10 @@ private fun HideConfirm(vm: MainVm, v: Video, onDismiss: () -> Unit) {
         ConfirmDialog(stringResource(R.string.set_pin_first_t), stringResource(R.string.set_pin_first_b), stringResource(R.string.set_pin), danger = false, onDismiss = onDismiss) {
             onDismiss(); nav.navigate("private")
         }
-    } else ConfirmDialog(stringResource(R.string.hide_q), stringResource(R.string.hide_body), stringResource(R.string.hide), danger = false, onDismiss = onDismiss) {
-        vm.hide(v); onDismiss()
+    } else {
+        ConfirmDialog(stringResource(R.string.hide_q), stringResource(R.string.hide_body), stringResource(R.string.hide), danger = false, onDismiss = onDismiss) {
+            vm.hide(v); onDismiss()
+        }
     }
 }
 
@@ -147,8 +156,10 @@ fun AddToTabSheet(vm: MainVm, kind: String, ref: String, title: String, onDismis
         Text(stringResource(R.string.add_to_tab), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = sp.xl))
         Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = sp.xl, end = sp.xl, bottom = sp.m))
-        if (tabs.isEmpty()) Text(stringResource(R.string.no_tabs_yet), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = sp.xl, vertical = sp.s))
+        if (tabs.isEmpty()) {
+            Text(stringResource(R.string.no_tabs_yet), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = sp.xl, vertical = sp.s))
+        }
         tabs.forEach { t ->
             val on = items.any { it.tabId == t.id && it.kind == kind && it.ref == ref }
             val (bg, fg) = vp.cat[t.color.coerceAtLeast(0) % vp.cat.size]
@@ -203,8 +214,10 @@ fun FolderMenu(vm: MainVm, path: String, isCourse: Boolean, showGridToggle: Bool
         "menu" -> ModalBottomSheet(onDismissRequest = onDismiss, containerColor = LocalVp.current.card, shape = VpShapes.sheet) {
             Text(Fmt.folderName(path), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = sp.xl, end = sp.xl, bottom = sp.s))
             if (folder != null && !showGridToggle) SheetItem(Icons.Outlined.PlayArrow, stringResource(R.string.play_all), tag = "menu:playall") { onDismiss(); vm.play(ctx, vm.folderQueue(folder), 0) }
-            if (showGridToggle) SheetItem(if (s.folderGrid) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.GridView, stringResource(if (s.folderGrid) R.string.show_as_list else R.string.show_as_grid), tag = "menu:grid") {
-                vm.updateSettings { it.copy(folderGrid = !it.folderGrid) }; onDismiss()
+            if (showGridToggle) {
+                SheetItem(if (s.folderGrid) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.GridView, stringResource(if (s.folderGrid) R.string.show_as_list else R.string.show_as_grid), tag = "menu:grid") {
+                    vm.updateSettings { it.copy(folderGrid = !it.folderGrid) }; onDismiss()
+                }
             }
             SheetItem(Icons.Outlined.School, stringResource(if (isCourse) R.string.not_a_course else R.string.mark_course), tag = "menu:course") { vm.setCourse(path, !isCourse); onDismiss() }
             SheetItem(Icons.Outlined.Tab, stringResource(R.string.add_to_tab), tag = "menu:foldertab") { step = "tab" }
@@ -212,8 +225,9 @@ fun FolderMenu(vm: MainVm, path: String, isCourse: Boolean, showGridToggle: Bool
             SheetItem(Icons.Outlined.VisibilityOff, stringResource(R.string.hide_folder), tag = "menu:hidefolder") { vm.hideFolder(path); onDismiss() }
             Spacer(Modifier.height(sp.l + sp.xs))
         }
+
         "tab" -> AddToTabSheet(vm, "FOLDER", path, Fmt.folderName(path), onDismiss)
+
         "playlist" -> AddToPlaylistSheet(vm, folder?.let { vm.folderQueue(it) }.orEmpty(), onDismiss)
     }
 }
-

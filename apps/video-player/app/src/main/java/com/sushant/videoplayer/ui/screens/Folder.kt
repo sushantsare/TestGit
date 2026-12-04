@@ -63,23 +63,30 @@ fun FolderScreen(vm: MainVm, path: String) {
         }) { pad ->
             Box(Modifier.padding(pad)) { if (folder != null) FolderContent(vm, folder, Modifier.fillMaxSize(), selection = selection, onSelect = { k -> selection = if (k in selection) selection - k else selection + k }, onMenu = { _, _ -> }) }
         }
-        if (confirmDelete) ConfirmDialog(stringResource(R.string.delete_q), pluralStringResourceSafe(R.plurals.delete_n_body, chosen.size), stringResource(R.string.delete),
-            onDismiss = { confirmDelete = false }) { confirmDelete = false; vm.delete(chosen) { selection = emptySet() } }
+        if (confirmDelete) {
+            ConfirmDialog(stringResource(R.string.delete_q), pluralStringResourceSafe(R.plurals.delete_n_body, chosen.size), stringResource(R.string.delete),
+                onDismiss = { confirmDelete = false }) { confirmDelete = false; vm.delete(chosen) { selection = emptySet() } }
+        }
         if (addPl) AddToPlaylistSheet(vm, chosen) { addPl = false; selection = emptySet() }
         return
     }
 
     InnerScaffold(Fmt.folderName(path), actions = {
         IconButton(onClick = { nav.navigate("search") }, modifier = Modifier.testTag("folder_search")) { Icon(Icons.Outlined.Search, stringResource(R.string.search)) }
-        if (folder != null && folder.videos.isNotEmpty()) IconButton(onClick = { val q = vm.folderQueue(folder); vm.play(ctx, q, 0) }, modifier = Modifier.testTag("play_all")) {
-            Icon(Icons.Outlined.PlaylistPlay, stringResource(R.string.play_all))
+        if (folder != null && folder.videos.isNotEmpty()) {
+            IconButton(onClick = { val q = vm.folderQueue(folder); vm.play(ctx, q, 0) }, modifier = Modifier.testTag("play_all")) {
+                Icon(Icons.Outlined.PlaylistPlay, stringResource(R.string.play_all))
+            }
         }
         IconButton(onClick = { folderMenu = true }, modifier = Modifier.testTag("folderMenu")) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_options)) }
     }, fab = { ResumeFab(vm) }) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
-            if (folder == null) EmptyState(Icons.Outlined.FolderOff, stringResource(R.string.folder_empty_t), stringResource(R.string.folder_empty_b), Modifier.padding(top = LocalSpacing.current.xxl))
-            else FolderContent(vm, folder, Modifier.fillMaxSize(), onMenu = { v, q -> menuFor = v; menuQueue = q },
-                onSelect = { k -> selection = selection + k })
+            if (folder == null) {
+                EmptyState(Icons.Outlined.FolderOff, stringResource(R.string.folder_empty_t), stringResource(R.string.folder_empty_b), Modifier.padding(top = LocalSpacing.current.xxl))
+            } else {
+                FolderContent(vm, folder, Modifier.fillMaxSize(), onMenu = { v, q -> menuFor = v; menuQueue = q },
+                    onSelect = { k -> selection = selection + k })
+            }
         }
     }
     menuFor?.let { VideoMenu(vm, it, menuQueue) { menuFor = null } }
@@ -90,11 +97,11 @@ fun FolderScreen(vm: MainVm, path: String) {
 @UnstableApi
 @Composable
 fun FolderContent(vm: MainVm, folder: Folder, modifier: Modifier, onMenu: (Video, List<Video>) -> Unit,
-                  selection: Set<String>? = null, onSelect: ((String) -> Unit)? = null) {
+    selection: Set<String>? = null, onSelect: ((String) -> Unit)? = null) {
     val ctx = LocalContext.current
     val sp = LocalSpacing.current
     val s by vm.settings.collectAsStateWithLifecycle()
-    var view by rememberSaveable(folder.path) { mutableIntStateOf(0) }   // 0 lectures, 1 bookmarks
+    var view by rememberSaveable(folder.path) { mutableIntStateOf(0) } // 0 lectures, 1 bookmarks
     val list = remember(folder, s) { if (folder.isCourse) vm.folderQueue(folder) else sortVideos(folder.videos, s) }
     val playOrder = remember(folder) { vm.folderQueue(folder) }
     Column(modifier) {
@@ -107,16 +114,21 @@ fun FolderContent(vm: MainVm, folder: Folder, modifier: Modifier, onMenu: (Video
         val header: @Composable () -> Unit = {
             SectionLabel(pluralStringResourceSafe(if (folder.isCourse) R.plurals.lectures_count else R.plurals.videos_count, folder.count) + " · " + Fmt.size(folder.size) +
                 if (folder.isCourse) "" else " · " + sortLabel(s)) {
-                if (selection == null && onSelect != null && list.isNotEmpty()) TextButton(onClick = { onSelect(list.first().key) }, modifier = Modifier.testTag("select")) {
-                    Icon(Icons.Outlined.Checklist, null, Modifier.size(Dimens.iconSmall)); Spacer(Modifier.width(sp.xs)); Text(stringResource(R.string.select))
+                if (selection == null && onSelect != null && list.isNotEmpty()) {
+                    TextButton(onClick = { onSelect(list.first().key) }, modifier = Modifier.testTag("select")) {
+                        Icon(Icons.Outlined.Checklist, null, Modifier.size(Dimens.iconSmall)); Spacer(Modifier.width(sp.xs)); Text(stringResource(R.string.select))
+                    }
                 }
             }
         }
-        if (list.isEmpty()) EmptyState(Icons.Outlined.VideoLibrary, stringResource(R.string.folder_empty_t), stringResource(R.string.folder_empty_b))
-        else VideoListOrGrid(list, s.folderGrid,
-            onPlay = { v -> if (selection != null) onSelect?.invoke(v.key) else vm.play(ctx, playOrder, playOrder.indexOf(v).coerceAtLeast(0)) },
-            onMenu = { v -> onMenu(v, playOrder) }, header = header, selection = selection,
-            onLongPress = onSelect?.let { f -> { v: Video -> f(v.key) } })
+        if (list.isEmpty()) {
+            EmptyState(Icons.Outlined.VideoLibrary, stringResource(R.string.folder_empty_t), stringResource(R.string.folder_empty_b))
+        } else {
+            VideoListOrGrid(list, s.folderGrid,
+                onPlay = { v -> if (selection != null) onSelect?.invoke(v.key) else vm.play(ctx, playOrder, playOrder.indexOf(v).coerceAtLeast(0)) },
+                onMenu = { v -> onMenu(v, playOrder) }, header = header, selection = selection,
+                onLongPress = onSelect?.let { f -> { v: Video -> f(v.key) } })
+        }
     }
 }
 
@@ -132,7 +144,13 @@ fun CourseHeader(folder: Folder, onContinue: () -> Unit) {
             Spacer(Modifier.width(sp.l))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.course_done_of, folder.done, folder.count).uppercase(), style = MaterialTheme.typography.labelMedium, color = vp.onInfo)
-                Text(if (next != null) stringResource(R.string.next_x, next.e.title) else if (folder.count == 0) "" else stringResource(R.string.course_finished),
+                Text(if (next != null) {
+                    stringResource(R.string.next_x, next.e.title)
+                } else if (folder.count == 0) {
+                    ""
+                } else {
+                    stringResource(R.string.course_finished)
+                },
                     style = MaterialTheme.typography.titleMedium, color = vp.onInfo, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -179,8 +197,7 @@ fun CourseBookmarks(vm: MainVm, folderPath: String, title: String) {
                     BookmarkRow(b, onClick = {
                         val v = lib.video(b.videoKey)
                         val f = lib.folder(folderPath)
-                        if (v != null && f != null) { val q = vm.folderQueue(f); vm.app.engine.open(q.map { it.toItem() }, q.indexOf(v).coerceAtLeast(0), b.positionMs); ctx.startActivity(android.content.Intent(ctx, com.sushant.videoplayer.PlayerActivity::class.java)) }
-                        else vm.playItems(ctx, listOf(PlayItem(b.videoKey, b.videoKey, b.videoTitle)), 0)
+                        if (v != null && f != null) { val q = vm.folderQueue(f); vm.app.engine.open(q.map { it.toItem() }, q.indexOf(v).coerceAtLeast(0), b.positionMs); ctx.startActivity(android.content.Intent(ctx, com.sushant.videoplayer.PlayerActivity::class.java)) } else vm.playItems(ctx, listOf(PlayItem(b.videoKey, b.videoKey, b.videoTitle)), 0)
                     }, onEdit = { edit = b }, onDelete = { vm.deleteBookmark(b) })
                 }
             }

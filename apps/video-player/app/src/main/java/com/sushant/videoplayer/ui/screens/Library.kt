@@ -154,10 +154,14 @@ fun LibraryScreen(vm: MainVm) {
                                     onOpen = { selectedFolder = it.path }, onMenu = { folderMenu = it }, onToggleView = { vm.updateSettings { x -> x.copy(libraryGrid = !x.libraryGrid) } })
                                 if (sel != null) FolderContent(vm, sel, Modifier.weight(1f), onMenu = { v, q -> menuFor = v; menuQueue = q })
                             }
-                        } else FolderList(Modifier.fillMaxSize(), visibleFolders, cont, vm, s, selected = null, listState, gridState,
-                            onOpen = { nav.navigate("folder/" + enc(it.path)) }, onMenu = { folderMenu = it }, onToggleView = { vm.updateSettings { x -> x.copy(libraryGrid = !x.libraryGrid) } })
+                        } else {
+                            FolderList(Modifier.fillMaxSize(), visibleFolders, cont, vm, s, selected = null, listState, gridState,
+                                onOpen = { nav.navigate("folder/" + enc(it.path)) }, onMenu = { folderMenu = it }, onToggleView = { vm.updateSettings { x -> x.copy(libraryGrid = !x.libraryGrid) } })
+                        }
                     }
+
                     LibTab.ALL -> AllVideos(vm, visibleVideos, s, onMenu = { v, q -> menuFor = v; menuQueue = q })
+
                     LibTab.RECENT -> RecentList(vm, onMenu = { v, q -> menuFor = v; menuQueue = q })
                 }
             }
@@ -205,8 +209,8 @@ fun ContinueCard(v: Video, vm: MainVm, label: String = stringResource(R.string.c
 @UnstableApi
 @Composable
 private fun FolderList(modifier: Modifier, folders: List<Folder>, cont: Video?, vm: MainVm, s: Settings, selected: String?,
-                       listState: LazyListState, gridState: LazyGridState,
-                       onOpen: (Folder) -> Unit, onMenu: (Folder) -> Unit, onToggleView: () -> Unit) {
+    listState: LazyListState, gridState: LazyGridState,
+    onOpen: (Folder) -> Unit, onMenu: (Folder) -> Unit, onToggleView: () -> Unit) {
     val sp = LocalSpacing.current
     val total = folders.sumOf { it.count }
     if (s.libraryGrid) {
@@ -252,8 +256,7 @@ private fun FolderRow(f: Folder, selected: Boolean, onClick: () -> Unit, onMenu:
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(f.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                if (f.isCourse) { Spacer(Modifier.width(sp.s)); Badge(stringResource(R.string.course_badge), vp.info, vp.onInfo) }
-                else if (f.newCount > 0) { Spacer(Modifier.width(sp.s)); Badge(stringResource(R.string.n_new, f.newCount)) }
+                if (f.isCourse) { Spacer(Modifier.width(sp.s)); Badge(stringResource(R.string.course_badge), vp.info, vp.onInfo) } else if (f.newCount > 0) { Spacer(Modifier.width(sp.s)); Badge(stringResource(R.string.n_new, f.newCount)) }
             }
             val sub = pluralStringResourceSafe(if (f.isCourse) R.plurals.lectures_count else R.plurals.videos_count, f.count) +
                 if (f.isCourse) " · " + stringResource(R.string.pct_done, f.percent) else " · " + Fmt.size(f.size)
@@ -294,8 +297,10 @@ private fun FolderCell(f: Folder, selected: Boolean, onClick: () -> Unit, onMenu
         BoxWithConstraints {
             val w = (maxWidth - sp.xs) / 2
             Column(Modifier.clip(VpShapes.thumbSmall), verticalArrangement = Arrangement.spacedBy(sp.xs)) {
-                for (r in 0..1) Row(horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
-                    for (c in 0..1) Thumb(sample.getOrNull(r * 2 + c), w, w * 9 / 16, showDuration = false, progress = 0f, seed = r * 2 + c, shape = VpShapes.badge)
+                for (r in 0..1) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+                        for (c in 0..1) Thumb(sample.getOrNull(r * 2 + c), w, w * 9 / 16, showDuration = false, progress = 0f, seed = r * 2 + c, shape = VpShapes.badge)
+                    }
                 }
             }
         }
@@ -337,9 +342,12 @@ private fun AllVideos(vm: MainVm, videos: List<Video>, s: Settings, onMenu: (Vid
                 Spacer(Modifier.width(sp.xs)); Text(stringResource(if (s.folderGrid) R.string.list else R.string.grid))
             }
         }
-        if (list.isEmpty()) EmptyState(Icons.Outlined.SearchOff, stringResource(R.string.no_match_t), stringResource(R.string.no_match_b),
-            action = stringResource(R.string.clear_filters), onAction = { filter = VFilter.ALL })
-        else VideoListOrGrid(list, s.folderGrid, onPlay = { v -> vm.play(ctx, list, list.indexOf(v)) }, onMenu = { v -> onMenu(v, list) })
+        if (list.isEmpty()) {
+            EmptyState(Icons.Outlined.SearchOff, stringResource(R.string.no_match_t), stringResource(R.string.no_match_b),
+                action = stringResource(R.string.clear_filters), onAction = { filter = VFilter.ALL })
+        } else {
+            VideoListOrGrid(list, s.folderGrid, onPlay = { v -> vm.play(ctx, list, list.indexOf(v)) }, onMenu = { v -> onMenu(v, list) })
+        }
     }
 }
 
@@ -355,7 +363,7 @@ fun sortLabel(s: Settings): String = stringResource(when (s.sortBy) {
 /** Videos as an Expressive grouped list of cards, or a grid of cards. */
 @Composable
 fun VideoListOrGrid(list: List<Video>, grid: Boolean, onPlay: (Video) -> Unit, onMenu: (Video) -> Unit, header: (@Composable () -> Unit)? = null,
-                    selection: Set<String>? = null, onLongPress: ((Video) -> Unit)? = null, bottomSpace: Dp = Dimens.resumeFab + LocalSpacing.current.xl) {
+    selection: Set<String>? = null, onLongPress: ((Video) -> Unit)? = null, bottomSpace: Dp = Dimens.resumeFab + LocalSpacing.current.xl) {
     val sp = LocalSpacing.current
     if (grid) {
         LazyVerticalGrid(GridCells.Adaptive(Dimens.illustrationFirst - sp.s), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = sp.m, end = sp.m, bottom = bottomSpace),
@@ -381,8 +389,11 @@ fun androidx.compose.foundation.lazy.LazyListScope.itemsGrouped(
         val sp = LocalSpacing.current
         Box(Modifier.padding(horizontal = sp.l, vertical = Dimens.groupGap / 2)) {
             GroupRow(VpShapes.groupItem(i, list.size)) {
-                if (sub != null) VideoRow(v, { onPlay(v) }, { onMenu(v) }, sub = sub(v), onLongClick = onLongPress?.let { f -> { f(v) } }, selected = selection?.contains(v.key), card = true, highlight = highlight)
-                else VideoRow(v, { onPlay(v) }, { onMenu(v) }, onLongClick = onLongPress?.let { f -> { f(v) } }, selected = selection?.contains(v.key), card = true, highlight = highlight)
+                if (sub != null) {
+                    VideoRow(v, { onPlay(v) }, { onMenu(v) }, sub = sub(v), onLongClick = onLongPress?.let { f -> { f(v) } }, selected = selection?.contains(v.key), card = true, highlight = highlight)
+                } else {
+                    VideoRow(v, { onPlay(v) }, { onMenu(v) }, onLongClick = onLongPress?.let { f -> { f(v) } }, selected = selection?.contains(v.key), card = true, highlight = highlight)
+                }
             }
         }
     }
@@ -411,10 +422,21 @@ fun RecentList(vm: MainVm, onMenu: (Video, List<Video>) -> Unit) {
             item(key = "h$g") { SectionLabel(stringResource(label), Modifier.padding(top = sp.s)) }
             itemsGrouped(idx.map { vids[it] }, onPlay = { v ->
                 val st = recent[vids.indexOf(v)]
-                if (lib.video(st.key) != null) vm.play(ctx, listOf(v), 0)
-                else vm.playItems(ctx, listOf(com.sushant.videoplayer.playback.PlayItem(st.key, st.uri, st.title, isStream = !st.key.startsWith("/"))), 0)
+                if (lib.video(st.key) != null) {
+                    vm.play(ctx, listOf(v), 0)
+                } else {
+                    vm.playItems(ctx, listOf(com.sushant.videoplayer.playback.PlayItem(st.key, st.uri, st.title, isStream = !st.key.startsWith("/"))), 0)
+                }
             }, onMenu = { v -> if (lib.video(v.key) != null) onMenu(v, listOf(v)) },
-                sub = { v -> if (v.e.folder.isNotEmpty()) Fmt.folderName(v.e.folder) else if (v.key.startsWith("smb")) shared else link })
+                sub = { v ->
+                    if (v.e.folder.isNotEmpty()) {
+                        Fmt.folderName(v.e.folder)
+                    } else if (v.key.startsWith("smb")) {
+                        shared
+                    } else {
+                        link
+                    }
+                })
         }
     }
 }

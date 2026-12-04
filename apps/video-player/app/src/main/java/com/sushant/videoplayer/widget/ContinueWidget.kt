@@ -65,6 +65,7 @@ class ContinueWidget : GlanceAppWidget() {
 
     companion object {
         @Volatile private var last = 0L
+
         /** Called when a position is saved; at most every 20 s. */
         suspend fun refresh(context: Context, force: Boolean = false) {
             val now = System.currentTimeMillis()

@@ -74,7 +74,13 @@ class FloatingService : Service() {
         val d = resources.displayMetrics.density
         val w = (resources.displayMetrics.widthPixels * 0.62f).toInt()
         lp = WindowManager.LayoutParams(w, w * 9 / 16,
-            if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE,
+            if (Build.VERSION.SDK_INT >= 26) {
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            } else {
+                @Suppress("DEPRECATION")
+                WindowManager.LayoutParams
+                    .TYPE_PHONE
+            },
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT).apply {
             gravity = Gravity.TOP or Gravity.START; x = (16 * d).toInt(); y = (120 * d).toInt()
         }
@@ -106,18 +112,22 @@ class FloatingService : Service() {
         frame.setOnTouchListener { _, e ->
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> { downX = e.rawX; downY = e.rawY; startX = lp.x; startY = lp.y; moved = false }
+
                 MotionEvent.ACTION_MOVE -> {
                     val dx = e.rawX - downX; val dy = e.rawY - downY
                     if (abs(dx) > 8 * d || abs(dy) > 8 * d) moved = true
                     if (moved) { lp.x = startX + dx.toInt(); lp.y = startY + dy.toInt(); wm.updateViewLayout(frame, lp) }
                 }
+
                 MotionEvent.ACTION_UP -> if (!moved) {
                     val now = System.currentTimeMillis()
-                    if (now - lastTap < 300) {   // double tap: bigger / smaller
+                    if (now - lastTap < 300) { // double tap: bigger / smaller
                         big = !big
                         val nw = (resources.displayMetrics.widthPixels * (if (big) 0.9f else 0.62f)).toInt()
                         lp.width = nw; lp.height = nw * 9 / 16; wm.updateViewLayout(frame, lp)
-                    } else bar.visibility = if (bar.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                    } else {
+                        bar.visibility = if (bar.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                    }
                     lastTap = now
                 }
             }

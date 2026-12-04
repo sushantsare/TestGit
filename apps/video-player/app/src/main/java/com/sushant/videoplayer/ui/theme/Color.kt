@@ -58,7 +58,7 @@ data class VpColors(
     val saffron: Color, val onSaffron: Color, val card: Color, val cardBorder: Color, val nav: Color,
     val info: Color, val onInfo: Color, val success: Color, val successContainer: Color, val track: Color, val markBg: Color, val markFg: Color,
     val searchBar: Color,
-    val cat: List<Pair<Color, Color>>,   // tab colours: container, content
+    val cat: List<Pair<Color, Color>>, // tab colours: container, content
 )
 
 private val catLight = listOf(
@@ -123,7 +123,6 @@ object PlayerColors {
 
 /** Subtitle colour choices (Settings → Subtitle style). */
 val SubtitlePalette = listOf(Color(0xFFFFFFFF), Color(0xFFFFE066), Color(0xFF9EE6B8), Color(0xFFB9C4FF), Color(0xFFFFB59A))
-
 
 /** Placeholder gradients for thumbnails while the frame loads (stable per video). */
 val ThumbPalette: List<Pair<Color, Color>> = listOf(

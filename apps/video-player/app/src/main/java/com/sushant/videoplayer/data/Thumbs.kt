@@ -8,11 +8,11 @@ import android.os.Build
 import android.provider.MediaStore
 import android.util.LruCache
 import android.util.Size
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** Video thumbnails: Android's own cached thumbnail when possible, otherwise a frame from the file. Kept in memory. */
 class Thumbs(private val context: Context) {
@@ -31,7 +31,11 @@ class Thumbs(private val context: Context) {
                     when {
                         Build.VERSION.SDK_INT >= 29 && uri.startsWith("content://") ->
                             context.contentResolver.loadThumbnail(Uri.parse(uri), Size(384, 216), null)
-                        mediaId > 0 -> @Suppress("DEPRECATION") MediaStore.Video.Thumbnails.getThumbnail(context.contentResolver, mediaId, MediaStore.Video.Thumbnails.MINI_KIND, null)
+
+                        mediaId > 0 ->
+                            @Suppress("DEPRECATION")
+                            MediaStore.Video.Thumbnails.getThumbnail(context.contentResolver, mediaId, MediaStore.Video.Thumbnails.MINI_KIND, null)
+
                         else -> frame(key)
                     }
                 }.getOrNull() ?: runCatching { frame(key) }.getOrNull()
@@ -47,8 +51,11 @@ class Thumbs(private val context: Context) {
             r.setDataSource(path)
             val dur = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0
             val at = (dur * 1000 / 10).coerceAtLeast(0)
-            val b = if (Build.VERSION.SDK_INT >= 27) r.getScaledFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 384, 216)
-            else r.getFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            val b = if (Build.VERSION.SDK_INT >= 27) {
+                r.getScaledFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 384, 216)
+            } else {
+                r.getFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            }
             b
         } finally { runCatching { r.release() } }
     }

@@ -5,19 +5,27 @@ import android.content.Context
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.provider.MediaStore
+import java.io.File
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import java.io.File
-import kotlin.coroutines.resume
 
 /** A video with where it stopped. */
 data class Video(val e: VideoEntity, val state: PlayStateEntity?, val newDays: Int = 7) {
     val key get() = e.path
-    val progress: Float get() = state?.let { if (it.watched) 1f else if (e.durationMs > 0) (it.positionMs.toFloat() / e.durationMs).coerceIn(0f, 1f) else 0f } ?: 0f
+    val progress: Float get() = state?.let {
+        if (it.watched) {
+            1f
+        } else if (e.durationMs > 0) {
+            (it.positionMs.toFloat() / e.durationMs).coerceIn(0f, 1f)
+        } else {
+            0f
+        }
+    } ?: 0f
     val watched get() = state?.watched == true
     val inProgress get() = !watched && (state?.positionMs ?: 0) > 0
     val isNew get() = NewTag.isNew(e.dateAdded, state != null, newDays)
@@ -32,6 +40,7 @@ data class Folder(
     val done get() = videos.count { it.watched }
     val percent get() = Fmt.percent(done, count)
     val latest get() = videos.maxOfOrNull { it.e.dateAdded } ?: 0
+
     /** The lecture to continue: the one in progress, else the first not yet watched (in name order). */
     val next: Video? get() {
         val ordered = videos.sortedWith(NaturalOrder.by { it.e.fileName })
@@ -187,6 +196,7 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
 
     fun folderCandidates(): List<File> {
         val roots = library.value.folders.map { File(it.path) }
+
         @Suppress("DEPRECATION")
         val std = listOf(android.os.Environment.DIRECTORY_MOVIES, android.os.Environment.DIRECTORY_DOWNLOADS, android.os.Environment.DIRECTORY_DCIM)
             .map { android.os.Environment.getExternalStoragePublicDirectory(it) }
@@ -224,6 +234,7 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
     suspend fun unhide(p: PrivateItemEntity): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val src = File(p.privatePath)
+
             @Suppress("DEPRECATION")
             val fallback = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_MOVIES), "Video Player")
             var dst = if (p.originalPath.isNotEmpty()) File(p.originalPath) else File(fallback, src.name.substringAfter('_'))
@@ -252,7 +263,6 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
         return uri
     }
 }
-
 
 /** ".nomedia" rule: a folder is skipped when it, or any folder above it, contains a ".nomedia" file. */
 object Nomedia {

@@ -58,6 +58,7 @@ class PlayerActivity : AppCompatActivity() {
     private var controller: ListenableFuture<MediaController>? = null
     var inPip by mutableStateOf(false)
         private set
+
     /** Background play for this video only (Tools → Background), on top of the Settings switch. */
     var sessionBackground by mutableStateOf(false)
     var rotation by mutableStateOf(RotationMode.AUTO)
@@ -153,9 +154,11 @@ class PlayerActivity : AppCompatActivity() {
             val f = lib.folder(v.e.folder)
             val q = f?.videos?.sortedWith(com.sushant.videoplayer.data.NaturalOrder.by { it.e.fileName }) ?: listOf(v)
             engine.open(q.map { it.toItem() }, q.indexOf(v).coerceAtLeast(0))
-        } else lifecycleScope.launch {
-            val st = app.repo.dao.state(key) ?: return@launch
-            engine.open(listOf(PlayItem(st.key, st.uri, st.title, isStream = !st.key.startsWith("/"))), 0)
+        } else {
+            lifecycleScope.launch {
+                val st = app.repo.dao.state(key) ?: return@launch
+                engine.open(listOf(PlayItem(st.key, st.uri, st.title, isStream = !st.key.startsWith("/"))), 0)
+            }
         }
     }
 
@@ -204,8 +207,9 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun updatePip(playing: Boolean, w: Int, h: Int) {
-        if (Build.VERSION.SDK_INT >= 26 && packageManager.hasSystemFeature("android.software.picture_in_picture"))
+        if (Build.VERSION.SDK_INT >= 26 && packageManager.hasSystemFeature("android.software.picture_in_picture")) {
             runCatching { setPictureInPictureParams(pipParams(playing, w, h)) }
+        }
     }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
@@ -257,9 +261,16 @@ class PlayerActivity : AppCompatActivity() {
         if (resources.configuration.smallestScreenWidthDp >= 600 && rotation == RotationMode.AUTO) { requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; return }
         requestedOrientation = when (rotation) {
             RotationMode.LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+
             RotationMode.PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            RotationMode.AUTO -> if (w <= 0 || h <= 0) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                else if (w >= h) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+
+            RotationMode.AUTO -> if (w <= 0 || h <= 0) {
+                ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            } else if (w >= h) {
+                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            } else {
+                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
         }
     }
 
@@ -285,8 +296,7 @@ class PlayerActivity : AppCompatActivity() {
         val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
         val limit = app.prefs.now.boostMax / 100f
         val l = level.coerceIn(0f, limit)
-        if (l <= 1f) { audio.setStreamVolume(AudioManager.STREAM_MUSIC, (l * max).toInt(), 0); engine.setBoost(100) }
-        else { audio.setStreamVolume(AudioManager.STREAM_MUSIC, max, 0); engine.setBoost((l * 100).toInt()) }
+        if (l <= 1f) { audio.setStreamVolume(AudioManager.STREAM_MUSIC, (l * max).toInt(), 0); engine.setBoost(100) } else { audio.setStreamVolume(AudioManager.STREAM_MUSIC, max, 0); engine.setBoost((l * 100).toInt()) }
         return l
     }
 

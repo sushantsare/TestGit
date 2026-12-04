@@ -10,6 +10,7 @@ object Scanner {
     fun scan(context: Context): List<VideoEntity> {
         val out = ArrayList<VideoEntity>()
         val coll = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+
         @Suppress("DEPRECATION")
         val proj = arrayOf(
             MediaStore.Video.Media._ID, MediaStore.Video.Media.DATA, MediaStore.Video.Media.DISPLAY_NAME,
