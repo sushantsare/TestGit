@@ -202,12 +202,16 @@ class WalkthroughTest {
         click("libtab_2"); settle(); shot("library_recent")
 
         // the other pages
-        listOf("network", "playlists", "search", "addserver", "tabs", "private", "hidden").forEach { r ->
+        listOf("network", "playlists", "search", "private", "courses").forEach { r ->
             open(r); shot("page_$r")
             if (r == "search") inst.uiAutomation.executeShellCommand("input keyevent KEYCODE_ESCAPE").close() // keyboard first
             back()
             open("home")
         }
+
+        // pages reached by tapping (not deep-linkable): Add a computer, Customize tabs
+        open("network"); click("addComputer"); settle(); shot("page_add_computer"); back(); open("home")
+        open("settings"); click("customizeTabs"); settle(); shot("page_customize_tabs"); back(); open("home")
 
         // settings and its sub-pages in light, dark, pure black
         open("settings"); shot("settings_light")
