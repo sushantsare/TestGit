@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.startersample.ScreenshotTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-04T00:12:57.319Z" hostname="runnervm5g69j" time="7.83">
+  <properties/>
+  <testcase name="itemsDark" classname="com.sushant.startersample.ScreenshotTest" time="5.849"/>
+  <testcase name="itemsEmpty" classname="com.sushant.startersample.ScreenshotTest" time="0.206"/>
+  <testcase name="itemsLight" classname="com.sushant.startersample.ScreenshotTest" time="0.198"/>
+  <testcase name="itemsFont2x" classname="com.sushant.startersample.ScreenshotTest" time="0.185"/>
+  <testcase name="itemsTablet" classname="com.sushant.startersample.ScreenshotTest" time="0.236"/>
+  <testcase name="segmentsUnselectedFont14" classname="com.sushant.startersample.ScreenshotTest" time="0.189"/>
+  <testcase name="segmentsUnselectedFont20" classname="com.sushant.startersample.ScreenshotTest" time="0.155"/>
+  <testcase name="itemsPureBlack" classname="com.sushant.startersample.ScreenshotTest" time="0.14"/>
+  <testcase name="segmentsSelectedFont14" classname="com.sushant.startersample.ScreenshotTest" time="0.089"/>
+  <testcase name="segmentsSelectedFont20" classname="com.sushant.startersample.ScreenshotTest" time="0.107"/>
+  <system-out><![CDATA[Roborazzi: items_dark.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: items_empty_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: items_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: items_font200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: items_tablet.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4096000, width=2560, height=1600) changed:false
+Roborazzi: segments_unsel_f140.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=259200, width=1080, height=240) changed:false
+Roborazzi: segments_unsel_f200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=285120, width=1080, height=264) changed:false
+Roborazzi: items_black.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: segments_sel_f140.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=259200, width=1080, height=240) changed:false
+Roborazzi: segments_sel_f200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=285120, width=1080, height=264) changed:false
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

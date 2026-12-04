@@ -1,0 +1,735 @@
+{
+    "$schema" : "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+    "version" : "2.1.0",
+    "runs" : [
+        {
+            "tool": {
+                "driver": {
+                    "name": "Android Lint",
+                    "fullName": "Android Lint (in gradle)",
+                    "version": "9.5.0",
+                    "semanticVersion": "9.5.0",
+                    "organization": "Google",
+                    "informationUri": "https://developer.android.com/studio/write/lint",
+                    "fullDescription": {
+                        "text": "Static analysis originally for Android source code but now performing general analysis"
+                    },
+                    "language": "en-US",
+                    "rules": [
+                        {
+                            "id": "AndroidGradlePluginVersion",
+                            "shortDescription": {
+                                "text": "Obsolete Android Gradle Plugin Version"
+                            },
+                            "fullDescription": {
+                                "text": "This detector looks for usage of the Android Gradle Plugin where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 70
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "AutoboxingStateCreation",
+                            "shortDescription": {
+                                "text": "State<T> will autobox values assigned to this state. Use a specialized state type instead.",
+                                "markdown": "`State<T>` will autobox values assigned to this state. Use a specialized state type instead."
+                            },
+                            "fullDescription": {
+                                "text": "Calling mutableStateOf<T>() when T is either backed by a primitive type on the JVM or is a value class results in a state implementation that requires all state values to be boxed. This usually causes an additional allocation for each state write, and adds some additional work to auto-unbox values when reading the value of the state. Instead, prefer to use a specialized primitive state implementation for Int, Long, Float, and Double when the state does not need to track null values and does not override the default SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(), mutableFloatStateOf(), and mutableDoubleStateOf() for more information.",
+                                "markdown": "Calling `mutableStateOf<T>()` when `T` is either backed by a primitive type on the JVM or is a value class results in a state implementation that requires all state values to be boxed. This usually causes an additional allocation for each state write, and adds some additional work to auto-unbox values when reading the value of the state. Instead, prefer to use a specialized primitive state implementation for `Int`, `Long`, `Float`, and `Double` when the state does not need to track null values and does not override the default `SnapshotMutationPolicy`. See `mutableIntStateOf()`, `mutableLongStateOf()`, `mutableFloatStateOf()`, and `mutableDoubleStateOf()` for more information."
+                            },
+                            "defaultConfiguration": {
+                                "level": "note",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Performance"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ConfigurationScreenWidthHeight",
+                            "shortDescription": {
+                                "text": "Using Configuration.screenWidthDp/screenHeightDp instead of LocalWindowInfo.current.containerSize"
+                            },
+                            "fullDescription": {
+                                "text": "Configuration.screenWidthDp and Configuration.screenHeightDp have different insets behaviour depending on target SDK version, and are rounded to the nearest Dp. This means that using these values in composition to size a layout can result in issues, as these values do not accurately represent the actual available window size. Instead it is recommended to use WindowInfo.containerSize which accurately represents the window size."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ModifierParameter",
+                            "shortDescription": {
+                                "text": "Guidelines for Modifier parameters in a Composable function"
+                            },
+                            "fullDescription": {
+                                "text": "The first (or only) Modifier parameter in a Composable function should follow the following rules:\n- Be named modifier\n- Have a type of Modifier\n- Either have no default value, or have a default value of Modifier\n- If optional, be the first optional parameter in the parameter list",
+                                "markdown": "The first (or only) Modifier parameter in a Composable function should follow the following rules:\n- Be named `modifier`\n- Have a type of `Modifier`\n- Either have no default value, or have a default value of `Modifier`\n- If optional, be the first optional parameter in the parameter list"
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ObsoleteSdkInt",
+                            "shortDescription": {
+                                "text": "Obsolete SDK_INT Version Check"
+                            },
+                            "fullDescription": {
+                                "text": "This check flags version checks that are not necessary, because the minSdkVersion (or surrounding known API level) is already at least as high as the version checked for.\n\nSimilarly, it also looks for resources in -vNN folders, such as values-v14 where the version qualifier is less than or equal to the minSdkVersion, where the contents should be merged into the best folder.",
+                                "markdown": "This check flags version checks that are not necessary, because the `minSdkVersion` (or surrounding known API level) is already at least as high as the version checked for.\n\nSimilarly, it also looks for resources in `-vNN` folders, such as `values-v14` where the version qualifier is less than or equal to the `minSdkVersion`, where the contents should be merged into the best folder."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Performance"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "PluralsCandidate",
+                            "shortDescription": {
+                                "text": "Potential Plurals"
+                            },
+                            "fullDescription": {
+                                "text": "This lint check looks for potential errors in internationalization where you have translated a message which involves a quantity and it looks like other parts of the string may need grammatical changes.\n\nFor example, rather than something like this:\n  <string name=\"try_again\">Try again in %d seconds.</string>\nyou should be using a plural:\n   <plurals name=\"try_again\">\n        <item quantity=\"one\">Try again in %d second</item>\n        <item quantity=\"other\">Try again in %d seconds</item>\n    </plurals>\nThis will ensure that in other languages the right set of translations are provided for the different quantity classes.\n\n(This check depends on some heuristics, so it may not accurately determine whether a string really should be a quantity. You can use tools:ignore to filter out false positives.",
+                                "markdown": "This lint check looks for potential errors in internationalization where you have translated a message which involves a quantity and it looks like other parts of the string may need grammatical changes.\n\nFor example, rather than something like this:\n```xml\n  <string name=\"try_again\">Try again in %d seconds.</string>\n```\nyou should be using a plural:\n```xml\n   <plurals name=\"try_again\">\n        <item quantity=\"one\">Try again in %d second</item>\n        <item quantity=\"other\">Try again in %d seconds</item>\n    </plurals>\n```\nThis will ensure that in other languages the right set of translations are provided for the different quantity classes.\n\n(This check depends on some heuristics, so it may not accurately determine whether a string really should be a quantity. You can use tools:ignore to filter out false positives."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 60
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Messages",
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "UseKtx",
+                            "shortDescription": {
+                                "text": "Use KTX extension function"
+                            },
+                            "fullDescription": {
+                                "text": "The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Productivity"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "originalUriBaseIds": {
+                "%SRCROOT%": {
+                    "uri": "file:///home/runner/work/TestGit/TestGit/apps/starter-sample/"
+                }
+            },
+            "results": [
+                {
+                    "ruleId": "AndroidGradlePluginVersion",
+                    "ruleIndex": 0,
+                    "message": {
+                        "text": "A newer version of Gradle than 9.9.2 is available: 9.9.3"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "gradle/wrapper/gradle-wrapper.properties"
+                                },
+                                "region": {
+                                    "startLine": 3,
+                                    "startColumn": 17,
+                                    "endLine": 3,
+                                    "endColumn": 80,
+                                    "charOffset": 81,
+                                    "charLength": 63,
+                                    "snippet": {
+                                        "text": "https\\://services.gradle.org/distributions/gradle-9.9.2-bin.zip"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 1,
+                                    "endLine": 6,
+                                    "snippet": {
+                                        "text": "distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.2-bin.zip\nnetworkTimeout=10000\nvalidateDistributionUrl=true\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Update to 9.9.3"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "gradle/wrapper/gradle-wrapper.properties"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 3,
+                                                "startColumn": 67,
+                                                "charOffset": 131,
+                                                "endLine": 3,
+                                                "endColumn": 72,
+                                                "charLength": 5
+                                            },
+                                            "insertedContent": {
+                                                "text": "9.9.3"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "9c0564c74f724d5c"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/startersample/ui/AppRoot.kt"
+                                },
+                                "region": {
+                                    "startLine": 133,
+                                    "startColumn": 54,
+                                    "endLine": 133,
+                                    "endColumn": 70,
+                                    "charOffset": 6373,
+                                    "charLength": 16,
+                                    "snippet": {
+                                        "text": "c.screenHeightDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 131,
+                                    "endLine": 136,
+                                    "snippet": {
+                                        "text": "fun railShown(): Boolean {\n    val c = LocalConfiguration.current\n    return c.screenWidthDp >= Dimens.railMinWidth && c.screenHeightDp >= Dimens.railMinHeight\n}\n\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "d2235ab9e339d1bf"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/startersample/ui/AppRoot.kt"
+                                },
+                                "region": {
+                                    "startLine": 133,
+                                    "startColumn": 12,
+                                    "endLine": 133,
+                                    "endColumn": 27,
+                                    "charOffset": 6331,
+                                    "charLength": 15,
+                                    "snippet": {
+                                        "text": "c.screenWidthDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 131,
+                                    "endLine": 136,
+                                    "snippet": {
+                                        "text": "fun railShown(): Boolean {\n    val c = LocalConfiguration.current\n    return c.screenWidthDp >= Dimens.railMinWidth && c.screenHeightDp >= Dimens.railMinHeight\n}\n\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "d2235ab9e339d1bf"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/startersample/ui/AppRoot.kt"
+                                },
+                                "region": {
+                                    "startLine": 247,
+                                    "startColumn": 16,
+                                    "endLine": 247,
+                                    "endColumn": 56,
+                                    "charOffset": 12040,
+                                    "charLength": 40,
+                                    "snippet": {
+                                        "text": "LocalConfiguration.current.screenWidthDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 245,
+                                    "endLine": 250,
+                                    "snippet": {
+                                        "text": "    val tab = me in TAB_ROUTES\n    val rail = railShown()\n    val wide = LocalConfiguration.current.screenWidthDp >= Dimens.expandedWidth\n    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.TopCenter) {\n        if (tab && !rail) {\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "b443bdc2339ccdc5"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/startersample/ui/screens/DiagnosticsScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 77,
+                                    "startColumn": 89,
+                                    "endLine": 77,
+                                    "endColumn": 108,
+                                    "charOffset": 3718,
+                                    "charLength": 19,
+                                    "snippet": {
+                                        "text": "conf.screenHeightDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 75,
+                                    "endLine": 80,
+                                    "snippet": {
+                                        "text": "                Text(\n                    \"v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\\n\" +\n                        \"${Build.MANUFACTURER} ${Build.MODEL} · ${conf.screenWidthDp}×${conf.screenHeightDp} dp · font ×$fontScale\",\n                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(sp.l),\n                )\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "f9ac6013ef1ae9de"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/startersample/ui/screens/DiagnosticsScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 77,
+                                    "startColumn": 67,
+                                    "endLine": 77,
+                                    "endColumn": 85,
+                                    "charOffset": 3696,
+                                    "charLength": 18,
+                                    "snippet": {
+                                        "text": "conf.screenWidthDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 75,
+                                    "endLine": 80,
+                                    "snippet": {
+                                        "text": "                Text(\n                    \"v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\\n\" +\n                        \"${Build.MANUFACTURER} ${Build.MODEL} · ${conf.screenWidthDp}×${conf.screenHeightDp} dp · font ×$fontScale\",\n                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(sp.l),\n                )\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "f9ac6013ef1ae9de"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/startersample/ui/screens/DiagnosticsScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 103,
+                                    "startColumn": 101,
+                                    "endLine": 103,
+                                    "endColumn": 120,
+                                    "charOffset": 5463,
+                                    "charLength": 19,
+                                    "snippet": {
+                                        "text": "conf.screenHeightDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 101,
+                                    "endLine": 106,
+                                    "snippet": {
+                                        "text": "                                    app = appName, versionName = BuildConfig.VERSION_NAME, versionCode = BuildConfig.VERSION_CODE,\n                                    android = Build.VERSION.RELEASE, api = Build.VERSION.SDK_INT, device = \"${Build.MANUFACTURER} ${Build.MODEL}\",\n                                    fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,\n                                    theme = s.theme.name, pureBlack = s.pureBlack, counters = Diagnostics.counters(ctx),\n                                    crashLog = Diagnostics.crashLog(ctx), recentLog = Diagnostics.recentLog(), time = Diagnostics.stamp(),\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "e3ff987f2b4e29de"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/startersample/ui/screens/DiagnosticsScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 103,
+                                    "startColumn": 70,
+                                    "endLine": 103,
+                                    "endColumn": 88,
+                                    "charOffset": 5432,
+                                    "charLength": 18,
+                                    "snippet": {
+                                        "text": "conf.screenWidthDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 101,
+                                    "endLine": 106,
+                                    "snippet": {
+                                        "text": "                                    app = appName, versionName = BuildConfig.VERSION_NAME, versionCode = BuildConfig.VERSION_CODE,\n                                    android = Build.VERSION.RELEASE, api = Build.VERSION.SDK_INT, device = \"${Build.MANUFACTURER} ${Build.MODEL}\",\n                                    fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,\n                                    theme = s.theme.name, pureBlack = s.pureBlack, counters = Diagnostics.counters(ctx),\n                                    crashLog = Diagnostics.crashLog(ctx), recentLog = Diagnostics.recentLog(), time = Diagnostics.stamp(),\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "e3ff987f2b4e29de"
+                    }
+                },
+                {
+                    "ruleId": "ModifierParameter",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Modifier parameter should be the first optional parameter"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/startersample/ui/components/EmptyState.kt"
+                                },
+                                "region": {
+                                    "startLine": 37,
+                                    "startColumn": 5,
+                                    "endLine": 37,
+                                    "endColumn": 13,
+                                    "charOffset": 1433,
+                                    "charLength": 8,
+                                    "snippet": {
+                                        "text": "modifier"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 35,
+                                    "endLine": 40,
+                                    "snippet": {
+                                        "text": "    actionLabel: String? = null,\n    onAction: (() -> Unit)? = null,\n    modifier: Modifier = Modifier,\n) {\n    val sp = LocalSpacing.current\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "7a97a53e2362869d"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 5,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"characters\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 47,
+                                    "startColumn": 5,
+                                    "endLine": 47,
+                                    "endColumn": 85,
+                                    "charOffset": 2408,
+                                    "charLength": 80,
+                                    "snippet": {
+                                        "text": "<string name=\"item_title_error_long\">Keep the title under %d characters</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 45,
+                                    "endLine": 50,
+                                    "snippet": {
+                                        "text": "    <string name=\"item_note_optional\">Note (optional)</string>\n    <string name=\"item_title_error_empty\">Enter a title</string>\n    <string name=\"item_title_error_long\">Keep the title under %d characters</string>\n    <string name=\"item_deleted\">Item deleted</string>\n    <string name=\"cd_delete_item\">Delete %s</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "5d650d5dbe05519e"
+                    }
+                },
+                {
+                    "ruleId": "ObsoleteSdkInt",
+                    "ruleIndex": 4,
+                    "message": {
+                        "text": "This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi.",
+                        "markdown": "This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 26. Merge all the resources in this folder into `mipmap-anydpi`."
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/mipmap-anydpi-v26"
+                                },
+                                "region": {
+                                    "startLine": 1
+                                }                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                    }
+                },
+                {
+                    "ruleId": "AutoboxingStateCreation",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "Prefer mutableFloatStateOf instead of mutableStateOf",
+                        "markdown": "Prefer `mutableFloatStateOf` instead of `mutableStateOf`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/startersample/ui/components/FitText.kt"
+                                },
+                                "region": {
+                                    "startLine": 37,
+                                    "startColumn": 54,
+                                    "endLine": 37,
+                                    "endColumn": 68,
+                                    "charOffset": 1537,
+                                    "charLength": 14,
+                                    "snippet": {
+                                        "text": "mutableStateOf"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 35,
+                                    "endLine": 40,
+                                    "snippet": {
+                                        "text": "    val floorSp = minPhysicalSp / fontScale\n    val startSp = style.fontSize.takeIf { it.isSp }?.value ?: 14f\n    var size by remember(text, startSp, fontScale) { mutableStateOf(startSp) }\n    var wrap by remember(text, startSp, fontScale) { mutableStateOf(false) }\n    var ready by remember(text, startSp, fontScale) { mutableStateOf(false) }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with mutableFloatStateOf"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/startersample/ui/components/FitText.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 37,
+                                                "startColumn": 54,
+                                                "charOffset": 1537,
+                                                "endLine": 37,
+                                                "endColumn": 68,
+                                                "charLength": 14
+                                            },
+                                            "insertedContent": {
+                                                "text": "androidx.compose.runtime.mutableFloatStateOf"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "7c007474971f9b6f"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 6,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/startersample/ui/screens/AboutScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 88,
+                                    "startColumn": 72,
+                                    "endLine": 88,
+                                    "endColumn": 98,
+                                    "charOffset": 4440,
+                                    "charLength": 26,
+                                    "snippet": {
+                                        "text": "Uri.parse(\"mailto:$email\")"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 86,
+                                    "endLine": 91,
+                                    "snippet": {
+                                        "text": "                NavRow(Icons.Outlined.Email, email, tag = \"about_email\") {\n                    try {\n                        ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse(\"mailto:$email\")))\n                    } catch (e: ActivityNotFoundException) {\n                        snack.show(noMailApp)\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/startersample/ui/screens/AboutScreen.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 88,
+                                                "startColumn": 72,
+                                                "charOffset": 4440,
+                                                "endLine": 88,
+                                                "endColumn": 98,
+                                                "charLength": 26
+                                            },
+                                            "insertedContent": {
+                                                "text": "\"mailto:$email\".toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "ffc764bf99cda7f3"
+                    }
+                }
+            ]
+        }
+    ]
+}

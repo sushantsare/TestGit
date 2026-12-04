@@ -1,0 +1,18 @@
+== starter-sample e2e on Android 16 (main) ==
+Performing Streamed Install
+Success
+install_release=PASSED
+launch=PASSED
+Performing Streamed Install
+Success
+T3 crashes=0 anrs=0
+T4 app_violations=0
+T5 app_leaks=0
+T6 cold_median_ms=769
+T7 Janky frames: 51 (98.08%)
+T13 crashes_after_5000=0 anrs=0
+T9 crashes=0
+T10 crashes=0
+T11 crashes=0
+T12 upgrade=N/A (first version)
+T14 crashes=0 anrs=0

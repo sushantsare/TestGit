@@ -1,0 +1,11 @@
+e: /home/runner/work/TestGit/TestGit/apps/starter-sample/app/src/main/java/com/sushant/startersample/ui/components/Common.kt:69:74 This expression contains a magic number. Consider defining it to a well named constant. [MagicNumber]
+e: /home/runner/work/TestGit/TestGit/apps/starter-sample/app/src/main/java/com/sushant/startersample/ui/components/Common.kt:71:77 This expression contains a magic number. Consider defining it to a well named constant. [MagicNumber]
+e: /home/runner/work/TestGit/TestGit/apps/starter-sample/app/src/main/java/com/sushant/startersample/ui/components/Common.kt:72:76 This expression contains a magic number. Consider defining it to a well named constant. [MagicNumber]
+e: /home/runner/work/TestGit/TestGit/apps/starter-sample/app/src/main/java/com/sushant/startersample/ui/components/EmptyState.kt:45:39 This expression contains a magic number. Consider defining it to a well named constant. [MagicNumber]
+e: /home/runner/work/TestGit/TestGit/apps/starter-sample/app/src/main/java/com/sushant/startersample/ui/screens/SetupScreen.kt:152:61 This expression contains a magic number. Consider defining it to a well named constant. [MagicNumber]
+e: /home/runner/work/TestGit/TestGit/apps/starter-sample/app/src/main/java/com/sushant/startersample/ui/screens/SetupScreen.kt:153:68 This expression contains a magic number. Consider defining it to a well named constant. [MagicNumber]
+e: /home/runner/work/TestGit/TestGit/apps/starter-sample/app/src/main/java/com/sushant/startersample/ui/theme/Dimens.kt:39:9 railMinWidth can be a `const val`. [MayBeConstant]
+e: /home/runner/work/TestGit/TestGit/apps/starter-sample/app/src/main/java/com/sushant/startersample/ui/theme/Dimens.kt:40:9 railMinHeight can be a `const val`. [MayBeConstant]
+e: /home/runner/work/TestGit/TestGit/apps/starter-sample/app/src/main/java/com/sushant/startersample/ui/theme/Dimens.kt:41:9 expandedWidth can be a `const val`. [MayBeConstant]
+
+Analysis failed with 9 issues.

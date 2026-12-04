@@ -1,0 +1,56 @@
+12-04 00:16:54.809   503   503 I adbd    : adbd service requested 'shell,v2,raw:am instrument -w -r com.sushant.startersample.test/androidx.test.runner.AndroidJUnitRunner'
+12-04 00:17:13.257  2882  2882 I AndroidJUnitRunner: newApplication com.sushant.startersample.App
+12-04 00:17:14.457  2882  2882 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-04 00:17:14.458  2882  2882 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-04 00:17:14.786  2882  3807 D AndroidJUnitRunner: onStart is called.
+12-04 00:17:15.772  2882  3807 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-04 00:17:15.772  2882  3807 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-04 00:17:15.772  2882  3807 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-04 00:17:15.772  2882  3807 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-04 00:17:15.772  2882  3807 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-04 00:17:15.772  2882  3807 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-04 00:17:15.772  2882  3807 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~EKp1lxRFw57oXkXbp-E1YQ==/com.sushant.startersample.test-kDZUcIAq0r_khZw2UDDc7Q==/base.apk", zip file "/data/app/~~HFTLyf07oc1ywIX3AwRktg==/com.sushant.startersample-vQTc_S8HDAzXFexYXBVxpQ==/base.apk"],nativeLibraryDirectories=[/data/app/~~EKp1lxRFw57oXkXbp-E1YQ==/com.sushant.startersample.test-kDZUcIAq0r_khZw2UDDc7Q==/lib/x86_64, /data/app/~~HFTLyf07oc1ywIX3AwRktg==/com.sushant.startersample-vQTc_S8HDAzXFexYXBVxpQ==/lib/x86_64, /data/app/~~EKp1lxRFw57oXkXbp-E1YQ==/com.sushant.startersample.test-kDZUcIAq0r_khZw2UDDc7Q==/base.apk!/lib/x86_64, /data/app/~~HFTLyf07oc1ywIX3AwRktg==/com.sushant.startersample-vQTc_S8HDAzXFexYXBVxpQ==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-04 00:17:15.774  2882  3807 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-04 00:17:15.774  2882  3807 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-04 00:17:16.313  2882  3807 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-04 00:17:16.313  2882  3807 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-04 00:17:17.357  2882  3807 I TestRunner: run started: 3 tests
+12-04 00:17:17.361  2882  3807 I TestRunner: started: everyScreenPassesAtf(com.sushant.startersample.AccessibilityTest)
+12-04 00:17:35.321  2882  3807 I TestRunner: finished: everyScreenPassesAtf(com.sushant.startersample.AccessibilityTest)
+12-04 00:17:36.221  2882  3807 I TestRunner: started: currentSchemaOpens(com.sushant.startersample.MigrationTest)
+12-04 00:17:36.278  2882  3807 I TestRunner: finished: currentSchemaOpens(com.sushant.startersample.MigrationTest)
+12-04 00:17:36.285  2882  3807 I TestRunner: started: walkEveryScreen(com.sushant.startersample.WalkthroughTest)
+12-04 00:17:38.392  2882  3807 I Walk    : shot setup_1_welcome
+12-04 00:17:41.246  2882  3807 I Walk    : shot setup_2_look
+12-04 00:17:43.293  2882  3807 I Walk    : shot setup_2_look_dark
+12-04 00:17:45.270  2882  3807 I Walk    : shot setup_2_look_black
+12-04 00:17:49.124  2882  3807 I Walk    : shot setup_3_done
+12-04 00:17:51.217  2882  3807 I Walk    : shot home_empty
+12-04 00:17:53.967  2882  3807 I Walk    : shot items_add_dialog
+12-04 00:17:56.837  2882  3807 I Walk    : shot items_add_error
+12-04 00:18:00.650  2882  3807 I Walk    : shot items_one
+12-04 00:18:05.519  2882  3807 I Walk    : shot items_two
+12-04 00:18:06.934  2882  3807 I Walk    : shot items_deleted_snackbar
+12-04 00:18:09.996  2882  3807 I Walk    : shot home_with_items
+12-04 00:18:11.837  2882  3807 I Walk    : shot settings_light
+12-04 00:18:13.695  2882  3807 I Walk    : shot settings_dark
+12-04 00:18:15.428  2882  3807 I Walk    : shot settings_black
+12-04 00:18:17.106  2882  3807 I Walk    : shot home_black
+12-04 00:18:18.792  2882  3807 I Walk    : shot items_black
+12-04 00:18:23.173  2882  3807 I Walk    : shot about
+12-04 00:18:25.562  2882  3807 I Walk    : shot diagnostics
+12-04 00:18:31.344  2882  3807 I Walk    : shot font1.4_home
+12-04 00:18:32.957  2882  3807 I Walk    : shot font1.4_items
+12-04 00:18:34.543  2882  3807 I Walk    : shot font1.4_settings
+12-04 00:18:36.123  2882  3807 I Walk    : shot font1.4_about
+12-04 00:18:39.041  2882  3807 I Walk    : shot font1.4_segment_longest_selected
+12-04 00:18:40.748  2882  3807 I Walk    : shot font1.4_segment_longest_unselected
+12-04 00:18:44.500  2882  3807 I Walk    : shot font2.0_home
+12-04 00:18:46.142  2882  3807 I Walk    : shot font2.0_items
+12-04 00:18:47.723  2882  3807 I Walk    : shot font2.0_settings
+12-04 00:18:49.289  2882  3807 I Walk    : shot font2.0_about
+12-04 00:18:52.051  2882  3807 I Walk    : shot font2.0_segment_longest_selected
+12-04 00:18:53.822  2882  3807 I Walk    : shot font2.0_segment_longest_unselected
+12-04 00:18:56.085  2882  3807 I Walk    : shot about_deeplink
+12-04 00:18:56.697  2882  3807 I TestRunner: finished: walkEveryScreen(com.sushant.startersample.WalkthroughTest)
+12-04 00:18:57.061  2882  3807 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored
