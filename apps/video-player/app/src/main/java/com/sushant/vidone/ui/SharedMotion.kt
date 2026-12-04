@@ -30,7 +30,7 @@ fun Modifier.folderTitle(path: String): Modifier {
         this@folderTitle.sharedBounds(
             rememberSharedContentState("folder-title:$path"), screen,
             boundsTransform = { _, _ -> FolderMotion.bounds() },
-            resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds(),
+            resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(),
         )
     }
 }
