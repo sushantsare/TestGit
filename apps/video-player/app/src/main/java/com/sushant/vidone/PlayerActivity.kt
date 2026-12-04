@@ -178,7 +178,7 @@ class PlayerActivity : AppCompatActivity() {
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (Build.VERSION.SDK_INT in 26..30 && shouldPip()) enterPip()
+        if (Build.VERSION.SDK_INT >= 26 && shouldPip()) enterPip()
     }
 
     private fun shouldPip(): Boolean = app.prefs.now.pipOnLeave && engine.ui.value.isPlaying && !backgroundAllowed() && !leavingToPopup &&
@@ -204,7 +204,9 @@ class PlayerActivity : AppCompatActivity() {
             act("play", if (playing) R.drawable.ic_pause else R.drawable.ic_play, getString(R.string.play_pause), 2),
             act("fwd", R.drawable.ic_forward, getString(R.string.forward_10), 3),
         ))
-        if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(shouldPip()).setSeamlessResizeEnabled(true)
+        // PiP is entered only from onUserLeaveHint (Home / recent apps), never auto-entered: auto-enter also fires when
+        // Library is brought back over the player in the same task, which left a window without focus (freeze report).
+        if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(false).setSeamlessResizeEnabled(true)
         return b.build()
     }
 
