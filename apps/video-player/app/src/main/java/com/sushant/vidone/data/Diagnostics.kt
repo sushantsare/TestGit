@@ -57,6 +57,7 @@ object Diagnostics {
         anrs.forEach { info ->
             val trace = runCatching { info.traceInputStream?.bufferedReader()?.use { r -> mainThread(r.readLines()) } }.getOrNull().orEmpty()
             val time = java.text.SimpleDateFormat("dd MMM yyyy HH:mm:ss", java.util.Locale.ENGLISH).format(java.util.Date(info.timestamp))
+            if (BuildConfig.DEBUG) android.util.Log.e("VidOneFreeze", "$time ${info.description}\n$trace")
             f.appendText("=== $time · FREEZE (app not responding) · v${BuildConfig.VERSION_NAME} · ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}\n${info.description.orEmpty()}\n$trace\n")
         }
         seenFile.writeText(anrs.last().timestamp.toString())

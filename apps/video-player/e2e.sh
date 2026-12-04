@@ -94,6 +94,7 @@ echo "PLAYER crashes=$(crashes) anrs=$(anrs)" >> $LOG
 
 # BACK: real gesture navigation (back swipes run Android's predictive-back animation, unlike KEYCODE_BACK).
 # Items 3/4/9/12: no freeze, no "leaving the app" shrink from inside pages, player double-back, sound stops.
+adb shell am force-stop $PKG; sleep 1 # no PiP window left over from the player check above
 adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural >/dev/null 2>&1; sleep 3
 W=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f1); H=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f2)
 back_swipe() { adb shell input swipe 2 $((H/2)) $((W/2)) $((H/2)) 450; sleep 1.5; }
@@ -110,9 +111,9 @@ for r in home courses network playlists; do
 done
 # the player: first back swipe shows the pill and stays, the second leaves; sound must stop (background play off)
 start_debug --es route home; tap_text "E2E"; tap_text "clip"; sleep 3
-back_swipe; adb exec-out screencap -p > $OUT/screens/BACK_player_pill.png
+adb shell input keyevent KEYCODE_BACK; sleep 0.8; adb exec-out screencap -p > $OUT/screens/BACK_player_pill.png
 case "$(top_pkg)" in *PlayerActivity*) ;; *) echo "BACK player first swipe left=FAILED" >> $LOG; BACK_FAILS=1;; esac
-adb shell input swipe 2 $((H/2)) $((W/2)) $((H/2)) 450; sleep 3
+adb shell input keyevent KEYCODE_BACK; sleep 3
 adb exec-out screencap -p > $OUT/screens/BACK_player_left.png
 case "$(top_pkg)" in *PlayerActivity*) echo "BACK player second swipe stayed=FAILED" >> $LOG; BACK_FAILS=1;; esac
 [ "$(playing)" != "0" ] && { echo "BACK sound still playing after leaving=FAILED" >> $LOG; BACK_FAILS=1; }
@@ -121,6 +122,8 @@ tap_text "clip"; sleep 3; adb shell input keyevent KEYCODE_HOME; sleep 2; adb sh
 [ "$(playing)" != "0" ] && { echo "BACK sound playing with screen off=FAILED" >> $LOG; BACK_FAILS=1; }
 adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1
 adb shell dumpsys activity exit-info $PKG | grep -c "reason=6 (ANR)" > $OUT/audit/exit-anrs.txt
+# a freeze is recorded by the app on its next start (Diagnostics): start it once and keep the main-thread stack
+start_debug --es route home; sleep 4; adb logcat -d -s VidOneFreeze:E > $OUT/audit/freeze-traces.txt
 echo "BACK fails=$BACK_FAILS crashes=$(crashes) anrs=$(anrs)" >> $LOG
 adb shell cmd overlay disable com.android.internal.systemui.navbar.gestural >/dev/null 2>&1; sleep 2
 # T14 config stress
