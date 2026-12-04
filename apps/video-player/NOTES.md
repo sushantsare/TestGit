@@ -18,6 +18,8 @@ Icon: #6 "Light gold · emerald" (gold 9-point cookie, emerald play, emerald rad
 | INTERNET, ACCESS_NETWORK_STATE, WAKE_LOCK | Links, live streams, Windows shared folders (SMB); keep Wi-Fi awake while streaming | Never asked (normal) | — |
 | VIBRATE, USE_FINGERPRINT, RECEIVE_BOOT_COMPLETED | Added by libraries, not needed | Removed with tools:node="remove" | — |
 
+Freeze fixed in 1.1.0: no GPU shadow on concave (cookie) shapes — a circle casts the resume button shadow.
+
 ## Needs a real phone
 - FFmpeg audio (AC3 / E-AC3 / DTS / TrueHD) on real files, Dolby passthrough to a soundbar
 - SMB browsing on a real Windows PC share
