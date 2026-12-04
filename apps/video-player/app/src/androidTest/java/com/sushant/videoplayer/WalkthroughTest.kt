@@ -113,6 +113,7 @@ class WalkthroughTest {
             app.prefs.set { it.copy(setupDone = false, theme = ThemeMode.LIGHT, pureBlack = false, playerLayout = PlayerLayout.CLEAN) }
             app.db.clearAllTables()
         }
+        shell("settings put secure immersive_mode_confirmations confirmed") // the system's one-time full-screen hint would cover the player
         scenario = ActivityScenario.launch(MainActivity::class.java)
         if (has("intro")) shot("intro") // CI disables animations, so the intro is skipped there
         waitTag("step_count", 10_000); shot("setup_1_welcome")
@@ -151,11 +152,12 @@ class WalkthroughTest {
         click("folderMenu"); settle(); shot("folder_menu"); back()
         waitTag("video:Lecture 1 - Intro.mp4")
         runCatching { compose.onNodeWithTag("video:Lecture 1 - Intro.mp4", useUnmergedTree = true).performTouchInput { longClick() } }
-        settle(); shot("video_menu"); back()
+        settle(); shot("selection_mode"); back()
 
         // player, clean layout: tools, bookmark (dot on the seek bar), kids lock
-        click("video:Lecture 1 - Intro.mp4"); Thread.sleep(2_500); compose.waitForIdle(); shot("player_clean")
+        click("video:Lecture 1 - Intro.mp4"); Thread.sleep(2_500); compose.waitForIdle()
         if (!has("playPause")) click("playerSurface")
+        click("playPause"); settle(); shot("player_clean_paused") // paused, so the short clip doesn't end mid-test
         click("p:tools"); settle(); shot("player_tools")
         click("tool:bookmark"); settle(); shot("player_bookmarks")
         if (has("addBookmark")) { click("addBookmark"); settle()
@@ -176,7 +178,7 @@ class WalkthroughTest {
         runBlocking { app.prefs.set { it.copy(playerLayout = PlayerLayout.EVERYTHING) } }
         click("video:Lecture 2 - AC3 audio.mkv"); Thread.sleep(3_000); compose.waitForIdle()
         if (!has("playPause")) click("playerSurface")
-        shot("player_mx_ac3")
+        shot("player_mx_ac3"); click("playPause"); settle()
         if (has("errorText")) problem("AC3 video failed to play")
         click("p:more"); settle(); shot("player_mx_tools")
         back(); back(); back(); settle()

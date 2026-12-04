@@ -28,6 +28,7 @@ adb exec-out screencap -p > $OUT/screens/e2e_${TAG}_launch.png
 # ---------- AUDIT (main run): debug build for StrictMode / LeakCanary / test hooks
 adb uninstall $PKG >/dev/null 2>&1; adb install -r -t "$DBG" >> $LOG 2>&1
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell appops set $PKG MANAGE_EXTERNAL_STORAGE allow
 # a real test video so the monkey can reach the player
 adb shell mkdir -p "/sdcard/Movies/E2E"
