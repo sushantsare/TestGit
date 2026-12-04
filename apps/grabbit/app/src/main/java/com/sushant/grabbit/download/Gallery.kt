@@ -45,7 +45,11 @@ object Gallery {
         val c = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000; readTimeout = 30_000
             setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36")
-            if (url.contains("cdninstagram") || url.contains("fbcdn")) setRequestProperty("Referer", "https://www.instagram.com/")
+            val host = runCatching { URL(url).host.lowercase() }.getOrDefault("")
+            when {
+                "instagram" in host -> setRequestProperty("Referer", "https://www.instagram.com/")
+                host.endsWith("fbcdn.net") -> setRequestProperty("Referer", "https://www.facebook.com/")
+            }
             if (have > 0) setRequestProperty("Range", "bytes=$have-")
         }
         try {

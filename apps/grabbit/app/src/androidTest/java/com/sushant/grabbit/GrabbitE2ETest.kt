@@ -675,6 +675,53 @@ class GrabbitE2ETest {
     }.getOrElse { log("PLAYLIST failed: ${it.message}"); shot("pl_fail"); "playlist=false" }
 
 
+    /** Facebook stories: links are recognised, no login gives the login message, and a mixed photo + video story saves both. */
+    private fun fbStoryFlow(): String {
+        val out = mutableListOf<String>()
+        val link = "https://www.facebook.com/stories/100064567890123/UzpfSVNDOjExMTExMTExMTE=/?view_single=1"
+        out += "fbLink=${com.sushant.grabbit.engine.FbStory.isStory(link) && !com.sushant.grabbit.engine.FbStory.isStory("https://www.facebook.com/watch/?v=1")}"
+        // 1) Not logged in: a clear "log in" message, never the engine's "unsupported link"
+        out += runCatching {
+            com.sushant.grabbit.data.Cookies.testLogin("facebook", "", "")
+            val r = runCatching { runBlocking { com.sushant.grabbit.engine.Media.fetchInfo(ctx, link) } }
+            val msg = r.exceptionOrNull()?.message.orEmpty()
+            log("FBSTORY loggedOut -> ${r.getOrNull()?.title ?: msg}")
+            "fbNoLogin=${r.isFailure && "Facebook login" in msg}"
+        }.getOrElse { "fbNoLogin=false" }
+        // 2) Logged in with an old login: Facebook answers, the reader explains instead of crashing
+        out += runCatching {
+            val ua = "Mozilla/5.0 (Linux; Android 16; Pixel 9; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36"
+            com.sushant.grabbit.data.Cookies.testLogin("facebook",
+                ".facebook.com\tTRUE\t/\tTRUE\t9999999999\tc_user\t100000000000001\n.facebook.com\tTRUE\t/\tTRUE\t9999999999\txs\tstale%3Aabc\n", ua)
+            val r = runCatching { runBlocking { com.sushant.grabbit.engine.Media.fetchInfo(ctx, link) } }
+            com.sushant.grabbit.data.Cookies.testLogin("facebook", "", "")
+            val e = r.exceptionOrNull()
+            log("FBSTORY staleLogin -> ${e?.javaClass?.simpleName}: ${e?.message} | ${(e as? com.sushant.grabbit.engine.FriendlyError)?.raw?.replace("\n", " / ")}")
+            "fbStale=${e is com.sushant.grabbit.engine.FriendlyError}"
+        }.getOrElse { "fbStale=false" }
+        // 3) A story with a photo and a video: card, then both files saved
+        out += runCatching {
+            val vm = ViewModelProvider(compose.activity)[MainViewModel::class.java]
+            val info = com.sushant.grabbit.engine.Images.info(link, "Story by Test Page", "Test Page", "Facebook", listOf(
+                com.sushant.grabbit.engine.GalleryItem("https://www.w3schools.com/html/pic_trulli.jpg", false, "https://www.w3schools.com/html/pic_trulli.jpg"),
+                com.sushant.grabbit.engine.GalleryItem("https://www.w3schools.com/html/mov_bbb.mp4", true, "https://www.w3schools.com/html/pic_trulli.jpg", 10),
+            ))
+            compose.onNodeWithTag("nav_home").performClick()
+            compose.activity.runOnUiThread { vm.show(info) }
+            compose.waitUntil(10_000) { exists("downloadBtn") }
+            Thread.sleep(1200)
+            shot("fbstory_1_card")
+            val before = Library.items.value.size
+            compose.activity.runOnUiThread { vm.download(info, com.sushant.grabbit.download.Gallery.Q_ORIGINAL, com.sushant.grabbit.download.DlOpts()) }
+            compose.waitUntil(120_000) { Library.items.value.size >= before + 2 }
+            val got = Library.items.value.sortedByDescending { it.time }.take(2)
+            log("FBSTORY saved: ${got.joinToString { "${it.fileName} ${it.mime} ${it.size}" }}")
+            compose.activity.runOnUiThread { vm.show(null) }
+            "fbMixed=${got.any { it.mime.startsWith("image") } && got.any { it.mime.startsWith("video") }}"
+        }.getOrElse { log("FBSTORY mixed failed: ${it.message}"); shot("fbstory_fail"); "fbMixed=false" }
+        return out.joinToString(" ")
+    }
+
     /** Sushant's playlist that the engine couldn't open ("Unable to recognize tab page"). */
     private fun ytPlaylistFlow(): String = runCatching {
         val vm = ViewModelProvider(compose.activity)[MainViewModel::class.java]
@@ -920,10 +967,11 @@ class GrabbitE2ETest {
         val upgrade = upgradeCheck()
         val playlist = playlistFlow()
         val ytPlaylist = ytPlaylistFlow()
+        val fbStory = fbStoryFlow()
         val engine = "engine=${Prefs.engineChannel}/${Prefs.engineChannelInstalled}"
         log("ENGINE channel=${Prefs.engineChannel} installed=${Prefs.engineChannelInstalled} version=${com.sushant.grabbit.engine.Engine.version.value}")
 
-        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $engine")
+        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $engine")
         results.forEach { Log.i("GrabbitE2E", "RESULT $it") }
         assertTrue("Downloads failed", direct && x)
         assertTrue("Share sheet download failed", share)

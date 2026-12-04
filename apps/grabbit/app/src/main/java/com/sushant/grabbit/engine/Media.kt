@@ -172,8 +172,17 @@ object Media {
                 "Instagram", false, 1, emptyList(), emptyMap(), true,
             )
         }
+        // Facebook stories: the engine can't read them, so Grabbit's own reader does (with the user's login)
+        val fbUrl = if (FbStory.isShare(url)) FbStory.follow(url) ?: url else url
+        if (FbStory.isStory(fbUrl)) {
+            val st = FbStory.resolve(fbUrl)
+            return@withContext Images.info(
+                url, if (st.user.isBlank()) "Facebook story" else "Story by ${st.user}", st.user, "Facebook", st.items,
+            )
+        }
         // Photo posts (and direct image links); null means "no photos here", so videos carry on as before
         if (Images.mightHavePhotos(url)) runCatching { Images.resolve(url) }.getOrNull()?.let { return@withContext it }
+        if (fbUrl != url && !FbStory.isShare(fbUrl)) return@withContext fetchInfo(ctx, fbUrl) // a Facebook share link that leads to a video or post
         if (Threads.isThreads(url)) {
             val post = Threads.resolve(url)
             if (post.videos.isEmpty() && post.images.isNotEmpty()) return@withContext Images.info(
