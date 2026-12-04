@@ -1,5 +1,7 @@
 # Notes
 
+App name: VidOne · applicationId com.sushant.vidone (was com.sushant.videoplayer in 1.0.0 test builds)
+
 Distribution: personal
 AppArchetype: standard
 Style: Material 3 Expressive

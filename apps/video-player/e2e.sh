@@ -91,6 +91,38 @@ adb shell settings put system user_rotation 1; sleep 2; adb exec-out screencap -
 adb shell settings put system user_rotation 0; sleep 1
 adb shell input keyevent KEYCODE_HOME; sleep 2; adb exec-out screencap -p > $OUT/screens/player_home_pip.png
 echo "PLAYER crashes=$(crashes) anrs=$(anrs)" >> $LOG
+
+# BACK: real gesture navigation (back swipes run Android's predictive-back animation, unlike KEYCODE_BACK).
+# Items 3/4/9/12: no freeze, no "leaving the app" shrink from inside pages, player double-back, sound stops.
+adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural >/dev/null 2>&1; sleep 3
+W=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f1); H=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f2)
+back_swipe() { adb shell input swipe 2 $((H/2)) $((W/2)) $((H/2)) 450; sleep 1.5; }
+top_pkg() { adb shell dumpsys activity activities | grep -m1 "topResumedActivity\|mResumedActivity" | grep -o "$PKG/[A-Za-z.]*" | head -1; }
+tap_text() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; local b=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -m1 "text=\"$1\"" | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' '); set -- $b; [ -n "$4" ] && adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep 2; }
+playing() { adb shell dumpsys media_session | grep -m1 -o "state=PlaybackState {state=[A-Z_]*" | grep -c PLAYING; }
+BACK_FAILS=0
+for r in home courses network playlists; do
+  start_debug --es route $r; sleep 2
+  [ "$r" = home ] && tap_text "E2E"
+  adb exec-out screencap -p > $OUT/screens/BACK_${r}_page.png
+  back_swipe; adb exec-out screencap -p > $OUT/screens/BACK_${r}_after_swipe.png
+  [ -z "$(top_pkg)" ] && { echo "BACK from a page under $r left the app=FAILED" >> $LOG; BACK_FAILS=1; }
+done
+# the player: first back swipe shows the pill and stays, the second leaves; sound must stop (background play off)
+start_debug --es route home; tap_text "E2E"; tap_text "clip"; sleep 3
+back_swipe; adb exec-out screencap -p > $OUT/screens/BACK_player_pill.png
+case "$(top_pkg)" in *PlayerActivity*) ;; *) echo "BACK player first swipe left=FAILED" >> $LOG; BACK_FAILS=1;; esac
+adb shell input swipe 2 $((H/2)) $((W/2)) $((H/2)) 450; sleep 3
+adb exec-out screencap -p > $OUT/screens/BACK_player_left.png
+case "$(top_pkg)" in *PlayerActivity*) echo "BACK player second swipe stayed=FAILED" >> $LOG; BACK_FAILS=1;; esac
+[ "$(playing)" != "0" ] && { echo "BACK sound still playing after leaving=FAILED" >> $LOG; BACK_FAILS=1; }
+# HOME while playing with background play off: the PiP window shows; locking the screen must pause it
+tap_text "clip"; sleep 3; adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell input keyevent KEYCODE_SLEEP; sleep 3
+[ "$(playing)" != "0" ] && { echo "BACK sound playing with screen off=FAILED" >> $LOG; BACK_FAILS=1; }
+adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1
+adb shell dumpsys activity exit-info $PKG | grep -c "reason=6 (ANR)" > $OUT/audit/exit-anrs.txt
+echo "BACK fails=$BACK_FAILS crashes=$(crashes) anrs=$(anrs)" >> $LOG
+adb shell cmd overlay disable com.android.internal.systemui.navbar.gestural >/dev/null 2>&1; sleep 2
 # T14 config stress
 for i in 1 2 3 4 5; do adb shell settings put system user_rotation 1; sleep 1; adb shell settings put system user_rotation 0; sleep 1; done
 adb shell cmd uimode night yes; sleep 2; adb shell cmd uimode night no; sleep 2

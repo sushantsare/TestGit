@@ -2,6 +2,14 @@
 
 Play release notes come from here (≤ 500 characters per language). The app itself shows no "What's new" screen.
 
+## 1.1.0 · 04 Dec 2026
+- The app is now called VidOne (new app ID com.sushant.vidone: uninstall the old "Video Player" once).
+- No more freeze when leaving a video or a folder with Back; freezes are now recorded in Diagnostics.
+- Phone Back in the player asks "Press back again to exit"; the on-screen back arrow leaves at once.
+- Opening a folder grows its name into the page title (Back shrinks it back); every other screen fades.
+- Video pauses when it leaves the screen unless Background play is on.
+- Private folder opens from Settings only; Library title row now sits above the search box.
+
 ## 1.0.0 · 04 Dec 2026 · first version
 - Library with folders, all videos and recent; Continue watching card and a cookie "play last" button.
 - Two player layouts: Clean + Tools (default) and MX style with play/pause in the bottom row.

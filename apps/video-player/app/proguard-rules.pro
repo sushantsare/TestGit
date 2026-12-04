@@ -1,6 +1,6 @@
 # kotlinx-serialization
--keepclassmembers @kotlinx.serialization.Serializable class com.sushant.videoplayer.** { *** Companion; kotlinx.serialization.KSerializer serializer(...); }
--keep,includedescriptorclasses class com.sushant.videoplayer.**$$serializer { *; }
+-keepclassmembers @kotlinx.serialization.Serializable class com.sushant.vidone.** { *** Companion; kotlinx.serialization.KSerializer serializer(...); }
+-keep,includedescriptorclasses class com.sushant.vidone.**$$serializer { *; }
 
 # Media3 loads the FFmpeg audio renderer by reflection (DefaultRenderersFactory, extension mode ON)
 -keep class androidx.media3.decoder.ffmpeg.** { *; }

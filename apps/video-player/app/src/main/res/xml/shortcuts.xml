@@ -1,14 +1,10 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut android:shortcutId="continue" android:enabled="true" android:icon="@drawable/sc_play"
         android:shortcutShortLabel="@string/shortcut_continue" android:shortcutLongLabel="@string/shortcut_continue_long">
-        <intent android:action="com.sushant.videoplayer.CONTINUE" android:targetPackage="com.sushant.videoplayer" android:targetClass="com.sushant.videoplayer.PlayerActivity"/>
+        <intent android:action="com.sushant.vidone.CONTINUE" android:targetPackage="com.sushant.vidone" android:targetClass="com.sushant.vidone.PlayerActivity"/>
     </shortcut>
     <shortcut android:shortcutId="link" android:enabled="true" android:icon="@drawable/sc_link"
         android:shortcutShortLabel="@string/shortcut_link" android:shortcutLongLabel="@string/shortcut_link_long">
-        <intent android:action="com.sushant.videoplayer.OPEN_URL" android:targetPackage="com.sushant.videoplayer" android:targetClass="com.sushant.videoplayer.MainActivity"/>
-    </shortcut>
-    <shortcut android:shortcutId="private" android:enabled="true" android:icon="@drawable/sc_lock"
-        android:shortcutShortLabel="@string/shortcut_private" android:shortcutLongLabel="@string/shortcut_private_long">
-        <intent android:action="com.sushant.videoplayer.PRIVATE" android:targetPackage="com.sushant.videoplayer" android:targetClass="com.sushant.videoplayer.MainActivity"/>
+        <intent android:action="com.sushant.vidone.OPEN_URL" android:targetPackage="com.sushant.vidone" android:targetClass="com.sushant.vidone.MainActivity"/>
     </shortcut>
 </shortcuts>

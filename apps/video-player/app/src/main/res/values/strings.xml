@@ -25,7 +25,7 @@
     <string name="allow_access">Allow access</string>
     <string name="always_first">Always first</string>
     <string name="always_last">Always last</string>
-    <string name="app_name">Video Player</string>
+    <string name="app_name">VidOne</string>
     <string name="appearance">Appearance</string>
     <string name="asc_first">Oldest / A first</string>
     <string name="audio">Audio</string>
@@ -149,7 +149,7 @@
     <string name="ffmpeg_off">Not included in this build</string>
     <string name="ffmpeg_on">Included: Dolby and DTS sound plays without codec packs</string>
     <string name="file_missing">File missing</string>
-    <string name="perm_files_b">Video Player needs access to your files to show every video and load subtitle files sitting next to them. Nothing leaves your phone.</string>
+    <string name="perm_files_b">VidOne needs access to your files to show every video and load subtitle files sitting next to them. Nothing leaves your phone.</string>
     <string name="perm_files_t">Find all your videos</string>
     <string name="fixed">Fixed</string>
     <string name="folder_empty_b">Videos added to this folder will show here.</string>
@@ -226,7 +226,7 @@
     <string name="need_ip">Enter the computer\'s IP address or name</string>
     <string name="need_share">Enter the shared folder name</string>
     <string name="network">Network</string>
-    <string name="network_help_b">Play a link: paste or type a video link, or share one to Video Player from another app.
+    <string name="network_help_b">Play a link: paste or type a video link, or share one to VidOne from another app.
 
 Computers: share a folder on your Windows laptop, then add it here with the laptop\'s IP address, the folder name and your Windows username and password.</string>
     <string name="network_help_t">Playing over the network</string>
@@ -359,7 +359,7 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="shortcut_private">Private</string>
     <string name="shortcut_private_long">Private folder</string>
     <string name="shot_failed">Couldn\'t save the screenshot</string>
-    <string name="shot_saved">Screenshot saved to Pictures/Video Player</string>
+    <string name="shot_saved">Screenshot saved to Pictures/VidOne</string>
     <string name="show">Show</string>
     <string name="show_hidden_folders">Show hidden folders</string>
     <string name="show_password">Show password</string>
@@ -430,7 +430,7 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="watch_time">Watch time</string>
     <string name="watched">Watched</string>
     <string name="widget_desc">Your unfinished videos, one tap to resume</string>
-    <string name="widget_empty">Nothing to continue yet. Tap to open Video Player.</string>
+    <string name="widget_empty">Nothing to continue yet. Tap to open VidOne.</string>
     <string name="widget_name">Continue watching</string>
     <string name="x_of_y">%1$s of %2$s</string>
     <string name="yesterday">Yesterday</string>
@@ -457,7 +457,7 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="setup_next">Next</string>
     <string name="setup_open">Open the app</string>
     <string name="setup_step">Step %1$d of %2$d</string>
-    <string name="setup_welcome_title">Welcome to Video Player</string>
+    <string name="setup_welcome_title">Welcome to VidOne</string>
     <string name="setup_welcome_body">A quick setup, then your videos are ready to play.</string>
     <string name="setup_feature_1">Every video and lecture on your phone, by folder</string>
     <string name="setup_feature_2">Bookmarks, A-B repeat and course progress for study</string>
@@ -517,4 +517,5 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="show_as_grid">Show as grid</string>
     <string name="show_as_list">Show as list</string>
     <string name="widget_label">Continue watching</string>
+    <string name="press_back_again">Press back again to exit</string>
 </resources>

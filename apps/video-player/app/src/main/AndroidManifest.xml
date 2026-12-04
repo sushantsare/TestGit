@@ -64,13 +64,11 @@
             android:name=".PlayerActivity"
             android:exported="true"
             android:theme="@style/Theme.VideoPlayer.Player"
-            android:launchMode="singleTask"
-            android:taskAffinity="com.sushant.videoplayer.player"
+            android:launchMode="singleTop"
             android:supportsPictureInPicture="true"
             android:resizeableActivity="true"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden|navigation|uiMode|density"
-            android:autoRemoveFromRecents="false">
-            <!-- "Open with Video Player" for video files from any app -->
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden|navigation|uiMode|density">
+            <!-- "Open with VidOne" for video files from any app -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -96,7 +94,7 @@
                 <data android:scheme="rtsp" />
             </intent-filter>
             <intent-filter>
-                <action android:name="com.sushant.videoplayer.CONTINUE" />
+                <action android:name="com.sushant.vidone.CONTINUE" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>

@@ -1,5 +1,5 @@
 # allowed permissions (one per line) — verify_apk.sh fails on anything else in the APK
-com.sushant.videoplayer.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+com.sushant.vidone.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 android.permission.INTERNET
 android.permission.WAKE_LOCK
 android.permission.ACCESS_NETWORK_STATE
