@@ -15,7 +15,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -98,7 +97,10 @@ class WalkthroughTest {
         }
         assets.open("Lecture 1 - Intro.mp4").use { i -> File(hidden, "secret.mp4").outputStream().use { i.copyTo(it) } }
         File(hidden, ".nomedia").writeText("")
-        shell("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://${course.absolutePath}/Lecture%201%20-%20Intro.mp4")
+        val files = (course.listFiles().orEmpty() + hidden.listFiles().orEmpty()).map { it.absolutePath }.toTypedArray()
+        val done = java.util.concurrent.CountDownLatch(files.size)
+        android.media.MediaScannerConnection.scanFile(app, files, null) { _, _ -> done.countDown() }
+        done.await(20, java.util.concurrent.TimeUnit.SECONDS)
     }
 
     @After fun restoreFont() { shell("settings put system font_scale 1.0") }
@@ -139,9 +141,9 @@ class WalkthroughTest {
         if (has("folder:Hidden Clips")) problem(".nomedia folder is listed")
 
         // library tabs and sort sheet
-        click("libtab_0"); settle(); shot("library_all_videos")
+        click("libtab_1"); settle(); shot("library_all_videos")
         click("libtab_2"); settle(); shot("library_recent_empty")
-        click("libtab_1"); settle()
+        click("libtab_0"); settle()
         click("sort"); settle(); shot("sort_sheet"); back()
 
         // folder (course) → video menu
@@ -182,7 +184,8 @@ class WalkthroughTest {
 
         // library with history: Continue card and the resume FAB after scrolling
         open("home"); settle(); shot("library_continue")
-        runCatching { compose.onAllNodesWithTag("libtab_1", useUnmergedTree = true).onFirst().performTouchInput { swipeUp() } }
+        click("libtab_1"); settle()
+        app.resources.displayMetrics.let { d -> shell("input swipe ${d.widthPixels / 2} ${d.heightPixels * 3 / 4} ${d.widthPixels / 2} ${d.heightPixels / 4} 300") }
         settle(); shot("library_resume_fab")
         click("libtab_2"); settle(); shot("library_recent")
 

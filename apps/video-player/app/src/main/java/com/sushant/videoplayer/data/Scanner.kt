@@ -32,8 +32,9 @@ object Scanner {
                         folder = folder,
                         title = Fmt.titleOf(name),
                         fileName = name,
-                        durationMs = c.getLong(iDur),
-                        size = c.getLong(iSize),
+                        // MediaStore can report 0 for files it has not fully indexed yet: read them from the file
+                        durationMs = c.getLong(iDur).takeIf { it > 0 } ?: durationOf(path),
+                        size = c.getLong(iSize).takeIf { it > 0 } ?: File(path).length(),
                         width = c.getInt(iW),
                         height = c.getInt(iH),
                         dateAdded = c.getLong(iDate) * 1000,
@@ -44,6 +45,11 @@ object Scanner {
         }
         return out
     }
+
+    private fun durationOf(path: String): Long = runCatching {
+        val r = android.media.MediaMetadataRetriever()
+        try { r.setDataSource(path); r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L } finally { r.release() }
+    }.getOrDefault(0L)
 
     private val subExt = listOf("srt", "vtt", "ass", "ssa")
 
