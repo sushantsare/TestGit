@@ -124,8 +124,12 @@ fun LibraryScreen(vm: MainVm) {
             // title row first (sort + list/grid), then the search box (no Private entry here: Settings only)
             Headline(stringResource(R.string.library)) {
                 IconButton(onClick = { sortSheet = true }, modifier = Modifier.testTag("sort")) { Icon(Icons.AutoMirrored.Outlined.Sort, stringResource(R.string.sort_view)) }
-                IconButton(onClick = { vm.updateSettings { x -> x.copy(libraryGrid = !x.libraryGrid) } }, modifier = Modifier.testTag("toggleView")) {
-                    Icon(if (s.libraryGrid) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.GridView, stringResource(if (s.libraryGrid) R.string.show_as_list else R.string.show_as_grid))
+                // one list/grid switch for the whole Library: Folders uses the folder view, All videos / Recent the video view
+                val grid = if (tab == LibTab.FOLDERS) s.libraryGrid else s.folderGrid
+                IconButton(onClick = {
+                    vm.updateSettings { x -> if (tab == LibTab.FOLDERS) x.copy(libraryGrid = !x.libraryGrid) else x.copy(folderGrid = !x.folderGrid) }
+                }, modifier = Modifier.testTag("toggleView")) {
+                    Icon(if (grid) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.GridView, stringResource(if (grid) R.string.show_as_list else R.string.show_as_grid))
                 }
             }
             SearchPill(stringResource(R.string.search_hint), onClick = { nav.navigate("search") })
@@ -331,12 +335,8 @@ private fun AllVideos(vm: MainVm, videos: List<Video>, s: Settings, onMenu: (Vid
                     modifier = Modifier.testTag("filter_${f.name}"))
             }
         }
-        SectionLabel(pluralStringResourceSafe(R.plurals.videos_count, list.size) + " · " + sortLabel(s)) {
-            TextButton(onClick = { vm.updateSettings { it.copy(folderGrid = !it.folderGrid) } }) {
-                Icon(if (s.folderGrid) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.GridView, null, Modifier.size(Dimens.iconSmall))
-                Spacer(Modifier.width(sp.xs)); Text(stringResource(if (s.folderGrid) R.string.list else R.string.grid))
-            }
-        }
+        // count only: the list/grid switch is the one next to Sort at the top (it follows the open tab)
+        SectionLabel(pluralStringResourceSafe(R.plurals.videos_count, list.size) + " · " + sortLabel(s))
         if (list.isEmpty()) {
             EmptyState(Icons.Outlined.SearchOff, stringResource(R.string.no_match_t), stringResource(R.string.no_match_b),
                 action = stringResource(R.string.clear_filters), onAction = { filter = VFilter.ALL })
