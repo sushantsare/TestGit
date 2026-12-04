@@ -1,3 +1,5 @@
+@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package com.sushant.videoplayer.widget
 
 import android.content.Context
@@ -56,7 +58,7 @@ class ContinueWidget : GlanceAppWidget() {
                     Text(ctx.getString(R.string.time_left, Fmt.duration(left)), maxLines = 1, style = TextStyle(color = sub, fontSize = 11.sp))
                     Spacer(GlanceModifier.height(3.dp))
                     LinearProgressIndicator(progress = if (s.durationMs > 0) (s.positionMs.toFloat() / s.durationMs).coerceIn(0f, 1f) else 0f,
-                        modifier = GlanceModifier.fillMaxWidth().height(4.dp), color = ColorProvider(R.color.saffron), backgroundColor = GlanceTheme.colors.secondaryContainer)
+                        modifier = GlanceModifier.fillMaxWidth().height(4.dp), color = GlanceTheme.colors.primary, backgroundColor = GlanceTheme.colors.secondaryContainer)
                 }
             }
         }

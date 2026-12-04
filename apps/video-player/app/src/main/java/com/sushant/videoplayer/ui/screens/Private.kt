@@ -51,7 +51,7 @@ import kotlinx.coroutines.delay
 /** Blocks screenshots and the Recents preview while a private screen is visible. */
 @Composable
 fun SecureWindow() {
-    val activity = LocalContext.current as? Activity
+    val activity = androidx.activity.compose.LocalActivity.current
     DisposableEffect(activity) {
         activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         onDispose { activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }

@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(androidx.media3.common.util.UnstableApi::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 
 package com.sushant.videoplayer.ui.player
 
@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -105,6 +106,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
     val popup by engine.popupActive.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
+    val res = LocalResources.current
     val conf = LocalConfiguration.current
     val side = conf.orientation == Configuration.ORIENTATION_LANDSCAPE || conf.screenWidthDp >= 600
 
@@ -135,7 +137,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
     }
     LaunchedEffect(ui.item?.key) { zoom = 1f; pan = Offset.Zero; panel = Panel.NONE }
     LaunchedEffect(Unit) {
-        if (!holdHintShown && s.gestureHold2x) { delay(1500); say(ctx.getString(R.string.hint_hold)); app.flags.holdHintShown = true }
+        if (!holdHintShown && s.gestureHold2x) { delay(1500); say(res.getString(R.string.hint_hold)); app.flags.holdHintShown = true }
     }
 
     // Close panels / unlock before leaving the player
@@ -143,7 +145,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         when {
             kidsLocked -> kidsBanner = true
             panel != Panel.NONE -> panel = Panel.NONE
-            else -> say(ctx.getString(R.string.unlock_hint))
+            else -> say(res.getString(R.string.unlock_hint))
         }
     }
     LaunchedEffect(kidsBanner) { if (kidsBanner) { delay(2500); kidsBanner = false } }
@@ -156,15 +158,15 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
             app.flags.askedNotifications = true
             notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
-        say(ctx.getString(if (activity.sessionBackground) R.string.bg_on else R.string.bg_off))
+        say(res.getString(if (activity.sessionBackground) R.string.bg_on else R.string.bg_off))
     }
     fun screenshot() {
         val bmp = texture?.bitmap
-        if (bmp == null) { say(ctx.getString(R.string.shot_failed)); return }
+        if (bmp == null) { say(res.getString(R.string.shot_failed)); return }
         scope.launch {
             val name = Fmt.safeFileName("${ui.item?.title ?: "frame"} ${Fmt.duration(ui.positionMs).replace(':', '.')}")
             val uri = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { app.repo.savePicture(bmp, name) }.getOrNull() }
-            say(ctx.getString(if (uri != null) R.string.shot_saved else R.string.shot_failed))
+            say(res.getString(if (uri != null) R.string.shot_saved else R.string.shot_failed))
         }
     }
 
@@ -246,8 +248,8 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
 
     Box(Modifier.fillMaxSize().background(PC.black).semantics {
         customActions = listOf(
-            CustomAccessibilityAction(ctx.getString(R.string.back_10)) { engine.seekBy(-10_000); true },
-            CustomAccessibilityAction(ctx.getString(R.string.forward_10)) { engine.seekBy(10_000); true },
+            CustomAccessibilityAction(res.getString(R.string.back_10)) { engine.seekBy(-10_000); true },
+            CustomAccessibilityAction(res.getString(R.string.forward_10)) { engine.seekBy(10_000); true },
         )
     }) {
         // ---------------- video
@@ -282,7 +284,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
             Controls(engine, ui, s, activity, side, aspect,
                 onBack = onBack,
                 onPanel = { panel = it; interaction++ },
-                onLock = { locked = true; panel = Panel.NONE; say(ctx.getString(R.string.locked_hint)) },
+                onLock = { locked = true; panel = Panel.NONE; say(res.getString(R.string.locked_hint)) },
                 onBackground = { toggleBackground() },
                 onBookmark = { bookmarkDialog = true },
                 onInteract = { interaction++ },
@@ -290,8 +292,8 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         }
         if (locked && controls) {
             Box(Modifier.align(Alignment.BottomStart).padding(Dimens.iconMedium).size(Dimens.searchBarHeight).clip(CircleShape).background(PC.chipBg)
-                .combinedClickable(onClick = { say(ctx.getString(R.string.unlock_hint)) }, onLongClick = { locked = false; controls = true; say(ctx.getString(R.string.unlocked)) })
-                .semantics { contentDescription = ctx.getString(R.string.unlock_desc) }.testTag("unlock"), contentAlignment = Alignment.Center) {
+                .combinedClickable(onClick = { say(res.getString(R.string.unlock_hint)) }, onLongClick = { locked = false; controls = true; say(res.getString(R.string.unlocked)) })
+                .semantics { contentDescription = res.getString(R.string.unlock_desc) }.testTag("unlock"), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Lock, null, tint = PC.accent)
             }
         }
@@ -300,14 +302,14 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         PanelHost(panel != Panel.NONE, side, Modifier.align(if (side) Alignment.CenterEnd else Alignment.BottomCenter)) {
             when (panel) {
                 Panel.TOOLS -> ToolsPanel(ui, activity, side, onPick = { panel = it }, onShot = { panel = Panel.NONE; screenshot() },
-                    onBackground = { toggleBackground() }, onPopup = { panel = Panel.NONE; activity.goPopup() }, onLock = { panel = Panel.NONE; locked = true; controls = true; say(ctx.getString(R.string.locked_hint)) },
-                    onSkipSilence = { engine.setSkipSilence(!ui.skipSilence); say(ctx.getString(if (!ui.skipSilence) R.string.skip_silence_on else R.string.skip_silence_off)) },
+                    onBackground = { toggleBackground() }, onPopup = { panel = Panel.NONE; activity.goPopup() }, onLock = { panel = Panel.NONE; locked = true; controls = true; say(res.getString(R.string.locked_hint)) },
+                    onSkipSilence = { engine.setSkipSilence(!ui.skipSilence); say(res.getString(if (!ui.skipSilence) R.string.skip_silence_on else R.string.skip_silence_off)) },
                     onRepeat = { engine.setRepeatOne(!ui.repeatOne) },
                     onKids = { panel = Panel.NONE; controls = false; kidsLocked = true; kids.reset(); kidsBanner = true })
                 Panel.SPEED -> SpeedPanel(app, ui)
                 Panel.SUBS -> SubsPanel(app, ui)
                 Panel.BOOKMARKS -> BookmarksPanel(app, ui, onAdd = { bookmarkDialog = true })
-                Panel.ASPECT -> AspectPanel(aspect, zoom) { a -> if (a == null) { zoom = 1f; pan = Offset.Zero } else { aspect = a; zoom = 1f; pan = Offset.Zero }; say(ctx.getString(a?.label ?: R.string.zoom_reset)) }
+                Panel.ASPECT -> AspectPanel(aspect, zoom) { a -> if (a == null) { zoom = 1f; pan = Offset.Zero } else { aspect = a; zoom = 1f; pan = Offset.Zero }; say(res.getString(a?.label ?: R.string.zoom_reset)) }
                 Panel.SOUND -> SoundPanel(app, ui)
                 Panel.SLEEP -> SleepPanel(app, ui) { panel = Panel.NONE }
                 Panel.SYNC -> SyncPanel(app, ui)
@@ -337,10 +339,10 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
             Box(Modifier.fillMaxSize().pointerInput(Unit) {
                 detectTapGestures(onTap = { o ->
                     val c = cornerOf(o.x, o.y, size.width.toFloat(), size.height.toFloat())
-                    if (c == null) { kids.reset(); kidsBanner = true } else if (kids.tap(c)) { kidsLocked = false; controls = true; say(ctx.getString(R.string.kids_unlocked)) }
+                    if (c == null) { kids.reset(); kidsBanner = true } else if (kids.tap(c)) { kidsLocked = false; controls = true; say(res.getString(R.string.kids_unlocked)) }
                 }, onLongPress = { kidsBanner = true })
             }.pointerInput(Unit) { awaitPointerEventScope { while (true) { awaitPointerEvent().changes.forEach { if (it.positionChanged()) it.consume() } } } }
-                .semantics { contentDescription = ctx.getString(R.string.kids_locked) }.testTag("kids_lock"))
+                .semantics { contentDescription = res.getString(R.string.kids_locked) }.testTag("kids_lock"))
             if (kidsBanner) Row(Modifier.align(Alignment.TopCenter).padding(top = Space.huge).clip(VpShapes.chipOn).background(PC.chipBg).padding(horizontal = Space.l, vertical = Space.s),
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.ChildCare, null, tint = PC.accent); Spacer(Modifier.width(Space.s))
@@ -358,7 +360,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
                 val item = ui.item
                 if (item != null) scope.launch {
                     app.repo.dao.addBookmark(BookmarkEntity(videoKey = item.key, videoTitle = item.title, folder = item.folder, positionMs = pos, note = note.trim(), createdAt = System.currentTimeMillis()))
-                    say(ctx.getString(R.string.bookmark_saved))
+                    say(res.getString(R.string.bookmark_saved))
                 }
                 bookmarkDialog = false
             }, modifier = Modifier.testTag("saveBookmark")) { Text(stringResource(R.string.save)) } },
@@ -432,6 +434,7 @@ private fun Controls(
     val every = s.playerLayout == PlayerLayout.EVERYTHING
     val sp = LocalSpacing.current
     val ctx = LocalContext.current
+    val res = LocalResources.current
     val dao = (activity.application as VpApp).repo.dao
     val marksFlow = remember(ui.item?.key) { dao.bookmarksFor(ui.item?.key ?: "") }
     val marks by marksFlow.collectAsStateWithLifecycle(emptyList())
@@ -457,7 +460,7 @@ private fun Controls(
             if (every) {
                 Spacer(Modifier.height(sp.s))
                 QuickRow(ui, activity, onPanel, onShot, onPopup, onBackground, onSkipSilence = {
-                    engine.setSkipSilence(!ui.skipSilence); onSay(ctx.getString(if (!ui.skipSilence) R.string.skip_silence_on else R.string.skip_silence_off))
+                    engine.setSkipSilence(!ui.skipSilence); onSay(res.getString(if (!ui.skipSilence) R.string.skip_silence_on else R.string.skip_silence_off))
                 })
             }
         }
@@ -803,6 +806,7 @@ private fun SpeedPanel(app: VpApp, ui: PlayerUi) {
 private fun SubsPanel(app: VpApp, ui: PlayerUi) {
     val e = app.engine
     val ctx = LocalContext.current
+    val res = LocalResources.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             val name = runCatching { ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } }.getOrNull() ?: "subtitle.srt"
@@ -859,6 +863,7 @@ private fun DelayRow(value: Long, step: Int, min: Int, max: Int, onChange: (Long
 private fun BookmarksPanel(app: VpApp, ui: PlayerUi, onAdd: () -> Unit) {
     val e = app.engine
     val ctx = LocalContext.current
+    val res = LocalResources.current
     val marksFlow = remember(ui.item?.key) { app.repo.dao.bookmarksFor(ui.item?.key ?: "") }
     val marks by marksFlow.collectAsStateWithLifecycle(emptyList())
     val scope = rememberCoroutineScope()

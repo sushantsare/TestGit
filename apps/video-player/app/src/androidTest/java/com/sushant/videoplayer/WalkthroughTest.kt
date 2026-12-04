@@ -82,7 +82,11 @@ class WalkthroughTest {
     }
 
     private fun open(route: String) {
-        scenario.onActivity { a -> a.startActivity(Intent(a, MainActivity::class.java).putExtra(MainActivity.EXTRA_ROUTE, route).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
+        val opened = runCatching {
+            scenario.onActivity { a -> a.startActivity(Intent(a, MainActivity::class.java).putExtra(MainActivity.EXTRA_ROUTE, route).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
+        }.isSuccess
+        // a back press on a top-level page can close the app (two-pane tablets): start it again on that page
+        if (!opened) scenario = ActivityScenario.launch(Intent(app, MainActivity::class.java).putExtra(MainActivity.EXTRA_ROUTE, route).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         settle()
     }
 

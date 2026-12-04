@@ -115,7 +115,7 @@ object SubtitleParser {
     private val time = Regex("(?:(\\d+):)?(\\d{1,2}):(\\d{2})[,.](\\d{1,3})")
 
     fun parse(fileName: String, text: String): List<Cue> {
-        val clean = text.removePrefix("﻿").replace("\r\n", "\n").replace('\r', '\n')
+        val clean = text.removePrefix("\uFEFF").replace("\r\n", "\n").replace('\r', '\n')
         return when (fileName.substringAfterLast('.').lowercase(Locale.US)) {
             "ass", "ssa" -> parseAss(clean)
             else -> parseSrtVtt(clean)
