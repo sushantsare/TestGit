@@ -132,7 +132,7 @@ fun CourseHeader(folder: Folder, onContinue: () -> Unit) {
             Spacer(Modifier.width(sp.l))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.course_done_of, folder.done, folder.count).uppercase(), style = MaterialTheme.typography.labelMedium, color = vp.onInfo)
-                Text(if (next != null) stringResource(R.string.next_x, next.e.title) else stringResource(R.string.course_finished),
+                Text(if (next != null) stringResource(R.string.next_x, next.e.title) else if (folder.count == 0) "" else stringResource(R.string.course_finished),
                     style = MaterialTheme.typography.titleMedium, color = vp.onInfo, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }

@@ -285,6 +285,7 @@ fun ConnectedChoice(options: List<String>, selected: Int, tagPrefix: String, mod
                     checkedContainerColor = MaterialTheme.colorScheme.primary, checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
                 modifier = Modifier.weight(1f).heightIn(min = Dimens.buttonGroupHeight).semantics { role = Role.RadioButton }.testTag("${tagPrefix}_$i"),
+                contentPadding = PaddingValues(horizontal = sp.s),
             ) { FitText(label) }
         }
     }

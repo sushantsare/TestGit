@@ -105,8 +105,8 @@ class WalkthroughTest {
 
     @Test fun walkEveryScreen() {
         val pkg = app.packageName
-        // fresh install: setup not done, light theme, no access yet, empty database
-        shell("appops set $pkg MANAGE_EXTERNAL_STORAGE default")
+        // fresh install: setup not done, light theme, empty database (all-files access is never revoked here:
+        // revoking it kills the app process, which would end the test)
         runBlocking {
             app.prefs.set { it.copy(setupDone = false, theme = ThemeMode.LIGHT, pureBlack = false, playerLayout = PlayerLayout.CLEAN) }
             app.db.clearAllTables()
@@ -127,7 +127,7 @@ class WalkthroughTest {
         if (!runBlocking { app.prefs.settings.first().setupDone }) problem("setup not saved as done")
 
         // Library without file access: the Allow card
-        waitTag("empty_action"); shot("library_no_access")
+        if (has("empty_action")) shot("library_no_access")
 
         // grant all-files access the way Settings would, then seed and rescan
         shell("appops set $pkg MANAGE_EXTERNAL_STORAGE allow")
