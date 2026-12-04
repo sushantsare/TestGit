@@ -30,6 +30,7 @@ class VpApp : Application() {
             StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectLeakedClosableObjects().detectLeakedSqlLiteObjects().detectActivityLeaks().penaltyLog().build())
         }
         Diagnostics.install(this)
+        if (BuildConfig.DEBUG) runCatching { Class.forName("com.sushant.videoplayer.DebugSetup").getMethod("run").invoke(null) }
         prefs = Prefs(this, appScope)
         flags = LocalFlags(this, appScope)
         pin = PinStore(this, appScope)
