@@ -149,7 +149,9 @@ class WalkthroughTest {
 
         // folder (course) → video menu
         click("folder:STET English Lectures"); settle(); shot("folder")
-        click("folderMenu"); settle(); shot("folder_menu"); back()
+        // tablets open the folder in the right-hand pane of Library (no separate folder screen, no folder menu)
+        val twoPane = runCatching { compose.waitUntil(3_000) { has("folderMenu") } }.isFailure
+        if (!twoPane) { click("folderMenu"); settle(); shot("folder_menu"); back() }
         waitTag("video:Lecture 1 - Intro.mp4")
         runCatching { compose.onNodeWithTag("video:Lecture 1 - Intro.mp4", useUnmergedTree = true).performTouchInput { longClick() } }
         settle(); shot("selection_mode"); back()
@@ -172,7 +174,8 @@ class WalkthroughTest {
         tap(0.5f, 0.5f); settle(); if (!has("kids_lock")) problem("kids lock opened by a centre tap")
         tap(0.04f, 0.06f); tap(0.96f, 0.06f); tap(0.96f, 0.94f); tap(0.04f, 0.94f); settle()
         if (has("kids_lock")) problem("kids lock did not open with the four corners") else shot("kids_unlocked")
-        back(); back(); settle()
+        back(); settle()
+        if (!has("video:Lecture 2 - AC3 audio.mkv")) { click("libtab_0"); click("folder:STET English Lectures") }
 
         // player, MX-style layout (play/pause in the bottom row) and the MKV with AC3 audio (FFmpeg)
         runBlocking { app.prefs.set { it.copy(playerLayout = PlayerLayout.EVERYTHING) } }
@@ -181,7 +184,7 @@ class WalkthroughTest {
         shot("player_mx_ac3"); click("playPause"); settle()
         if (has("errorText")) problem("AC3 video failed to play")
         click("p:more"); settle(); shot("player_mx_tools")
-        back(); back(); back(); settle()
+        back(); back(); settle()
         runBlocking { app.prefs.set { it.copy(playerLayout = PlayerLayout.CLEAN) } }
 
         // library with history: Continue card and the resume FAB after scrolling
