@@ -1,0 +1,119 @@
+Downloading https://services.gradle.org/distributions/gradle-9.9.2-bin.zip
+............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
+
+Welcome to Gradle 9.9.2!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.2/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/build.gradle.kts:54:31: 'var xmlReport: Boolean' is deprecated. Lint reports are now always generated. Use SingleArtifact.LINT_XML_REPORT or SingleArtifact.AGGREGATED_LINT_XML_REPORT to consume lint report artifacts.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/build.gradle.kts:54:49: 'var htmlReport: Boolean' is deprecated. Lint reports are now always generated. Use SingleArtifact.LINT_HTML_REPORT or SingleArtifact.AGGREGATED_LINT_HTML_REPORT to consume lint report artifacts.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/build.gradle.kts:61:50: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs
+> Task :app:generateReleaseBuildConfig
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:generateReleaseResources
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so, libffmpegJNI.so. Run with --info option to learn more.
+
+> Task :app:packageReleaseResources
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:processReleaseNavigationResources
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:parseReleaseLocalResources
+> Task :app:javaPreCompileRelease
+> Task :app:generateReleaseRFile
+> Task :app:mergeReleaseArtProfile
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:checkReleaseAarMetadata
+> Task :app:compileReleaseNavigationResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:mergeReleaseResources
+
+> Task :app:processReleaseMainManifest
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/AndroidManifest.xml:26:5-86 Warning:
+	uses-permission#android.permission.VIBRATE was tagged at AndroidManifest.xml:26 to remove other declarations but no other declaration present
+
+> Task :app:processReleaseManifest
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:processReleaseManifestForPackage
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:processReleaseResources
+> Task :app:kspReleaseKotlin
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/MainVm.kt:26:77 'val Icons.Outlined.MenuBook: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.MenuBook.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/player/PlayerScreen.kt:216:34 The corresponding parameter in the supertype 'PlayerGestures' is named 'zoom'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/player/PlayerScreen.kt:216:48 The corresponding parameter in the supertype 'PlayerGestures' is named 'pan'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/player/PlayerScreen.kt:239:38 'val Icons.Filled.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.VolumeUp.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/player/PlayerScreen.kt:241:38 'val Icons.Filled.VolumeOff: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.VolumeOff.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/player/PlayerScreen.kt:346:37 'val Icons.Outlined.VolumeOff: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.VolumeOff.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/player/PlayerScreen.kt:597:34 'val Icons.Outlined.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.OpenInNew.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/player/PlayerScreen.kt:809:26 'val Icons.Outlined.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.OpenInNew.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/player/PlayerScreen.kt:837:13 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/player/PlayerScreen.kt:980:13 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/player/PlayerScreen.kt:1008:9 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/player/PlayerScreen.kt:1036:9 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Folder.kt:79:37 'val Icons.Outlined.PlaylistPlay: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.PlaylistPlay.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Library.kt:279:43 'val Icons.Outlined.Chat: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.Chat.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Library.kt:282:43 'val Icons.Outlined.Send: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.Send.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Library.kt:477:82 'val Icons.Outlined.PlaylistPlay: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.PlaylistPlay.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Network.kt:24:8 'class PasswordVisualTransformation : VisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Network.kt:25:8 'fun interface VisualTransformation : Any' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to OutputTransformation.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Network.kt:58:149 'val Icons.Outlined.HelpOutline: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.HelpOutline.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Network.kt:165:50 'fun interface VisualTransformation : Any' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to OutputTransformation.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Network.kt:165:81 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Playlists.kt:71:53 'val Icons.Outlined.PlaylistPlay: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.PlaylistPlay.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Settings.kt:226:13 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Settings.kt:261:25 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Settings.kt:270:13 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Settings.kt:273:13 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Sheets.kt:66:42 'val Icons.Outlined.DriveFileMove: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.DriveFileMove.
+
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:compressReleaseJavaRes
+> Task :app:mergeReleaseJavaResource
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:produceReleaseComposeMapping
+> Task :app:reportReleaseComposeMappingErrors
+> Task :app:minifyReleaseWithR8
+> Task :app:mergeReleaseComposeMapping
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796427380791.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/TestGit/TestGit/apps/video-player/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 6s
+49 actionable tasks: 49 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html

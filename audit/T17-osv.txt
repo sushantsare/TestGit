@@ -1,0 +1,17 @@
+Starting filesystem walk for root: /
+Scanned /home/runner/work/TestGit/TestGit/apps/video-player/app/gradle.lockfile file and found 191 packages
+End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 321.789µs elapsed, 321.859µs wall time
+
+Total 2 packages affected by 6 known vulnerabilities (2 Critical, 3 High, 1 Medium, 0 Low, 0 Unknown) from 1 ecosystem.
+6 vulnerabilities can be fixed.
+
++-------------------------------------+------+-----------+---------------------------------+----------------+----------------+---------------------+
+| OSV URL                             | CVSS | ECOSYSTEM | PACKAGE                         | VERSION        | FIXED VERSION  | SOURCE              |
++-------------------------------------+------+-----------+---------------------------------+----------------+----------------+---------------------+
+| https://osv.dev/GHSA-xxph-c9ww-hj94 | 8.2  | Maven     | com.google.guava:guava          | 33.3.1-android | 33.7.2-android | app/gradle.lockfile |
+| https://osv.dev/GHSA-574f-3g2m-x479 | 9.3  | Maven     | org.bouncycastle:bcprov-jdk18on | 1.79           | 1.80.2         | app/gradle.lockfile |
+| https://osv.dev/GHSA-9pwp-9qqc-pr26 | 9.3  | Maven     | org.bouncycastle:bcprov-jdk18on | 1.79           | 1.85           | app/gradle.lockfile |
+| https://osv.dev/GHSA-c3fc-8qff-9hwx | 6.5  | Maven     | org.bouncycastle:bcprov-jdk18on | 1.79           | 1.80.2         | app/gradle.lockfile |
+| https://osv.dev/GHSA-p93r-85wp-75v3 | 8.9  | Maven     | org.bouncycastle:bcprov-jdk18on | 1.79           | 1.80.2         | app/gradle.lockfile |
+| https://osv.dev/GHSA-qp49-qgx5-5m26 | 8.7  | Maven     | org.bouncycastle:bcprov-jdk18on | 1.79           | 1.85           | app/gradle.lockfile |
++-------------------------------------+------+-----------+---------------------------------+----------------+----------------+---------------------+

@@ -1,0 +1,446 @@
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/xml/widget_info.xml:3: Warning: Attribute targetCellHeight is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellWidth="3" android:targetCellHeight="2"
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/xml/widget_info.xml:3: Warning: Attribute targetCellWidth is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellWidth="3" android:targetCellHeight="2"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/xml/widget_info.xml:7: Warning: Attribute previewLayout is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:previewLayout="@layout/glance_default_loading_layout"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/AndroidManifest.xml:30: Warning: An activity in this app supports picture-in-picture and the targetSdkVersion is 31 or above; it is therefore strongly recommended to call both setAutoEnterEnabled(true) and setSourceRectHint(...) [PictureInPictureIssue]
+    <application
+     ~~~~~~~~~~~
+
+   Explanation for issues of type "PictureInPictureIssue":
+   Starting in Android 12, the recommended approach for enabling
+   picture-in-picture (PiP) has changed. If your app does not use the new
+   approach, your app's transition animations will be of poor quality compared
+   to other apps. The new approach requires calling setAutoEnterEnabled(true)
+   and setSourceRectHint(...).
+
+   https://developer.android.com/develop/ui/views/picture-in-picture#smoother-transition
+
+/home/runner/work/TestGit/TestGit/apps/video-player/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 9.9.2 is available: 9.9.3 [AndroidGradlePluginVersion]
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.2-bin.zip
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/AppRoot.kt:160: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+fun isWide(): Boolean = LocalConfiguration.current.let { it.screenWidthDp >= Dimens.railMinWidth && it.screenHeightDp >= Dimens.railMinHeight }
+                                                                                                    ~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/AppRoot.kt:160: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+fun isWide(): Boolean = LocalConfiguration.current.let { it.screenWidthDp >= Dimens.railMinWidth && it.screenHeightDp >= Dimens.railMinHeight }
+                                                         ~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/AppRoot.kt:163: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+fun isExpanded(): Boolean = LocalConfiguration.current.screenWidthDp >= Dimens.expandedWidth
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/DiagnosticsScreen.kt:80: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+                        "${Build.MANUFACTURER} ${Build.MODEL} · ${conf.screenWidthDp}×${conf.screenHeightDp} dp · font ×$fontScale\n" +
+                                                                                        ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/DiagnosticsScreen.kt:80: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+                        "${Build.MANUFACTURER} ${Build.MODEL} · ${conf.screenWidthDp}×${conf.screenHeightDp} dp · font ×$fontScale\n" +
+                                                                  ~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/DiagnosticsScreen.kt:107: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+                                    fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,
+                                                                                                    ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/DiagnosticsScreen.kt:107: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+                                    fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,
+                                                                     ~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/player/PlayerScreen.kt:113: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    val side = conf.orientation == Configuration.ORIENTATION_LANDSCAPE || conf.screenWidthDp >= 600
+                                                                          ~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ConfigurationScreenWidthHeight":
+   Configuration.screenWidthDp and Configuration.screenHeightDp have different
+   insets behaviour depending on target SDK version, and are rounded to the
+   nearest Dp. This means that using these values in composition to size a
+   layout can result in issues, as these values do not accurately represent
+   the actual available window size. Instead it is recommended to use
+   WindowInfo.containerSize which accurately represents the window size.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/player/PlayerScreen.kt:782: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+private fun Tile(icon: ImageVector, label: String, tag: String, active: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+                                                                                         ~~~~~~~~
+
+   Explanation for issues of type "ModifierParameter":
+   The first (or only) Modifier parameter in a Composable function should
+   follow the following rules:
+   - Be named modifier
+   - Have a type of Modifier
+   - Either have no default value, or have a default value of Modifier
+   - If optional, be the first optional parameter in the parameter list
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:189: Warning: Overriding @string/in_progress which is marked as private in androidx.compose.ui:ui-android:1.13.0. If deliberate, use tools:override="true", otherwise pick a different name. [PrivateResource]
+    <string name="in_progress">In progress</string>
+                  ~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:345: Warning: Overriding @string/selected which is marked as private in androidx.compose.ui:ui-android:1.13.0. If deliberate, use tools:override="true", otherwise pick a different name. [PrivateResource]
+    <string name="selected">Selected</string>
+                  ~~~~~~~~
+
+   Explanation for issues of type "PrivateResource":
+   Private resources should not be referenced; the may not be present
+   everywhere, and even where they are they may disappear without notice.
+
+   To fix this, copy the resource into your own project instead.
+
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:72: Warning: Formatting %d followed by words ("items"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="connected_n">Connected · %1$d items found</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:77: Warning: Formatting %d followed by words ("done"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="course_done_of">Course · %1$d of %2$d done</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:222: Warning: Formatting %d followed by words ("minutes"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="n_minutes">%1$d minutes</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:505: Warning: Formatting %d followed by words ("days"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="days_n">%1$d days</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:507: Warning: Formatting %d followed by words ("seconds"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="seconds_long">%1$d seconds</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "PluralsCandidate":
+   This lint check looks for potential errors in internationalization where
+   you have translated a message which involves a quantity and it looks like
+   other parts of the string may need grammatical changes.
+
+   For example, rather than something like this:
+     <string name="try_again">Try again in %d seconds.</string>
+   you should be using a plural:
+      <plurals name="try_again">
+           <item quantity="one">Try again in %d second</item>
+           <item quantity="other">Try again in %d seconds</item>
+       </plurals>
+   This will ensure that in other languages the right set of translations are
+   provided for the different quantity classes.
+
+   (This check depends on some heuristics, so it may not accurately determine
+   whether a string really should be a quantity. You can use tools:ignore to
+   filter out false positives.
+
+   https://developer.android.com/guide/topics/resources/string-resource.html#Plurals
+
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/AndroidManifest.xml:102: Warning: Exported service does not require permission [ExportedService]
+        <service
+         ~~~~~~~
+
+   Explanation for issues of type "ExportedService":
+   Exported services (services which either set exported=true or contain an
+   intent-filter and do not specify exported=false) should define a permission
+   that an entity must have in order to launch the service or bind to it.
+   Without this, any application can use this service.
+
+   https://goo.gle/ExportedService
+
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/playback/FloatingService.kt:59: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.channel_popup), NotificationManager.IMPORTANCE_LOW))
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/playback/FloatingService.kt:77: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
+            if (Build.VERSION.SDK_INT >= 26) {
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/playback/FloatingService.kt:155: Warning: Unnecessary; SDK_INT is never < 26 [ObsoleteSdkInt]
+        fun canDraw(context: Context) = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(context)
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/PlayerActivity.kt:181: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT >= 26 && shouldPip()) enterPip()
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/PlayerActivity.kt:190: Warning: Unnecessary; SDK_INT is never < 26 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT < 26) return
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/PlayerActivity.kt:214: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT >= 26 && packageManager.hasSystemFeature("android.software.picture_in_picture")) {
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/components/FitText.kt:37: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var size by remember(text, startSp, fontScale) { mutableStateOf(startSp) }
+                                                     ~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Network.kt:215: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var reload by remember { mutableStateOf(0) }
+                             ~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Private.kt:155: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var tries by rememberSaveable { mutableStateOf(0) }
+                                    ~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/Tabs.kt:349: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var color by rememberSaveable(existing?.id) { mutableStateOf(existing?.color ?: 0) }
+                                                  ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AutoboxingStateCreation":
+   Calling mutableStateOf<T>() when T is either backed by a primitive type on
+   the JVM or is a value class results in a state implementation that requires
+   all state values to be boxed. This usually causes an additional allocation
+   for each state write, and adds some additional work to auto-unbox values
+   when reading the value of the state. Instead, prefer to use a specialized
+   primitive state implementation for Int, Long, Float, and Double when the
+   state does not need to track null values and does not override the default
+   SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(),
+   mutableFloatStateOf(), and mutableDoubleStateOf() for more information.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/colors.xml:2: Warning: The resource R.color.saffron appears to be unused [UnusedResources]
+    <color name="saffron">#FFE68A1E</color>
+           ~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/colors.xml:4: Warning: The resource R.color.nav_bg appears to be unused [UnusedResources]
+    <color name="nav_bg">#FFF4ECDF</color>
+           ~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/drawable/sc_lock.xml:1: Warning: The resource R.drawable.sc_lock appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+^
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:11: Warning: The resource R.string.ab_on appears to be unused [UnusedResources]
+    <string name="ab_on">A-B on</string>
+            ~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:65: Warning: The resource R.string.clear_log_b appears to be unused [UnusedResources]
+    <string name="clear_log_b">The saved crash details will be removed from this phone.</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:66: Warning: The resource R.string.clear_log_q appears to be unused [UnusedResources]
+    <string name="clear_log_q">Clear the crash log?</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:83: Warning: The resource R.string.crash_log appears to be unused [UnusedResources]
+    <string name="crash_log">Crash log</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:84: Warning: The resource R.string.crashes appears to be unused [UnusedResources]
+    <string name="crashes">Crashes</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:119: Warning: The resource R.string.diagnostics appears to be unused [UnusedResources]
+    <string name="diagnostics">Diagnostics</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:129: Warning: The resource R.string.email appears to be unused [UnusedResources]
+    <string name="email">Email</string>
+            ~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:140: Warning: The resource R.string.export_log appears to be unused [UnusedResources]
+    <string name="export_log">Export log</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:143: Warning: The resource R.string.extra_audio_decoders appears to be unused [UnusedResources]
+    <string name="extra_audio_decoders">Extra audio decoders (AC3, E-AC3, DTS, TrueHD)</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:203: Warning: The resource R.string.licences_b appears to be unused [UnusedResources]
+    <string name="licences_b">Media3 ExoPlayer, FFmpeg (LGPL), smbj, AndroidX, Manrope font</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:248: Warning: The resource R.string.no_crashes appears to be unused [UnusedResources]
+    <string name="no_crashes">No crashes recorded. Good news.</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:267: Warning: The resource R.string.not_now appears to be unused [UnusedResources]
+    <string name="not_now">Not now. I\'ll open videos from other apps</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:277: Warning: The resource R.string.open_settings appears to be unused [UnusedResources]
+    <string name="open_settings">Open settings</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:302: Warning: The resource R.string.privacy appears to be unused [UnusedResources]
+    <string name="privacy">Privacy</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:309: Warning: The resource R.string.pure_black_b appears to be unused [UnusedResources]
+    <string name="pure_black_b">Darker dark mode for OLED screens</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:359: Warning: The resource R.string.shortcut_private appears to be unused [UnusedResources]
+    <string name="shortcut_private">Private</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:360: Warning: The resource R.string.shortcut_private_long appears to be unused [UnusedResources]
+    <string name="shortcut_private_long">Private folder</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:406: Warning: The resource R.string.theme appears to be unused [UnusedResources]
+    <string name="theme">Theme</string>
+            ~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:423: Warning: The resource R.string.version_full appears to be unused [UnusedResources]
+    <string name="version_full">Version %1$s (%2$d)</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:427: Warning: The resource R.string.videos_played appears to be unused [UnusedResources]
+    <string name="videos_played">Videos played</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:430: Warning: The resource R.string.watch_time appears to be unused [UnusedResources]
+    <string name="watch_time">Watch time</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:434: Warning: The resource R.string.widget_name appears to be unused [UnusedResources]
+    <string name="widget_name">Continue watching</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:451: Warning: The resource R.string.tab_home appears to be unused [UnusedResources]
+    <string name="tab_home">Home</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:452: Warning: The resource R.string.tab_settings appears to be unused [UnusedResources]
+    <string name="tab_settings">Settings</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:454: Warning: The resource R.string.undo appears to be unused [UnusedResources]
+    <string name="undo">Undo</string>
+            ~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:469: Warning: The resource R.string.settings_appearance appears to be unused [UnusedResources]
+    <string name="settings_appearance">Appearance</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/res/values/strings.xml:472: Warning: The resource R.string.settings_about appears to be unused [UnusedResources]
+    <string name="settings_about">About</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests=true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests=true.
+
+   Available options:
+
+   **skip-libraries** (default is true):
+   Whether the unused resource check should skip reporting unused resources in libraries.
+
+   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
+
+   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UnusedResources">
+           <option name="skip-libraries" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/screens/AboutScreen.kt:91: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                        ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email")))
+                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/data/Access.kt:30: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val ok = runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${context.packageName}"))) }.isSuccess
+                                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/data/Access.kt:36: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))) }
+                                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/widget/ContinueWidget.kt:52: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                val open = actionStartActivity(Intent(ctx, PlayerActivity::class.java).setData(Uri.parse("vp://continue/" + Uri.encode(s.key)))
+                                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/playback/Engine.kt:128: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val mi = MediaItem.Builder().setUri(Uri.parse(item.uri)).setMediaId(item.key)
+                                            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/playback/FloatingService.kt:129: Warning: Use the KTX extension property View.isVisible instead? [UseKtx]
+                        bar.visibility = if (bar.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/playback/FloatingService.kt:129: Warning: Use the KTX extension property View.isVisible instead? [UseKtx]
+                        bar.visibility = if (bar.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/MainVm.kt:123: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val title = runCatching { android.net.Uri.parse(u).lastPathSegment }.getOrNull()?.takeIf { it.isNotBlank() } ?: u
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/ui/MainVm.kt:155: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val uris = ArrayList(videos.map { android.net.Uri.parse(it.e.uri) })
+                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/PlayerActivity.kt:266: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }
+                                                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/data/Repo.kt:181: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            runCatching { context.contentResolver.delete(Uri.parse(v.e.uri), null, null) }
+                                                         ~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/data/Repo.kt:215: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            runCatching { context.contentResolver.delete(Uri.parse(v.e.uri), null, null) }
+                                                         ~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/data/Smb.kt:96: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+    fun uri(serverId: Long, path: String): Uri = Uri.parse("smb://$serverId/" + Uri.encode(path, "/"))
+                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/video-player/app/src/main/java/com/sushant/vidone/data/Thumbs.kt:33: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                            context.contentResolver.loadThumbnail(Uri.parse(uri), Size(384, 216), null)
+                                                                  ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+0 errors, 73 warnings, 4 hints

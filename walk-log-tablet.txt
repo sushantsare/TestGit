@@ -1,0 +1,81 @@
+12-04 23:43:05.810   506   506 I adbd    : adbd service requested 'shell,v2,raw:am instrument -w -r com.sushant.vidone.test/androidx.test.runner.AndroidJUnitRunner'
+12-04 23:43:19.373  3322  3322 I AndroidJUnitRunner: newApplication com.sushant.vidone.VpApp
+12-04 23:43:20.890  3322  3322 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-04 23:43:20.898  3322  3322 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-04 23:43:21.513  3322  4158 D AndroidJUnitRunner: onStart is called.
+12-04 23:43:24.109  3322  4158 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-04 23:43:24.109  3322  4158 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-04 23:43:24.109  3322  4158 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-04 23:43:24.109  3322  4158 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-04 23:43:24.109  3322  4158 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-04 23:43:24.109  3322  4158 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-04 23:43:24.109  3322  4158 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~QM2pu4rdulEriaWcIAg3eg==/com.sushant.vidone.test-IzaTLGb_nN1Gglozl3H9YQ==/base.apk", zip file "/data/app/~~97OfDMs1HfWYtIu7yqqqoA==/com.sushant.vidone-BgZUMHyM2HAAXecUur4Y3g==/base.apk"],nativeLibraryDirectories=[/data/app/~~QM2pu4rdulEriaWcIAg3eg==/com.sushant.vidone.test-IzaTLGb_nN1Gglozl3H9YQ==/lib/x86_64, /data/app/~~97OfDMs1HfWYtIu7yqqqoA==/com.sushant.vidone-BgZUMHyM2HAAXecUur4Y3g==/lib/x86_64, /data/app/~~QM2pu4rdulEriaWcIAg3eg==/com.sushant.vidone.test-IzaTLGb_nN1Gglozl3H9YQ==/base.apk!/lib/x86_64, /data/app/~~97OfDMs1HfWYtIu7yqqqoA==/com.sushant.vidone-BgZUMHyM2HAAXecUur4Y3g==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-04 23:43:24.113  3322  4158 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-04 23:43:24.113  3322  4158 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-04 23:43:24.714  3322  4158 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-04 23:43:24.714  3322  4158 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-04 23:43:25.289  3322  4158 I TestRunner: run started: 3 tests
+12-04 23:43:25.290  3322  4158 I TestRunner: started: everyScreenPassesAtf(com.sushant.vidone.AccessibilityTest)
+12-04 23:43:50.413  3322  4158 I TestRunner: finished: everyScreenPassesAtf(com.sushant.vidone.AccessibilityTest)
+12-04 23:43:51.054  3322  4158 I TestRunner: started: currentSchemaOpens(com.sushant.vidone.MigrationTest)
+12-04 23:43:51.660  3322  4158 I TestRunner: finished: currentSchemaOpens(com.sushant.vidone.MigrationTest)
+12-04 23:43:51.666  3322  4158 I TestRunner: started: walkEveryScreen(com.sushant.vidone.WalkthroughTest)
+12-04 23:43:54.274  3322  4158 I Walk    : shot setup_1_welcome
+12-04 23:43:56.277  3322  4158 I Walk    : shot setup_2_files
+12-04 23:43:57.977  3322  4158 I Walk    : shot setup_3_layout
+12-04 23:43:59.694  3322  4158 I Walk    : shot setup_3_layout_mx
+12-04 23:44:02.625  3322  4158 I Walk    : shot setup_4_look
+12-04 23:44:04.505  3322  4158 I Walk    : shot setup_4_look_dark
+12-04 23:44:06.233  3322  4158 I Walk    : shot setup_4_look_black
+12-04 23:44:09.475  3322  4158 I Walk    : shot setup_5_done
+12-04 23:44:11.157  3322  4158 I Walk    : shot library_no_access
+12-04 23:44:13.913  3322  4158 I Walk    : shot library_folders
+12-04 23:44:15.686  3322  4158 I Walk    : shot library_all_videos
+12-04 23:44:17.494  3322  4158 I Walk    : shot library_recent_empty
+12-04 23:44:20.955  3322  4158 I Walk    : shot sort_sheet
+12-04 23:44:23.724  3322  4158 I Walk    : shot folder
+12-04 23:44:28.634  3322  4158 I Walk    : shot video_menu_pane
+12-04 23:44:41.443  3322  4158 I Walk    : shot player_clean_paused
+12-04 23:44:43.603  3322  4158 I Walk    : shot player_tools
+12-04 23:44:45.395  3322  4158 I Walk    : shot player_bookmarks
+12-04 23:44:55.271  3322  4158 I Walk    : shot player_bookmark_dot
+12-04 23:45:04.400  3322  4158 I Walk    : shot kids_locked
+12-04 23:45:11.818  3322  4158 I Walk    : shot kids_unlocked
+12-04 23:45:15.572  3322  4158 I Walk    : shot player_exit_pill
+12-04 23:45:28.666  3322  4158 I Walk    : shot player_mx_ac3
+12-04 23:45:33.291  3322  4158 I Walk    : shot player_mx_tools
+12-04 23:45:40.112  3322  4158 I Walk    : shot library_continue
+12-04 23:45:43.381  3322  4158 I Walk    : shot library_resume_fab
+12-04 23:45:45.138  3322  4158 I Walk    : shot library_recent
+12-04 23:45:47.771  3322  4158 I Walk    : shot page_network
+12-04 23:45:51.352  3322  4158 I Walk    : shot page_playlists
+12-04 23:45:54.999  3322  4158 I Walk    : shot page_search
+12-04 23:45:58.736  3322  4158 I Walk    : shot page_private
+12-04 23:46:02.342  3322  4158 I Walk    : shot page_courses
+12-04 23:46:07.057  3322  4158 I Walk    : shot page_add_computer
+12-04 23:46:11.792  3322  4158 I Walk    : shot page_customize_tabs
+12-04 23:46:15.447  3322  4158 I Walk    : shot settings_light
+12-04 23:46:17.089  3322  4158 I Walk    : shot settings_open_gestures
+12-04 23:46:19.882  3322  4158 I Walk    : shot settings_open_subs
+12-04 23:46:22.590  3322  4158 I Walk    : shot settings_open_sound
+12-04 23:46:25.287  3322  4158 I Walk    : shot settings_open_hidden
+12-04 23:46:28.391  3322  4158 I Walk    : shot settings_layout_dialog
+12-04 23:46:31.191  3322  4158 I Walk    : shot settings_dark
+12-04 23:46:32.974  3322  4158 I Walk    : shot settings_black
+12-04 23:46:34.583  3322  4158 I Walk    : shot library_black
+12-04 23:46:38.741  3322  4158 I Walk    : shot about
+12-04 23:46:41.371  3322  4158 I Walk    : shot diagnostics
+12-04 23:46:46.992  3322  4158 I Walk    : shot font1.4_home
+12-04 23:46:48.574  3322  4158 I Walk    : shot font1.4_settings
+12-04 23:46:50.149  3322  4158 I Walk    : shot font1.4_about
+12-04 23:46:51.702  3322  4158 I Walk    : shot font1.4_network
+12-04 23:46:54.427  3322  4158 I Walk    : shot font1.4_segment_longest_selected
+12-04 23:46:56.183  3322  4158 I Walk    : shot font1.4_segment_longest_unselected
+12-04 23:46:59.691  3322  4158 I Walk    : shot font2.0_home
+12-04 23:47:01.285  3322  4158 I Walk    : shot font2.0_settings
+12-04 23:47:02.841  3322  4158 I Walk    : shot font2.0_about
+12-04 23:47:04.392  3322  4158 I Walk    : shot font2.0_network
+12-04 23:47:07.078  3322  4158 I Walk    : shot font2.0_segment_longest_selected
+12-04 23:47:08.747  3322  4158 I Walk    : shot font2.0_segment_longest_unselected
+12-04 23:47:09.962  3322  4158 I TestRunner: finished: walkEveryScreen(com.sushant.vidone.WalkthroughTest)
+12-04 23:47:10.365  3322  4158 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored

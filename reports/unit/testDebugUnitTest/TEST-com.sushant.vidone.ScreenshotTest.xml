@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.vidone.ScreenshotTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-04T23:39:57.800Z" hostname="runnervm5g69j" time="9.235">
+  <properties/>
+  <testcase name="settingsTablet" classname="com.sushant.vidone.ScreenshotTest" time="6.568"/>
+  <testcase name="emptyState" classname="com.sushant.vidone.ScreenshotTest" time="0.213"/>
+  <testcase name="groupSelectedFont14" classname="com.sushant.vidone.ScreenshotTest" time="0.256"/>
+  <testcase name="groupSelectedFont20" classname="com.sushant.vidone.ScreenshotTest" time="0.23"/>
+  <testcase name="progressRingDark" classname="com.sushant.vidone.ScreenshotTest" time="0.171"/>
+  <testcase name="settingsLight" classname="com.sushant.vidone.ScreenshotTest" time="0.17"/>
+  <testcase name="settingsDark" classname="com.sushant.vidone.ScreenshotTest" time="0.168"/>
+  <testcase name="settingsPureBlack" classname="com.sushant.vidone.ScreenshotTest" time="0.212"/>
+  <testcase name="courseHeader" classname="com.sushant.vidone.ScreenshotTest" time="0.132"/>
+  <testcase name="groupUnselectedFont14" classname="com.sushant.vidone.ScreenshotTest" time="0.146"/>
+  <testcase name="groupUnselectedFont20" classname="com.sushant.vidone.ScreenshotTest" time="0.19"/>
+  <testcase name="settingsFont2x" classname="com.sushant.vidone.ScreenshotTest" time="0.254"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
