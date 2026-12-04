@@ -111,9 +111,9 @@ for r in home courses network playlists; do
 done
 # the player: first back swipe shows the pill and stays, the second leaves; sound must stop (background play off)
 start_debug --es route home; tap_text "E2E"; tap_text "clip"; sleep 3
-adb shell input keyevent KEYCODE_BACK; sleep 0.8; adb exec-out screencap -p > $OUT/screens/BACK_player_pill.png
-case "$(top_pkg)" in *PlayerActivity*) ;; *) echo "BACK player first swipe left=FAILED" >> $LOG; BACK_FAILS=1;; esac
-adb shell input keyevent KEYCODE_BACK; sleep 3
+adb shell input keyevent KEYCODE_BACK; sleep 0.5
+case "$(top_pkg)" in *PlayerActivity*) ;; *) echo "BACK player first press left=FAILED" >> $LOG; BACK_FAILS=1;; esac
+adb shell input keyevent KEYCODE_BACK; sleep 3 # second press inside the 2-second window (no screenshot in between: it is slow)
 adb exec-out screencap -p > $OUT/screens/BACK_player_left.png
 case "$(top_pkg)" in *PlayerActivity*) echo "BACK player second swipe stayed=FAILED" >> $LOG; BACK_FAILS=1;; esac
 [ "$(playing)" != "0" ] && { echo "BACK sound still playing after leaving=FAILED" >> $LOG; BACK_FAILS=1; }
