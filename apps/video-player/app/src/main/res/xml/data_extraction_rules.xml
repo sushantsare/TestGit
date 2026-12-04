@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="datastore/device_state.preferences_pb"/>
+        <exclude domain="file" path="private"/>
+        <exclude domain="file" path="crash.log"/>
+        <exclude domain="file" path="counters.txt"/>
+        <exclude domain="database" path="videoplayer.db"/>
+        <exclude domain="database" path="videoplayer.db-wal"/>
+        <exclude domain="database" path="videoplayer.db-shm"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="datastore/device_state.preferences_pb"/>
+        <exclude domain="file" path="private"/>
+    </device-transfer>
+</data-extraction-rules>
