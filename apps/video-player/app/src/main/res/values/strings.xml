@@ -321,7 +321,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="reset">Reset</string>
     <string name="resume">Resume where you stopped</string>
     <string name="resume_b">Each video starts from where you left it</string>
-    <string name="resume_x">Resume %1$s</string>
     <string name="retry">Try again</string>
     <string name="rotate">Rotate</string>
     <string name="s_largest">largest first</string>
