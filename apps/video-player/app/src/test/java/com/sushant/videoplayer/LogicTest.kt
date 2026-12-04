@@ -66,7 +66,7 @@ class LogicTest {
     }
 
     @Test fun newTagOnlyForUnplayedRecentVideos() {
-        val now = 10L * 86_400_000L
+        val now = 100L * 86_400_000L
         val day = 86_400_000L
         assertTrue(NewTag.isNew(now - 2 * day, playedEver = false, days = 7, now = now))
         assertFalse("played", NewTag.isNew(now - 2 * day, playedEver = true, days = 7, now = now))
