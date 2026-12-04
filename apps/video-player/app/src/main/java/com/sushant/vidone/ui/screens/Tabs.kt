@@ -38,7 +38,6 @@ import com.sushant.vidone.R
 import com.sushant.vidone.data.*
 import com.sushant.vidone.ui.*
 import com.sushant.vidone.ui.components.*
-import com.sushant.vidone.ui.folderTitle
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalVp
 import com.sushant.vidone.ui.theme.Space
@@ -116,7 +115,8 @@ fun CoursesScreen(vm: MainVm) {
     val marks by vm.bookmarks.collectAsStateWithLifecycle()
     val courses = remember(lib) { lib.folders.filter { it.isCourse }.sortedByDescending { f -> f.videos.maxOfOrNull { it.state?.lastPlayedAt ?: 0 } ?: 0 } }
     val cont = remember(courses) { courses.flatMap { it.videos }.filter { it.inProgress }.maxByOrNull { it.state?.lastPlayedAt ?: 0 } }
-    TabScaffold(vm, "courses", topBar = { TabTopBar(stringResource(R.string.courses)) { IconButton(onClick = { nav.navigate("search") }) { Icon(Icons.Outlined.Search, stringResource(R.string.search)) } } }) { pad ->
+    val total = if (courses.isEmpty()) null else pluralStringResourceSafe(R.plurals.videos_count, courses.sumOf { it.count }) + " · " + Fmt.size(courses.sumOf { it.size })
+    TabScaffold(vm, "courses", topBar = { TabTopBar(stringResource(R.string.courses), total) { IconButton(onClick = { nav.navigate("search") }) { Icon(Icons.Outlined.Search, stringResource(R.string.search)) } } }) { pad ->
         if (courses.isEmpty()) {
             Box(Modifier.padding(pad).fillMaxSize()) {
                 EmptyState(Icons.Outlined.School, stringResource(R.string.no_courses_t), stringResource(R.string.no_courses_b), Modifier.padding(top = Dimens.avatar),
@@ -132,7 +132,7 @@ fun CoursesScreen(vm: MainVm) {
                         Thumb(f.next ?: f.videos.firstOrNull(), Dimens.thumbCardW, Dimens.thumbCardH, showDuration = false, progress = 0f)
                         Spacer(Modifier.width(Space.m))
                         Column(Modifier.weight(1f)) {
-                            Text(f.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.folderTitle(f.path))
+                            Text(f.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(stringResource(R.string.course_line, f.done, f.count, f.next?.e?.title ?: stringResource(R.string.course_finished)),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             MiniBar(f.percent / 100f, Modifier.padding(top = Space.s).fillMaxWidth())

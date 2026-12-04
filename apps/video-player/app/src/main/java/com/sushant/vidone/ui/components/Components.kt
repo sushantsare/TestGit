@@ -244,10 +244,17 @@ fun GroupTitle(text: String) {
 
 /** Big Expressive headline row ("Library") with optional actions on the right. */
 @Composable
-fun Headline(text: String, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
+fun Headline(text: String, modifier: Modifier = Modifier, subtitle: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
     val sp = LocalSpacing.current
     Row(modifier.fillMaxWidth().padding(start = sp.l + sp.xs, end = sp.s, top = sp.l, bottom = sp.s), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f).semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.weight(1f)) {
+            Text(text, style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // e.g. "248 videos · 36.4 GB on this phone" (PageOne style total)
+            subtitle?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("page_total"))
+            }
+        }
         actions()
     }
 }

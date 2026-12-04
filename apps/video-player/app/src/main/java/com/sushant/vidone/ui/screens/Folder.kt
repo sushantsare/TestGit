@@ -30,7 +30,6 @@ import com.sushant.vidone.data.*
 import com.sushant.vidone.playback.PlayItem
 import com.sushant.vidone.ui.*
 import com.sushant.vidone.ui.components.*
-import com.sushant.vidone.ui.folderTitle
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalSpacing
 import com.sushant.vidone.ui.theme.LocalVp
@@ -72,7 +71,8 @@ fun FolderScreen(vm: MainVm, path: String) {
         return
     }
 
-    InnerScaffold(Fmt.folderName(path), titleModifier = Modifier.folderTitle(path), actions = {
+    val total = folder?.let { pluralStringResourceSafe(R.plurals.videos_count, it.count) + " · " + Fmt.size(it.size) }
+    InnerScaffold(Fmt.folderName(path), subtitle = total, actions = {
         IconButton(onClick = { nav.navigate("search") }, modifier = Modifier.testTag("folder_search")) { Icon(Icons.Outlined.Search, stringResource(R.string.search)) }
         if (folder != null && folder.videos.isNotEmpty()) {
             IconButton(onClick = { val q = vm.folderQueue(folder); vm.play(ctx, q, 0) }, modifier = Modifier.testTag("play_all")) {

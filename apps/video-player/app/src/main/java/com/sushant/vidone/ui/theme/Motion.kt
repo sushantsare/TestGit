@@ -72,8 +72,3 @@ object PlayerMotion {
     fun <T> slideIn(): FiniteAnimationSpec<T> = tween(250)
     fun <T> slideOut(): FiniteAnimationSpec<T> = tween(200)
 }
-
-/** Folder → videos move (Poweramp style): about a quarter of a second, smooth at both ends, no bounce. */
-object FolderMotion {
-    fun bounds(): FiniteAnimationSpec<androidx.compose.ui.geometry.Rect> = tween(260, easing = FastOutSlowInEasing)
-}

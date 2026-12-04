@@ -143,6 +143,14 @@ class WalkthroughTest {
         app.repo.rescan()
         runCatching { compose.waitUntil(20_000) { has("folder:STET English Lectures") } }.onFailure { problem("course folder not found by the scan") }
         shot("library_folders")
+        // PageOne-style total under the title, and a real gap between the search box and the tab buttons
+        if (!has("page_total")) problem("no total size under the Library title")
+        runCatching {
+            val search = compose.onNodeWithTag("open_search", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val tabs = compose.onNodeWithTag("libtab_0", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val gapDp = (tabs.top - search.bottom) / app.resources.displayMetrics.density
+            if (gapDp < 8f) problem("search box and tab buttons only ${gapDp.toInt()} dp apart")
+        }
         if (has("folder:Hidden Clips")) problem(".nomedia folder is listed")
 
         // library tabs and sort sheet
@@ -153,6 +161,7 @@ class WalkthroughTest {
 
         // folder (course) → video menu
         click("folder:STET English Lectures"); settle(); shot("folder")
+        if (!has("page_total")) problem("no count and size under the folder name")
         // tablets open the folder in the right-hand pane of Library (no separate folder screen, no folder menu)
         val twoPane = runCatching { compose.waitUntil(3_000) { has("folderMenu") } }.isFailure
         if (!twoPane) { click("folderMenu"); settle(); shot("folder_menu"); back() }

@@ -15,8 +15,8 @@ android {
         applicationId = "com.sushant.vidone"
         minSdk = 26
         targetSdk = 36   // Google Play requirement since 31 Aug 2026
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
         // one APK for every phone: the FFmpeg decoders ship for arm64, armv7, x86, x86_64
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

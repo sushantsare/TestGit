@@ -518,4 +518,5 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="show_as_list">Show as list</string>
     <string name="widget_label">Continue watching</string>
     <string name="press_back_again">Press back again to exit</string>
+    <string name="total_on_phone">%1$s · %2$s on this phone</string>
 </resources>

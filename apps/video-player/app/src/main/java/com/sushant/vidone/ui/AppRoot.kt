@@ -1,12 +1,10 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, androidx.compose.animation.ExperimentalSharedTransitionApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package com.sushant.vidone.ui
 
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -38,9 +36,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
-import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -122,50 +118,42 @@ fun AppRoot(vm: MainVm, startRoute: String?, onRouteConsumed: () -> Unit) {
         BackHandler(route != null && route != "home" && route != "setup" && nav.previousBackStackEntry == null) {
             nav.navigate("home") { popUpTo(0) { inclusive = true }; launchSingleTop = true }
         }
-        SharedTransitionLayout {
-            CompositionLocalProvider(LocalSharedScope provides this) {
-                NavHost(
-                    nav, startDestination = start,
-                    modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).semantics { testTagsAsResourceId = BuildConfig.DEBUG },
-                    enterTransition = enter, exitTransition = exit, popEnterTransition = enter, popExitTransition = exit,
-                ) {
-                    screen("setup") { SetupScreen(vm) }
-                    screen("home") { LibraryScreen(vm) }
-                    screen("courses") { CoursesScreen(vm) }
-                    screen("network") { NetworkScreen(vm) }
-                    screen("playlists") { PlaylistsScreen(vm) }
-                    screen("recent") { RecentTabScreen(vm) }
-                    screen("settings") { SettingsScreen(vm) }
-                    screen("custom/{id}", listOf(navArgument("id") { type = NavType.LongType })) { CustomTabScreen(vm, it.arguments?.getLong("id") ?: 0) }
-                    screen("folder/{path}") { FolderScreen(vm, Uri.decode(it.arguments?.getString("path").orEmpty())) }
-                    screen("search") { SearchScreen(vm) }
-                    screen("playlist/{id}", listOf(navArgument("id") { type = NavType.LongType })) { PlaylistScreen(vm, it.arguments?.getLong("id") ?: 0) }
-                    screen("addserver?id={id}", listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L })) { AddServerScreen(vm, it.arguments?.getLong("id") ?: 0) }
-                    screen("smb/{id}?path={path}", listOf(navArgument("id") { type = NavType.LongType }, navArgument("path") { type = NavType.StringType; defaultValue = "" })) {
-                        SmbBrowseScreen(vm, it.arguments?.getLong("id") ?: 0, Uri.decode(it.arguments?.getString("path").orEmpty()))
-                    }
-                    screen("private") { PrivateGate(vm, asTab = false) }
-                    screen("tabs") { CustomizeTabsScreen(vm) }
-                    screen("tabedit?id={id}&add={add}", listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L }, navArgument("add") { type = NavType.StringType; defaultValue = "" })) {
-                        EditTabScreen(vm, it.arguments?.getLong("id") ?: 0, Uri.decode(it.arguments?.getString("add").orEmpty()))
-                    }
-                    screen("diagnostics") { DiagnosticsScreen(vm) }
-                    screen("about") { AboutScreen() }
-                    screen("subtitles") { SubtitleStyleScreen(vm) }
-                    screen("sound") { SoundScreen(vm) }
-                    screen("gestures") { GesturesScreen(vm) }
-                    screen("hidden") { HiddenFoldersScreen(vm) }
-                }
+        NavHost(
+            nav, startDestination = start,
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).semantics { testTagsAsResourceId = BuildConfig.DEBUG },
+            enterTransition = enter, exitTransition = exit, popEnterTransition = enter, popExitTransition = exit,
+            // Back (button, swipe, arrow) uses the same fade: navigation 2.10 otherwise zooms on predictive back
+            predictivePopEnterTransition = { enter(this) }, predictivePopExitTransition = { exit(this) },
+        ) {
+            composable("setup") { SetupScreen(vm) }
+            composable("home") { LibraryScreen(vm) }
+            composable("courses") { CoursesScreen(vm) }
+            composable("network") { NetworkScreen(vm) }
+            composable("playlists") { PlaylistsScreen(vm) }
+            composable("recent") { RecentTabScreen(vm) }
+            composable("settings") { SettingsScreen(vm) }
+            composable("custom/{id}", listOf(navArgument("id") { type = NavType.LongType })) { CustomTabScreen(vm, it.arguments?.getLong("id") ?: 0) }
+            composable("folder/{path}") { FolderScreen(vm, Uri.decode(it.arguments?.getString("path").orEmpty())) }
+            composable("search") { SearchScreen(vm) }
+            composable("playlist/{id}", listOf(navArgument("id") { type = NavType.LongType })) { PlaylistScreen(vm, it.arguments?.getLong("id") ?: 0) }
+            composable("addserver?id={id}", listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L })) { AddServerScreen(vm, it.arguments?.getLong("id") ?: 0) }
+            composable("smb/{id}?path={path}", listOf(navArgument("id") { type = NavType.LongType }, navArgument("path") { type = NavType.StringType; defaultValue = "" })) {
+                SmbBrowseScreen(vm, it.arguments?.getLong("id") ?: 0, Uri.decode(it.arguments?.getString("path").orEmpty()))
             }
+            composable("private") { PrivateGate(vm, asTab = false) }
+            composable("tabs") { CustomizeTabsScreen(vm) }
+            composable("tabedit?id={id}&add={add}", listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L }, navArgument("add") { type = NavType.StringType; defaultValue = "" })) {
+                EditTabScreen(vm, it.arguments?.getLong("id") ?: 0, Uri.decode(it.arguments?.getString("add").orEmpty()))
+            }
+            composable("diagnostics") { DiagnosticsScreen(vm) }
+            composable("about") { AboutScreen() }
+            composable("subtitles") { SubtitleStyleScreen(vm) }
+            composable("sound") { SoundScreen(vm) }
+            composable("gestures") { GesturesScreen(vm) }
+            composable("hidden") { HiddenFoldersScreen(vm) }
         }
     }
 }
-
-/** composable() that also tells the screen its animation scope (for the shared folder-title move). */
-private fun NavGraphBuilder.screen(
-    route: String, arguments: List<NamedNavArgument> = emptyList(),
-    content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit,
-) = composable(route, arguments) { entry -> CompositionLocalProvider(LocalScreenScope provides this) { content(entry) } }
 
 /** Width classes: compact phones use a bottom bar; ≥ 600 dp wide and ≥ 480 dp tall use a navigation rail. */
 @Composable
@@ -255,14 +243,23 @@ fun TabScaffold(
 @Composable
 fun InnerScaffold(
     title: String, actions: @Composable RowScope.() -> Unit = {}, fab: @Composable () -> Unit = {},
-    onBack: (() -> Unit)? = null, bottomBar: @Composable () -> Unit = {}, titleModifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null, bottomBar: @Composable () -> Unit = {}, subtitle: String? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val nav = LocalNav.current
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge, modifier = titleModifier) },
+                title = {
+                    Column {
+                        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge)
+                        // "12 videos · 1.8 GB" under a folder's name (PageOne style)
+                        subtitle?.let {
+                            Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("page_total"))
+                        }
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = { onBack?.invoke() ?: nav.popBackStack() }, modifier = Modifier.testTag("back")) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
@@ -286,9 +283,17 @@ fun InnerScaffold(
 /** Large title top bar for tab screens (Expressive emphasized headline). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TabTopBar(title: String, actions: @Composable RowScope.() -> Unit = {}) {
+fun TabTopBar(title: String, subtitle: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
-        title = { Text(title, style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        title = {
+            Column {
+                Text(title, style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                subtitle?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("page_total"))
+                }
+            }
+        },
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
     )

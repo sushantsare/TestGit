@@ -44,7 +44,6 @@ import com.sushant.vidone.R
 import com.sushant.vidone.data.*
 import com.sushant.vidone.ui.*
 import com.sushant.vidone.ui.components.*
-import com.sushant.vidone.ui.folderTitle
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalSpacing
 import com.sushant.vidone.ui.theme.LocalVp
@@ -122,7 +121,9 @@ fun LibraryScreen(vm: MainVm) {
         Column(Modifier.padding(pad).fillMaxSize()) {
             Spacer(Modifier.height(sp.s))
             // title row first (sort + list/grid), then the search box (no Private entry here: Settings only)
-            Headline(stringResource(R.string.library)) {
+            val shown = lib.folders
+            val total = stringResource(R.string.total_on_phone, pluralStringResourceSafe(R.plurals.videos_count, shown.sumOf { it.count }), Fmt.size(shown.sumOf { it.size }))
+            Headline(stringResource(R.string.library), subtitle = if (lib.loaded && shown.isNotEmpty()) total else null) {
                 IconButton(onClick = { sortSheet = true }, modifier = Modifier.testTag("sort")) { Icon(Icons.AutoMirrored.Outlined.Sort, stringResource(R.string.sort_view)) }
                 // one list/grid switch for the whole Library: Folders uses the folder view, All videos / Recent the video view
                 val grid = if (tab == LibTab.FOLDERS) s.libraryGrid else s.folderGrid
@@ -133,6 +134,7 @@ fun LibraryScreen(vm: MainVm) {
                 }
             }
             SearchPill(stringResource(R.string.search_hint), onClick = { nav.navigate("search") })
+            Spacer(Modifier.height(sp.m)) // breathing room before the Folders / All videos / Recent buttons
             ConnectedChoice(
                 listOf(stringResource(R.string.tab_folders), stringResource(R.string.tab_all), stringResource(R.string.tab_recent)),
                 tab.ordinal, "libtab",
@@ -254,7 +256,7 @@ private fun FolderRow(f: Folder, selected: Boolean, onClick: () -> Unit, onMenu:
         Spacer(Modifier.width(sp.m + sp.xxs))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(f.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).folderTitle(f.path))
+                Text(f.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (f.isCourse) { Spacer(Modifier.width(sp.s)); Badge(stringResource(R.string.course_badge), vp.info, vp.onInfo) } else if (f.newCount > 0) { Spacer(Modifier.width(sp.s)); Badge(stringResource(R.string.n_new, f.newCount)) }
             }
             val sub = pluralStringResourceSafe(if (f.isCourse) R.plurals.lectures_count else R.plurals.videos_count, f.count) +
@@ -305,7 +307,7 @@ private fun FolderCell(f: Folder, selected: Boolean, onClick: () -> Unit, onMenu
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(top = sp.s, start = sp.xxs)) {
-                Text(f.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.folderTitle(f.path))
+                Text(f.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(pluralStringResourceSafe(R.plurals.videos_count, f.count) + if (f.isCourse) " · ${f.percent}%" else "",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }

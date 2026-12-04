@@ -109,6 +109,13 @@ for r in home courses network playlists; do
   back_swipe; adb exec-out screencap -p > $OUT/screens/BACK_${r}_after_swipe.png
   [ -z "$(top_pkg)" ] && { echo "BACK from a page under $r left the app=FAILED" >> $LOG; BACK_FAILS=1; }
 done
+# record a held back swipe from Settings and from a folder: frames are checked for a fade (no zoom)
+for r in settings folder; do
+  if [ "$r" = folder ]; then start_debug --es route home; tap_text "E2E"; else start_debug --es route settings; sleep 2; fi
+  adb shell screenrecord --time-limit 5 /sdcard/back_$r.mp4 & REC=$!; sleep 1
+  adb shell input swipe 2 $((H/2)) $((W*2/3)) $((H/2)) 1800; sleep 3; wait $REC 2>/dev/null
+  adb pull /sdcard/back_$r.mp4 $OUT/screens/back_$r.mp4 >/dev/null 2>&1
+done
 # the player: first back swipe shows the pill and stays, the second leaves; sound must stop (background play off)
 start_debug --es route home; tap_text "E2E"; tap_text "clip"; sleep 3
 adb shell input keyevent KEYCODE_BACK; sleep 0.5
