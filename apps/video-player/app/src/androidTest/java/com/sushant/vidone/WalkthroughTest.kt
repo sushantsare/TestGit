@@ -158,7 +158,7 @@ class WalkthroughTest {
         if (!twoPane) { click("folderMenu"); settle(); shot("folder_menu"); back() }
         waitTag("video:Lecture 1 - Intro.mp4")
         runCatching { compose.onNodeWithTag("video:Lecture 1 - Intro.mp4", useUnmergedTree = true).performTouchInput { longClick() } }
-        settle(); shot("selection_mode"); back()
+        settle(); shot(if (twoPane) "video_menu_pane" else "selection_mode"); back()
 
         // player, clean layout: tools, bookmark (dot on the seek bar), kids lock
         click("video:Lecture 1 - Intro.mp4"); Thread.sleep(2_500); compose.waitForIdle()

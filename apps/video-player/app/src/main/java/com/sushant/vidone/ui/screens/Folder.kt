@@ -128,7 +128,8 @@ fun FolderContent(vm: MainVm, folder: Folder, modifier: Modifier, onMenu: (Video
             VideoListOrGrid(list, s.folderGrid,
                 onPlay = { v -> if (selection != null) onSelect?.invoke(v.key) else vm.play(ctx, playOrder, playOrder.indexOf(v).coerceAtLeast(0)) },
                 onMenu = { v -> onMenu(v, playOrder) }, header = header, selection = selection,
-                onLongPress = onSelect?.let { f -> { v: Video -> f(v.key) } })
+                // long-press selects (folder page); in the tablet side pane, where there is no selection mode, it opens the menu
+                onLongPress = onSelect?.let { f -> { v: Video -> f(v.key) } } ?: { v: Video -> onMenu(v, playOrder) })
         }
     }
 }
