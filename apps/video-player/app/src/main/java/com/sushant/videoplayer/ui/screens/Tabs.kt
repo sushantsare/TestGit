@@ -62,7 +62,7 @@ fun SearchScreen(vm: MainVm) {
         if (debounced.isEmpty()) emptyList() else lib.videos.filter { it.e.title.contains(debounced, true) || Fmt.folderName(it.e.folder).contains(debounced, true) }
             .sortedWith(NaturalOrder.by { it.e.title })
     }
-    Scaffold(containerColor = MaterialTheme.colorScheme.background, snackbarHost = { SnackbarHost(LocalSnack.current) }) { pad ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background, snackbarHost = { SnackbarHost(LocalSnack.current.host) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             OutlinedTextField(q, { q = it }, modifier = Modifier.fillMaxWidth().padding(Space.l, Space.s).focusRequester(focus).testTag("searchField"),
                 placeholder = { Text(stringResource(R.string.search_hint)) }, singleLine = true, shape = RoundedCornerShape(50),

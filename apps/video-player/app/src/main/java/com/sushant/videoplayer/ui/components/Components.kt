@@ -279,8 +279,9 @@ fun ConnectedChoice(options: List<String>, selected: Int, tagPrefix: String, mod
                     options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
-                colors = ToggleButtonDefaults.toggleButtonColors(
+                colors = ToggleButtonColors(
                     containerColor = LocalVp.current.searchBar, contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledContainerColor = LocalVp.current.searchBar, disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
                     checkedContainerColor = MaterialTheme.colorScheme.primary, checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
                 modifier = Modifier.weight(1f).heightIn(min = Dimens.buttonGroupHeight).semantics { role = Role.RadioButton }.testTag("${tagPrefix}_$i"),

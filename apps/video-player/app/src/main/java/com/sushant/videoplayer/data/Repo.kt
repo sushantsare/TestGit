@@ -81,7 +81,7 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
         val hidden = folders.filter { it.hidden }.map { it.path }.toSet()
         val all = vids.filter { File(it.path).exists() || !it.path.startsWith("/") }
             .filter { !s.respectNomedia || !Nomedia.inside(it.folder, nm) }
-            .map { Video(it, st[it.path], s.newDays) }
+            .map { Video(it, st[it.path], s.newTagDays) }
         val groups = all.groupBy { it.e.folder }.map { (p, v) ->
             Folder(p, Fmt.folderName(p), v, fo[p]?.isCourse == true, fo[p]?.speed ?: 0f)
         }
@@ -211,7 +211,7 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
     }
 
     suspend fun hideUri(uri: Uri, title: String, path: String?): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        runCatching<Unit> {
             val v = path?.let { p -> library.value.video(p) }
             if (v != null) { hide(v).getOrThrow(); return@runCatching }
             val dst = File(privateDir, "${System.currentTimeMillis()}_${Fmt.safeFileName(title)}")

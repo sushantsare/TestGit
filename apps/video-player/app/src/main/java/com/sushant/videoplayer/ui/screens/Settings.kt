@@ -11,7 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Subtitles
+import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -87,7 +87,7 @@ fun SettingsScreen(vm: MainVm) {
 
             GroupTitle(stringResource(R.string.subtitles_audio))
             SettingsGroup(rows = listOf(
-                { SettingRow(Icons.AutoMirrored.Outlined.Subtitles, stringResource(R.string.subtitle_style), stringResource(R.string.subtitle_style_b), chevron = true, tag = "open_subs") { nav.navigate("subtitles") } },
+                { SettingRow(Icons.Outlined.Subtitles, stringResource(R.string.subtitle_style), stringResource(R.string.subtitle_style_b), chevron = true, tag = "open_subs") { nav.navigate("subtitles") } },
                 { SettingRow(Icons.Outlined.Equalizer, stringResource(R.string.eq_boost), chevron = true, tag = "open_sound") { nav.navigate("sound") } },
                 { SettingRow(Icons.Outlined.HeadsetOff, stringResource(R.string.pause_unplug), stringResource(R.string.pause_unplug_b), checked = s.pauseOnUnplug, tag = "unplug") { vm.updateSettings { it.copy(pauseOnUnplug = !it.pauseOnUnplug) }; vm.app.engine.rebuildIfIdle() } },
                 { SettingRow(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.fade_in), stringResource(R.string.fade_in_b), checked = s.fadeIn, tag = "fade") { vm.updateSettings { it.copy(fadeIn = !it.fadeIn) } } },
