@@ -98,7 +98,8 @@ class WalkthroughTest {
         val id = runBlocking { app.db.splits().all().first { it.total == 6 }.split.id }
 
         // split detail: tick part 4, untick it again with Undo
-        click("up_next"); settle(); waitTag("post_next"); shot("detail")
+        // opened by route so phone and tablet (where tapping Up next only selects it) walk the same way
+        open("split/$id"); waitTag("post_next"); shot("detail")
         click("tick_4"); settle(); shot("detail_ticked")
         if (runBlocking { app.db.splits().get(id)!!.posted } != 4) problem("tick did not mark part 4")
         click("tick_4"); Thread.sleep(300); shot("detail_unticked_snackbar")

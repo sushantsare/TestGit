@@ -259,7 +259,9 @@ object Posting {
     fun uri(context: Context, file: File): Uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
 
     fun intent(context: Context, files: List<File>, target: PostTarget, chooserTitle: String): Intent {
-        val uris = files.map { uri(context, it) }
+        // FileProvider resolves canonical paths (a tiny disk read) on the tap that posts
+        val old = android.os.StrictMode.allowThreadDiskReads()
+        val uris = try { files.map { uri(context, it) } } finally { android.os.StrictMode.setThreadPolicy(old) }
         val send = if (uris.size == 1) {
             Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
         } else {

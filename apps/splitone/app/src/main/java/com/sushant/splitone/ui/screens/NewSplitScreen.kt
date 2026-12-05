@@ -90,7 +90,9 @@ import com.sushant.splitone.ui.components.targetLabel
 import com.sushant.splitone.ui.theme.Dimens
 import com.sushant.splitone.ui.theme.LocalAppColors
 import com.sushant.splitone.ui.theme.LocalSpacing
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Split setup: preview, part length, badge, where to post, then "Split into N parts". */
 @Composable
@@ -116,7 +118,8 @@ fun NewSplitScreen(vm: AppVm, nvm: NewSplitVm = viewModel()) {
     val start: () -> Unit = {
         scope.launch {
             val id = nvm.start() ?: return@launch
-            nav.navigate("splitting/$id") { popUpTo("new") { inclusive = true } }
+            // navigation must run on the main thread whatever dispatcher resumed us
+            withContext(Dispatchers.Main) { nav.navigate("splitting/$id") { popUpTo("new") { inclusive = true } } }
         }
     }
     val tryStart: () -> Unit = {
