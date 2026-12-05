@@ -10,6 +10,7 @@ object Store {
     fun thumb(context: Context, splitId: Long, n: Int): File = File(dir(context, splitId), "thumb_$n.jpg")
     fun delete(context: Context, splitId: Long) { File(File(context.filesDir, "splits"), splitId.toString()).deleteRecursively() }
     fun deleteAll(context: Context) { File(context.filesDir, "splits").deleteRecursively() }
+
     /** Free space for the "Not enough space" check. usableSpace is a quick statfs, safe on a tap; getAllocatableBytes
      *  is a slow system call that can block the main thread, and SplitOne only needs a warning, not an allocation. */
     @android.annotation.SuppressLint("UsableSpace")
