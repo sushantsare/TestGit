@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">SplitOne</string>
+    <string name="wordmark_split" translatable="false">Split</string>
+    <string name="wordmark_one" translatable="false">One</string>
+    <string name="tagline">Long videos, Status-ready</string>
+    <!-- common -->
+    <string name="cd_back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="undo">Undo</string>
+    <string name="delete">Delete</string>
+    <string name="retry">Retry</string>
+    <string name="keep">Keep</string>
+    <string name="next">Next</string>
+    <string name="skip">Skip</string>
+    <string name="more_options">More options</string>
+    <string name="percent">%1$d%%</string>
+    <string name="sec_label">%1$d sec</string>
+    <!-- setup guide (fresh installs only) -->
+    <string name="setup_step">Step %1$d of %2$d</string>
+    <string name="guide1_title">Post long videos on Status</string>
+    <string name="guide1_body">SplitOne cuts any video into parts of up to 90 seconds, at full quality, so you can post all of it in order.</string>
+    <string name="guide2_title">Three steps</string>
+    <string name="guide2_body">Each tap on Post opens WhatsApp with the next part ready. Just send it and come back.</string>
+    <string name="step1_title">Pick a video</string>
+    <string name="step1_body">From the gallery, or share it here</string>
+    <string name="step2_title">Split</string>
+    <string name="step2_body">90, 60, 30 sec or your own</string>
+    <string name="step3_title">Post part by part</string>
+    <string name="step3_body">SplitOne remembers what is next</string>
+    <string name="guide3_title">Know when it is ready</string>
+    <string name="guide3_body">Allow notifications to see splitting progress for long videos and a reminder when parts are waiting to be posted.</string>
+    <string name="guide3_body_old">SplitOne shows splitting progress for long videos and a reminder when parts are waiting to be posted.</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="not_now">Not now</string>
+    <string name="get_started">Get started</string>
+    <!-- home -->
+    <string name="settings_title">Settings</string>
+    <string name="up_next">Up next</string>
+    <string name="up_next_on_right">%1$d of %2$d posted · open on the right</string>
+    <string name="post_part_of">Post part %1$d of %2$d</string>
+    <string name="post_part">Post part %1$d</string>
+    <string name="all_splits">All splits</string>
+    <string name="pick_video">Pick a video</string>
+    <string name="home_empty_title">No splits yet</string>
+    <string name="home_empty_body">Pick a long video and SplitOne will cut it into Status-sized parts.</string>
+    <string name="home_share_hint">You can also share a video to SplitOne from any app</string>
+    <string name="notif_banner">Turn on notifications to see splitting progress</string>
+    <string name="turn_on">Turn on</string>
+    <string name="posted_of">%1$d of %2$d posted</string>
+    <string name="splitting_part">Splitting… part %1$d of %2$d</string>
+    <string name="split_failed">Could not split</string>
+    <string name="all_posted">All posted</string>
+    <string name="delete_parts">Delete parts</string>
+    <string name="delete_parts_title">Delete the parts?</string>
+    <plurals name="parts">
+        <item quantity="one">%d part</item>
+        <item quantity="other">%d parts</item>
+    </plurals>
+    <plurals name="parts_each">
+        <item quantity="one">%1$d part · %2$d sec each</item>
+        <item quantity="other">%1$d parts · %2$d sec each</item>
+    </plurals>
+    <plurals name="delete_parts_body">
+        <item quantity="one">Delete the part from SplitOne to free %2$s? Your original video stays in your gallery.</item>
+        <item quantity="other">Delete the %1$d parts from SplitOne to free %2$s? Your original video stays in your gallery.</item>
+    </plurals>
+    <!-- split setup -->
+    <string name="new_split_title">Split video</string>
+    <string name="cd_play_video">Play the video</string>
+    <string name="part_length">Part length</string>
+    <string name="custom">Custom</string>
+    <string name="badge_title">Part number badge</string>
+    <string name="badge_sub">Shows 1/%1$d in a corner · slower</string>
+    <string name="post_to">Post to</string>
+    <string name="split_into">Split into %1$d parts</string>
+    <string name="keep_one_part">Keep as 1 part</string>
+    <plurals name="summary_even">
+        <item quantity="one">%1$d part · %2$d sec</item>
+        <item quantity="other">%1$d parts · %2$d sec each</item>
+    </plurals>
+    <string name="summary_last">%1$d parts · %2$d × %3$d sec + 1 × %4$d sec</string>
+    <plurals name="summary_upto">
+        <item quantity="one">%1$d part · up to %2$d sec</item>
+        <item quantity="other">%1$d parts · up to %2$d sec each</item>
+    </plurals>
+    <string name="summary_remade">" · parts are re-made"</string>
+    <string name="custom_title">Custom part length</string>
+    <string name="custom_body">Between 5 and 90 seconds.</string>
+    <string name="use_sec">Use %1$d sec</string>
+    <string name="low_space_title">Not enough space</string>
+    <string name="low_space_body">The parts need about %1$s. Your phone has %2$s free.</string>
+    <string name="all_posted_size">All posted · %1$s</string>
+    <string name="split_anyway">Split anyway</string>
+    <string name="cant_open_title">SplitOne can not open this video</string>
+    <string name="cant_open_body">The file may be damaged or in a format this phone can not read.</string>
+    <string name="pick_another">Pick another</string>
+    <!-- splitting -->
+    <string name="splitting_title">Splitting</string>
+    <string name="mode_full">Full quality</string>
+    <string name="mode_remade">Adding part numbers</string>
+    <string name="left_sec">about %1$d seconds left</string>
+    <string name="left_min">about %1$d min left</string>
+    <string name="splitting_leave">You can leave this screen. Splitting keeps going and you will get a notification when it is done.</string>
+    <string name="split_failed_title">Could not split this video</string>
+    <string name="split_failed_body">Try again, or delete it and pick the video again.</string>
+    <!-- split detail -->
+    <string name="posted_of_target">%1$d of %2$d posted · %3$s</string>
+    <string name="batch_of">batch %1$d of %2$d</string>
+    <string name="share_all">Share all</string>
+    <string name="share_range">Share %1$d–%2$d</string>
+    <string name="all_parts_posted_n">All %1$d parts posted</string>
+    <string name="part_n">Part %1$d</string>
+    <string name="posted">Posted</string>
+    <string name="part_unmarked">Part %1$d marked as not posted</string>
+    <string name="cd_mark_posted">Mark part %1$d as posted</string>
+    <string name="cd_mark_not_posted">Part %1$d posted. Tap to mark as not posted</string>
+    <string name="change_post_to">Change “Post to”</string>
+    <string name="delete_split">Delete split</string>
+    <string name="delete_split_title">Delete this split?</string>
+    <string name="delete_split_body">All its parts (%1$s) are deleted from SplitOne. Your original video stays in your gallery.</string>
+    <!-- posting -->
+    <string name="post_chooser">Post to Status with</string>
+    <string name="post_no_app">No app can post this video</string>
+    <string name="post_to_body">Where “Post part” sends each part.</string>
+    <string name="post_to_hint">“Ask every time” also shows a second WhatsApp from Dual Apps and any other app.</string>
+    <string name="target_whatsapp">WhatsApp</string>
+    <string name="target_business">WhatsApp Business</string>
+    <string name="target_ask">Ask every time</string>
+    <string name="target_missing">%1$s is not installed. Pick where to post instead.</string>
+    <string name="ask_post_one">Did part %1$d post?</string>
+    <string name="ask_post_many">Did parts %1$d–%2$d post?</string>
+    <string name="ask_post_body">SplitOne could not tell if you sent it in WhatsApp.</string>
+    <string name="not_yet">Not yet</string>
+    <string name="yes_posted">Yes, posted</string>
+    <string name="all_parts_posted">All parts posted</string>
+    <!-- preview -->
+    <string name="part_of">Part %1$d of %2$d</string>
+    <string name="source_video">Full video</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="previous_part">Previous part</string>
+    <string name="next_part">Next part</string>
+    <string name="post_this_part">Post this part</string>
+    <string name="play_error">This part can not be played.</string>
+    <!-- settings -->
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="pure_black">Pure black</string>
+    <string name="pure_black_sub">Darker dark mode for OLED screens</string>
+    <string name="settings_splitting">Splitting</string>
+    <string name="default_length">Default part length</string>
+    <string name="length_last_used">Last used (%1$d sec)</string>
+    <string name="reminder_title">“Post next part” reminder</string>
+    <string name="reminder_off">Off</string>
+    <string name="reminder_30">After 30 minutes</string>
+    <string name="reminder_2h">After 2 hours</string>
+    <string name="reminder_day">Next day</string>
+    <string name="settings_security">Security and storage</string>
+    <string name="app_lock">App lock</string>
+    <string name="app_lock_sub">Fingerprint or screen lock</string>
+    <string name="lock_none">Set up a fingerprint or screen lock on your phone first</string>
+    <string name="storage_used">Storage used</string>
+    <plurals name="storage_sub">
+        <item quantity="one">%1$d split · %2$s</item>
+        <item quantity="other">%1$d splits · %2$s</item>
+    </plurals>
+    <string name="delete_all">Delete all</string>
+    <string name="delete_all_title">Delete all splits?</string>
+    <string name="delete_all_body">Every part is deleted from SplitOne. Your original videos stay in your gallery.</string>
+    <string name="settings_about">About</string>
+    <string name="about_app">About SplitOne</string>
+    <!-- lock -->
+    <string name="lock_body">Unlock to continue</string>
+    <string name="unlock">Unlock</string>
+    <string name="lock_prompt_title">Unlock SplitOne</string>
+    <!-- notifications -->
+    <string name="ch_progress">Splitting progress</string>
+    <string name="ch_done">Split finished</string>
+    <string name="ch_reminder">Post next part reminders</string>
+    <string name="note_splitting">Splitting %1$s</string>
+    <string name="note_percent">%1$d%% done</string>
+    <string name="note_ready">%1$s is ready</string>
+    <plurals name="note_waiting">
+        <item quantity="one">%1$d part of %2$s is waiting</item>
+        <item quantity="other">%1$d parts of %2$s are waiting</item>
+    </plurals>
+    <string name="note_waiting_body">Tap to post part %1$d</string>
+    <!-- about (developer contact: name + email only) -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %s</string>
+    <string name="developed_by">Developed by</string>
+    <string name="developer_name" translatable="false">Sushant Kumar</string>
+    <string name="developer_email" translatable="false">sushant.sare@gmail.com</string>
+    <string name="no_mail_app">No email app found</string>
+    <string name="licences">Open-source licences</string>
+    <string name="licences_body">Built with Jetpack Compose, Material 3, AndroidX (Room, DataStore, Navigation, Lifecycle, WorkManager, Biometric), Media3 (ExoPlayer, Transformer), Coil and Kotlin coroutines, all under the Apache License 2.0. Manrope font under the SIL Open Font License 1.1.</string>
+    <!-- hidden diagnostics -->
+    <string name="diag_title">Diagnostics</string>
+    <string name="diag_device">This phone</string>
+    <string name="diag_counters">Usage counters</string>
+    <string name="diag_none">None yet</string>
+    <string name="diag_crashes">Crashes (%d)</string>
+    <string name="diag_no_crash">No crash recorded</string>
+    <string name="diag_export">Export bug report</string>
+    <string name="diag_share_title">Send bug report</string>
+    <string name="diag_clear">Clear log</string>
+    <string name="diag_cleared">Crash log cleared</string>
+</resources>

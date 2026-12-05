@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="file" path="datastore/device_state.preferences_pb" />
+    <exclude domain="file" path="crash.log" />
+    <exclude domain="file" path="counters.txt" />
+    <exclude domain="file" path="splits/" />
+    <exclude domain="database" path="app.db" />
+</full-backup-content>

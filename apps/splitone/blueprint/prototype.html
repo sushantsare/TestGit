@@ -1,0 +1,308 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SplitOne prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=block">
+<style>
+/* VOICE calm product prototype · IDEA a phone on a desk · PICTURE the live phone screen · COLOUR Warm ledger cream/indigo/saffron · TYPE Manrope · LAYOUT phone left, controls right, stacks on phones */
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:#E9E2D6;font-family:Manrope,sans-serif;color:#1E1B16;min-height:100vh}
+:root[data-theme=dark] body{background:#0d0b09;color:#EDE6DC}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body{background:#0d0b09;color:#EDE6DC}}
+.stage{display:flex;gap:32px;justify-content:center;align-items:flex-start;padding:24px 16px;flex-wrap:wrap}
+.ph{width:360px;height:800px;position:relative;overflow:hidden;border-radius:36px;box-shadow:0 0 0 10px #1b1915,0 20px 50px rgba(0,0,0,.35);flex:none;background:var(--bg)}
+.scr{position:absolute;inset:0;display:none;overflow:hidden} .scr.on{display:block;animation:f .25s .05s both}
+@keyframes f{from{opacity:0}to{opacity:1}}
+[data-go]{cursor:pointer} [data-go]:hover{filter:brightness(.96)}
+.panel{max-width:340px;display:flex;flex-direction:column;gap:16px}
+.panel h1{font-size:32px;line-height:1.05;margin:4px 0 0} .panel p{margin:0;font-size:15px;opacity:.8}
+.grp{display:flex;flex-wrap:wrap;gap:8px}
+.grp button{font:600 14px Manrope;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #cdbfa9;background:#FFFDF8;color:#1E1B16;cursor:pointer}
+.grp button.sel{background:#2C3E8C;color:#fff;border-color:#2C3E8C}
+.lbl2{font-size:13px;font-weight:800;opacity:.7}
+.tab{display:none;width:min(1280px,96vw);aspect-ratio:1280/800;position:relative;overflow:hidden;border-radius:24px;box-shadow:0 0 0 10px #1b1915}
+.tab .inner{width:1280px;height:800px;transform-origin:0 0;position:absolute;left:0;top:0;background:var(--bg)}
+.ph *, .tab *{min-width:revert}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+
+
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+.scr{background:var(--bg);color:var(--on-surface);font-family:var(--font);-webkit-font-smoothing:antialiased}
+.ic{font-family:var(--icons);font-weight:normal;font-style:normal;font-size:calc(24px*var(--font-scale,1));line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.fill{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24}
+.status{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:calc(13px*var(--font-scale,1));font-weight:600;color:var(--on-surface)}
+.status .ic{font-size:16px}
+.topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 20px}
+.icbtn{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--on-surface-variant)}
+.thumb{position:relative;flex:none;overflow:hidden}
+.thumb .dur{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.62);color:#fff;font-size:calc(10px*var(--font-scale,1));font-weight:700;padding:2px 5px;border-radius:6px}
+.th1{background:radial-gradient(circle at 30% 70%,#ffcf6b 0 10%,transparent 11%),radial-gradient(circle at 70% 64%,#ffb347 0 8%,transparent 9%),linear-gradient(160deg,#3b1d0e,#7a3612 60%,#c2591a)}
+.th2{background:linear-gradient(180deg,#d9e4ee 0 55%,#9fb3c6 55% 60%,#e7edf2 60%),#cfd8e2}
+.th2:after{content:'';position:absolute;left:22%;top:18%;width:56%;height:30%;background:#2f4d3a;border-radius:3px;box-shadow:0 0 0 2px #6b4f2a}
+.th3{background:radial-gradient(circle at 50% 35%,#ffe0ef 0 12%,transparent 13%),linear-gradient(200deg,#5b1e4a,#b0306b 55%,#f08a5d)}
+.home{position:absolute;left:0;right:0;bottom:0;height:24px;display:flex;justify-content:center;align-items:center}
+.home i{width:108px;height:4px;border-radius:2px;background:var(--on-surface);opacity:.35}
+
+.ph{--font:Manrope,sans-serif;--icons:'Material Symbols Outlined'}
+.ph[data-theme=light]{--bg:#FBF6EE;--card:#FFFDF8;--border:#E6DACA;--on-surface:#1E1B16;--on-surface-variant:#5C5449;--primary:#2C3E8C;--on-primary:#FFFFFF;--sec-c:#FCE3C2;--on-sec-c:#5A3300;--accent:#E68A1E;--on-accent:#1E1B16;--success:#1F7A45;--track:#EDE3D4;--info-c:#E3E7F7;--on-info-c:#2C3E8C}
+.ph[data-theme=dark]{--bg:#16130F;--card:#211D18;--border:#3A342C;--on-surface:#EDE6DC;--on-surface-variant:#C9BFB2;--primary:#B9C4FF;--on-primary:#13245F;--sec-c:#5A3A12;--on-sec-c:#FFDDB5;--accent:#E68A1E;--on-accent:#1E1B16;--success:#7DD9A0;--track:#3A342C;--info-c:#26304F;--on-info-c:#C7D0FF}
+.ph[data-theme=amoled]{--bg:#000000;--card:#0E0E0E;--border:#262626;--on-surface:#EDE6DC;--on-surface-variant:#C9BFB2;--primary:#B9C4FF;--on-primary:#13245F;--sec-c:#5A3A12;--on-sec-c:#FFDDB5;--accent:#E68A1E;--on-accent:#1E1B16;--success:#7DD9A0;--track:#2A2A2A;--info-c:#1A1A1A;--on-info-c:#C7D0FF}
+.title{font-size:calc(24px*var(--font-scale,1));font-weight:800;letter-spacing:-.3px}
+.title b{color:var(--accent);font-weight:800}
+.wrap{padding:4px 16px 0}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.hero-top{display:flex;gap:14px;align-items:center}
+.hero-ic{width:52px;height:52px;border-radius:14px;background:var(--sec-c);color:var(--on-sec-c);display:flex;align-items:center;justify-content:center}
+.hero-ic .ic{font-size:28px}
+.h1{font-size:calc(19px*var(--font-scale,1));font-weight:800}
+.sub{font-size:calc(13.5px*var(--font-scale,1));color:var(--on-surface-variant);margin-top:2px;font-weight:500}
+.btn{height:48px;border-radius:24px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:calc(15px*var(--font-scale,1))}
+.hint{font-size:calc(12.5px*var(--font-scale,1));color:var(--on-surface-variant);display:flex;align-items:center;gap:6px;font-weight:500}
+.hint .ic{font-size:16px}
+.sect{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 10px}
+.sect h2{font-size:calc(15px*var(--font-scale,1));font-weight:800}
+.sect span{font-size:calc(12.5px*var(--font-scale,1));color:var(--on-surface-variant);font-weight:600}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;display:flex;gap:12px;margin-bottom:10px}
+.card .thumb{width:64px;height:84px;border-radius:10px}
+.cbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.name{font-size:calc(15px*var(--font-scale,1));font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:calc(12.5px*var(--font-scale,1));color:var(--on-surface-variant);font-weight:500}
+.bar{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--primary)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tonal{height:40px;padding:0 16px;border-radius:20px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;gap:6px;font-weight:700;font-size:calc(13.5px*var(--font-scale,1))}
+.tonal .ic{font-size:18px}
+.chipinfo{font-size:calc(12px*var(--font-scale,1));font-weight:700;color:var(--on-info-c);background:var(--info-c);padding:4px 10px;border-radius:10px}
+.ok{color:var(--success);display:flex;align-items:center;gap:4px;font-weight:700;font-size:calc(13px*var(--font-scale,1))}
+.ok .ic{font-size:18px}
+.txtbtn{color:var(--primary);font-weight:700;font-size:calc(13.5px*var(--font-scale,1));height:40px;display:flex;align-items:center;padding:0 8px}
+
+.bottom{position:absolute;left:0;right:0;bottom:24px;padding:12px 16px;background:var(--bg);border-top:1px solid var(--border);display:flex;gap:10px}
+.btn.flex{flex:1}
+.obtn{height:48px;border-radius:24px;border:1.5px solid var(--border);color:var(--primary);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:calc(14.5px*var(--font-scale,1));padding:0 18px;background:var(--card)}
+.pbtn{height:48px;border-radius:24px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:calc(15px*var(--font-scale,1));padding:0 18px}
+.back{display:flex;align-items:center;gap:6px;height:64px;padding:0 8px}
+.back .t{font-size:calc(19px*var(--font-scale,1));font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:8px}
+.chip{flex:1;height:40px;border-radius:10px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(14px*var(--font-scale,1));background:var(--card);color:var(--on-surface)}
+.chip.on{background:var(--sec-c);color:var(--on-sec-c);border-color:transparent}
+.lbl{font-size:calc(13px*var(--font-scale,1));font-weight:800;color:var(--on-surface-variant);margin:16px 4px 8px;text-transform:none}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--track);position:relative;flex:none}
+.sw:after{content:'';position:absolute;left:8px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--on-surface-variant)}
+.lrow{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:16px}
+.lrow .tx{flex:1}
+.lrow .t1{font-size:calc(15px*var(--font-scale,1));font-weight:700}
+.lrow .t2{font-size:calc(12.5px*var(--font-scale,1));color:var(--on-surface-variant);font-weight:500}
+.vid{border-radius:16px;overflow:hidden;position:relative}
+.vid .pl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.vid .pl span{width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center}
+.part{display:flex;gap:12px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--border)}
+.part .thumb{width:44px;height:58px;border-radius:8px}
+.part .tx{flex:1}
+.pn{font-size:calc(15px*var(--font-scale,1));font-weight:700}
+.tick{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--on-surface-variant)}
+.tick.on{color:var(--success)}
+.next{background:var(--sec-c);color:var(--on-sec-c);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.seg{display:flex;gap:3px;height:28px;margin-top:6px}
+.seg i{flex:90;border-radius:6px;background:var(--primary)}
+.seg i.p{background:var(--success)}
+.seg i.n{background:var(--accent)}
+.seg i.r{background:var(--track)}
+.fab{position:absolute;right:16px;bottom:44px;height:56px;border-radius:18px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;gap:10px;padding:0 20px;font-weight:800;font-size:calc(15px*var(--font-scale,1));box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.big{font-size:calc(40px*var(--font-scale,1));font-weight:800;letter-spacing:-1px;line-height:1}
+.slider{height:6px;border-radius:3px;background:var(--track);position:relative;margin:18px 6px}
+.slider i{position:absolute;left:0;top:0;height:6px;border-radius:3px;background:var(--primary)}
+.slider b{position:absolute;top:-9px;width:24px;height:24px;border-radius:50%;background:var(--primary)}
+
+.sheetbg{position:absolute;inset:0;background:rgba(0,0,0,.38)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:28px 28px 0 0;padding:10px 20px 40px;border-top:1px solid var(--border)}
+.handle{width:32px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 16px}
+.sh-t{font-size:calc(19px*var(--font-scale,1));font-weight:800;margin-bottom:6px}
+.sh-s{font-size:calc(13.5px*var(--font-scale,1));color:var(--on-surface-variant);font-weight:500;line-height:1.45}
+.opt{display:flex;align-items:center;gap:14px;height:56px;padding:0 4px;font-size:calc(15px*var(--font-scale,1));font-weight:700}
+.opt .ic{color:var(--on-surface-variant)}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--on-surface-variant);margin-left:auto}
+.radio.on{border-color:var(--primary);box-shadow:inset 0 0 0 4px var(--card);background:var(--primary)}
+.dialog{position:absolute;left:24px;right:24px;top:240px;background:var(--card);border-radius:28px;padding:24px}
+.dlg-a{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.set-h{font-size:calc(13px*var(--font-scale,1));font-weight:800;color:var(--primary);margin:18px 20px 6px}
+.set{display:flex;align-items:center;gap:16px;padding:12px 20px;min-height:64px}
+.set .ic{color:var(--on-surface-variant)}
+.set .tx{flex:1}
+.set .t1{font-size:calc(15.5px*var(--font-scale,1));font-weight:700}
+.set .t2{font-size:calc(13px*var(--font-scale,1));color:var(--on-surface-variant);font-weight:500;margin-top:2px}
+.swon{width:52px;height:32px;border-radius:16px;background:var(--primary);position:relative;flex:none}
+.swon:after{content:'';position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--on-primary)}
+.segbtn{display:flex;border:1px solid var(--border);border-radius:20px;overflow:hidden;height:40px;margin:4px 20px 0}
+.segbtn div{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(13.5px*var(--font-scale,1));border-right:1px solid var(--border)}
+.segbtn div:last-child{border-right:0}
+.segbtn .on{background:var(--sec-c);color:var(--on-sec-c)}
+.guide{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 28px}
+.g-ill{width:240px;height:240px;border-radius:40px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin:56px 0 32px}
+.g-t{font-size:calc(26px*var(--font-scale,1));font-weight:800;letter-spacing:-.4px;line-height:1.15}
+.g-s{font-size:calc(15px*var(--font-scale,1));color:var(--on-surface-variant);font-weight:500;line-height:1.5;margin-top:12px}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:4px;background:var(--border)}
+.dots i.on{width:24px;background:var(--primary)}
+.gbot{position:absolute;left:0;right:0;bottom:40px;padding:0 20px;display:flex;flex-direction:column;gap:18px}
+.player{position:absolute;inset:0;background:#000}
+.ctrl{position:absolute;left:0;right:0;bottom:24px;padding:16px 16px 20px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.scrub{height:4px;border-radius:2px;background:rgba(255,255,255,.3);margin:10px 0}
+.scrub i{display:block;height:4px;width:38%;border-radius:2px;background:var(--accent)}
+.step{display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:16px;margin-top:10px}
+.num{width:32px;height:32px;border-radius:50%;background:var(--sec-c);color:var(--on-sec-c);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:calc(15px*var(--font-scale,1))}
+.ph[data-theme=light] .pbrow{display:none}
+.ph[data-theme=light] .segbtn .od{background:transparent;color:inherit}
+.ph:not([data-theme=light]) .segbtn .ol{background:transparent;color:inherit}
+.ph[data-theme=amoled] .pbrow .sw{background:var(--primary)}
+.ph[data-theme=amoled] .pbrow .sw:after{left:auto;right:4px;top:4px;width:24px;height:24px;background:var(--on-primary)}
+.banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--info-c);color:var(--on-info-c);font-size:calc(13px*var(--font-scale,1));font-weight:600;margin-bottom:12px}
+
+.ph .status, .tab .status{font-family:Manrope}
+.tab .pane{position:absolute;top:28px;bottom:0;overflow:hidden}  .pane{position:absolute;top:28px;bottom:0;overflow:hidden} .l{left:0;width:440px;border-right:1px solid var(--border)} .r{left:440px;right:0}
+.r .wrap{max-width:760px}
+</style></head><body>
+<div class="stage">
+<div class="ph" id="ph" data-theme="light"><section class="scr" id="01-launch" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px">
+ <div style="width:120px;height:120px;border-radius:32px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.12)"><div style="width:120px;height:120px"><svg width="120" height="120" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><rect width="108" height="108" fill="#FBF6EE"/><g transform="translate(0,4)"><rect x="24" y="58" width="22" height="14" rx="7" fill="#2C3E8C"/><rect x="49" y="58" width="16" height="14" rx="7" fill="#E68A1E"/><rect x="68" y="58" width="16" height="14" rx="7" fill="#2C3E8C" fill-opacity=".35"/><line x1="47.5" y1="52" x2="47.5" y2="78" stroke="#2C3E8C" stroke-width="2" stroke-dasharray="3 3"/><g transform="rotate(90 48.0 34.0)" stroke="#E68A1E" stroke-width="3.8" stroke-linecap="round" fill="none"><line x1="42.8" y1="31.2" x2="59.5" y2="41.2"/><line x1="42.8" y1="37.2" x2="59.5" y2="27.3"/><circle cx="40.3" cy="28.7" r="3.6" fill="none"/><circle cx="40.3" cy="39.8" r="3.6" fill="none"/><circle cx="47.5" cy="34.2" r="0.9" fill="#E68A1E" stroke="none"/></g></g></svg></div></div>
+ <div class="title" style="font-size:calc(30px*var(--font-scale,1))">Split<b>One</b></div>
+ <div class="meta">Long videos, Status-ready</div></div><div class="home"><i></i></div></section>
+<section class="scr" id="02-guide-1" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div data-go="04-guide-3" class="txtbtn" style="position:absolute;right:12px;top:36px">Skip</div><div class="guide"><div class="g-ill"><svg width="200" height="200" style="border-radius:32px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><rect width="108" height="108" fill="#FBF6EE"/><g transform="translate(0,4)"><rect x="24" y="58" width="22" height="14" rx="7" fill="#2C3E8C"/><rect x="49" y="58" width="16" height="14" rx="7" fill="#E68A1E"/><rect x="68" y="58" width="16" height="14" rx="7" fill="#2C3E8C" fill-opacity=".35"/><line x1="47.5" y1="52" x2="47.5" y2="78" stroke="#2C3E8C" stroke-width="2" stroke-dasharray="3 3"/><g transform="rotate(90 48.0 34.0)" stroke="#E68A1E" stroke-width="3.8" stroke-linecap="round" fill="none"><line x1="42.8" y1="31.2" x2="59.5" y2="41.2"/><line x1="42.8" y1="37.2" x2="59.5" y2="27.3"/><circle cx="40.3" cy="28.7" r="3.6" fill="none"/><circle cx="40.3" cy="39.8" r="3.6" fill="none"/><circle cx="47.5" cy="34.2" r="0.9" fill="#E68A1E" stroke="none"/></g></g></svg></div><div class="g-t">Post long videos on Status</div><div class="g-s">SplitOne cuts any video into parts of up to 90 seconds, at full quality, so you can post all of it in order.</div></div>
+ <div class="gbot"><div class="dots"><i class="on"></i><i class=""></i><i class=""></i></div><div data-go="03-guide-2" class="btn">Next</div></div><div class="home"><i></i></div></section>
+<section class="scr" id="03-guide-2" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div data-go="04-guide-3" class="txtbtn" style="position:absolute;right:12px;top:36px">Skip</div><div class="guide"><div class="g-ill" style="background:transparent;border:0;width:100%;height:auto;margin:40px 0 24px"><div style="width:100%;padding:0 20px"><div class="step"><div class="num">1</div><div><div class="pn">Pick a video</div><div class="meta">From the gallery, or share it here</div></div></div><div class="step"><div class="num">2</div><div><div class="pn">Split</div><div class="meta">90, 60, 30 sec or your own</div></div></div><div class="step"><div class="num">3</div><div><div class="pn">Post part by part</div><div class="meta">SplitOne remembers what's next</div></div></div></div></div><div class="g-t">Three steps</div><div class="g-s">Each tap on Post opens WhatsApp with the next part ready. Just send it and come back.</div></div>
+ <div class="gbot"><div class="dots"><i class=""></i><i class="on"></i><i class=""></i></div><div data-go="04-guide-3" class="btn">Next</div></div><div class="home"><i></i></div></section>
+<section class="scr" id="04-guide-3" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="guide"><div class="g-ill"><span class="ic" style="font-size:96px;color:var(--accent)">notifications_active</span></div><div class="g-t">Know when it's ready</div><div class="g-s">Allow notifications to see splitting progress for long videos and a reminder when parts are waiting to be posted.</div></div>
+ <div class="gbot"><div class="dots"><i class=""></i><i class=""></i><i class="on"></i></div><div data-go="05-home" class="btn">Allow notifications</div><div data-go="05-home" class="txtbtn" style="justify-content:center">Not now</div></div><div class="home"><i></i></div></section>
+<section class="scr" id="05-home" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="topbar"><div class="title">Split<b>One</b></div><div data-go="16-settings" class="icbtn"><span class="ic">settings</span></div></div><div class="wrap"><div data-go="12-detail" class="next"><div class="thumb th1" style="width:72px;height:96px;border-radius:12px"><span class="dur">8:42</span></div>
+  <div style="flex:1;min-width:0"><div class="meta" style="color:var(--on-sec-c);font-weight:700">Up next</div><div class="h1" style="font-size:calc(18px*var(--font-scale,1))">Diwali at home</div>
+  <div class="seg" style="height:10px"><i class="p"></i><i class="p"></i><i class="p"></i><i class="n"></i><i class="r"></i><i class="r"></i></div>
+  <div data-go="13-did-it-post" class="tonal" style="margin-top:10px;justify-content:center"><span class="ic">send</span>Post part 4 of 6</div></div></div>
+ <div class="sect"><h2>All splits</h2><span>3</span></div><div data-go="11-splitting" class="card"><div class="thumb th2"><span class="dur">51:06</span></div><div class="cbody"><div class="name">STET English lecture – Unit 1</div><div class="meta">34 parts · 90 sec each</div><div class="bar"><i style="width:64%"></i></div><div class="row"><span class="meta">Splitting… part 22 of 34</span><span class="chipinfo">64%</span></div></div></div><div data-go="14-all-posted" class="card"><div class="thumb th3"><span class="dur">5:20</span></div><div class="cbody"><div class="name">Rahul's wedding dance</div><div class="meta">4 parts · 90 sec each</div><div class="bar"><i style="width:100%"></i></div><div class="row"><span class="ok"><span class="ic fill">check_circle</span>All posted</span><span class="txtbtn">Delete parts</span></div></div></div></div><div data-go="07-setup" class="fab"><span class="ic">add</span>Pick a video</div><div class="home"><i></i></div></section>
+<section class="scr" id="06-home-empty" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="topbar"><div class="title">Split<b>One</b></div><div data-go="16-settings" class="icbtn"><span class="ic">settings</span></div></div><div class="wrap" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:70px">
+ <div style="width:180px;height:180px;border-radius:36px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center"><span class="ic" style="font-size:80px;color:var(--accent)">movie</span></div>
+ <div class="h1" style="margin-top:28px">No splits yet</div>
+ <div class="sub" style="max-width:280px;margin-top:8px;line-height:1.5">Pick a long video and SplitOne will cut it into Status-sized parts.</div>
+ <div class="hint" style="margin-top:20px"><span class="ic">ios_share</span>You can also share a video to SplitOne from any app</div></div><div data-go="07-setup" class="fab"><span class="ic">add</span>Pick a video</div><div class="home"><i></i></div></section>
+<section class="scr" id="07-setup" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="back"><div data-go="05-home" class="icbtn"><span class="ic">arrow_back</span></div><div class="t">Diwali at home</div></div><div class="wrap"><div data-go="15-preview" class="vid th1" style="height:200px"><div class="pl"><span><span class="ic fill">play_arrow</span></span></div><span class="thumb"><span class="dur" style="position:absolute;right:8px;bottom:8px">8:42</span></span></div>
+ <div class="lbl">Part length</div><div class="chips"><div class="chip on">90 sec</div><div class="chip">60 sec</div><div class="chip">30 sec</div><div data-go="08-custom-length" class="chip">Custom</div></div><div class="lrow" style="margin-top:10px"><span class="ic">filter_1</span><div class="tx"><div class="t1">Part number badge</div><div class="t2">Shows 1/6 in a corner · slower</div></div><div class="sw"></div></div><div data-go="09-post-to" class="lrow" style="margin-top:10px"><span class="ic">send</span><div class="tx"><div class="t1">Post to</div><div class="t2">WhatsApp</div></div><span class="ic">expand_more</span></div></div>
+ <div class="bottom" style="flex-direction:column;gap:6px"><div class="meta" style="text-align:center">6 parts · 5 × 90 sec + 1 × 72 sec</div><div data-go="11-splitting" class="btn"><span class="ic">content_cut</span>Split into 6 parts</div></div><div class="home"><i></i></div></section>
+<section class="scr" id="08-custom-length" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="back"><div class="icbtn"><span class="ic">arrow_back</span></div><div class="t">Diwali at home</div></div><div class="wrap"><div class="vid th1" style="height:200px"><div class="pl"><span><span class="ic fill">play_arrow</span></span></div><span class="thumb"><span class="dur" style="position:absolute;right:8px;bottom:8px">8:42</span></span></div>
+ <div class="lbl">Part length</div><div class="chips"><div class="chip on">90 sec</div><div class="chip">60 sec</div><div class="chip">30 sec</div><div class="chip">Custom</div></div><div class="lrow" style="margin-top:10px"><span class="ic">filter_1</span><div class="tx"><div class="t1">Part number badge</div><div class="t2">Shows 1/6 in a corner · slower</div></div><div class="sw"></div></div><div class="lrow" style="margin-top:10px"><span class="ic">send</span><div class="tx"><div class="t1">Post to</div><div class="t2">WhatsApp</div></div><span class="ic">expand_more</span></div></div>
+ <div class="bottom" style="flex-direction:column;gap:6px"><div class="meta" style="text-align:center">6 parts · 5 × 90 sec + 1 × 72 sec</div><div class="btn"><span class="ic">content_cut</span>Split into 6 parts</div></div><div data-go="07-setup" class="sheetbg"></div><div class="sheet"><div class="handle"></div>
+ <div class="sh-t">Custom part length</div><div class="sh-s">Between 5 and 90 seconds.</div>
+ <div style="text-align:center;margin:22px 0 4px"><span class="big">45</span><span class="h1" style="margin-left:6px">sec</span></div>
+ <div class="slider"><i style="width:47%"></i><b style="left:calc(47% - 12px)"></b></div>
+ <div class="row meta"><span>5 sec</span><span>12 parts</span><span>90 sec</span></div>
+ <div class="dlg-a"><div data-go="07-setup" class="txtbtn">Cancel</div><div data-go="07-setup" class="pbtn">Use 45 sec</div></div></div><div class="home"><i></i></div></section>
+<section class="scr" id="09-post-to" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="back"><div class="icbtn"><span class="ic">arrow_back</span></div><div class="t">Diwali at home</div></div><div class="wrap"><div class="vid th1" style="height:200px"><div class="pl"><span><span class="ic fill">play_arrow</span></span></div><span class="thumb"><span class="dur" style="position:absolute;right:8px;bottom:8px">8:42</span></span></div>
+ <div class="lbl">Part length</div><div class="chips"><div class="chip on">90 sec</div><div class="chip">60 sec</div><div class="chip">30 sec</div><div class="chip">Custom</div></div><div class="lrow" style="margin-top:10px"><span class="ic">filter_1</span><div class="tx"><div class="t1">Part number badge</div><div class="t2">Shows 1/6 in a corner · slower</div></div><div class="sw"></div></div><div class="lrow" style="margin-top:10px"><span class="ic">send</span><div class="tx"><div class="t1">Post to</div><div class="t2">WhatsApp</div></div><span class="ic">expand_more</span></div></div>
+ <div class="bottom" style="flex-direction:column;gap:6px"><div class="meta" style="text-align:center">6 parts · 5 × 90 sec + 1 × 72 sec</div><div class="btn"><span class="ic">content_cut</span>Split into 6 parts</div></div><div data-go="07-setup" class="sheetbg"></div><div class="sheet"><div class="handle"></div>
+ <div class="sh-t">Post to</div><div class="sh-s">Where “Post part” sends each part.</div>
+ <div data-go="07-setup" class="opt"><span class="ic">chat</span>WhatsApp<div class="radio on"></div></div>
+ <div class="opt"><span class="ic">storefront</span>WhatsApp Business<div class="radio"></div></div>
+ <div class="opt"><span class="ic">apps</span>Ask every time<div class="radio"></div></div>
+ <div class="sh-s" style="margin-top:6px">“Ask every time” also shows a second WhatsApp from Dual Apps and any other app.</div></div><div class="home"><i></i></div></section>
+<section class="scr" id="10-low-storage" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="back"><div class="icbtn"><span class="ic">arrow_back</span></div><div class="t">Diwali at home</div></div><div class="wrap"><div class="vid th1" style="height:200px"><div class="pl"><span><span class="ic fill">play_arrow</span></span></div><span class="thumb"><span class="dur" style="position:absolute;right:8px;bottom:8px">8:42</span></span></div>
+ <div class="lbl">Part length</div><div class="chips"><div class="chip on">90 sec</div><div class="chip">60 sec</div><div class="chip">30 sec</div><div class="chip">Custom</div></div><div class="lrow" style="margin-top:10px"><span class="ic">filter_1</span><div class="tx"><div class="t1">Part number badge</div><div class="t2">Shows 1/6 in a corner · slower</div></div><div class="sw"></div></div><div class="lrow" style="margin-top:10px"><span class="ic">send</span><div class="tx"><div class="t1">Post to</div><div class="t2">WhatsApp</div></div><span class="ic">expand_more</span></div></div>
+ <div class="bottom" style="flex-direction:column;gap:6px"><div class="meta" style="text-align:center">6 parts · 5 × 90 sec + 1 × 72 sec</div><div class="btn"><span class="ic">content_cut</span>Split into 6 parts</div></div><div data-go="07-setup" class="sheetbg"></div><div class="sheet"><div class="handle"></div>
+ <div style="display:flex;gap:12px;align-items:center"><span class="ic" style="color:#B3261E;font-size:28px">sd_card_alert</span><div class="sh-t" style="margin:0">Not enough space</div></div>
+ <div class="sh-s" style="margin-top:10px">The parts need about <b>186 MB</b>. Your phone has <b>94 MB</b> free.</div>
+ <div class="lrow" style="margin-top:16px"><div class="thumb th3" style="width:40px;height:52px;border-radius:8px"></div><div class="tx"><div class="t1">Rahul's wedding dance</div><div class="t2">All posted · 118 MB</div></div><div class="obtn" style="height:40px;padding:0 14px">Delete</div></div>
+ <div class="dlg-a"><div data-go="07-setup" class="txtbtn">Cancel</div><div data-go="11-splitting" class="pbtn">Split anyway</div></div></div><div class="home"><i></i></div></section>
+<section class="scr" id="11-splitting" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="back"><div data-go="05-home" class="icbtn"><span class="ic">arrow_back</span></div><div class="t">Diwali at home</div></div><div class="wrap" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:40px">
+ <svg width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" fill="none" stroke="var(--track)" stroke-width="14"/>
+ <circle cx="100" cy="100" r="84" fill="none" stroke="var(--primary)" stroke-width="14" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="263.9" transform="rotate(-90 100 100)"/>
+ <text x="100" y="112" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="40" fill="var(--on-surface)">50%</text></svg>
+ <div class="h1" style="margin-top:24px">Splitting… part 3 of 6</div>
+ <div class="sub" style="margin-top:6px">Full quality · about 10 seconds left</div>
+ <div class="banner" style="margin-top:28px;text-align:left"><span class="ic" style="font-size:20px">info</span>You can leave this screen. Splitting keeps going and you'll get a notification when it's done.</div></div>
+ <div class="bottom"><div data-go="05-home" class="obtn" style="flex:1">Cancel</div></div><div class="home"><i></i></div></section>
+<section class="scr" id="12-detail" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="back"><div data-go="05-home" class="icbtn"><span class="ic">arrow_back</span></div><div class="t">Diwali at home</div><div class="icbtn"><span class="ic">more_vert</span></div></div><div class="wrap">
+ <div class="hero" style="gap:10px"><div class="row"><span class="meta">3 of 6 posted · WhatsApp</span><span data-go="14-all-posted" class="txtbtn" style="height:auto;padding:0">Share all</span></div>
+  <div class="bar"><i style="width:50%"></i></div><div data-go="13-did-it-post" class="btn"><span class="ic">send</span>Post part 4</div></div>
+ <div style="margin-top:8px"><div data-go="15-preview" class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 1</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div data-go="15-preview" class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 2</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div data-go="15-preview" class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 3</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div data-go="15-preview" class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 4</div><div class="meta">1:30</div></div><span class="chipinfo">Next</span><div class="tick "><span class="ic ">radio_button_unchecked</span></div></div><div data-go="15-preview" class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 5</div><div class="meta">1:30</div></div><div class="tick "><span class="ic ">radio_button_unchecked</span></div></div><div data-go="15-preview" class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 6</div><div class="meta">1:12</div></div><div class="tick "><span class="ic ">radio_button_unchecked</span></div></div></div></div><div class="home"><i></i></div></section>
+<section class="scr" id="13-did-it-post" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="back"><div class="icbtn"><span class="ic">arrow_back</span></div><div class="t">Diwali at home</div><div class="icbtn"><span class="ic">more_vert</span></div></div><div class="wrap">
+ <div class="hero" style="gap:10px"><div class="row"><span class="meta">3 of 6 posted · WhatsApp</span><span class="txtbtn" style="height:auto;padding:0">Share all</span></div>
+  <div class="bar"><i style="width:50%"></i></div><div class="btn"><span class="ic">send</span>Post part 4</div></div>
+ <div style="margin-top:8px"><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 1</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 2</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 3</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 4</div><div class="meta">1:30</div></div><span class="chipinfo">Next</span><div class="tick "><span class="ic ">radio_button_unchecked</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 5</div><div class="meta">1:30</div></div><div class="tick "><span class="ic ">radio_button_unchecked</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 6</div><div class="meta">1:12</div></div><div class="tick "><span class="ic ">radio_button_unchecked</span></div></div></div></div><div data-go="12-detail" class="sheetbg"></div><div class="sheet"><div class="handle"></div>
+ <div class="sh-t">Did part 4 post?</div><div class="sh-s">SplitOne couldn't tell if you sent it in WhatsApp.</div>
+ <div class="dlg-a" style="margin-top:22px"><div data-go="12-detail" class="obtn">Not yet</div><div data-go="12-detail" class="pbtn">Yes, posted</div></div></div><div class="home"><i></i></div></section>
+<section class="scr" id="14-all-posted" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="back"><div class="icbtn"><span class="ic">arrow_back</span></div><div class="t">Diwali at home</div><div class="icbtn"><span class="ic">more_vert</span></div></div><div class="wrap">
+ <div class="hero" style="gap:10px"><div class="row"><span class="meta">6 of 6 posted · WhatsApp</span><span class="txtbtn" style="height:auto;padding:0">Share all</span></div>
+  <div class="bar"><i style="width:100%"></i></div><div class="ok" style="justify-content:center;height:48px;font-size:calc(15px*var(--font-scale,1))"><span class="ic fill">check_circle</span>All 6 parts posted</div></div>
+ <div style="margin-top:8px"><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 1</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 2</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 3</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 4</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 5</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 6</div><div class="meta">1:12</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div></div></div><div class="sheetbg"></div>
+ <div class="dialog"><span class="ic" style="color:var(--success);font-size:32px">task_alt</span><div class="sh-t" style="margin-top:12px">All parts posted</div>
+ <div class="sh-s">Delete the 6 parts from SplitOne to free 182 MB? Your original video stays in your gallery.</div>
+ <div class="dlg-a"><div data-go="05-home" class="txtbtn">Keep</div><div data-go="06-home-empty" class="pbtn">Delete parts</div></div></div><div class="home"><i></i></div></section>
+<section class="scr" id="15-preview" style="background:#000;color:#fff"><div class="status" style="color:#fff"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="player"><div class="th1" style="position:absolute;left:0;right:0;top:200px;height:400px"></div></div>
+ <div style="position:absolute;top:28px;left:0;right:0;display:flex;align-items:center;padding:0 8px;color:#fff"><div data-go="12-detail" class="icbtn"><span class="ic" style="color:#fff">close</span></div>
+ <div style="flex:1;font-weight:800;font-size:calc(16px*var(--font-scale,1))">Part 4 of 6</div></div>
+ <div class="ctrl"><div class="row" style="color:#fff;font-weight:700;font-size:calc(12.5px*var(--font-scale,1))"><span>0:34</span><span>1:30</span></div><div class="scrub"><i></i></div>
+ <div class="row" style="margin-top:6px"><div class="icbtn"><span class="ic" style="color:#fff;font-size:32px">skip_previous</span></div>
+ <div class="icbtn" style="width:64px;height:64px;background:rgba(255,255,255,.18)"><span class="ic fill" style="color:#fff;font-size:36px">pause</span></div>
+ <div class="icbtn"><span class="ic" style="color:#fff;font-size:32px">skip_next</span></div></div>
+ <div data-go="13-did-it-post" class="btn" style="margin-top:14px"><span class="ic">send</span>Post this part</div></div><div class="home"><i></i></div></section>
+<section class="scr" id="16-settings" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="back"><div data-go="05-home" class="icbtn"><span class="ic">arrow_back</span></div><div class="t">Settings</div></div>
+ <div class="set-h">Appearance</div>
+ <div class="segbtn"><div>System</div><div class="on ol">Light</div><div class="on od">Dark</div></div>
+ <div class="set pbrow"><span class="ic">contrast</span><div class="tx"><div class="t1">Pure black</div><div class="t2">Darker dark mode for OLED screens</div></div><div class="sw"></div></div>
+ <div class="set-h">Splitting</div>
+ <div class="set"><span class="ic">timer</span><div class="tx"><div class="t1">Default part length</div><div class="t2">Last used (90 sec)</div></div></div>
+ <div class="set"><span class="ic">send</span><div class="tx"><div class="t1">Post to</div><div class="t2">WhatsApp</div></div></div>
+ <div class="set"><span class="ic">notifications</span><div class="tx"><div class="t1">“Post next part” reminder</div><div class="t2">After 30 minutes</div></div></div>
+ <div class="set-h">Security & storage</div>
+ <div class="set"><span class="ic">fingerprint</span><div class="tx"><div class="t1">App lock</div><div class="t2">Fingerprint or screen lock</div></div><div class="sw"></div></div>
+ <div class="set"><span class="ic">storage</span><div class="tx"><div class="t1">Storage used</div><div class="t2">3 splits · 1.2 GB</div></div><div class="txtbtn" style="color:#B3261E">Delete all</div></div>
+ <div data-go="17-about" class="set"><span class="ic">info</span><div class="tx"><div class="t1">About SplitOne</div></div><span class="ic">chevron_right</span></div><div class="home"><i></i></div></section>
+<section class="scr" id="17-about" style=""><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div><div class="back"><div data-go="16-settings" class="icbtn"><span class="ic">arrow_back</span></div><div class="t">About</div></div>
+ <div style="display:flex;flex-direction:column;align-items:center;margin-top:30px">
+ <div style="width:96px;height:96px;border-radius:26px;overflow:hidden"><svg width="96" height="96" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><rect width="108" height="108" fill="#FBF6EE"/><g transform="translate(0,4)"><rect x="24" y="58" width="22" height="14" rx="7" fill="#2C3E8C"/><rect x="49" y="58" width="16" height="14" rx="7" fill="#E68A1E"/><rect x="68" y="58" width="16" height="14" rx="7" fill="#2C3E8C" fill-opacity=".35"/><line x1="47.5" y1="52" x2="47.5" y2="78" stroke="#2C3E8C" stroke-width="2" stroke-dasharray="3 3"/><g transform="rotate(90 48.0 34.0)" stroke="#E68A1E" stroke-width="3.8" stroke-linecap="round" fill="none"><line x1="42.8" y1="31.2" x2="59.5" y2="41.2"/><line x1="42.8" y1="37.2" x2="59.5" y2="27.3"/><circle cx="40.3" cy="28.7" r="3.6" fill="none"/><circle cx="40.3" cy="39.8" r="3.6" fill="none"/><circle cx="47.5" cy="34.2" r="0.9" fill="#E68A1E" stroke="none"/></g></g></svg></div>
+ <div class="title" style="margin-top:16px">Split<b>One</b></div><div class="meta" style="margin-top:4px">Version 1.0.0</div></div>
+ <div class="set-h" style="margin-top:28px">Developer</div>
+ <div class="set"><span class="ic">person</span><div class="tx"><div class="t1">Sushant Kumar</div></div></div>
+ <div class="set"><span class="ic">mail</span><div class="tx"><div class="t1">sushant.sare@gmail.com</div><div class="t2">Send feedback or report a problem</div></div></div>
+ <div class="set"><span class="ic">description</span><div class="tx"><div class="t1">Open-source licences</div></div><span class="ic">chevron_right</span></div><div class="home"><i></i></div></section>
+</div>
+<div class="tab" id="tab"><div class="inner ph" style="width:1280px;height:800px;border-radius:0;box-shadow:none" data-theme="light" id="tabin"><div class="status"><span>9:41</span><span><span class="ic fill">signal_cellular_alt</span> <span class="ic fill">wifi</span> <span class="ic fill">battery_5_bar</span></span></div>
+<div class="pane l"><div class="topbar"><div class="title">Split<b>One</b></div><div class="icbtn"><span class="ic">settings</span></div></div><div class="wrap"><div class="next" style="outline:2px solid var(--primary);outline-offset:2px"><div class="thumb th1" style="width:72px;height:96px;border-radius:12px"><span class="dur">8:42</span></div>
+  <div style="flex:1;min-width:0"><div class="meta" style="color:var(--on-sec-c);font-weight:700">Up next</div><div class="h1" style="font-size:calc(18px*var(--font-scale,1))">Diwali at home</div>
+  <div class="seg" style="height:10px"><i class="p"></i><i class="p"></i><i class="p"></i><i class="n"></i><i class="r"></i><i class="r"></i></div>
+  <div class="meta" style="margin-top:8px;color:var(--on-sec-c);font-weight:700">3 of 6 posted · open on the right</div></div></div><div class="sect"><h2>All splits</h2><span>3</span></div><div class="card"><div class="thumb th2"><span class="dur">51:06</span></div><div class="cbody"><div class="name">STET English lecture – Unit 1</div><div class="meta">34 parts · 90 sec each</div><div class="bar"><i style="width:64%"></i></div><div class="row"><span class="meta">Splitting… part 22 of 34</span><span class="chipinfo">64%</span></div></div></div><div class="card"><div class="thumb th3"><span class="dur">5:20</span></div><div class="cbody"><div class="name">Rahul's wedding dance</div><div class="meta">4 parts · 90 sec each</div><div class="bar"><i style="width:100%"></i></div><div class="row"><span class="ok"><span class="ic fill">check_circle</span>All posted</span><span class="txtbtn">Delete parts</span></div></div></div></div>
+<div class="fab" style="bottom:20px"><span class="ic">add</span>Pick a video</div></div>
+<div class="pane r"><div class="back"><div style="width:12px"></div><div class="t">Diwali at home</div><div class="icbtn"><span class="ic">more_vert</span></div></div><div class="wrap">
+ <div class="hero" style="gap:10px"><div class="row"><span class="meta">3 of 6 posted · WhatsApp</span><span class="txtbtn" style="height:auto;padding:0">Share all</span></div>
+  <div class="bar"><i style="width:50%"></i></div><div class="btn"><span class="ic">send</span>Post part 4</div></div>
+ <div style="margin-top:8px"><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 1</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 2</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 3</div><div class="meta">1:30</div></div><span class="ok" style="font-size:calc(12px*var(--font-scale,1))">Posted</span><div class="tick on"><span class="ic fill">check_circle</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 4</div><div class="meta">1:30</div></div><span class="chipinfo">Next</span><div class="tick "><span class="ic ">radio_button_unchecked</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 5</div><div class="meta">1:30</div></div><div class="tick "><span class="ic ">radio_button_unchecked</span></div></div><div class="part"><div class="thumb th1"><span class="ic fill" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">play_arrow</span></div><div class="tx"><div class="pn">Part 6</div><div class="meta">1:12</div></div><div class="tick "><span class="ic ">radio_button_unchecked</span></div></div></div></div></div></div></div>
+<div class="panel">
+<h1>SplitOne</h1><p>Clickable prototype. Tap buttons, cards and parts on the phone to move around. Sample videos and numbers are made up.</p>
+<div class="lbl2">Theme</div><div class="grp" id="th"><button data-t="light" class="sel">Light</button><button data-t="dark">Dark</button><button data-t="amoled">Pure black</button></div>
+<div class="lbl2">Device</div><div class="grp" id="dv"><button data-d="phone" class="sel">Phone</button><button data-d="tablet">Tablet</button></div>
+<div class="lbl2">Jump to a screen or state</div><div class="grp" id="nav"><button data-go="01-launch">Launch</button><button data-go="02-guide-1">Guide 1</button><button data-go="03-guide-2">Guide 2</button><button data-go="04-guide-3">Guide 3</button><button data-go="05-home">Home</button><button data-go="06-home-empty">Home · empty</button><button data-go="07-setup">Split setup</button><button data-go="08-custom-length">Custom length</button><button data-go="09-post-to">Post to</button><button data-go="10-low-storage">Low storage</button><button data-go="11-splitting">Splitting</button><button data-go="12-detail">Split detail</button><button data-go="13-did-it-post">Did it post?</button><button data-go="14-all-posted">All posted</button><button data-go="15-preview">Part preview</button><button data-go="16-settings">Settings</button><button data-go="17-about">About</button></div>
+</div></div>
+<script>{
+const ph=document.getElementById('ph'),tab=document.getElementById('tab'),tabin=document.getElementById('tabin');
+let cur='';const hist=[];
+function show(id,back){const n=document.getElementById(id);if(!n)return;
+ if(cur&&!back)hist.push(cur);
+ document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s===n));cur=id;
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('sel',b.dataset.go===id));
+ clearTimeout(window._t);
+ if(id==='01-launch')window._t=setTimeout(()=>show('02-guide-1'),1400);
+ if(id==='11-splitting')window._t=setTimeout(()=>show('12-detail'),2200);}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;e.preventDefault();
+ if(g.closest('#nav')){document.querySelector('#dv [data-d=phone]').click();}show(g.dataset.go);});
+document.getElementById('th').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ ph.dataset.theme=b.dataset.t;tabin.dataset.theme=b.dataset.t;
+ document.querySelectorAll('#th button').forEach(x=>x.classList.toggle('sel',x===b));});
+function fit(){tabin.style.transform='scale('+(tab.clientWidth/1280)+')';}
+const ro=new ResizeObserver(fit);ro.observe(tab);
+document.getElementById('dv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const t=b.dataset.d==='tablet';tab.style.display=t?'block':'none';ph.style.display=t?'none':'block';fit();
+ document.querySelectorAll('#dv button').forEach(x=>x.classList.toggle('sel',x===b));});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hist.length)show(hist.pop(),true);});
+show('01-launch');
+}</script></body></html>

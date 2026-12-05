@@ -1,0 +1,10 @@
+# allowed permissions (one per line) — verify_apk.sh fails on anything else in the APK
+com.sushant.splitone.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+android.permission.POST_NOTIFICATIONS
+android.permission.FOREGROUND_SERVICE
+android.permission.FOREGROUND_SERVICE_DATA_SYNC
+android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING
+android.permission.USE_BIOMETRIC
+android.permission.WAKE_LOCK
+android.permission.ACCESS_NETWORK_STATE
+android.permission.RECEIVE_BOOT_COMPLETED
