@@ -52,12 +52,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -90,7 +99,7 @@ fun PreviewScreen(vm: AppVm, id: Long, startPart: Int) {
     val loaded by flow.collectAsStateWithLifecycle(initialValue = null)
     val s = loaded
     val items: List<MediaItem>? = when {
-        source -> src?.let { listOf(MediaItem.fromUri(Uri.parse(it))) }
+        source -> src?.let { listOf(MediaItem.fromUri(it.toUri())) }
         s != null -> s.ordered.filter { it.done }.map { MediaItem.fromUri(Uri.fromFile(File(it.path))) }
         else -> null
     }
@@ -123,6 +132,8 @@ private fun PlayerUi(items: List<MediaItem>, startIndex: Int, s: SplitWithParts?
     var error by remember { mutableStateOf(false) }
     var controls by remember { mutableStateOf(true) }
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
     DisposableEffect(player) {
         val l = object : Player.Listener {
@@ -168,6 +179,18 @@ private fun PlayerUi(items: List<MediaItem>, startIndex: Int, s: SplitWithParts?
                         if (total > threshold && player.hasPreviousMediaItem()) player.seekToPreviousMediaItem()
                     },
                 ) { _, d -> total += d }
+            }
+            .focusRequester(focus).focusable()
+            .onPreviewKeyEvent { e ->
+                // keyboard (tablets, Chromebooks): Space plays/pauses, ← → move between parts
+                if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                val handled = e.key == Key.Spacebar || e.key == Key.DirectionRight || e.key == Key.DirectionLeft
+                when (e.key) {
+                    Key.Spacebar -> if (player.isPlaying) player.pause() else player.play()
+                    Key.DirectionRight -> player.seekToNextMediaItem()
+                    Key.DirectionLeft -> player.seekToPreviousMediaItem()
+                }
+                handled
             }
             .testTag("player"),
     ) {

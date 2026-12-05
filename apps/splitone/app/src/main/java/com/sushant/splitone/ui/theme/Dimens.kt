@@ -68,4 +68,5 @@ object Dimens {
     val wordmarkIcon: Dp = 120.dp
     val chipHeight: Dp = 40.dp
     val chipGridFontScale: Float = 1.3f
+    val fixedBoxFontScale: Float = 1.15f
 }

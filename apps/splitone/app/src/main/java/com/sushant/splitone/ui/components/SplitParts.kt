@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.sushant.splitone.ui.components
 
@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -90,7 +91,7 @@ fun Thumb(path: String?, w: Dp, h: Dp, modifier: Modifier = Modifier, duration: 
         if (play) Icon(Icons.Filled.PlayArrow, null, tint = LocalAppColors.current.onScrim)
         if (duration != null) {
             Text(
-                duration, style = MaterialTheme.typography.labelSmall, color = LocalAppColors.current.onScrim, maxLines = 1,
+                duration, style = cappedStyle(MaterialTheme.typography.labelSmall), color = LocalAppColors.current.onScrim, maxLines = 1, softWrap = false,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(LocalSpacing.current.xs)
                     .clip(MaterialTheme.shapes.extraSmall).background(LocalAppColors.current.scrim)
                     .padding(horizontal = LocalSpacing.current.xs),
@@ -193,11 +194,10 @@ fun SplitCard(s: SplitWithParts, onOpen: () -> Unit, onPost: () -> Unit, onRetry
                     SplitState.SPLITTING -> {
                         ProgressLine(s.split.progress)
                         val doneParts = s.parts.count { it.done }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        StatusRow {
                             Text(
                                 stringResource(R.string.splitting_part, (doneParts + 1).coerceAtMost(s.total), s.total),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
-                                maxLines = 2,
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
                                 stringResource(R.string.percent, (s.split.progress * PERCENT).toInt()), style = MaterialTheme.typography.labelMedium,
@@ -206,23 +206,25 @@ fun SplitCard(s: SplitWithParts, onOpen: () -> Unit, onPost: () -> Unit, onRetry
                         }
                     }
 
-                    SplitState.FAILED -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.split_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
+                    SplitState.FAILED -> StatusRow {
+                        Text(stringResource(R.string.split_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         TextButton(onClick = onRetry, modifier = Modifier.testTag("retry_${s.split.id}")) { Text(stringResource(R.string.retry)) }
                     }
 
                     SplitState.READY -> {
                         ProgressLine(if (s.total == 0) 0f else s.posted.toFloat() / s.total, color = if (s.allPosted) c.success else MaterialTheme.colorScheme.primary)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        StatusRow {
                             if (s.allPosted) {
-                                Icon(Icons.Outlined.CheckCircle, null, tint = c.success, modifier = Modifier.size(Dimens.iconSmall))
-                                Spacer(Modifier.width(sp.xs))
-                                Text(stringResource(R.string.all_posted), style = MaterialTheme.typography.labelLarge, color = c.success, modifier = Modifier.weight(1f))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Outlined.CheckCircle, null, tint = c.success, modifier = Modifier.size(Dimens.iconSmall))
+                                    Spacer(Modifier.width(sp.xs))
+                                    Text(stringResource(R.string.all_posted), style = MaterialTheme.typography.labelLarge, color = c.success)
+                                }
                                 TextButton(onClick = onDelete, modifier = Modifier.testTag("delete_parts_${s.split.id}")) { Text(stringResource(R.string.delete_parts)) }
                             } else {
                                 Text(
                                     stringResource(R.string.posted_of, s.posted, s.total), style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 FilledTonalButton(onClick = onPost, modifier = Modifier.testTag("post_${s.split.id}")) {
                                     Icon(Icons.AutoMirrored.Outlined.Send, null, Modifier.size(Dimens.iconSmall))
@@ -239,6 +241,24 @@ fun SplitCard(s: SplitWithParts, onOpen: () -> Unit, onPost: () -> Unit, onRetry
 }
 
 private const val PERCENT = 100
+
+/** Status text + action: side by side when they fit, the action drops to its own line at large font sizes. */
+@Composable
+private fun StatusRow(content: @Composable () -> Unit) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(LocalSpacing.current.xs),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) { content() }
+}
+
+/** Small numbers inside fixed-size boxes (thumbnail duration) grow with the system font only up to [max]. */
+@Composable
+fun cappedStyle(style: androidx.compose.ui.text.TextStyle, max: Float = Dimens.fixedBoxFontScale): androidx.compose.ui.text.TextStyle {
+    val fs = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    return if (fs <= max) style else style.copy(fontSize = style.fontSize * (max / fs))
+}
 
 /** "Did part 4 post?" — SplitOne can't see inside WhatsApp, so it asks once on return. */
 @Composable

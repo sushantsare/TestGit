@@ -152,10 +152,10 @@ fun SwitchRow(icon: ImageVector, title: String, subtitle: String?, checked: Bool
 }
 
 @Composable
-fun NavRow(icon: ImageVector, title: String, subtitle: String? = null, tag: String, onClick: () -> Unit) {
+fun NavRow(icon: ImageVector, title: String, subtitle: String? = null, tag: String, onClick: (() -> Unit)?) {
     val sp = LocalSpacing.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = Dimens.touchTarget).clickable(onClick = onClick)
+        Modifier.fillMaxWidth().heightIn(min = Dimens.touchTarget).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = sp.l, vertical = sp.m).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -165,7 +165,8 @@ fun NavRow(icon: ImageVector, title: String, subtitle: String? = null, tag: Stri
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        // a row that opens nothing shows no chevron (it would promise a screen that isn't there)
+        if (onClick != null) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -16,6 +16,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ForegroundInfo
@@ -51,7 +52,6 @@ object Notes {
     fun doneId(splitId: Long) = ID_DONE_BASE + (splitId % 900).toInt()
 
     fun channels(context: Context) {
-        if (Build.VERSION.SDK_INT < 26) return
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CH_PROGRESS, context.getString(R.string.ch_progress), NotificationManager.IMPORTANCE_LOW))
         nm.createNotificationChannel(NotificationChannel(CH_DONE, context.getString(R.string.ch_done), NotificationManager.IMPORTANCE_DEFAULT))
@@ -124,7 +124,7 @@ class SplitWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
     private suspend fun run(start: SplitWithParts) {
         val dao = app.db.splits()
         var s = start
-        val uri = Uri.parse(s.split.sourceUri)
+        val uri = s.split.sourceUri.toUri()
         val rotation = runCatching { Probe.rotationOf(app, uri) }.getOrDefault(0)
         val began = SystemClock.elapsedRealtime()
         while (true) {

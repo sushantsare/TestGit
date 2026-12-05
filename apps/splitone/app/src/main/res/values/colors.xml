@@ -1,5 +1,4 @@
 <resources>
-    <color name="brand">#2C3E8C</color>
     <color name="window_bg">#FBF6EE</color>
     <color name="launcher_bg">#FBF6EE</color>
     <color name="splash_icon_bg">#FFFDF8</color>

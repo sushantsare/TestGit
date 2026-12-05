@@ -2,7 +2,7 @@ package com.sushant.splitone.ui
 
 import android.app.Application
 import android.graphics.Bitmap
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -69,7 +69,7 @@ class NewSplitVm(application: Application, private val handle: SavedStateHandle)
             val s = app.settings.flow.first()
             if (partSec.value <= 0) handle[KEY_SEC] = s.defaultPartSec
             if (target.value == null) handle[KEY_TARGET] = s.target.name
-            val u = Uri.parse(uri)
+            val u = uri.toUri()
             val result = withContext(Dispatchers.IO) { runCatching { Probe.probe(app, u) } }
             _probe.value = result.fold({ Probing.Ready(it) }, {
                 android.util.Log.w("SplitOne", "probe failed", it)

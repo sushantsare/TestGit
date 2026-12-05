@@ -30,7 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -101,8 +102,12 @@ fun NavHostController.root(route: String) {
     if (route != "home") navigate(route) { launchSingleTop = true }
 }
 
+/** Window width in dp (the app's own window: split screen and desktop windows count, not the whole display). */
 @Composable
-fun isExpanded(): Boolean = LocalConfiguration.current.screenWidthDp >= Dimens.expandedWidth
+fun windowWidthDp(): Int = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp().value.toInt() }
+
+@Composable
+fun isExpanded(): Boolean = windowWidthDp() >= Dimens.expandedWidth
 
 @Composable
 fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
@@ -209,7 +214,7 @@ private fun NavGraphBuilder.page(
     full: Boolean = false,
     content: @Composable (NavBackStackEntry) -> Unit,
 ) = composable(route, arguments) { entry ->
-    val wide = LocalConfiguration.current.screenWidthDp >= Dimens.expandedWidth
+    val wide = isExpanded()
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.TopCenter) {
         Box(
             Modifier.fillMaxHeight()

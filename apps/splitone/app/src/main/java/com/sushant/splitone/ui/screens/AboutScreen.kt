@@ -81,7 +81,7 @@ fun AboutScreen() {
             )
             Spacer(Modifier.height(sp.l))
             AppCard(Modifier.fillMaxWidth()) {
-                NavRow(Icons.Outlined.Person, stringResource(R.string.developed_by), stringResource(R.string.developer_name), tag = "about_dev") { }
+                NavRow(Icons.Outlined.Person, stringResource(R.string.developed_by), stringResource(R.string.developer_name), tag = "about_dev", onClick = null)
                 NavRow(Icons.Outlined.Email, email, tag = "about_email") {
                     try {
                         ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email")))

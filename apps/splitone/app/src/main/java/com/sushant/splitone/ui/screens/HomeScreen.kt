@@ -62,6 +62,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sushant.splitone.R
 import com.sushant.splitone.data.SplitState
@@ -249,6 +250,11 @@ private fun NotificationsBanner() {
     val sp = LocalSpacing.current
     val c = LocalAppColors.current
     var allowed by remember { mutableStateOf(Notes.allowed(ctx)) }
+    // turned on in the phone's settings while away: the banner goes as soon as the app is back
+    LifecycleResumeEffect(Unit) {
+        allowed = Notes.allowed(ctx)
+        onPauseOrDispose { }
+    }
     var asked by rememberSaveable { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it || Notes.allowed(ctx); asked = true }
     if (allowed || Build.VERSION.SDK_INT < 33) return
