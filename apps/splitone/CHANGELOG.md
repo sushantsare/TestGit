@@ -2,6 +2,9 @@
 
 Play release notes come from here (≤ 500 characters per language). The app itself shows no "What's new" screen.
 
+## 1.0.2 · 5 Dec 2026
+- Clearer notification icon (bold scissors).
+
 ## 1.0.1 · 5 Dec 2026
 - Going back with a swipe now fades smoothly, the same as the back button (no more shrinking page).
 
