@@ -85,6 +85,8 @@ dependencies {
     implementation(libs.work.runtime.ktx)
     implementation(libs.biometric)
     implementation(libs.coil.compose)
+    // back-gesture input fix: a back swipe starting while a sheet or dialog closes crashed in older navigationevent
+    implementation("androidx.navigationevent:navigationevent:1.1.2")
     val media3 = "1.11.1"
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-ui:$media3")
