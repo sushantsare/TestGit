@@ -15,8 +15,8 @@ android {
         applicationId = "com.sushant.splitone"
         minSdk = 26
         targetSdk = 36   // Google Play requirement since 31 Aug 2026
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

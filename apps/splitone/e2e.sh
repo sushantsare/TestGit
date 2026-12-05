@@ -83,6 +83,23 @@ adb shell wm size 1280x800; adb shell wm density 240; sleep 3; adb exec-out scre
 adb shell wm size reset; adb shell wm density reset; sleep 2
 echo "T14 crashes=$(crashes) anrs=$(anrs)" >> $LOG
 
+# Held back swipes (predictive back): every page must fade back like the back button, never shrink/zoom.
+# Records each swipe and grabs a mid-swipe frame for review; the swipe must land on Home inside the app.
+SZ=$(adb shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1); W=${SZ%x*}; H=${SZ#*x}
+for r in split/1 settings about; do
+  start_debug --es route $r; sleep 2
+  f=$(echo $r | tr '/' '_')
+  adb shell screenrecord --time-limit 5 /sdcard/back_$f.mp4 & REC=$!; sleep 1
+  adb shell input swipe 2 $((H/2)) $((W*2/3)) $((H/2)) 2000 & SW=$!
+  sleep 1.2; adb exec-out screencap -p > $OUT/screens/BACK_${f}_mid_swipe.png
+  wait $SW; sleep 2; wait $REC 2>/dev/null
+  adb pull /sdcard/back_$f.mp4 $OUT/screens/back_$f.mp4 >/dev/null 2>&1
+  adb exec-out screencap -p > $OUT/screens/BACK_${f}_after.png
+  adb shell dumpsys activity activities | grep -m1 "topResumedActivity" | grep -q "$PKG" \
+    && echo "BACK_swipe_$f=PASSED" >> $LOG || echo "BACK_swipe_$f=FAILED (left the app)" >> $LOG
+done
+echo "back_swipe crashes=$(crashes) anrs=$(anrs)" >> $LOG
+
 FAILS=$(grep -cE "=FAILED|crashes=[1-9]|anrs=[1-9]|app_leaks=[1-9]" $LOG)
 [ "$FAILS" = "0" ] && echo PASSED > $OUT/E2E || echo FAILED > $OUT/E2E
 adb logcat -d -t 3000 > $OUT/logcat-e2e.txt || true

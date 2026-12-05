@@ -222,6 +222,8 @@ private fun Graph(nav: NavHostController, vm: AppVm, start: String) {
     NavHost(
         nav, startDestination = start,
         enterTransition = enter, exitTransition = exit, popEnterTransition = enter, popExitTransition = exit,
+        // a held back swipe uses the same fade; navigation 2.10 otherwise shrinks/zooms the page on predictive back
+        predictivePopEnterTransition = { enter(this) }, predictivePopExitTransition = { exit(this) },
     ) {
         page("setup") { SetupScreen(vm) }
         page("home") { HomeScreen(vm) }
