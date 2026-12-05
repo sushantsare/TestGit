@@ -22,6 +22,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.OverlayEffect
 import androidx.media3.effect.StaticOverlaySettings
 import androidx.media3.effect.TextOverlay
+import androidx.media3.effect.TextureOverlay
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.Effects
@@ -130,7 +131,7 @@ object Reencoder {
             .setEndPositionMs(cut.endUs / 1000)
             .build()
         val item = MediaItem.Builder().setUri(uri).setClippingConfiguration(clip).build()
-        val effects = if (badge != null) Effects(emptyList(), listOf(OverlayEffect(ImmutableList.of(badgeOverlay(badge))))) else Effects.EMPTY
+        val effects = if (badge != null) Effects(emptyList(), listOf(OverlayEffect(ImmutableList.of<TextureOverlay>(badgeOverlay(badge))))) else Effects.EMPTY
         val edited = EditedMediaItem.Builder(item).setEffects(effects).build()
         val holder = ProgressHolder()
         var transformer: Transformer? = null
