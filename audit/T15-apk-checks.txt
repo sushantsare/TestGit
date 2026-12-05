@@ -1,0 +1,30 @@
+APK   /tmp/out/grabbit.apk  (51M)
+--- badging
+package: name='com.sushant.grabbit' versionCode='192' versionName='3.4' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'Grabbit'
+--- permissions
+android.permission.ACCESS_NETWORK_STATE
+android.permission.ACCESS_WIFI_STATE
+android.permission.FOREGROUND_SERVICE
+android.permission.FOREGROUND_SERVICE_DATA_SYNC
+android.permission.INTERNET
+android.permission.POST_NOTIFICATIONS
+android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+android.permission.WAKE_LOCK
+android.permission.WRITE_EXTERNAL_STORAGE
+com.sushant.grabbit.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+--- signature
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+V2 Signer: certificate SHA-256 digest: f9f2912618e1d57e8b3fc27d0081cd3cdd1c98504f41caa845bb02336f3ff31e
+--- native libraries
+      8 lib/arm64-v8a
+PASS  16 KB page alignment (REL4)
+verify_apk: PASS

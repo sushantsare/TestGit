@@ -1,0 +1,72 @@
+App APK:  app/build/outputs/apk/debug/app-x86_64-debug.apk (com.sushant.grabbit)
+Test APK: app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+Instrumentation: com.sushant.grabbit.test/androidx.test.runner.AndroidJUnitRunner
+INSTRUMENTATION_STATUS: class=com.sushant.grabbit.GrabbitE2ETest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.sushant.grabbit.GrabbitE2ETest:
+INSTRUMENTATION_STATUS: test=endToEnd
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.sushant.grabbit.GrabbitE2ETest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to perform text input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'nameField')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:124)
+	at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:119)
+	at androidx.compose.ui.test.TextActionsKt.performTextReplacement(TextActions.kt:82)
+	at androidx.compose.ui.test.TextActionsKt.performTextClearance(TextActions.kt:29)
+	at com.sushant.grabbit.GrabbitE2ETest.grab(GrabbitE2ETest.kt:158)
+	at com.sushant.grabbit.GrabbitE2ETest.endToEnd(GrabbitE2ETest.kt:862)
+
+INSTRUMENTATION_STATUS: stream=
+Error in endToEnd(com.sushant.grabbit.GrabbitE2ETest):
+java.lang.AssertionError: Failed to perform text input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'nameField')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:124)
+	at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:119)
+	at androidx.compose.ui.test.TextActionsKt.performTextReplacement(TextActions.kt:82)
+	at androidx.compose.ui.test.TextActionsKt.performTextClearance(TextActions.kt:29)
+	at com.sushant.grabbit.GrabbitE2ETest.grab(GrabbitE2ETest.kt:158)
+	at com.sushant.grabbit.GrabbitE2ETest.endToEnd(GrabbitE2ETest.kt:862)
+
+INSTRUMENTATION_STATUS: test=endToEnd
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 53.915
+There was 1 failure:
+1) endToEnd(com.sushant.grabbit.GrabbitE2ETest)
+java.lang.AssertionError: Failed to perform text input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'nameField')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:124)
+	at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:119)
+	at androidx.compose.ui.test.TextActionsKt.performTextReplacement(TextActions.kt:82)
+	at androidx.compose.ui.test.TextActionsKt.performTextClearance(TextActions.kt:29)
+	at com.sushant.grabbit.GrabbitE2ETest.grab(GrabbitE2ETest.kt:158)
+	at com.sushant.grabbit.GrabbitE2ETest.endToEnd(GrabbitE2ETest.kt:862)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

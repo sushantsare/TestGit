@@ -1,0 +1,46 @@
+E5 app/src/main/java/com/sushant/grabbit/ShareActivity.kt:94  Toast in UI code; use the Scaffold SnackbarHost (Toast only from tile/widget/receiver code)
+E5 app/src/main/java/com/sushant/grabbit/ShareActivity.kt:106  Toast in UI code; use the Scaffold SnackbarHost (Toast only from tile/widget/receiver code)
+E6 app/src/main/java/com/sushant/grabbit/data/Prefs.kt:19  SharedPreferences in app code; use Preferences DataStore
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:148  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:315  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:328  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:420  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:422  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:424  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:428  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:430  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:436  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:547  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:548  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:551  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:565  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:192  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:193  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:258  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:335  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:337  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:367  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:425  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:501  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:547  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:557  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/LoginScreen.kt:77  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/LoginScreen.kt:86  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E7 app/src/main/java/com/sushant/grabbit/ui/Onboarding.kt:272  privacy/offline claim line: "Instagram stories and posts from private accounts need your Instagram "
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:139  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:240  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:251  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:259  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:302  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:358  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:390  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:394  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:397  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:426  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E7 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:201  privacy/offline claim line: "Needed for private posts, stories and age-restricted videos. Your logi"
+E10 app/src/main/AndroidManifest.xml:0  <service androidx.work.impl.foreground.SystemForegroundService> has no android:exported
+W1 app/src/main/java/com/sushant/grabbit/engine/Errors.kt:27  review wording: "No internet connection (or it is too slow). Check your network and try"
+W1 app/src/main/java/com/sushant/grabbit/engine/Errors.kt:29  review wording: "This playlist couldn't be opened. If it's private, log in to YouTube i"
+W1 app/src/main/java/com/sushant/grabbit/engine/Threads.kt:53  review wording: "Couldn't reach Threads. Check your internet connection and try again."
+
+check_design_tokens: 41 error(s), 3 warning(s) to review

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.grabbit.DownloadArgsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-05T00:00:32.164Z" hostname="runnervm5g69j" time="0.034">
+  <properties/>
+  <testcase name="compatibleVsHighestQuality" classname="com.sushant.grabbit.DownloadArgsTest" time="0.008"/>
+  <testcase name="optionsRoundTrip" classname="com.sushant.grabbit.DownloadArgsTest" time="0.008"/>
+  <testcase name="trimChaptersSponsorFaster" classname="com.sushant.grabbit.DownloadArgsTest" time="0.0"/>
+  <testcase name="subtitles" classname="com.sushant.grabbit.DownloadArgsTest" time="0.001"/>
+  <testcase name="audioFormatsAndBitrate" classname="com.sushant.grabbit.DownloadArgsTest" time="0.0"/>
+  <testcase name="subtitleListPutsUploadedFirstAndLimitsAuto" classname="com.sushant.grabbit.DownloadArgsTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

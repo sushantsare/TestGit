@@ -1,0 +1,136 @@
+--------- beginning of main
+12-05 00:05:56.792  2864  3219 I GrabbitE2E: ONBOARDING page=0 skip=true
+12-05 00:05:59.657  2864  3219 I GrabbitE2E: ONBOARDING page=1 skip=true
+12-05 00:06:02.129  2864  3219 I GrabbitE2E: ONBOARDING page=2 skip=true
+12-05 00:06:09.419  2864  3219 I GrabbitE2E: ONBOARDING page=3 skip=true
+12-05 00:06:11.446  2864  3219 I GrabbitE2E: ONBOARDING page=4 skip=true
+12-05 00:06:13.520  2864  3219 I GrabbitE2E: ONBOARDING page=5 skip=true
+12-05 00:06:15.314  2864  3219 I GrabbitE2E: ONBOARDING page=6 skip=false
+12-05 00:06:15.935  2864  3219 I GrabbitE2E: ONBOARDING pages=7 notif=true battery=true onboarded=true
+12-05 00:06:18.057  2864  3219 I GrabbitE2E: Engine ready=true version=2026.12.04.232701 state=Ready
+12-05 00:06:18.057  2864  3219 I GrabbitE2E: After auto-update: version=2026.12.04.232701 lastUpdate=1796429157546
+12-05 00:06:46.872  2864  3232 I GrabbitE2E: TIMING site=W3schools multi=true bytes=792417 download=3774ms processing=126ms save=82ms total=4021ms
+12-05 00:06:47.642  2864  3219 I GrabbitE2E: [direct] grab tab cleared after download: true
+12-05 00:06:47.642  2864  3219 I GrabbitE2E: [direct] OK  My test clip.mp4  792417 bytes  video/mp4  in 5s
+12-05 00:06:49.197  2864  3219 I GrabbitE2E: RENAME before-download name=My test clip.mp4
+12-05 00:06:52.916  2864  3219 I GrabbitE2E: RENAME after name=Renamed clip.mp4 exists=true
+12-05 00:07:02.729  2864  3219 I GrabbitE2E: [x] audio options: 4
+12-05 00:07:12.934  2864  3232 I GrabbitE2E: TIMING site=X multi=true bytes=21183344 download=6691ms processing=207ms save=50ms total=6969ms
+12-05 00:07:13.534  2864  3219 I GrabbitE2E: [x] grab tab cleared after download: true
+12-05 00:07:13.534  2864  3219 I GrabbitE2E: [x] OK  SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli.mp4  21183344 bytes  video/mp4  in 7s
+12-05 00:07:31.335  2864  3232 I GrabbitE2E: TIMING site=Dailymotion multi=true bytes=4691117 download=7664ms processing=110ms save=36ms total=7850ms
+12-05 00:07:31.448  2864  3219 I GrabbitE2E: [dailymotion] grab tab cleared after download: true
+12-05 00:07:31.448  2864  3219 I GrabbitE2E: [dailymotion] OK  Midnight Sun Iceland.mp4  4691117 bytes  video/mp4  in 8s
+12-05 00:07:43.535  2864  3232 I GrabbitE2E: TIMING site=Facebook multi=true bytes=5388419 download=4327ms processing=97ms save=32ms total=4503ms
+12-05 00:07:44.001  2864  3219 I GrabbitE2E: [facebook] grab tab cleared after download: true
+12-05 00:07:44.001  2864  3219 I GrabbitE2E: [facebook] OK  How to Share With Just Friends.mp4  5388419 bytes  video/mp4  in 5s
+12-05 00:07:49.616  2864  3219 I GrabbitE2E: [youtube] FETCH FAILED
+12-05 00:08:10.067  2864  3219 I GrabbitE2E: MISSING-CHECK ghost detected=true
+12-05 00:08:36.586  2864  3232 I GrabbitE2E: TIMING site=W3schools multi=true bytes=792417 download=8888ms processing=141ms save=50ms total=9093ms
+12-05 00:08:38.092  2864  3219 I GrabbitE2E: SHARE sheetClosed=true saved=true savedNotification=true
+12-05 00:08:53.808  2864  3219 I GrabbitE2E: THREADS profile @nasa HTTP 200 len=282243 posts=0 video_versions=false ogvideo=false
+12-05 00:08:54.049  2864  3219 I GrabbitE2E: THREADS profile @natgeo HTTP 200 len=284159 posts=0 video_versions=false ogvideo=false
+12-05 00:08:54.460  2864  3219 I GrabbitE2E: THREADS profile @netflix HTTP 200 len=282243 posts=0 video_versions=false ogvideo=false
+12-05 00:08:54.665  2864  3219 I GrabbitE2E: THREADS profile @instagram HTTP 200 len=282225 posts=0 video_versions=false ogvideo=false
+12-05 00:08:55.304  2864  3219 I GrabbitE2E: THREADS profile @zuck HTTP 200 len=282242 posts=0 video_versions=false ogvideo=false
+12-05 00:09:01.433  2864  3231 I GrabbitE2E: TIMING site=W3schools multi=true bytes=582395 download=3497ms processing=514ms save=65ms total=4141ms
+12-05 00:09:01.456  2864  3219 I GrabbitE2E: OPTIONS trim saved=true durationMs=10080
+12-05 00:09:05.739  2864  3231 I GrabbitE2E: TIMING site=W3schools multi=true bytes=204618 download=3057ms processing=946ms save=61ms total=4112ms
+12-05 00:09:05.744  2864  3219 I GrabbitE2E: OPTIONS m4a saved=true mime=audio/mp4 name=mov_bbb.m4a
+12-05 00:09:15.645  2864  3232 I GrabbitE2E: TIMING site=X multi=true bytes=439112 download=6481ms processing=302ms save=59ms total=6857ms
+12-05 00:09:15.666  2864  3219 I GrabbitE2E: OPTIONS xtrim saved=true durationMs=11229
+12-05 00:10:06.786  2864  3231 I GrabbitE2E: TIMING site=X multi=false bytes=11131786 download=47376ms processing=529ms save=171ms total=48095ms
+12-05 00:10:06.791  2864  3219 I GrabbitE2E: SPEED faster=false ok=true ms=48144 bytes=11131786
+12-05 00:10:13.833  2864  3231 I GrabbitE2E: TIMING site=X multi=true bytes=11131786 download=6455ms processing=244ms save=81ms total=6843ms
+12-05 00:10:13.837  2864  3219 I GrabbitE2E: SPEED faster=true ok=true ms=7046 bytes=11131786
+12-05 00:10:35.844  2864  3230 I GrabbitE2E: TIMING resume start: part files [SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli [1732820284301058052].fhls-767.mp4.ytdl=70, SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli [1732820284301058052].fhls-767.mp4.part=5011542]
+12-05 00:11:13.321  2864  3230 I GrabbitE2E: TIMING site=X multi=false bytes=11131786 download=37100ms processing=271ms save=103ms total=37495ms
+12-05 00:11:14.914  2864  3219 I GrabbitE2E: PAUSE single pctAtPause=48.9 partBytes=5011612 canContinue=true survived=true resumeMs=37565 bytes=11131786 durationMs=114368
+12-05 00:11:28.671  2864  3231 I GrabbitE2E: TIMING resume start: part files [SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli [1732820284301058052].mp4=11131300]
+12-05 00:11:32.264  2864  7578 I GrabbitE2E: TIMING RESUMED [download] /data/user/0/com.sushant.grabbit/cache/dl/e8a47ed1-6602-4bbd-9fe3-5be1cb583aa9/SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli [1732820284301058052].mp4 has already been downloaded
+12-05 00:11:32.500  2864  3231 I GrabbitE2E: TIMING site=X multi=true bytes=11131786 download=3595ms processing=159ms save=74ms total=3850ms
+12-05 00:11:34.027  2864  3219 I GrabbitE2E: PAUSE fast pctAtPause=100.0 partBytes=11131300 canContinue=true survived=true resumeMs=3942 bytes=11131786 durationMs=114368
+12-05 00:11:47.787  2864  3230 I GrabbitE2E: TIMING site=W3schools multi=true bytes=792417 download=3734ms processing=122ms save=265ms total=4135ms
+12-05 00:11:52.878  2864  3219 I GrabbitE2E: FOLDER saved=mov_bbb.mp4 onDisk=true sticky=true path=Internal storage › Movies › GrabbitTest renamed=true(Folder clip.mp4) deleted=true
+12-05 00:11:57.016  2864  3219 I GrabbitE2E: IMAGE direct ok=true name=pic_trulli.jpg mime=image/jpeg size=109517
+12-05 00:11:57.310  2864  3219 I GrabbitE2E: IMAGE tweet gallery=1 title=If only Bradley's arm was longer. Best photo ever. #oscars first=https://pbs.twimg.com/media/BhxWutnCEAAtEQ6?format=jpg&name=orig
+12-05 00:11:58.227  2864  3219 I GrabbitE2E: IMAGE tweet ok=true name=If only Bradley's arm was longer. Best photo ever. #oscars.jpg mime=image/jpeg size=218553
+12-05 00:12:10.990  2864  3219 I GrabbitE2E: IMAGE cover ok=true name=SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli.jpg mime=image/jpeg size=39239
+12-05 00:12:12.808  2864  3219 I GrabbitE2E: UPGRADE v2.8 library loaded=true ([Old video.mp4, Old song.mp3]) restored=15
+12-05 00:12:17.244  2864  3219 I GrabbitE2E: PLAYLIST counts after range=4 of 5 selected afterUntick=3 of 5 selected
+12-05 00:12:21.120  2864  7731 I GrabbitE2E: TIMING site=W3schools multi=true bytes=792424 download=3527ms processing=103ms save=34ms total=3693ms
+12-05 00:12:22.944  2864  3231 I GrabbitE2E: TIMING site=W3schools multi=true bytes=324636 download=2688ms processing=105ms save=26ms total=2825ms
+12-05 00:12:23.595  2864  7731 I GrabbitE2E: TIMING site=W3schools multi=true bytes=792417 download=2271ms processing=95ms save=24ms total=2402ms
+12-05 00:12:29.420  2864  3219 I GrabbitE2E: PLAYLIST folders=[Movies/Grabbit/Test Playlist/, Movies/Grabbit/Test Playlist/, Movies/Grabbit/Test Playlist/]
+12-05 00:12:39.344  2864  3219 I GrabbitE2E: PLAYLIST maxRunning=2 saved=3 names=[01 - Bunny clip.mp4, 02 - Bear clip.mp4, 03 - Bunny again.mp4] inFolder=true failed=1 archived=true retried=true reopenCount=1 of 5 selected
+12-05 00:12:40.666  2864  3219 I GrabbitE2E: YTPL own reader: via=web n=106 title='Evergreen' owner='' first='Piya Tu Ab To Aaja' trail=web:106  pages=p1=100 t=2 +0 +6
+12-05 00:12:43.774  2864  3219 I GrabbitE2E: YTPL fetch https://youtube.com/playlist?list=PLAdFiDLf78fc -> via=engine playlist=true n=100 title='Evergreen'
+12-05 00:12:47.085  2864  3219 I GrabbitE2E: YTPL fetch https://www.youtube.com/playlist?list=PLAdFiDLf78fc -> via=engine playlist=true n=100 title='Evergreen'
+12-05 00:12:50.691  2864  3219 I GrabbitE2E: YTPL forced1 -> via=engine-api n=100 count=107 more=true
+12-05 00:12:51.343  2864  3219 I GrabbitE2E: YTPL forced2 -> via=grabbit-web n=106 count=106 more=false
+12-05 00:12:51.343  2864  3219 I GrabbitE2E: YTPL engineCount=107 ownDirect=106 apiOk=true ownOk=false
+12-05 00:12:59.234  2864  3219 I GrabbitE2E: YTPL oldWay(webview UA) -> ERR ERROR: [youtube:tab] PLAdFiDLf78fc: Unable to recognize tab page; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are 
+12-05 00:13:02.473  2864  3219 I GrabbitE2E: YTPL withSavedLogins -> via=engine n=100
+12-05 00:13:06.407  2864  3219 I GrabbitE2E: FBSTORY loggedOut -> Facebook stories need your Facebook login. Go to Settings → Accounts → Facebook and log in, then try again.
+12-05 00:13:08.579  2864  3219 I GrabbitE2E: FBSTORY staleLogin -> FriendlyError: Your Facebook login has expired. Go to Settings → Accounts → Facebook, log out, log in again, then retry. | Facebook story reader / login saved: true, session: true, bucket: true, story id: true / story page → HTTP 200, 368 KB, moved / stories found: 0 (videos 0), owner: false / story page → HTTP 200, 388 KB, moved / stories found: 0 (videos 0), owner: false
+12-05 00:13:12.361  2864  3219 I GrabbitE2E: FBSTORY saved: Story by Test Page – 02.mp4 video/mp4 788493, Story by Test Page – 01.jpg image/jpeg 109517
+12-05 00:13:12.379  2864  3219 I GrabbitE2E: ENGINE channel=nightly installed=nightly version=2026.12.04.232701
+12-05 00:13:12.379  2864  3219 I GrabbitE2E: SUMMARY direct=true x=true dailymotion=true facebook=true youtube=false share=true threads=no-public-video-found trimDirect=true(10080ms) xtrim=true m4a=true renameBefore=true renameAfter=true single=48144ms fast=7046ms pause_single=true pause_fast=true folder=true imgDirect=true imgTweet=true imgCover=true onboarding=true notif=true battery=true upgrade=true playlist=true ytplaylist=true ytApi=true ytLogins=true fbLink=true fbNoLogin=true fbStale=true fbMixed=true engine=nightly/nightly
+12-05 00:13:12.379  2864  3219 I GrabbitE2E: RESULT ONBOARDING page=0 skip=true
+12-05 00:13:12.379  2864  3219 I GrabbitE2E: RESULT ONBOARDING page=1 skip=true
+12-05 00:13:12.379  2864  3219 I GrabbitE2E: RESULT ONBOARDING page=2 skip=true
+12-05 00:13:12.379  2864  3219 I GrabbitE2E: RESULT ONBOARDING page=3 skip=true
+12-05 00:13:12.379  2864  3219 I GrabbitE2E: RESULT ONBOARDING page=4 skip=true
+12-05 00:13:12.379  2864  3219 I GrabbitE2E: RESULT ONBOARDING page=5 skip=true
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT ONBOARDING page=6 skip=false
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT ONBOARDING pages=7 notif=true battery=true onboarded=true
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT Engine ready=true version=2026.12.04.232701 state=Ready
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT After auto-update: version=2026.12.04.232701 lastUpdate=1796429157546
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT [direct] grab tab cleared after download: true
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT [direct] OK  My test clip.mp4  792417 bytes  video/mp4  in 5s
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT RENAME before-download name=My test clip.mp4
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT RENAME after name=Renamed clip.mp4 exists=true
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT [x] audio options: 4
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT [x] grab tab cleared after download: true
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT [x] OK  SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli.mp4  21183344 bytes  video/mp4  in 7s
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT [dailymotion] grab tab cleared after download: true
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT [dailymotion] OK  Midnight Sun Iceland.mp4  4691117 bytes  video/mp4  in 8s
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT [facebook] grab tab cleared after download: true
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT [facebook] OK  How to Share With Just Friends.mp4  5388419 bytes  video/mp4  in 5s
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT [youtube] FETCH FAILED
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT MISSING-CHECK ghost detected=true
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT SHARE sheetClosed=true saved=true savedNotification=true
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT THREADS profile @nasa HTTP 200 len=282243 posts=0 video_versions=false ogvideo=false
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT THREADS profile @natgeo HTTP 200 len=284159 posts=0 video_versions=false ogvideo=false
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT THREADS profile @netflix HTTP 200 len=282243 posts=0 video_versions=false ogvideo=false
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT THREADS profile @instagram HTTP 200 len=282225 posts=0 video_versions=false ogvideo=false
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT THREADS profile @zuck HTTP 200 len=282242 posts=0 video_versions=false ogvideo=false
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT OPTIONS trim saved=true durationMs=10080
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT OPTIONS m4a saved=true mime=audio/mp4 name=mov_bbb.m4a
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT OPTIONS xtrim saved=true durationMs=11229
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT SPEED faster=false ok=true ms=48144 bytes=11131786
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT SPEED faster=true ok=true ms=7046 bytes=11131786
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT PAUSE single pctAtPause=48.9 partBytes=5011612 canContinue=true survived=true resumeMs=37565 bytes=11131786 durationMs=114368
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT PAUSE fast pctAtPause=100.0 partBytes=11131300 canContinue=true survived=true resumeMs=3942 bytes=11131786 durationMs=114368
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT FOLDER saved=mov_bbb.mp4 onDisk=true sticky=true path=Internal storage › Movies › GrabbitTest renamed=true(Folder clip.mp4) deleted=true
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT IMAGE direct ok=true name=pic_trulli.jpg mime=image/jpeg size=109517
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT IMAGE tweet gallery=1 title=If only Bradley's arm was longer. Best photo ever. #oscars first=https://pbs.twimg.com/media/BhxWutnCEAAtEQ6?format=jpg&name=orig
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT IMAGE tweet ok=true name=If only Bradley's arm was longer. Best photo ever. #oscars.jpg mime=image/jpeg size=218553
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT IMAGE cover ok=true name=SpaceX - At dawn from the gateway to Mars, the launch of Starship’s second fli.jpg mime=image/jpeg size=39239
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT UPGRADE v2.8 library loaded=true ([Old video.mp4, Old song.mp3]) restored=15
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT PLAYLIST counts after range=4 of 5 selected afterUntick=3 of 5 selected
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT PLAYLIST folders=[Movies/Grabbit/Test Playlist/, Movies/Grabbit/Test Playlist/, Movies/Grabbit/Test Playlist/]
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT PLAYLIST maxRunning=2 saved=3 names=[01 - Bunny clip.mp4, 02 - Bear clip.mp4, 03 - Bunny again.mp4] inFolder=true failed=1 archived=true retried=true reopenCount=1 of 5 selected
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT YTPL own reader: via=web n=106 title='Evergreen' owner='' first='Piya Tu Ab To Aaja' trail=web:106  pages=p1=100 t=2 +0 +6
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT YTPL fetch https://youtube.com/playlist?list=PLAdFiDLf78fc -> via=engine playlist=true n=100 title='Evergreen'
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT YTPL fetch https://www.youtube.com/playlist?list=PLAdFiDLf78fc -> via=engine playlist=true n=100 title='Evergreen'
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT YTPL forced1 -> via=engine-api n=100 count=107 more=true
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT YTPL forced2 -> via=grabbit-web n=106 count=106 more=false
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT YTPL engineCount=107 ownDirect=106 apiOk=true ownOk=false
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT YTPL oldWay(webview UA) -> ERR ERROR: [youtube:tab] PLAdFiDLf78fc: Unable to recognize tab page; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are 
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT YTPL withSavedLogins -> via=engine n=100
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT FBSTORY loggedOut -> Facebook stories need your Facebook login. Go to Settings → Accounts → Facebook and log in, then try again.
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT FBSTORY staleLogin -> FriendlyError: Your Facebook login has expired. Go to Settings → Accounts → Facebook, log out, log in again, then retry. | Facebook story reader / login saved: true, session: true, bucket: true, story id: true / story page → HTTP 200, 368 KB, moved / stories found: 0 (videos 0), owner: false / story page → HTTP 200, 388 KB, moved / stories found: 0 (videos 0), owner: false
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT FBSTORY saved: Story by Test Page – 02.mp4 video/mp4 788493, Story by Test Page – 01.jpg image/jpeg 109517
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT ENGINE channel=nightly installed=nightly version=2026.12.04.232701
+12-05 00:13:12.380  2864  3219 I GrabbitE2E: RESULT SUMMARY direct=true x=true dailymotion=true facebook=true youtube=false share=true threads=no-public-video-found trimDirect=true(10080ms) xtrim=true m4a=true renameBefore=true renameAfter=true single=48144ms fast=7046ms pause_single=true pause_fast=true folder=true imgDirect=true imgTweet=true imgCover=true onboarding=true notif=true battery=true upgrade=true playlist=true ytplaylist=true ytApi=true ytLogins=true fbLink=true fbNoLogin=true fbStale=true fbMixed=true engine=nightly/nightly

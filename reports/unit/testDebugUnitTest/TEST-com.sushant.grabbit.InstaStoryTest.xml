@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.grabbit.InstaStoryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-05T00:00:32.253Z" hostname="runnervm5g69j" time="0.005">
+  <properties/>
+  <testcase name="photoStoryHasNoVideo" classname="com.sushant.grabbit.InstaStoryTest" time="0.001"/>
+  <testcase name="missingStoryOrReel" classname="com.sushant.grabbit.InstaStoryTest" time="0.0"/>
+  <testcase name="findsAccountIdInStoryPage" classname="com.sushant.grabbit.InstaStoryTest" time="0.002"/>
+  <testcase name="readsReelsMediaListFormat" classname="com.sushant.grabbit.InstaStoryTest" time="0.001"/>
+  <testcase name="picksSharedStoryAndBestVideo" classname="com.sushant.grabbit.InstaStoryTest" time="0.0"/>
+  <testcase name="readsMediaInfoResponse" classname="com.sushant.grabbit.InstaStoryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

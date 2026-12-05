@@ -1,0 +1,39 @@
+Starting filesystem walk for root: /
+Scanned /home/runner/work/TestGit/TestGit/apps/grabbit/app/gradle.lockfile file and found 149 packages
+End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 271.75µs elapsed, 271.81µs wall time
+
+Total 4 packages affected by 28 known vulnerabilities (0 Critical, 17 High, 11 Medium, 0 Low, 0 Unknown) from 1 ecosystem.
+28 vulnerabilities can be fixed.
+
++-------------------------------------+------+-----------+---------------------------------------------+---------+---------------+---------------------+
+| OSV URL                             | CVSS | ECOSYSTEM | PACKAGE                                     | VERSION | FIXED VERSION | SOURCE              |
++-------------------------------------+------+-----------+---------------------------------------------+---------+---------------+---------------------+
+| https://osv.dev/GHSA-7hhh-6rmp-j9qf | 7.5  | Maven     | com.fasterxml.jackson.core:jackson-core     | 2.11.1  | 2.18.11       | app/gradle.lockfile |
+| https://osv.dev/GHSA-h46c-h94j-95f3 | 8.7  | Maven     | com.fasterxml.jackson.core:jackson-core     | 2.11.1  | 2.15.0        | app/gradle.lockfile |
+| https://osv.dev/GHSA-r7wm-3cxj-wff9 | 8.7  | Maven     | com.fasterxml.jackson.core:jackson-core     | 2.11.1  | 2.18.8        | app/gradle.lockfile |
+| https://osv.dev/GHSA-wf8f-6423-gfxg | 4.0  | Maven     | com.fasterxml.jackson.core:jackson-core     | 2.11.1  | 2.13.0        | app/gradle.lockfile |
+| https://osv.dev/GHSA-3wrr-7qpf-2prh | 7.5  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.14.0        | app/gradle.lockfile |
+| https://osv.dev/GHSA-3x8x-79m2-3w2w | 7.5  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.12.6        | app/gradle.lockfile |
+| https://osv.dev/GHSA-57j2-w4cx-62h2 | 7.5  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.12.6.1      | app/gradle.lockfile |
+| https://osv.dev/GHSA-5gvw-p9qm-jgwh | 6.5  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.18.9        | app/gradle.lockfile |
+| https://osv.dev/GHSA-5jmj-h7xm-6q6v | 5.3  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.18.9        | app/gradle.lockfile |
+| https://osv.dev/GHSA-cxp5-3px4-pw24 | 7.5  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.18.11       | app/gradle.lockfile |
+| https://osv.dev/GHSA-gx83-3vf8-gh7j | 5.6  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.18.10       | app/gradle.lockfile |
+| https://osv.dev/GHSA-hgj6-7826-r7m5 | 5.3  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.18.8        | app/gradle.lockfile |
+| https://osv.dev/GHSA-j3rv-43j4-c7qm | 8.1  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.18.8        | app/gradle.lockfile |
+| https://osv.dev/GHSA-jjjh-jjxp-wpff | 7.5  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.12.7.1      | app/gradle.lockfile |
+| https://osv.dev/GHSA-rgv9-q543-rqg4 | 8.2  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.12.7.1      | app/gradle.lockfile |
+| https://osv.dev/GHSA-rmj7-2vxq-3g9f | 8.1  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.18.8        | app/gradle.lockfile |
+| https://osv.dev/GHSA-vvgp-rfg2-7rr6 | 5.3  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.18.9        | app/gradle.lockfile |
+| https://osv.dev/GHSA-wjgm-6hv5-3cvf | 5.3  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.18.10       | app/gradle.lockfile |
+| https://osv.dev/GHSA-wv8q-qhhj-9h54 | 7.5  | Maven     | com.fasterxml.jackson.core:jackson-databind | 2.11.1  | 2.18.11       | app/gradle.lockfile |
+| https://osv.dev/GHSA-78wr-2p64-hpwj | 8.7  | Maven     | commons-io:commons-io                       | 2.5     | 2.14.0        | app/gradle.lockfile |
+| https://osv.dev/GHSA-gwrp-pvrq-jmwv | 4.8  | Maven     | commons-io:commons-io                       | 2.5     | 2.7           | app/gradle.lockfile |
+| https://osv.dev/GHSA-4g9r-vxhx-9pgx | 5.9  | Maven     | org.apache.commons:commons-compress         | 1.12    | 1.26.0        | app/gradle.lockfile |
+| https://osv.dev/GHSA-7hfm-57qf-j43q | 7.5  | Maven     | org.apache.commons:commons-compress         | 1.12    | 1.21          | app/gradle.lockfile |
+| https://osv.dev/GHSA-crv7-7245-f45f | 7.5  | Maven     | org.apache.commons:commons-compress         | 1.12    | 1.21          | app/gradle.lockfile |
+| https://osv.dev/GHSA-h436-432x-8fvx | 5.5  | Maven     | org.apache.commons:commons-compress         | 1.12    | 1.16          | app/gradle.lockfile |
+| https://osv.dev/GHSA-hrmr-f5m6-m9pq | 5.5  | Maven     | org.apache.commons:commons-compress         | 1.12    | 1.18          | app/gradle.lockfile |
+| https://osv.dev/GHSA-mc84-pj99-q6hh | 7.5  | Maven     | org.apache.commons:commons-compress         | 1.12    | 1.21          | app/gradle.lockfile |
+| https://osv.dev/GHSA-xqfj-vm6h-2x34 | 7.5  | Maven     | org.apache.commons:commons-compress         | 1.12    | 1.21          | app/gradle.lockfile |
++-------------------------------------+------+-----------+---------------------------------------------+---------+---------------+---------------------+
