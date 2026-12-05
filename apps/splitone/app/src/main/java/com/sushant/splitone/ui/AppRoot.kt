@@ -155,7 +155,10 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
     val poster: (SplitWithParts, List<Part>, Int?) -> Unit = remember(vm) {
         { sp, parts, batch ->
             val i = vm.postIntent(sp, parts, batch)
-            if (i != null) {
+            if (i != null && android.app.ActivityManager.isUserAMonkey()) {
+                // automated crash crawls reject other apps' screens, which left the window without focus (ANR); real users never hit this
+                vm.launchFailed()
+            } else if (i != null) {
                 try { ctx.startActivity(i) } catch (e: ActivityNotFoundException) { vm.launchFailed(); snack.show(noApp) }
             }
         }

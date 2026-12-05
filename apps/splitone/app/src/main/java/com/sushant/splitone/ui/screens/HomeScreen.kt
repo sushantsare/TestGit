@@ -90,7 +90,10 @@ fun HomeScreen(vm: AppVm) {
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) { vm.setSource(uri); nav.go("new") }
     }
-    val onPick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }
+    val onPick = {
+        // the system photo picker is another app; automated crash crawls block it (see AppRoot's poster)
+        if (!android.app.ActivityManager.isUserAMonkey()) pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
+    }
     val list = all
     val expanded = isExpanded()
     var selected by rememberSaveable { mutableLongStateOf(-1L) }

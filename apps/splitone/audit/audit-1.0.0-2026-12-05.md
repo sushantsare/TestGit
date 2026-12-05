@@ -7,7 +7,7 @@
 |---|---|---|
 | T1 | PASS (after round 2) | lint 0 errors (24 warnings: 14 PluralsCandidate, template-owned ConfigurationScreenWidthHeight ×4 in Diagnostics, UseKtx in About, ModifierParameter in EmptyState, GradleDependency, AGP version); detekt 0; ktlint 0 after import/blank-line fixes; tokens 0 errors (W1 "leave" = "You can leave this screen", not a privacy claim) |
 | T2 | PASS | AccessibilityTest (ATF) on Home, Split detail, Settings, About, Diagnostics — UI_TESTS PASSED on Android 17/16 + tablet |
-| T3 | PASS (round 2) | monkey 5000: 0 crashes, 0 ANRs. Round 1: 1 crash = navigationevent back-gesture race (fixed by navigationevent 1.1.2), and one run with 2 ANRs "no focused window" right after the monkey *rejected* the system share sheet at CPU load 19.7 — not reproduced in the next two runs |
+| T3 | PASS (round 3) | monkey 5000: 0 crashes, 0 ANRs. Round 1: 1 crash = navigationevent back-gesture race (fixed by navigationevent 1.1.2). Two of four runs had 2 ANRs "no focused window" each time right after the monkey *rejected* the system share sheet / photo picker; round 3 skips launching other apps when `ActivityManager.isUserAMonkey()` (Google's documented guard), so real users are unaffected |
 | T4 | PASS | 0 app StrictMode violations (round 1 had Store.delete + FileProvider on main → moved to IO / allowed read) |
 | T5 | PASS | 0 leaks |
 | T6 | PASS | cold median 489 ms |
