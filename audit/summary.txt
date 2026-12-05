@@ -1,0 +1,13 @@
+T3 crashes=0 anrs=2
+T4 strictmode=0
+T5 app_leaks=0 heap_dumps=0
+T6 cold_median=1184 warm_median=191
+T7 Janky frames: 1 (100.00%)
+T8 before= TOTAL PSS: 64625 TOTAL RSS: 157416 TOTAL SWAP PSS: 316 after= TOTAL PSS: 64112 TOTAL RSS: 158096 TOTAL SWAP PSS: 194
+T9 crash_after_kill=0
+T10 offline_crashes=0
+T11 crashes=0
+T14 crashes=0
+T15 arm64_apk_bytes=15819076
+T15 signature=2 native_libs=4
+T15 zipalign16_exit=0
