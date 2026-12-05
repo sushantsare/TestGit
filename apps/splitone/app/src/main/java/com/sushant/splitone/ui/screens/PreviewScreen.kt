@@ -1,4 +1,5 @@
 @file:OptIn(androidx.media3.common.util.UnstableApi::class)
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
 package com.sushant.splitone.ui.screens
 
@@ -207,7 +208,11 @@ private fun PlayerUi(items: List<MediaItem>, startIndex: Int, s: SplitWithParts?
                     Text(SplitPlan.clock(dur), style = MaterialTheme.typography.labelMedium, color = c.onScrim)
                 }
                 Slider(
-                    value = if (scrub >= 0) scrub else if (dur > 0) pos.toFloat() / dur else 0f,
+                    value = when {
+                        scrub >= 0 -> scrub
+                        dur > 0 -> pos.toFloat() / dur
+                        else -> 0f
+                    },
                     onValueChange = { scrub = it },
                     onValueChangeFinished = { if (dur > 0) player.seekTo((scrub * dur).toLong()); scrub = -1f },
                     colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent, inactiveTrackColor = c.scrim),

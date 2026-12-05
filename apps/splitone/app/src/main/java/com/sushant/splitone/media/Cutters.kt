@@ -1,4 +1,5 @@
 @file:OptIn(UnstableApi::class)
+@file:androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 
 package com.sushant.splitone.media
 
@@ -88,11 +89,18 @@ object Remuxer {
                 val track = ex.sampleTrackIndex
                 val sync = (ex.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC) != 0
                 if (track == videoTrack) {
-                    if (t >= cut.endUs && sync) videoDone = true
-                    if (!videoDone && t >= cut.startUs && t < cut.endUs) write(muxer, map[track]!!, buf, size, t - cut.startUs, sync, info)
+                    if (t >= cut.endUs && sync) {
+                        videoDone = true
+                    }
+                    if (!videoDone && t >= cut.startUs && t < cut.endUs) {
+                        write(muxer, map[track]!!, buf, size, t - cut.startUs, sync, info)
+                    }
                 } else if (track in map) {
-                    if (t >= cut.endUs) audioDone += track
-                    else if (t >= cut.startUs) write(muxer, map[track]!!, buf, size, t - cut.startUs, sync, info)
+                    if (t >= cut.endUs) {
+                        audioDone += track
+                    } else if (t >= cut.startUs) {
+                        write(muxer, map[track]!!, buf, size, t - cut.startUs, sync, info)
+                    }
                 }
                 if (videoDone && audioDone.containsAll(audioTracks)) break
                 val p = ((t - cut.startUs).toFloat() / cut.durationUs).coerceIn(0f, 1f)

@@ -22,6 +22,7 @@ import com.sushant.splitone.media.SplitPlan
 import com.sushant.splitone.media.SplitWorker
 import com.sushant.splitone.media.Store
 import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Parts handed to WhatsApp; on return SplitOne asks whether they posted (it can't tell by itself). */
 data class AskPost(val splitId: Long, val partIds: List<Long>, val first: Int, val last: Int, val batch: Int? = null)
@@ -81,6 +83,7 @@ class AppVm(application: Application, private val handle: SavedStateHandle) : An
     }
 
     // ---------- posting
+
     /** Intent for the next part / a batch, or null when the target app isn't installed (the Post-to sheet opens). */
     fun postIntent(s: SplitWithParts, parts: List<Part>, batch: Int? = null): Intent? {
         if (parts.isEmpty()) return null
@@ -145,14 +148,14 @@ class AppVm(application: Application, private val handle: SavedStateHandle) : An
     fun deleteSplit(id: Long) = viewModelScope.launch {
         SplitWorker.cancel(app, id)
         dao.delete(id)
-        Store.delete(app, id)
+        withContext(Dispatchers.IO) { Store.delete(app, id) }
         Reminders.schedule(app)
     }
 
     fun deleteAll() = viewModelScope.launch {
         dao.all().forEach { SplitWorker.cancel(app, it.split.id) }
         dao.deleteAll()
-        Store.deleteAll(app)
+        withContext(Dispatchers.IO) { Store.deleteAll(app) }
         Reminders.schedule(app)
     }
 

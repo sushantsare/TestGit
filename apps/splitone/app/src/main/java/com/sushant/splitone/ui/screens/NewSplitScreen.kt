@@ -134,7 +134,9 @@ fun NewSplitScreen(vm: AppVm, nvm: NewSplitVm = viewModel()) {
     ScreenScaffold(info?.name ?: stringResource(R.string.new_split_title), onBack = { nav.popBackStack() }) { pad ->
         when (probe) {
             Probing.Loading -> Box(Modifier.padding(pad).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+
             Probing.Failed -> CantOpen(Modifier.padding(pad)) { repick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }
+
             is Probing.Ready -> Column(Modifier.padding(pad).fillMaxSize()) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = sp.screen)) {
                     Box(

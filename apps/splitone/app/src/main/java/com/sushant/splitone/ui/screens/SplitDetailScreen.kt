@@ -2,6 +2,7 @@
 
 package com.sushant.splitone.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,11 +21,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.filled.CheckCircle as FilledCheck
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
-import androidx.compose.material.icons.filled.CheckCircle as FilledCheck
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -42,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.background
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -92,7 +92,11 @@ fun SplitDetailContent(vm: AppVm, id: Long, onBack: (() -> Unit)?) {
     var confirmDelete by remember { mutableStateOf(false) }
     val s = loaded
     LaunchedEffect(s == null) {
-        if (s != null) seen = true else if (seen && onBack != null) onBack()
+        if (s != null) {
+            seen = true
+        } else if (seen && onBack != null) {
+            onBack()
+        }
     }
     LaunchedEffect(s?.split?.state) {
         if (s?.split?.state == SplitState.SPLITTING.name && onBack != null) nav.navigate("splitting/$id") { popUpTo("split/{id}") { inclusive = true } }
@@ -208,6 +212,7 @@ private fun PartRow(p: Part, isNext: Boolean, onOpen: () -> Unit, onToggle: () -
         }
         when {
             p.posted -> Text(stringResource(R.string.posted), style = MaterialTheme.typography.labelMedium, color = c.success)
+
             isNext -> Text(
                 stringResource(R.string.next), style = MaterialTheme.typography.labelMedium, color = c.onInfo,
                 modifier = Modifier.clip(MaterialTheme.shapes.small).background(c.info).padding(horizontal = sp.s + sp.xxs, vertical = sp.xs),

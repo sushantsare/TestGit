@@ -144,7 +144,9 @@ private fun HomeList(
             }
             when {
                 list == null -> Unit
+
                 list.isEmpty() -> EmptyHome()
+
                 else -> LazyColumn(
                     Modifier.fillMaxSize().testTag("home_list"),
                     contentPadding = PaddingValues(start = sp.screen, end = sp.screen, top = sp.xs, bottom = Dimens.fabLift + sp.xl),
