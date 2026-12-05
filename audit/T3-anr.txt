@@ -1,0 +1,106 @@
+12-05 06:02:32.209   627  4959 I ActivityManager: dumpStackTraces extraPids=[]
+12-05 06:02:32.209   627  4959 I ActivityManager: Done dumping
+12-05 06:02:32.211   627  4959 E ActivityManager: ANR in com.sushant.splitone (com.sushant.splitone/.MainActivity)
+12-05 06:02:32.211   627  4959 E ActivityManager: PID: 3036
+12-05 06:02:32.211   627  4959 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window).
+12-05 06:02:32.211   627  4959 E ActivityManager: Parent: com.sushant.splitone/.MainActivity
+12-05 06:02:32.211   627  4959 E ActivityManager: ErrorId: 56336641-00ac-4236-8f3b-abf5a3d7aa45
+12-05 06:02:32.211   627  4959 E ActivityManager: Frozen: false
+12-05 06:02:32.211   627  4959 E ActivityManager: Load: 23.5 / 15.44 / 6.25
+12-05 06:02:32.211   627  4959 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-05 06:02:32.211   627  4959 E ActivityManager: some avg10=1.32 avg60=9.00 avg300=5.24 total=21592805
+12-05 06:02:32.211   627  4959 E ActivityManager: full avg10=0.15 avg60=1.21 avg300=0.68 total=3440418
+12-05 06:02:32.211   627  4959 E ActivityManager: ----- End output from /proc/pressure/memory -----
+12-05 06:02:32.211   627  4959 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+12-05 06:02:32.211   627  4959 E ActivityManager: some avg10=25.73 avg60=64.71 avg300=36.87 total=150650777
+12-05 06:02:32.211   627  4959 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+12-05 06:02:32.211   627  4959 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+12-05 06:02:32.211   627  4959 E ActivityManager: ----- Output from /proc/pressure/io -----
+12-05 06:02:32.211   627  4959 E ActivityManager: some avg10=4.20 avg60=12.39 avg300=8.58 total=37704416
+12-05 06:02:32.211   627  4959 E ActivityManager: full avg10=0.04 avg60=0.37 avg300=0.61 total=3841841
+12-05 06:02:32.211   627  4959 E ActivityManager: ----- End output from /proc/pressure/io -----
+12-05 06:02:32.211   627  4959 E ActivityManager: 
+12-05 06:02:32.211   627  4959 E ActivityManager: CPU usage from 133098ms to 0ms ago (2026-12-05 06:00:18.840 to 2026-12-05 06:02:31.938):
+12-05 06:02:32.211   627  4959 E ActivityManager:   24% 627/system_server: 17% user + 7.8% kernel / faults: 236672 minor 6349 major
+12-05 06:02:32.211   627  4959 E ActivityManager:   12% 1614/com.google.android.inputmethod.latin: 9% user + 3.2% kernel / faults: 104933 minor 7127 major
+12-05 06:02:32.211   627  4959 E ActivityManager:   9.7% 1289/com.google.android.apps.nexuslauncher: 5.7% user + 3.9% kernel / faults: 455418 minor 3243 major
+12-05 06:02:32.211   627  4959 E ActivityManager:   8.3% 495/android.hardware.graphics.composer3-service.ranchu: 0% user + 8.2% kernel / faults: 39 minor 519 major
+12-05 06:02:32.211   627  4959 E ActivityManager:   6.4% 1467/com.google.android.gms: 4.9% user + 1.5% kernel / faults: 108202 minor 3283 major
+12-05 06:02:32.211   627  4959 E ActivityManager:   5% 1883/com.google.android.googlequicksearchbox:search: 3.6% user + 1.4% kernel / faults: 89098 minor 3546 major
+12-05 06:02:32.211   627  4959 E ActivityManager:   4.3% 523/surfaceflinger: 0.6% user + 3.6% kernel / faults: 601 minor 1255 major
+12-05 06:02:32.211   627  4959 E ActivityManager:   4% 43/kswapd0: 0% user + 4% kernel
+12-05 06:02:32.211   627  4959 E ActivityManager:   3.9% 589/logcat: 0.2% user + 3.7% kernel / faults: 4 major
+12-05 06:02:32.211   627  4959 E ActivityManager:   3.4% 1841/com.google.android.as: 2.5% user + 0.9% kernel / faults: 25816 minor 1733 major
+12-05 06:02:32.211   627  4959 E ActivityManager: 86% TOTAL: 47% user + 35% kernel + 0.4% iowait + 2.1% softirq
+12-05 06:02:32.211   627  4959 E ActivityManager: CPU usage from 13ms to 265ms later (2026-12-05 06:02:31.951 to 2026-12-05 06:02:32.203):
+12-05 06:02:32.211   627  4959 E ActivityManager:   46% 3036/com.sushant.splitone: 27% user + 18% kernel / faults: 5015 minor 2706 major
+12-05 06:02:32.211   627  4959 E ActivityManager:     41% 3048/Signal Catcher: 23% user + 18% kernel
+12-05 06:02:32.211   627  4959 E ActivityManager:   20% 80/kworker/1:7H-kverityd: 0% user + 20% kernel
+12-05 06:02:32.211   627  4959 E ActivityManager:   16% 627/system_server: 0% user + 16% kernel / faults: 536 minor 37 major
+12-05 06:02:32.211   627  4959 E ActivityManager:     16% 4960/AnrAuxiliaryTas: 4.2% user + 12% kernel
+12-05 06:02:32.211   627  4959 E ActivityManager:   4% 75/kworker/1:2H-kverityd: 0% user + 4% kernel
+12-05 06:02:32.211   627  4959 E ActivityManager:   4.3% 1467/com.google.android.gms: 4.3% user + 0% kernel / faults: 355 minor 32 major
+12-05 06:02:32.211   627  4959 E ActivityManager:     4.3% 1480/Profile Saver: 4.3% user + 0% kernel
+12-05 06:02:32.211   627  4959 E ActivityManager: 59% TOTAL: 12% user + 32% kernel + 12% iowait + 2% softirq
+12-05 06:02:32.214  3420  3477 W Monkey  : // NOT RESPONDING: com.sushant.splitone (pid 3036)
+12-05 06:02:32.214  3420  3477 W Monkey  : ANR in com.sushant.splitone (com.sushant.splitone/.MainActivity)
+12-05 06:02:32.214  3420  3477 W Monkey  : PID: 3036
+12-05 06:02:32.214  3420  3477 W Monkey  : Reason: Input dispatching timed out (Application does not have a focused window).
+12-05 06:02:32.214  3420  3477 W Monkey  : Parent: com.sushant.splitone/.MainActivity
+12-05 06:02:32.214  3420  3477 W Monkey  : ErrorId: 56336641-00ac-4236-8f3b-abf5a3d7aa45
+12-05 06:02:32.214  3420  3477 W Monkey  : Frozen: false
+12-05 06:02:32.214  3420  3477 W Monkey  : Load: 23.5 / 15.44 / 6.25
+12-05 06:02:32.214  3420  3477 W Monkey  : ----- Output from /proc/pressure/memory -----
+12-05 06:02:32.214  3420  3477 W Monkey  : some avg10=1.32 avg60=9.00 avg300=5.24 total=21592805
+12-05 06:02:32.214  3420  3477 W Monkey  : full avg10=0.15 avg60=1.21 avg300=0.68 total=3440418
+12-05 06:02:32.214  3420  3477 W Monkey  : ----- End output from /proc/pressure/memory -----
+12-05 06:02:32.214  3420  3477 W Monkey  : ----- Output from /proc/pressure/cpu -----
+12-05 06:02:32.214  3420  3477 W Monkey  : some avg10=25.73 avg60=64.71 avg300=36.87 total=150650777
+12-05 06:02:32.214  3420  3477 W Monkey  : full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+12-05 06:02:32.214  3420  3477 W Monkey  : ----- End output from /proc/pressure/cpu -----
+12-05 06:02:32.214  3420  3477 W Monkey  : ----- Output from /proc/pressure/io -----
+12-05 06:02:32.214  3420  3477 W Monkey  : some avg10=4.20 avg60=12.39 avg300=8.58 total=37704416
+12-05 06:02:32.214  3420  3477 W Monkey  : full avg10=0.04 avg60=0.37 avg300=0.61 total=3841841
+12-05 06:02:32.214  3420  3477 W Monkey  : ----- End output from /proc/pressure/io -----
+12-05 06:02:32.214  3420  3477 W Monkey  : 
+12-05 06:02:32.214  3420  3477 W Monkey  : CPU usage from 133098ms to 0ms ago (2026-12-05 06:00:18.840 to 2026-12-05 06:02:31.938):
+12-05 06:02:32.214  3420  3477 W Monkey  :   24% 627/system_server: 17% user + 7.8% kernel / faults: 236672 minor 6349 major
+12-05 06:02:32.214  3420  3477 W Monkey  :   12% 1614/com.google.android.inputmethod.latin: 9% user + 3.2% kernel / faults: 104933 minor 7127 major
+12-05 06:02:32.214  3420  3477 W Monkey  :   9.7% 1289/com.google.android.apps.nexuslauncher: 5.7% user + 3.9% kernel / faults: 455418 minor 3243 major
+12-05 06:02:32.214  3420  3477 W Monkey  :   8.3% 495/android.hardware.graphics.composer3-service.ranchu: 0% user + 8.2% kernel / faults: 39 minor 519 major
+12-05 06:02:32.214  3420  3477 W Monkey  :   6.4% 1467/com.google.android.gms: 4.9% user + 1.5% kernel / faults: 108202 minor 3283 major
+12-05 06:02:32.214  3420  3477 W Monkey  :   5% 1883/com.google.android.googlequicksearchbox:search: 3.6% user + 1.4% kernel / faults: 89098 minor 3546 major
+12-05 06:02:32.214  3420  3477 W Monkey  :   4.3% 523/surfaceflinger: 0.6% user + 3.6% kernel / faults: 601 minor 1255 major
+12-05 06:02:32.214  3420  3477 W Monkey  :   4% 43/kswapd0: 0% user + 4% kernel
+12-05 06:02:32.214  3420  3477 W Monkey  :   3.9% 589/logcat: 0.2% user + 3.7% kernel / faults: 4 major
+12-05 06:02:32.214  3420  3477 W Monkey  :   3.4% 1841/com.google.android.as: 2.5% user + 0.9% kernel / faults: 25816 minor 1733 major
+12-05 06:02:32.214  3420  3477 W Monkey  : 86% TOTAL: 47% user + 35% kernel + 0.4% iowait + 2.1% softirq
+12-05 06:02:32.214  3420  3477 W Monkey  : CPU usage from 13ms to 265ms later (2026-12-05 06:02:31.951 to 2026-12-05 06:02:32.203):
+12-05 06:02:32.214  3420  3477 W Monkey  :   46% 3036/com.sushant.splitone: 27% user + 18% kernel / faults: 5015 minor 2706 major
+12-05 06:02:32.214  3420  3477 W Monkey  :     41% 3048/Signal Catcher: 23% user + 18% kernel
+12-05 06:02:32.214  3420  3477 W Monkey  :   20% 80/kworker/1:7H-kverityd: 0% user + 20% kernel
+12-05 06:02:32.214  3420  3477 W Monkey  :   16% 627/system_server: 0% user + 16% kernel / faults: 536 minor 37 major
+12-05 06:02:32.214  3420  3477 W Monkey  :     16% 4960/AnrAuxiliaryTas: 4.2% user + 12% kernel
+12-05 06:02:32.214  3420  3477 W Monkey  :   4% 75/kworker/1:2H-kverityd: 0% user + 4% kernel
+12-05 06:02:32.214  3420  3477 W Monkey  :   4.3% 1467/com.google.android.gms: 4.3% user + 0% kernel / faults: 355 minor 32 major
+12-05 06:02:32.214  3420  3477 W Monkey  :     4.3% 1480/Profile Saver: 4.3% user + 0% kernel
+12-05 06:02:32.214  3420  3477 W Monkey  : 59% TOTAL: 12% user + 32% kernel + 12% iowait + 2% softirq
+12-05 06:02:32.214   627  4961 I DropBoxManagerService: add tag=data_app_anr isTagEnabled=true flags=0x6
+12-05 06:02:32.224   627  4959 D ActivityManager: Completed ANR of com.sushant.splitone in 295ms, latency 0ms (expired, only dump ANR app)
+12-05 06:02:32.296   627   925 D WifiClientModeImpl[40405:wlan0]: updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=6 freq=2437 RxLinkSpeed=2
+12-05 06:02:32.296   627   925 D WifiDataStall: tx tput in kbps: 37000
+12-05 06:02:32.296   627   925 D WifiDataStall: rx tput in kbps: 37000
+12-05 06:02:32.296   627   925 V WifiConfigManager: Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+12-05 06:02:32.297   627   925 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-05 06:02:32.297   627   925 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-05 06:02:32.297   627   925 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-05 06:02:32.297   627   925 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-05 06:02:32.297   627   925 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-05 06:02:32.297   627   925 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-05 06:02:32.297   627   925 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-05 06:02:32.297   627   925 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-05 06:02:32.297   627   925 D WifiScoreCard: BSSID update SIGNAL_POLL ID: 910118740 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 6Mbps, Tx Link speed: 6Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+12-05 06:02:32.297   627   925 D WifiScoreCard: txRate: 1 txSpeed: 6
+12-05 06:02:32.297   627   925 D WifiScoreCard: network update SIGNAL_POLL "AndroidWifi" ID: 1465723532 RSSI -50 txSpeed -1
+12-05 06:02:32.298   627   925 D WifiClientModeImpl[40405:wlan0]:  ClientModeImpl$L2ConnectedState screen=on 1 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=60 link=6 tx=0.1, 0.0, 0.0 rx=0.7 bcn=0 [on:0 tx:0 rx:0 period:3004] from screen [on:0 period:1154222570] score=60
+12-05 06:02:32.483  1614  1614 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdownVoiceInternal():139 shutdownVoiceInternal()

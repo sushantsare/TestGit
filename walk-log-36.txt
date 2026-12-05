@@ -1,0 +1,62 @@
+12-05 06:00:14.425  2750  2750 I AndroidJUnitRunner: newApplication com.sushant.splitone.App
+12-05 06:00:15.390  2750  2750 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-05 06:00:15.394  2750  2750 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-05 06:00:15.614  2750  3087 D AndroidJUnitRunner: onStart is called.
+12-05 06:00:17.500  2750  3087 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-05 06:00:17.500  2750  3087 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-05 06:00:17.500  2750  3087 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-05 06:00:17.500  2750  3087 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-05 06:00:17.500  2750  3087 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-05 06:00:17.500  2750  3087 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-05 06:00:17.500  2750  3087 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~sJcnupe-95ZY7_D6dnRSYQ==/com.sushant.splitone.test-mu0Ow_3uW6nHDUeOgFty5g==/base.apk", zip file "/data/app/~~Xk80r4XNoCJz4f-jtOQfKw==/com.sushant.splitone-NeDb1sXwJS1lQoYeWoF14Q==/base.apk"],nativeLibraryDirectories=[/data/app/~~sJcnupe-95ZY7_D6dnRSYQ==/com.sushant.splitone.test-mu0Ow_3uW6nHDUeOgFty5g==/lib/x86_64, /data/app/~~Xk80r4XNoCJz4f-jtOQfKw==/com.sushant.splitone-NeDb1sXwJS1lQoYeWoF14Q==/lib/x86_64, /data/app/~~sJcnupe-95ZY7_D6dnRSYQ==/com.sushant.splitone.test-mu0Ow_3uW6nHDUeOgFty5g==/base.apk!/lib/x86_64, /data/app/~~Xk80r4XNoCJz4f-jtOQfKw==/com.sushant.splitone-NeDb1sXwJS1lQoYeWoF14Q==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-05 06:00:17.515  2750  3087 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-05 06:00:17.515  2750  3087 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-05 06:00:18.387  2750  3087 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-05 06:00:18.387  2750  3087 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-05 06:00:18.843  2750  3087 I TestRunner: run started: 4 tests
+12-05 06:00:18.848  2750  3087 I TestRunner: started: everyScreenPassesAtf(com.sushant.splitone.AccessibilityTest)
+12-05 06:00:36.930  2750  3087 I TestRunner: finished: everyScreenPassesAtf(com.sushant.splitone.AccessibilityTest)
+12-05 06:00:37.862  2750  3087 I TestRunner: started: currentSchemaOpens(com.sushant.splitone.MigrationTest)
+12-05 06:00:38.230  2750  3087 I TestRunner: finished: currentSchemaOpens(com.sushant.splitone.MigrationTest)
+12-05 06:00:38.230  2750  3087 I TestRunner: started: splitsARealVideo(com.sushant.splitone.SplitE2ETest)
+12-05 06:01:40.175  2750  3087 I TestRunner: finished: splitsARealVideo(com.sushant.splitone.SplitE2ETest)
+12-05 06:01:40.230  2750  3087 I TestRunner: started: walkEveryScreen(com.sushant.splitone.WalkthroughTest)
+12-05 06:01:42.073  2750  3087 I Walk    : shot intro
+12-05 06:01:42.931  2750  3087 I Walk    : shot guide_1
+12-05 06:01:44.562  2750  3087 I Walk    : shot guide_2
+12-05 06:01:46.208  2750  3087 I Walk    : shot guide_3_notifications
+12-05 06:01:47.869  2750  3087 I Walk    : shot home_empty
+12-05 06:01:49.472  2750  3087 I Walk    : shot home_with_splits
+12-05 06:01:51.058  2750  3087 I Walk    : shot detail
+12-05 06:01:52.826  2750  3087 I Walk    : shot detail_ticked
+12-05 06:01:53.821  2750  3087 I Walk    : shot detail_unticked_snackbar
+12-05 06:01:56.644  2750  3087 I Walk    : shot detail_menu
+12-05 06:01:58.540  2750  3087 I Walk    : shot target_sheet
+12-05 06:02:01.396  2750  3087 I Walk    : shot preview_missing_file
+12-05 06:02:05.020  2750  3087 I Walk    : shot splitting
+12-05 06:02:07.561  2750  3087 I Walk    : shot settings_light
+12-05 06:02:09.420  2750  3087 I Walk    : shot settings_length_dialog
+12-05 06:02:12.315  2750  3087 I Walk    : shot settings_reminder_dialog
+12-05 06:02:15.353  2750  3087 I Walk    : shot settings_target_sheet
+12-05 06:02:18.170  2750  3087 I Walk    : shot settings_dark
+12-05 06:02:19.797  2750  3087 I Walk    : shot settings_black
+12-05 06:02:21.344  2750  3087 I Walk    : shot home_black
+12-05 06:02:22.896  2750  3087 I Walk    : shot detail_black
+12-05 06:02:26.960  2750  3087 I Walk    : shot delete_all_confirm
+12-05 06:02:29.510  2750  3087 I Walk    : shot about
+12-05 06:02:31.691  2750  3087 I Walk    : shot diagnostics
+12-05 06:02:37.001  2750  3087 I Walk    : shot font1.4_home
+12-05 06:02:38.522  2750  3087 I Walk    : shot font1.4_split_6
+12-05 06:02:40.041  2750  3087 I Walk    : shot font1.4_settings
+12-05 06:02:41.544  2750  3087 I Walk    : shot font1.4_about
+12-05 06:02:44.304  2750  3087 I Walk    : shot font1.4_segment_longest_selected
+12-05 06:02:45.929  2750  3087 I Walk    : shot font1.4_segment_longest_unselected
+12-05 06:02:49.210  2750  3087 I Walk    : shot font2.0_home
+12-05 06:02:50.740  2750  3087 I Walk    : shot font2.0_split_6
+12-05 06:02:52.272  2750  3087 I Walk    : shot font2.0_settings
+12-05 06:02:53.758  2750  3087 I Walk    : shot font2.0_about
+12-05 06:02:56.395  2750  3087 I Walk    : shot font2.0_segment_longest_selected
+12-05 06:02:58.001  2750  3087 I Walk    : shot font2.0_segment_longest_unselected
+12-05 06:03:00.174  2750  3087 I Walk    : shot about_deeplink
+12-05 06:03:00.784  2750  3087 I TestRunner: finished: walkEveryScreen(com.sushant.splitone.WalkthroughTest)
+12-05 06:03:00.952  2750  3087 I TestRunner: run finished: 4 tests, 0 failed, 0 ignored

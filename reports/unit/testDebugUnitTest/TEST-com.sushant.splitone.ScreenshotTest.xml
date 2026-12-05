@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.splitone.ScreenshotTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-05T05:56:55.981Z" hostname="runnervm5g69j" time="8.744">
+  <properties/>
+  <testcase name="segmentsUnselectedFont14" classname="com.sushant.splitone.ScreenshotTest" time="6.474"/>
+  <testcase name="segmentsUnselectedFont20" classname="com.sushant.splitone.ScreenshotTest" time="0.191"/>
+  <testcase name="homeDark" classname="com.sushant.splitone.ScreenshotTest" time="0.503"/>
+  <testcase name="homePureBlack" classname="com.sushant.splitone.ScreenshotTest" time="0.214"/>
+  <testcase name="segmentsSelectedFont14" classname="com.sushant.splitone.ScreenshotTest" time="0.089"/>
+  <testcase name="segmentsSelectedFont20" classname="com.sushant.splitone.ScreenshotTest" time="0.115"/>
+  <testcase name="homeFont14" classname="com.sushant.splitone.ScreenshotTest" time="0.192"/>
+  <testcase name="homeFont2x" classname="com.sushant.splitone.ScreenshotTest" time="0.196"/>
+  <testcase name="homeTablet" classname="com.sushant.splitone.ScreenshotTest" time="0.205"/>
+  <testcase name="homeLight" classname="com.sushant.splitone.ScreenshotTest" time="0.177"/>
+  <system-out><![CDATA[Roborazzi: segments_unsel_f140.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=259200, width=1080, height=240) changed:false
+Roborazzi: segments_unsel_f200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=285120, width=1080, height=264) changed:false
+Roborazzi: home_cards_dark.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2288520, width=1080, height=2119) changed:false
+Roborazzi: home_cards_black.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2288520, width=1080, height=2119) changed:false
+Roborazzi: segments_sel_f140.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=259200, width=1080, height=240) changed:false
+Roborazzi: segments_sel_f200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=285120, width=1080, height=264) changed:false
+Roborazzi: home_cards_font140.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: home_cards_font200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: home_cards_tablet.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=3535360, width=2560, height=1381) changed:false
+Roborazzi: home_cards_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2288520, width=1080, height=2119) changed:false
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

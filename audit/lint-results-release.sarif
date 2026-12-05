@@ -1,0 +1,1288 @@
+{
+    "$schema" : "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+    "version" : "2.1.0",
+    "runs" : [
+        {
+            "tool": {
+                "driver": {
+                    "name": "Android Lint",
+                    "fullName": "Android Lint (in gradle)",
+                    "version": "9.5.0",
+                    "semanticVersion": "9.5.0",
+                    "organization": "Google",
+                    "informationUri": "https://developer.android.com/studio/write/lint",
+                    "fullDescription": {
+                        "text": "Static analysis originally for Android source code but now performing general analysis"
+                    },
+                    "language": "en-US",
+                    "rules": [
+                        {
+                            "id": "AndroidGradlePluginVersion",
+                            "shortDescription": {
+                                "text": "Obsolete Android Gradle Plugin Version"
+                            },
+                            "fullDescription": {
+                                "text": "This detector looks for usage of the Android Gradle Plugin where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 70
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "AutoboxingStateCreation",
+                            "shortDescription": {
+                                "text": "State<T> will autobox values assigned to this state. Use a specialized state type instead.",
+                                "markdown": "`State<T>` will autobox values assigned to this state. Use a specialized state type instead."
+                            },
+                            "fullDescription": {
+                                "text": "Calling mutableStateOf<T>() when T is either backed by a primitive type on the JVM or is a value class results in a state implementation that requires all state values to be boxed. This usually causes an additional allocation for each state write, and adds some additional work to auto-unbox values when reading the value of the state. Instead, prefer to use a specialized primitive state implementation for Int, Long, Float, and Double when the state does not need to track null values and does not override the default SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(), mutableFloatStateOf(), and mutableDoubleStateOf() for more information.",
+                                "markdown": "Calling `mutableStateOf<T>()` when `T` is either backed by a primitive type on the JVM or is a value class results in a state implementation that requires all state values to be boxed. This usually causes an additional allocation for each state write, and adds some additional work to auto-unbox values when reading the value of the state. Instead, prefer to use a specialized primitive state implementation for `Int`, `Long`, `Float`, and `Double` when the state does not need to track null values and does not override the default `SnapshotMutationPolicy`. See `mutableIntStateOf()`, `mutableLongStateOf()`, `mutableFloatStateOf()`, and `mutableDoubleStateOf()` for more information."
+                            },
+                            "defaultConfiguration": {
+                                "level": "note",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Performance"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ConfigurationScreenWidthHeight",
+                            "shortDescription": {
+                                "text": "Using Configuration.screenWidthDp/screenHeightDp instead of LocalWindowInfo.current.containerSize"
+                            },
+                            "fullDescription": {
+                                "text": "Configuration.screenWidthDp and Configuration.screenHeightDp have different insets behaviour depending on target SDK version, and are rounded to the nearest Dp. This means that using these values in composition to size a layout can result in issues, as these values do not accurately represent the actual available window size. Instead it is recommended to use WindowInfo.containerSize which accurately represents the window size."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "GradleDependency",
+                            "shortDescription": {
+                                "text": "Obsolete Gradle Dependency"
+                            },
+                            "fullDescription": {
+                                "text": "This detector looks for usages of libraries where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 70
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ModifierParameter",
+                            "shortDescription": {
+                                "text": "Guidelines for Modifier parameters in a Composable function"
+                            },
+                            "fullDescription": {
+                                "text": "The first (or only) Modifier parameter in a Composable function should follow the following rules:\n- Be named modifier\n- Have a type of Modifier\n- Either have no default value, or have a default value of Modifier\n- If optional, be the first optional parameter in the parameter list",
+                                "markdown": "The first (or only) Modifier parameter in a Composable function should follow the following rules:\n- Be named `modifier`\n- Have a type of `Modifier`\n- Either have no default value, or have a default value of `Modifier`\n- If optional, be the first optional parameter in the parameter list"
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "NewerVersionAvailable",
+                            "shortDescription": {
+                                "text": "Newer Library Versions Available"
+                            },
+                            "fullDescription": {
+                                "text": "This detector checks with a central repository to see if there are newer versions available for the dependencies used by this project. This is similar to the GradleDependency check, which checks for newer versions available in the Android SDK tools and libraries, but this works with any MavenCentral dependency, and connects to the library every time, which makes it more flexible but also much slower.",
+                                "markdown": "This detector checks with a central repository to see if there are newer versions available for the dependencies used by this project. This is similar to the `GradleDependency` check, which checks for newer versions available in the Android SDK tools and libraries, but this works with any MavenCentral dependency, and connects to the library every time, which makes it more flexible but also **much** slower."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 70
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ObsoleteSdkInt",
+                            "shortDescription": {
+                                "text": "Obsolete SDK_INT Version Check"
+                            },
+                            "fullDescription": {
+                                "text": "This check flags version checks that are not necessary, because the minSdkVersion (or surrounding known API level) is already at least as high as the version checked for.\n\nSimilarly, it also looks for resources in -vNN folders, such as values-v14 where the version qualifier is less than or equal to the minSdkVersion, where the contents should be merged into the best folder.",
+                                "markdown": "This check flags version checks that are not necessary, because the `minSdkVersion` (or surrounding known API level) is already at least as high as the version checked for.\n\nSimilarly, it also looks for resources in `-vNN` folders, such as `values-v14` where the version qualifier is less than or equal to the `minSdkVersion`, where the contents should be merged into the best folder."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Performance"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "PluralsCandidate",
+                            "shortDescription": {
+                                "text": "Potential Plurals"
+                            },
+                            "fullDescription": {
+                                "text": "This lint check looks for potential errors in internationalization where you have translated a message which involves a quantity and it looks like other parts of the string may need grammatical changes.\n\nFor example, rather than something like this:\n  <string name=\"try_again\">Try again in %d seconds.</string>\nyou should be using a plural:\n   <plurals name=\"try_again\">\n        <item quantity=\"one\">Try again in %d second</item>\n        <item quantity=\"other\">Try again in %d seconds</item>\n    </plurals>\nThis will ensure that in other languages the right set of translations are provided for the different quantity classes.\n\n(This check depends on some heuristics, so it may not accurately determine whether a string really should be a quantity. You can use tools:ignore to filter out false positives.",
+                                "markdown": "This lint check looks for potential errors in internationalization where you have translated a message which involves a quantity and it looks like other parts of the string may need grammatical changes.\n\nFor example, rather than something like this:\n```xml\n  <string name=\"try_again\">Try again in %d seconds.</string>\n```\nyou should be using a plural:\n```xml\n   <plurals name=\"try_again\">\n        <item quantity=\"one\">Try again in %d second</item>\n        <item quantity=\"other\">Try again in %d seconds</item>\n    </plurals>\n```\nThis will ensure that in other languages the right set of translations are provided for the different quantity classes.\n\n(This check depends on some heuristics, so it may not accurately determine whether a string really should be a quantity. You can use tools:ignore to filter out false positives."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 60
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Messages",
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "UseKtx",
+                            "shortDescription": {
+                                "text": "Use KTX extension function"
+                            },
+                            "fullDescription": {
+                                "text": "The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Productivity"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "originalUriBaseIds": {
+                "%SRCROOT%": {
+                    "uri": "file:///home/runner/work/TestGit/TestGit/apps/splitone/"
+                }
+            },
+            "results": [
+                {
+                    "ruleId": "AndroidGradlePluginVersion",
+                    "ruleIndex": 0,
+                    "message": {
+                        "text": "A newer version of Gradle than 9.9.2 is available: 9.9.3"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "gradle/wrapper/gradle-wrapper.properties"
+                                },
+                                "region": {
+                                    "startLine": 3,
+                                    "startColumn": 17,
+                                    "endLine": 3,
+                                    "endColumn": 80,
+                                    "charOffset": 81,
+                                    "charLength": 63,
+                                    "snippet": {
+                                        "text": "https\\://services.gradle.org/distributions/gradle-9.9.2-bin.zip"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 1,
+                                    "endLine": 6,
+                                    "snippet": {
+                                        "text": "distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.2-bin.zip\nnetworkTimeout=10000\nvalidateDistributionUrl=true\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Update to 9.9.3"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "gradle/wrapper/gradle-wrapper.properties"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 3,
+                                                "startColumn": 67,
+                                                "charOffset": 131,
+                                                "endLine": 3,
+                                                "endColumn": 72,
+                                                "charLength": 5
+                                            },
+                                            "insertedContent": {
+                                                "text": "9.9.3"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "9c0564c74f724d5c"
+                    }
+                },
+                {
+                    "ruleId": "GradleDependency",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "A newer version of androidx.navigationevent:navigationevent than 1.1.2 is available: 1.2.0"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/build.gradle.kts"
+                                },
+                                "region": {
+                                    "startLine": 89,
+                                    "startColumn": 20,
+                                    "endLine": 89,
+                                    "endColumn": 68,
+                                    "charOffset": 3685,
+                                    "charLength": 48,
+                                    "snippet": {
+                                        "text": "\"androidx.navigationevent:navigationevent:1.1.2\""
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 87,
+                                    "endLine": 92,
+                                    "snippet": {
+                                        "text": "    implementation(libs.coil.compose)\n    // back-gesture input fix: a back swipe starting while a sheet or dialog closes crashed in older navigationevent\n    implementation(\"androidx.navigationevent:navigationevent:1.1.2\")\n    // Media3 brings guava 33.3.1, which has a known high-severity issue (GHSA-xxph-c9ww-hj94); use the fixed one\n    implementation(\"com.google.guava:guava:33.7.2-android\")\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Change to 1.2.0"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/build.gradle.kts"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 89,
+                                                "startColumn": 62,
+                                                "charOffset": 3727,
+                                                "endLine": 89,
+                                                "endColumn": 67,
+                                                "charLength": 5
+                                            },
+                                            "insertedContent": {
+                                                "text": "1.2.0"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "723800e3056a8f20"
+                    }
+                },
+                {
+                    "ruleId": "NewerVersionAvailable",
+                    "ruleIndex": 5,
+                    "message": {
+                        "text": "A newer version of com.google.guava:guava than 33.7.2-android is available: 33.8.0-android"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/build.gradle.kts"
+                                },
+                                "region": {
+                                    "startLine": 91,
+                                    "startColumn": 20,
+                                    "endLine": 91,
+                                    "endColumn": 59,
+                                    "charOffset": 3868,
+                                    "charLength": 39,
+                                    "snippet": {
+                                        "text": "\"com.google.guava:guava:33.7.2-android\""
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 89,
+                                    "endLine": 94,
+                                    "snippet": {
+                                        "text": "    implementation(\"androidx.navigationevent:navigationevent:1.1.2\")\n    // Media3 brings guava 33.3.1, which has a known high-severity issue (GHSA-xxph-c9ww-hj94); use the fixed one\n    implementation(\"com.google.guava:guava:33.7.2-android\")\n    val media3 = \"1.11.1\"\n    implementation(\"androidx.media3:media3-exoplayer:$media3\")\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Change to 33.8.0-android"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/build.gradle.kts"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 91,
+                                                "startColumn": 44,
+                                                "charOffset": 3892,
+                                                "endLine": 91,
+                                                "endColumn": 58,
+                                                "charLength": 14
+                                            },
+                                            "insertedContent": {
+                                                "text": "33.8.0-android"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "0336df4fc3e5b8e3"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/splitone/ui/screens/DiagnosticsScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 77,
+                                    "startColumn": 89,
+                                    "endLine": 77,
+                                    "endColumn": 108,
+                                    "charOffset": 3658,
+                                    "charLength": 19,
+                                    "snippet": {
+                                        "text": "conf.screenHeightDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 75,
+                                    "endLine": 80,
+                                    "snippet": {
+                                        "text": "                Text(\n                    \"v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\\n\" +\n                        \"${Build.MANUFACTURER} ${Build.MODEL} · ${conf.screenWidthDp}×${conf.screenHeightDp} dp · font ×$fontScale\",\n                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(sp.l),\n                )\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "f9ac6013ef1ae9de"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/splitone/ui/screens/DiagnosticsScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 77,
+                                    "startColumn": 67,
+                                    "endLine": 77,
+                                    "endColumn": 85,
+                                    "charOffset": 3636,
+                                    "charLength": 18,
+                                    "snippet": {
+                                        "text": "conf.screenWidthDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 75,
+                                    "endLine": 80,
+                                    "snippet": {
+                                        "text": "                Text(\n                    \"v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\\n\" +\n                        \"${Build.MANUFACTURER} ${Build.MODEL} · ${conf.screenWidthDp}×${conf.screenHeightDp} dp · font ×$fontScale\",\n                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(sp.l),\n                )\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "f9ac6013ef1ae9de"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/splitone/ui/screens/DiagnosticsScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 103,
+                                    "startColumn": 101,
+                                    "endLine": 103,
+                                    "endColumn": 120,
+                                    "charOffset": 5403,
+                                    "charLength": 19,
+                                    "snippet": {
+                                        "text": "conf.screenHeightDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 101,
+                                    "endLine": 106,
+                                    "snippet": {
+                                        "text": "                                    app = appName, versionName = BuildConfig.VERSION_NAME, versionCode = BuildConfig.VERSION_CODE,\n                                    android = Build.VERSION.RELEASE, api = Build.VERSION.SDK_INT, device = \"${Build.MANUFACTURER} ${Build.MODEL}\",\n                                    fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,\n                                    theme = s.theme.name, pureBlack = s.pureBlack, counters = Diagnostics.counters(ctx),\n                                    crashLog = Diagnostics.crashLog(ctx), recentLog = Diagnostics.recentLog(), time = Diagnostics.stamp(),\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "e3ff987f2b4e29de"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/splitone/ui/screens/DiagnosticsScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 103,
+                                    "startColumn": 70,
+                                    "endLine": 103,
+                                    "endColumn": 88,
+                                    "charOffset": 5372,
+                                    "charLength": 18,
+                                    "snippet": {
+                                        "text": "conf.screenWidthDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 101,
+                                    "endLine": 106,
+                                    "snippet": {
+                                        "text": "                                    app = appName, versionName = BuildConfig.VERSION_NAME, versionCode = BuildConfig.VERSION_CODE,\n                                    android = Build.VERSION.RELEASE, api = Build.VERSION.SDK_INT, device = \"${Build.MANUFACTURER} ${Build.MODEL}\",\n                                    fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,\n                                    theme = s.theme.name, pureBlack = s.pureBlack, counters = Diagnostics.counters(ctx),\n                                    crashLog = Diagnostics.crashLog(ctx), recentLog = Diagnostics.recentLog(), time = Diagnostics.stamp(),\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "e3ff987f2b4e29de"
+                    }
+                },
+                {
+                    "ruleId": "ModifierParameter",
+                    "ruleIndex": 4,
+                    "message": {
+                        "text": "Modifier parameter should be the first optional parameter"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/splitone/ui/components/EmptyState.kt"
+                                },
+                                "region": {
+                                    "startLine": 37,
+                                    "startColumn": 5,
+                                    "endLine": 37,
+                                    "endColumn": 13,
+                                    "charOffset": 1418,
+                                    "charLength": 8,
+                                    "snippet": {
+                                        "text": "modifier"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 35,
+                                    "endLine": 40,
+                                    "snippet": {
+                                        "text": "    actionLabel: String? = null,\n    onAction: (() -> Unit)? = null,\n    modifier: Modifier = Modifier,\n) {\n    val sp = LocalSpacing.current\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "7a97a53e2362869d"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"sec\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 19,
+                                    "startColumn": 5,
+                                    "endLine": 19,
+                                    "endColumn": 47,
+                                    "charOffset": 794,
+                                    "charLength": 42,
+                                    "snippet": {
+                                        "text": "<string name=\"sec_label\">%1$d sec</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 17,
+                                    "endLine": 22,
+                                    "snippet": {
+                                        "text": "    <string name=\"more_options\">More options</string>\n    <string name=\"percent\">%1$d%%</string>\n    <string name=\"sec_label\">%1$d sec</string>\n    <!-- setup guide (fresh installs only) -->\n    <string name=\"setup_step\">Step %1$d of %2$d</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "5e59595e12fbca11"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"posted\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 41,
+                                    "startColumn": 5,
+                                    "endLine": 41,
+                                    "endColumn": 85,
+                                    "charOffset": 2350,
+                                    "charLength": 80,
+                                    "snippet": {
+                                        "text": "<string name=\"up_next_on_right\">%1$d of %2$d posted · open on the right</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 39,
+                                    "endLine": 44,
+                                    "snippet": {
+                                        "text": "    <string name=\"settings_title\">Settings</string>\n    <string name=\"up_next\">Up next</string>\n    <string name=\"up_next_on_right\">%1$d of %2$d posted · open on the right</string>\n    <string name=\"post_part_of\">Post part %1$d of %2$d</string>\n    <string name=\"post_part\">Post part %1$d</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "013ff89eb1f3cf4e"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"posted\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 51,
+                                    "startColumn": 5,
+                                    "endLine": 51,
+                                    "endColumn": 58,
+                                    "charOffset": 3054,
+                                    "charLength": 53,
+                                    "snippet": {
+                                        "text": "<string name=\"posted_of\">%1$d of %2$d posted</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 49,
+                                    "endLine": 54,
+                                    "snippet": {
+                                        "text": "    <string name=\"notif_banner\">Turn on notifications to see splitting progress</string>\n    <string name=\"turn_on\">Turn on</string>\n    <string name=\"posted_of\">%1$d of %2$d posted</string>\n    <string name=\"splitting_part\">Splitting… part %1$d of %2$d</string>\n    <string name=\"split_failed\">Could not split</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "2bac70d7612b5ab1"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"parts\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 77,
+                                    "startColumn": 5,
+                                    "endLine": 77,
+                                    "endColumn": 61,
+                                    "charOffset": 4431,
+                                    "charLength": 56,
+                                    "snippet": {
+                                        "text": "<string name=\"split_into\">Split into %1$d parts</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 75,
+                                    "endLine": 80,
+                                    "snippet": {
+                                        "text": "    <string name=\"badge_sub\">Shows 1/%1$d in a corner · slower</string>\n    <string name=\"post_to\">Post to</string>\n    <string name=\"split_into\">Split into %1$d parts</string>\n    <string name=\"keep_one_part\">Keep as 1 part</string>\n    <plurals name=\"summary_even\">\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "63b7d0a22f856ede"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"parts\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 83,
+                                    "startColumn": 5,
+                                    "endLine": 83,
+                                    "endColumn": 85,
+                                    "charOffset": 4720,
+                                    "charLength": 80,
+                                    "snippet": {
+                                        "text": "<string name=\"summary_last\">%1$d parts · %2$d × %3$d sec + 1 × %4$d sec</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 81,
+                                    "endLine": 86,
+                                    "snippet": {
+                                        "text": "        <item quantity=\"other\">%1$d parts · %2$d sec each</item>\n    </plurals>\n    <string name=\"summary_last\">%1$d parts · %2$d × %3$d sec + 1 × %4$d sec</string>\n    <plurals name=\"summary_upto\">\n        <item quantity=\"one\">%1$d part · up to %2$d sec</item>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "4879cf9ef1b8f267"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"sec\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 91,
+                                    "startColumn": 5,
+                                    "endLine": 91,
+                                    "endColumn": 49,
+                                    "charOffset": 5180,
+                                    "charLength": 44,
+                                    "snippet": {
+                                        "text": "<string name=\"use_sec\">Use %1$d sec</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 89,
+                                    "endLine": 94,
+                                    "snippet": {
+                                        "text": "    <string name=\"custom_title\">Custom part length</string>\n    <string name=\"custom_body\">Between 5 and 90 seconds.</string>\n    <string name=\"use_sec\">Use %1$d sec</string>\n    <string name=\"low_space_title\">Not enough space</string>\n    <string name=\"low_space_body\">The parts need about %1$s. Your phone has %2$s free.</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "c8e6f99e396db2cf"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"seconds\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 103,
+                                    "startColumn": 5,
+                                    "endLine": 103,
+                                    "endColumn": 61,
+                                    "charOffset": 5928,
+                                    "charLength": 56,
+                                    "snippet": {
+                                        "text": "<string name=\"left_sec\">about %1$d seconds left</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 101,
+                                    "endLine": 106,
+                                    "snippet": {
+                                        "text": "    <string name=\"mode_full\">Full quality</string>\n    <string name=\"mode_remade\">Adding part numbers</string>\n    <string name=\"left_sec\">about %1$d seconds left</string>\n    <string name=\"left_min\">about %1$d min left</string>\n    <string name=\"splitting_leave\">You can leave this screen. Splitting keeps going and you will get a notification when it is done.</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "3f3f9d02868bb8a3"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"posted\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 109,
+                                    "startColumn": 5,
+                                    "endLine": 109,
+                                    "endColumn": 72,
+                                    "charOffset": 6384,
+                                    "charLength": 67,
+                                    "snippet": {
+                                        "text": "<string name=\"posted_of_target\">%1$d of %2$d posted · %3$s</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 107,
+                                    "endLine": 112,
+                                    "snippet": {
+                                        "text": "    <string name=\"split_failed_body\">Try again, or delete it and pick the video again.</string>\n    <!-- split detail -->\n    <string name=\"posted_of_target\">%1$d of %2$d posted · %3$s</string>\n    <string name=\"batch_of\">batch %1$d of %2$d</string>\n    <string name=\"share_all\">Share all</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "16a6a68cedeed4d6"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"parts\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 113,
+                                    "startColumn": 5,
+                                    "endLine": 113,
+                                    "endColumn": 69,
+                                    "charOffset": 6616,
+                                    "charLength": 64,
+                                    "snippet": {
+                                        "text": "<string name=\"all_parts_posted_n\">All %1$d parts posted</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 111,
+                                    "endLine": 116,
+                                    "snippet": {
+                                        "text": "    <string name=\"share_all\">Share all</string>\n    <string name=\"share_range\">Share %1$d–%2$d</string>\n    <string name=\"all_parts_posted_n\">All %1$d parts posted</string>\n    <string name=\"part_n\">Part %1$d</string>\n    <string name=\"posted\">Posted</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "d2d1e7c7b7cb9215"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"marked\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 116,
+                                    "startColumn": 5,
+                                    "endLine": 116,
+                                    "endColumn": 73,
+                                    "charOffset": 6772,
+                                    "charLength": 68,
+                                    "snippet": {
+                                        "text": "<string name=\"part_unmarked\">Part %1$d marked as not posted</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 114,
+                                    "endLine": 119,
+                                    "snippet": {
+                                        "text": "    <string name=\"part_n\">Part %1$d</string>\n    <string name=\"posted\">Posted</string>\n    <string name=\"part_unmarked\">Part %1$d marked as not posted</string>\n    <string name=\"cd_mark_posted\">Mark part %1$d as posted</string>\n    <string name=\"cd_mark_not_posted\">Part %1$d posted. Tap to mark as not posted</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "435519e157c4a5b7"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"posted\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 118,
+                                    "startColumn": 5,
+                                    "endLine": 118,
+                                    "endColumn": 91,
+                                    "charOffset": 6913,
+                                    "charLength": 86,
+                                    "snippet": {
+                                        "text": "<string name=\"cd_mark_not_posted\">Part %1$d posted. Tap to mark as not posted</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 116,
+                                    "endLine": 121,
+                                    "snippet": {
+                                        "text": "    <string name=\"part_unmarked\">Part %1$d marked as not posted</string>\n    <string name=\"cd_mark_posted\">Mark part %1$d as posted</string>\n    <string name=\"cd_mark_not_posted\">Part %1$d posted. Tap to mark as not posted</string>\n    <string name=\"change_post_to\">Change “Post to”</string>\n    <string name=\"delete_split\">Delete split</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "284528b3c724d6bb"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"post\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 132,
+                                    "startColumn": 5,
+                                    "endLine": 132,
+                                    "endColumn": 61,
+                                    "charOffset": 7930,
+                                    "charLength": 56,
+                                    "snippet": {
+                                        "text": "<string name=\"ask_post_one\">Did part %1$d post?</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 130,
+                                    "endLine": 135,
+                                    "snippet": {
+                                        "text": "    <string name=\"target_ask\">Ask every time</string>\n    <string name=\"target_missing\">%1$s is not installed. Pick where to post instead.</string>\n    <string name=\"ask_post_one\">Did part %1$d post?</string>\n    <string name=\"ask_post_many\">Did parts %1$d–%2$d post?</string>\n    <string name=\"ask_post_body\">SplitOne could not tell if you sent it in WhatsApp.</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "1d67d64cb6f22464"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"post\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 133,
+                                    "startColumn": 5,
+                                    "endLine": 133,
+                                    "endColumn": 68,
+                                    "charOffset": 7991,
+                                    "charLength": 63,
+                                    "snippet": {
+                                        "text": "<string name=\"ask_post_many\">Did parts %1$d–%2$d post?</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 131,
+                                    "endLine": 136,
+                                    "snippet": {
+                                        "text": "    <string name=\"target_missing\">%1$s is not installed. Pick where to post instead.</string>\n    <string name=\"ask_post_one\">Did part %1$d post?</string>\n    <string name=\"ask_post_many\">Did parts %1$d–%2$d post?</string>\n    <string name=\"ask_post_body\">SplitOne could not tell if you sent it in WhatsApp.</string>\n    <string name=\"not_yet\">Not yet</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "e0a10bc8c38c0b6c"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"sec\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 156,
+                                    "startColumn": 5,
+                                    "endLine": 156,
+                                    "endColumn": 66,
+                                    "charOffset": 9211,
+                                    "charLength": 61,
+                                    "snippet": {
+                                        "text": "<string name=\"length_last_used\">Last used (%1$d sec)</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 154,
+                                    "endLine": 159,
+                                    "snippet": {
+                                        "text": "    <string name=\"settings_splitting\">Splitting</string>\n    <string name=\"default_length\">Default part length</string>\n    <string name=\"length_last_used\">Last used (%1$d sec)</string>\n    <string name=\"reminder_title\">“Post next part” reminder</string>\n    <string name=\"reminder_off\">Off</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "956ab29e7b025ead"
+                    }
+                },
+                {
+                    "ruleId": "ObsoleteSdkInt",
+                    "ruleIndex": 6,
+                    "message": {
+                        "text": "This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi.",
+                        "markdown": "This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 26. Merge all the resources in this folder into `mipmap-anydpi`."
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/mipmap-anydpi-v26"
+                                },
+                                "region": {
+                                    "startLine": 1
+                                }                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                    }
+                },
+                {
+                    "ruleId": "AutoboxingStateCreation",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "Prefer mutableFloatStateOf instead of mutableStateOf",
+                        "markdown": "Prefer `mutableFloatStateOf` instead of `mutableStateOf`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/splitone/ui/components/FitText.kt"
+                                },
+                                "region": {
+                                    "startLine": 37,
+                                    "startColumn": 54,
+                                    "endLine": 37,
+                                    "endColumn": 68,
+                                    "charOffset": 1532,
+                                    "charLength": 14,
+                                    "snippet": {
+                                        "text": "mutableStateOf"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 35,
+                                    "endLine": 40,
+                                    "snippet": {
+                                        "text": "    val floorSp = minPhysicalSp / fontScale\n    val startSp = style.fontSize.takeIf { it.isSp }?.value ?: 14f\n    var size by remember(text, startSp, fontScale) { mutableStateOf(startSp) }\n    var wrap by remember(text, startSp, fontScale) { mutableStateOf(false) }\n    var ready by remember(text, startSp, fontScale) { mutableStateOf(false) }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with mutableFloatStateOf"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/splitone/ui/components/FitText.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 37,
+                                                "startColumn": 54,
+                                                "charOffset": 1532,
+                                                "endLine": 37,
+                                                "endColumn": 68,
+                                                "charLength": 14
+                                            },
+                                            "insertedContent": {
+                                                "text": "androidx.compose.runtime.mutableFloatStateOf"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "7c007474971f9b6f"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 8,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/splitone/ui/screens/AboutScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 87,
+                                    "startColumn": 72,
+                                    "endLine": 87,
+                                    "endColumn": 98,
+                                    "charOffset": 4311,
+                                    "charLength": 26,
+                                    "snippet": {
+                                        "text": "Uri.parse(\"mailto:$email\")"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 85,
+                                    "endLine": 90,
+                                    "snippet": {
+                                        "text": "                NavRow(Icons.Outlined.Email, email, tag = \"about_email\") {\n                    try {\n                        ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse(\"mailto:$email\")))\n                    } catch (e: ActivityNotFoundException) {\n                        snack.show(noMailApp)\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/splitone/ui/screens/AboutScreen.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 87,
+                                                "startColumn": 72,
+                                                "charOffset": 4311,
+                                                "endLine": 87,
+                                                "endColumn": 98,
+                                                "charLength": 26
+                                            },
+                                            "insertedContent": {
+                                                "text": "\"mailto:$email\".toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "ffc764bf99cda7f3"
+                    }
+                }
+            ]
+        }
+    ]
+}

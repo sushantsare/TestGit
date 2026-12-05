@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.splitone.LogicTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-05T05:56:55.799Z" hostname="runnervm5g69j" time="0.05">
+  <properties/>
+  <testcase name="bugReportHasEverythingClaudeNeeds" classname="com.sushant.splitone.LogicTest" time="0.034"/>
+  <testcase name="shortVideoIsOnePart" classname="com.sushant.splitone.LogicTest" time="0.001"/>
+  <testcase name="exactCutsDropAHairThinTail" classname="com.sushant.splitone.LogicTest" time="0.0"/>
+  <testcase name="formats" classname="com.sushant.splitone.LogicTest" time="0.002"/>
+  <testcase name="shareBatchesOfTen" classname="com.sushant.splitone.LogicTest" time="0.002"/>
+  <testcase name="keyframeCutsStayWithinTheLimit" classname="com.sushant.splitone.LogicTest" time="0.004"/>
+  <testcase name="shortLastPartIsKept" classname="com.sushant.splitone.LogicTest" time="0.0"/>
+  <testcase name="keyframesTooFarApartNeedRemaking" classname="com.sushant.splitone.LogicTest" time="0.001"/>
+  <testcase name="summaries" classname="com.sushant.splitone.LogicTest" time="0.001"/>
+  <testcase name="keyframeCutsUseTheLastKeyframeBeforeTheLimit" classname="com.sushant.splitone.LogicTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

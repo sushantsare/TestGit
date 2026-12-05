@@ -1,0 +1,63 @@
+12-05 06:00:55.060   500   500 I adbd    : adbd service requested 'shell,v2,raw:am instrument -w -r com.sushant.splitone.test/androidx.test.runner.AndroidJUnitRunner'
+12-05 06:01:10.448  3055  3055 I AndroidJUnitRunner: newApplication com.sushant.splitone.App
+12-05 06:01:12.760  3055  3055 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-05 06:01:12.762  3055  3055 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-05 06:01:12.903  3055  3957 D AndroidJUnitRunner: onStart is called.
+12-05 06:01:14.473  3055  3957 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-05 06:01:14.473  3055  3957 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-05 06:01:14.473  3055  3957 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-05 06:01:14.473  3055  3957 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-05 06:01:14.473  3055  3957 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-05 06:01:14.473  3055  3957 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-05 06:01:14.473  3055  3957 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~ZGTciAvH5T5_yZpJ8Z80hw==/com.sushant.splitone.test-UTZnw5nG2DF3Ea_q3AkNPg==/base.apk", zip file "/data/app/~~xng8d12wPv-GDZ8WuMckNw==/com.sushant.splitone-6E99ID0Q1JD2uT32D6lZUw==/base.apk"],nativeLibraryDirectories=[/data/app/~~ZGTciAvH5T5_yZpJ8Z80hw==/com.sushant.splitone.test-UTZnw5nG2DF3Ea_q3AkNPg==/lib/x86_64, /data/app/~~xng8d12wPv-GDZ8WuMckNw==/com.sushant.splitone-6E99ID0Q1JD2uT32D6lZUw==/lib/x86_64, /data/app/~~ZGTciAvH5T5_yZpJ8Z80hw==/com.sushant.splitone.test-UTZnw5nG2DF3Ea_q3AkNPg==/base.apk!/lib/x86_64, /data/app/~~xng8d12wPv-GDZ8WuMckNw==/com.sushant.splitone-6E99ID0Q1JD2uT32D6lZUw==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-05 06:01:14.474  3055  3957 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-05 06:01:14.474  3055  3957 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-05 06:01:15.362  3055  3957 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-05 06:01:15.362  3055  3957 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-05 06:01:15.589  3055  3957 I TestRunner: run started: 4 tests
+12-05 06:01:15.591  3055  3957 I TestRunner: started: everyScreenPassesAtf(com.sushant.splitone.AccessibilityTest)
+12-05 06:01:34.508  3055  3957 I TestRunner: finished: everyScreenPassesAtf(com.sushant.splitone.AccessibilityTest)
+12-05 06:01:35.087  3055  3957 I TestRunner: started: currentSchemaOpens(com.sushant.splitone.MigrationTest)
+12-05 06:01:35.445  3055  3957 I TestRunner: finished: currentSchemaOpens(com.sushant.splitone.MigrationTest)
+12-05 06:01:35.449  3055  3957 I TestRunner: started: splitsARealVideo(com.sushant.splitone.SplitE2ETest)
+12-05 06:02:41.076  3055  3957 I TestRunner: finished: splitsARealVideo(com.sushant.splitone.SplitE2ETest)
+12-05 06:02:41.327  3055  3957 I TestRunner: started: walkEveryScreen(com.sushant.splitone.WalkthroughTest)
+12-05 06:02:42.817  3055  3957 I Walk    : shot intro
+12-05 06:02:43.710  3055  3957 I Walk    : shot guide_1
+12-05 06:02:45.424  3055  3957 I Walk    : shot guide_2
+12-05 06:02:47.110  3055  3957 I Walk    : shot guide_3_notifications
+12-05 06:02:48.819  3055  3957 I Walk    : shot home_empty
+12-05 06:02:50.462  3055  3957 I Walk    : shot home_with_splits
+12-05 06:02:52.091  3055  3957 I Walk    : shot detail
+12-05 06:02:53.877  3055  3957 I Walk    : shot detail_ticked
+12-05 06:02:54.908  3055  3957 I Walk    : shot detail_unticked_snackbar
+12-05 06:02:57.878  3055  3957 I Walk    : shot detail_menu
+12-05 06:02:59.849  3055  3957 I Walk    : shot target_sheet
+12-05 06:03:02.801  3055  3957 I Walk    : shot preview_missing_file
+12-05 06:03:06.522  3055  3957 I Walk    : shot splitting
+12-05 06:03:09.145  3055  3957 I Walk    : shot settings_light
+12-05 06:03:10.984  3055  3957 I Walk    : shot settings_length_dialog
+12-05 06:03:13.923  3055  3957 I Walk    : shot settings_reminder_dialog
+12-05 06:03:16.991  3055  3957 I Walk    : shot settings_target_sheet
+12-05 06:03:19.878  3055  3957 I Walk    : shot settings_dark
+12-05 06:03:21.610  3055  3957 I Walk    : shot settings_black
+12-05 06:03:23.252  3055  3957 I Walk    : shot home_black
+12-05 06:03:24.865  3055  3957 I Walk    : shot detail_black
+12-05 06:03:29.267  3055  3957 I Walk    : shot delete_all_confirm
+12-05 06:03:31.881  3055  3957 I Walk    : shot about
+12-05 06:03:34.157  3055  3957 I Walk    : shot diagnostics
+12-05 06:03:39.740  3055  3957 I Walk    : shot font1.4_home
+12-05 06:03:41.322  3055  3957 I Walk    : shot font1.4_split_6
+12-05 06:03:42.896  3055  3957 I Walk    : shot font1.4_settings
+12-05 06:03:44.439  3055  3957 I Walk    : shot font1.4_about
+12-05 06:03:47.235  3055  3957 I Walk    : shot font1.4_segment_longest_selected
+12-05 06:03:48.860  3055  3957 I Walk    : shot font1.4_segment_longest_unselected
+12-05 06:03:52.237  3055  3957 I Walk    : shot font2.0_home
+12-05 06:03:53.811  3055  3957 I Walk    : shot font2.0_split_6
+12-05 06:03:55.384  3055  3957 I Walk    : shot font2.0_settings
+12-05 06:03:56.940  3055  3957 I Walk    : shot font2.0_about
+12-05 06:03:59.650  3055  3957 I Walk    : shot font2.0_segment_longest_selected
+12-05 06:04:01.308  3055  3957 I Walk    : shot font2.0_segment_longest_unselected
+12-05 06:04:03.594  3055  3957 I Walk    : shot about_deeplink
+12-05 06:04:04.202  3055  3957 I TestRunner: finished: walkEveryScreen(com.sushant.splitone.WalkthroughTest)
+12-05 06:04:04.593  3055  3957 I TestRunner: run finished: 4 tests, 0 failed, 0 ignored
