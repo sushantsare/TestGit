@@ -159,7 +159,7 @@ class WalkthroughTest {
         return v
     }
 
-    private fun clickTab(t: String) { if (has("tab_$t")) click("tab_$t") else { repeat(4) { if (!has("tab_$t")) back() }; click("tab_$t", soft = true) } }
+    private fun clickTab(t: String) { repeat(3) { if (has("search_field")) back() }; if (has("tab_$t")) click("tab_$t") else { repeat(4) { if (!has("tab_$t")) back() }; click("tab_$t", soft = true) } }
 
     @Test
     fun walkEveryScreen() {
@@ -210,7 +210,10 @@ class WalkthroughTest {
         compose.onAllNodesWithTag("pdf_row", useUnmergedTree = true).onFirst().performClick()
         if (!waitPage(15_000)) problem("reader did not show page 1")
         Thread.sleep(1500); shot("reader")
-        chrome(false); Thread.sleep(700); shot("reader_fullscreen")
+        chrome(false); Thread.sleep(700)
+        // the system's one-time "Viewing full screen" note
+        runCatching { UiDevice.getInstance(inst).findObject(androidx.test.uiautomator.By.text("Got it"))?.click() }; Thread.sleep(500)
+        shot("reader_fullscreen")
         if (systemBarsVisible() == true) problem("status bar still showing in full screen reading")
         if (has("page_pill")) problem("page pill shows while not scrolling")
         compose.onNodeWithTag("pages").performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.3f, durationMillis = 600) }

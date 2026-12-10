@@ -70,6 +70,7 @@ fun AppRoot(vm: MainVm, activity: MainActivity) {
     val entry by nav.currentBackStackEntryAsState()
     val inTabs = entry?.destination?.route in setOf(Routes.HOME, Routes.RECENT, Routes.STARRED)
     val inReader = entry?.destination?.route?.startsWith("reader") == true
+    val inHome = entry?.destination?.route == Routes.HOME
 
     // PDFs from other apps and launcher shortcuts
     LaunchedEffect(incoming, s.setupDone, locked) {
@@ -134,7 +135,7 @@ fun AppRoot(vm: MainVm, activity: MainActivity) {
         }
         SnackbarHost(
             vm.snackbar,
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = when { inTabs && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < com.sushant.pageone.ui.screens.WIDE_DP -> 76.dp; inReader -> 108.dp; else -> 16.dp }, start = 12.dp, end = 12.dp).testTag("snackbar"),
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = when { inHome && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < com.sushant.pageone.ui.screens.WIDE_DP -> 160.dp; inHome -> 96.dp; inTabs && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < com.sushant.pageone.ui.screens.WIDE_DP -> 76.dp; inReader -> 108.dp; else -> 16.dp }, start = 12.dp, end = 12.dp).testTag("snackbar"),
         ) { data -> SwipeableSnackbar(data) }
         if (locked) LockScreen(activity, onUnlocked = { vm.locked.value = false }, onClose = { activity.finish() })
     }
