@@ -271,7 +271,9 @@ class WalkthroughTest {
         shot("reader_find")
         click("find_next"); shot("reader_find_next")
         click("find_options"); waitTag("find_whole"); shot("reader_find_options"); click("find_whole"); Thread.sleep(1500)
-        click("find_options"); click("find_whole"); Thread.sleep(800)
+        if (has("find_whole")) problem("Aa menu stayed open after choosing an option")
+        shot("reader_find_whole_on")
+        click("find_options"); waitTag("find_whole"); click("find_whole"); Thread.sleep(800)
         click("find_all"); waitTag("results_list"); shot("reader_find_results")
         compose.onNodeWithTag("results_list").onChildren().onFirst().performClick(); Thread.sleep(800)   // opening a result saves "tense"
         // clear: this PDF's recent searches appear, lined up, and × removes one

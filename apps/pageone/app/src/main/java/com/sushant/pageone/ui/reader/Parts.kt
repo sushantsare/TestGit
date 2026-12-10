@@ -299,10 +299,10 @@ fun FindBar(vm: ReaderVm, history: List<String>) {
                         Text("Aa", style = MaterialTheme.typography.titleSmall)
                     }
                     DropdownMenu(options, { options = false }, shape = MaterialTheme.shapes.large) {
-                        DropdownMenuItem({ Text("Whole word") }, { vm.wholeWord = !vm.wholeWord; vm.runSearch(save = false) },
+                        DropdownMenuItem({ Text("Whole word") }, { options = false; vm.wholeWord = !vm.wholeWord; vm.runSearch(save = false) },
                             leadingIcon = { Icon(Ic.Check, null, tint = if (vm.wholeWord) MaterialTheme.colorScheme.primary else Color.Transparent) },
                             modifier = Modifier.testTag("find_whole"))
-                        DropdownMenuItem({ Text("Match case") }, { vm.matchCase = !vm.matchCase; vm.runSearch(save = false) },
+                        DropdownMenuItem({ Text("Match case") }, { options = false; vm.matchCase = !vm.matchCase; vm.runSearch(save = false) },
                             leadingIcon = { Icon(Ic.Check, null, tint = if (vm.matchCase) MaterialTheme.colorScheme.primary else Color.Transparent) },
                             modifier = Modifier.testTag("find_case"))
                     }
