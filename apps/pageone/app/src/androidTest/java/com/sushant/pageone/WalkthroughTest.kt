@@ -357,7 +357,18 @@ class WalkthroughTest {
 
         // ---------- search
         // the search button grows into the search view (container transform), full screen once open
-        click("bar_search"); Thread.sleep(120); shot("search_opening"); waitTag("search_field"); Thread.sleep(600)
+        run {   // freeze the clock a few frames in: the view must still be small and sitting at the search button
+            val btn = compose.onNodeWithTag("bar_search", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            compose.mainClock.autoAdvance = false
+            compose.onNodeWithTag("bar_search").performClick()
+            compose.mainClock.advanceTimeBy(64)
+            val shape = runCatching { compose.onNodeWithTag("search_reveal", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }.getOrNull()
+            shot("search_opening")
+            compose.mainClock.autoAdvance = true
+            log("search opening: button $btn, view $shape")
+            if (shape == null) problem("search view did not start opening")
+        }
+        waitTag("search_field"); Thread.sleep(600)
         run {
             val r = compose.onNodeWithTag("search_reveal", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             val root = compose.onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot
