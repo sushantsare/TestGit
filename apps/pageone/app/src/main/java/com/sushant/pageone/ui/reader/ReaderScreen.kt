@@ -2,6 +2,7 @@
 
 package com.sushant.pageone.ui.reader
 
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import com.sushant.pageone.ui.theme.Ic
@@ -152,7 +153,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
         // ---------- top
         // the find button stretches out into the find bar (container transform) and shrinks back into it
         com.sushant.pageone.ui.components.SearchReveal(vm.mode == Mode.FIND, findAnchor, onClose = { vm.closeFind() },
-            background = androidx.compose.ui.graphics.Color.Transparent, fullScreen = false) { FindBar(vm, history) }
+            background = androidx.compose.ui.graphics.Color.Transparent, from = floatColor, fullScreen = false) { FindBar(vm, history) }
         AnimatedVisibility(vm.mode == Mode.ANNOTATE, enter = fadeIn(), exit = fadeOut()) {
             ReaderTop(title, "Editing · page ${vm.page + 1} of $pages", onBack = { if (vm.hasUnsaved) vm.showSave = true else vm.mode = Mode.READ }) {
                 UndoRedoPill(vm)
@@ -547,7 +548,20 @@ private fun BoxScope.FastScroll(vm: ReaderVm, count: Int, list: androidx.compose
         if (moving) { linger = true; if (!dragging && vm.mode == Mode.READ) vm.chrome = false }
         else { delay(com.sushant.pageone.ui.theme.AppMotion.SCROLLER_LINGER_MS.toLong()); linger = false }
     }
-    val frac = if (count <= 1) 0f else vm.page / (count - 1f)
+    // Smooth: the thumb follows the real scroll position pixel by pixel (not page by page), and it is moved in the
+    // layout phase only, so scrolling never recomposes the scrollbar.
+    fun scrollable(): Triple<Float, Float, Float> {   // (avg row height incl. spacing, total scrollable px, scrolled px)
+        val info = list.layoutInfo
+        val vis = info.visibleItemsInfo
+        if (vis.isEmpty()) return Triple(1f, 1f, 0f)
+        val avg = vis.sumOf { it.size + info.mainAxisItemSpacing }.toFloat() / vis.size
+        val viewport = (info.viewportEndOffset - info.viewportStartOffset).toFloat()
+        val total = (avg * info.totalItemsCount + info.beforeContentPadding + info.afterContentPadding - viewport).coerceAtLeast(1f)
+        val scrolled = list.firstVisibleItemIndex * avg + list.firstVisibleItemScrollOffset
+        return Triple(avg, total, scrolled)
+    }
+    val frac = remember(list) { derivedStateOf { if (!list.canScrollForward) 1f else scrollable().let { (_, t, sc) -> (sc / t).coerceIn(0f, 1f) } } }
+    val thumbPx = with(LocalDensity.current) { 56.dp.toPx() }
     val ms = MaterialTheme.motionScheme
     AnimatedVisibility(moving || linger, modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(top = 120.dp, bottom = 130.dp),
         enter = fadeIn(ms.fastEffectsSpec()), exit = fadeOut(ms.slowEffectsSpec())) {
@@ -555,21 +569,27 @@ private fun BoxScope.FastScroll(vm: ReaderVm, count: Int, list: androidx.compose
             .pointerInput(count) {
                 detectVerticalDragGestures(onDragStart = { dragging = true }, onDragEnd = { dragging = false }, onDragCancel = { dragging = false }) { ch, _ ->
                     ch.consume()
-                    val p = ((ch.position.y / trackH).coerceIn(0f, 1f) * (count - 1)).roundToInt()
-                    vm.page = p
-                    scope.launch { list.scrollToItem(p / perRow) }
+                    // drag maps to an exact scroll position (row + offset), so the pages glide instead of jumping a page at a time
+                    val f = ((ch.position.y - thumbPx / 2) / (trackH - thumbPx).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                    val (avg, total, _) = scrollable()
+                    val target = f * total
+                    val row = (target / avg).toInt().coerceIn(0, (list.layoutInfo.totalItemsCount - 1).coerceAtLeast(0))
+                    val off = (target - row * avg).roundToInt().coerceAtLeast(0)
+                    vm.page = (row * perRow).coerceIn(0, count - 1)
+                    scope.launch { list.scrollToItem(row, off) }
                 }
             }) {
-            val y = with(LocalDensity.current) { ((trackH - 56.dp.toPx()) * frac).toDp() }
-            Box(Modifier.align(Alignment.TopEnd).offset(y = y).padding(end = 6.dp).size(if (dragging) 10.dp else 6.dp, 56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+            Box(Modifier.align(Alignment.TopEnd)
+                .offset { IntOffset(0, ((trackH - thumbPx) * frac.value).roundToInt()) }
+                .padding(end = 6.dp).size(if (dragging) 10.dp else 6.dp, 56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
         }
     }
-    // page pill next to the scrollbar
+    // page pill next to the scrollbar, riding with the thumb
     AnimatedVisibility(moving || linger, modifier = Modifier.align(Alignment.TopEnd).padding(top = 120.dp, end = 22.dp),
         enter = fadeIn(ms.fastEffectsSpec()), exit = fadeOut(ms.slowEffectsSpec())) {
-        val hPx = with(LocalDensity.current) { ((trackH - 56.dp.toPx()) * frac).toDp() }
+        val gap = with(LocalDensity.current) { 12.dp.roundToPx() }
         Surface(shape = CircleShape, color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-            modifier = Modifier.offset(y = hPx + 12.dp).testTag("page_pill")) {
+            modifier = Modifier.offset { IntOffset(0, ((trackH - thumbPx) * frac.value).roundToInt() + gap) }.testTag("page_pill")) {
             Text("${vm.page + 1} / $count", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
         }
     }

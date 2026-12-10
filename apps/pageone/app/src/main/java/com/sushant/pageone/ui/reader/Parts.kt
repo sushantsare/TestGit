@@ -78,7 +78,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 
-private val floatColor @Composable get() = MaterialTheme.colorScheme.surfaceContainerHighest
+internal val floatColor @Composable get() = MaterialTheme.colorScheme.surfaceContainerHighest
 
 /** Floating back button in its own circle. */
 @Composable

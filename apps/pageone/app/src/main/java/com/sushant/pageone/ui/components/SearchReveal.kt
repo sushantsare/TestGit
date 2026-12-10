@@ -5,7 +5,7 @@ package com.sushant.pageone.ui.components
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +61,8 @@ fun SearchReveal(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     background: Color = MaterialTheme.colorScheme.surface,
+    /** Colour of the search button it grows from; the container starts in this colour, so there is never a dark spot. */
+    from: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     fullScreen: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -99,7 +101,8 @@ fun SearchReveal(
             shape = RevealShape(if (a == Rect.Zero) null else a, progress.value.coerceIn(0f, 1f), if (fullScreen) corner * back else 0f)
             clip = true
         }
-        .background(background)
+        // a real container transform: the container starts as the button (its colour) and becomes the page
+        .drawBehind { drawRect(androidx.compose.ui.graphics.lerp(from, background, ((progress.value - 0.15f) / 0.6f).coerceIn(0f, 1f))) }
         .testTag("search_reveal")) {
         Box(Modifier.graphicsLayer { alpha = ((progress.value - 0.25f) / 0.75f).coerceIn(0f, 1f) }) { content() }
     }

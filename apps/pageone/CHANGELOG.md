@@ -1,5 +1,8 @@
 # PageOne changelog
 
+## 11 Dec 2026 · 1.0.8
+Search opening/closing: the growing panel now starts in the search button's own colour and blends into the page, so no dark spot shows at the button (it was most visible in dark and pure black mode). Reader scrollbar: the thumb and page pill now follow the real scroll position smoothly instead of jumping a page at a time, dragging it glides through the pages, and moving it no longer redraws the whole scrollbar every frame.
+
 ## 11 Dec 2026 · 1.0.7
 Every search opens the same Material 3 Expressive way: Home search and folder search grow straight out of the search button into the full search view (no pop-up look) and shrink back into it; in the reader, the find button stretches into the find bar. A back swipe follows your finger and a short swipe springs it open again. Search now shows your recent searches (each with ×), filters are one connected group (All · Starred · This week) that never changes width, the search key saves your search, and the search box has a slight lift. The Continue reading card is now swiped away (either direction) instead of having an ×, with Undo, a haptic tick, and a one-time nudge the first time it appears.
 
