@@ -16,7 +16,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class MigrationTest {
     @Test
-    fun upgradeFrom1To2KeepsDataAndAddsFindHistory() = runBlocking {
+    fun upgradeFrom1To2KeepsDataAndAddsFindHistory() { runBlocking {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val name = "migtest.db"
         ctx.deleteDatabase(name)
@@ -35,5 +35,5 @@ class MigrationTest {
         assertEquals(listOf("drama"), dao.findHistory("fp1").first().map { it.query })
         assertEquals(emptyList<String>(), dao.findHistory("fp2").first().map { it.query })
         db.close(); ctx.deleteDatabase(name)
-    }
+    } }
 }
