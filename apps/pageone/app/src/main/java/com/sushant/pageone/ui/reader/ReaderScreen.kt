@@ -72,7 +72,9 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
     val vm: ReaderVm = viewModel(key = "reader:" + ref.uri, initializer = { ReaderVm(app, ref) })
     val s by main.settings.collectAsState()
     val stars by main.lib.stars.collectAsState()
-    val history by main.lib.searchHistory.collectAsState()
+    val history by remember(vm.fingerprint) { main.lib.findHistory(vm.fingerprint) }.collectAsState(emptyList())
+    // live search: a moment after typing stops
+    LaunchedEffect(vm.query, vm.mode) { if (vm.mode == Mode.FIND) { delay(300); vm.searchIfChanged() } }
     val bookmarks by vm.bookmarks.collectAsState()
     val scope = rememberCoroutineScope()
     val doc = vm.doc
@@ -168,6 +170,9 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
         }
 
         // ---------- bottom
+        AnimatedVisibility(vm.mode == Mode.FIND && vm.query.isNotBlank(), modifier = Modifier.align(Alignment.BottomCenter).imePadding().navigationBarsPadding().padding(bottom = 16.dp),
+            enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) + slideInVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it / 2 },
+            exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())) { FindPill(vm, Modifier) }
         val bottomMod = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
         if (doc != null && vm.status == Status.Ready) {
             when {
@@ -202,7 +207,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
             when (vm.sheet) {
                 Sheet.PAGES, Sheet.CONTENTS, Sheet.BOOKMARKS -> PagesSheet(vm, doc, bookmarks) { p -> vm.sheet = Sheet.NONE; vm.goTo?.invoke(p) }
                 Sheet.OPTIONS -> OptionsSheet(vm, s, { main.update(it) }, doc)
-                Sheet.RESULTS -> ResultsSheet(vm) { i -> vm.hitIndex = i; vm.sheet = Sheet.NONE }
+                Sheet.RESULTS -> ResultsSheet(vm) { i -> vm.hitIndex = i; vm.sheet = Sheet.NONE; vm.saveFind() }
                 Sheet.NONE -> {}
             }
         }

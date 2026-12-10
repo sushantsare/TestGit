@@ -54,6 +54,10 @@ data class BookmarkEntity(val fingerprint: String, val page: Int, val label: Str
 @Entity(tableName = "search_history")
 data class SearchHistoryEntity(@PrimaryKey val query: String, val at: Long)
 
+/** Find-in-PDF history, kept per PDF (by fingerprint). */
+@Entity(tableName = "find_history", primaryKeys = ["fingerprint", "query"])
+data class FindHistoryEntity(val fingerprint: String, val query: String, val at: Long)
+
 @Dao
 interface PdfDao {
     @Query("SELECT * FROM pdfs ORDER BY name COLLATE NOCASE")
@@ -129,11 +133,22 @@ interface ReadingDao {
 
     @Query("DELETE FROM search_history")
     suspend fun clearSearchHistory()
+
+    @Query("SELECT * FROM find_history WHERE fingerprint = :fp ORDER BY at DESC LIMIT 5")
+    fun findHistory(fp: String): Flow<List<FindHistoryEntity>>
+
+    @Upsert suspend fun addFind(f: FindHistoryEntity)
+
+    @Query("DELETE FROM find_history WHERE fingerprint = :fp AND `query` = :q")
+    suspend fun removeFind(fp: String, q: String)
+
+    @Query("DELETE FROM find_history")
+    suspend fun clearFindHistory()
 }
 
 @Database(
-    entities = [PdfEntity::class, RecentEntity::class, StarEntity::class, PositionEntity::class, BookmarkEntity::class, SearchHistoryEntity::class],
-    version = 1,
+    entities = [PdfEntity::class, RecentEntity::class, StarEntity::class, PositionEntity::class, BookmarkEntity::class, SearchHistoryEntity::class, FindHistoryEntity::class],
+    version = 2,
     exportSchema = true,
 )
 abstract class PageOneDb : RoomDatabase() {
@@ -142,6 +157,14 @@ abstract class PageOneDb : RoomDatabase() {
 
     companion object {
         fun create(context: Context): PageOneDb =
-            Room.databaseBuilder(context, PageOneDb::class.java, "pageone.db").build()
+            Room.databaseBuilder(context, PageOneDb::class.java, "pageone.db").addMigrations(MIGRATION_1_2).build()
+    }
+}
+
+
+/** 1.0.5: per-PDF find history. Only adds a table; nothing existing changes. */
+val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `find_history` (`fingerprint` TEXT NOT NULL, `query` TEXT NOT NULL, `at` INTEGER NOT NULL, PRIMARY KEY(`fingerprint`, `query`))")
     }
 }

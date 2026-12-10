@@ -2,6 +2,8 @@
 
 package com.sushant.pageone.ui.reader
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.contentDescription
 import kotlin.math.roundToInt
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.expandVertically
@@ -266,38 +268,92 @@ private fun PopupItem(label: String, tag: String, onClick: () -> Unit) {
 }
 
 /** Find bar: field with "3 of 12", next/previous, and options. */
+/**
+ * Find in this PDF: one slim bar (back | words | clear | Aa). Aa opens Whole word and Match case and stays tinted while
+ * either is on. With the box empty, this PDF's recent searches show underneath (each with × to remove).
+ */
 @Composable
 fun FindBar(vm: ReaderVm, history: List<String>) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).testTag("find_bar")) {
+    var options by remember { mutableStateOf(false) }
+    val optionsOn = vm.wholeWord || vm.matchCase
+    Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).testTag("find_bar")) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = floatColor, shadowElevation = 2.dp, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-            Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(start = 4.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.closeFind() }, modifier = Modifier.testTag("find_close")) { Icon(Ic.ArrowBack, "Close find") }
-                Box(Modifier.weight(1f)) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (vm.query.isEmpty()) Text("Find in this PDF", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     BasicTextField(vm.query, { vm.query = it }, singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { vm.runSearch() }), modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("find_field"))
+                        keyboardActions = KeyboardActions(onSearch = { vm.runSearch(save = true) }), modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("find_field"))
                 }
-                if (vm.hits.isNotEmpty() || vm.searching) Text(if (vm.hits.isEmpty()) "…" else "${vm.hitIndex + 1} of ${vm.hits.size}${if (vm.searching) "+" else ""}",
-                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp).testTag("find_count"))
-                else if (vm.query.isNotBlank() && !vm.searching && vm.searchDone) Text("No matches", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.nextHit(-1) }, enabled = vm.hits.isNotEmpty()) { Icon(Ic.KeyboardArrowUp, "Previous match") }
-                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.nextHit(1) }, enabled = vm.hits.isNotEmpty(), modifier = Modifier.testTag("find_next")) { Icon(Ic.KeyboardArrowDown, "Next match") }
+                if (vm.query.isNotEmpty()) IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.query = "" },
+                    modifier = Modifier.testTag("find_clear")) { Icon(Ic.Close, "Clear") }
+                Box {
+                    androidx.compose.material3.IconToggleButton(checked = optionsOn, onCheckedChange = { options = true },
+                        shapes = androidx.compose.material3.IconButtonDefaults.toggleableShapes(),
+                        colors = androidx.compose.material3.IconButtonDefaults.iconToggleButtonColors(
+                            checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer, checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer),
+                        modifier = Modifier.size(48.dp, 40.dp).testTag("find_options").semantics { contentDescription = "Search options" }) {
+                        Text("Aa", style = MaterialTheme.typography.titleSmall)
+                    }
+                    DropdownMenu(options, { options = false }, shape = MaterialTheme.shapes.large) {
+                        DropdownMenuItem({ Text("Whole word") }, { vm.wholeWord = !vm.wholeWord; vm.runSearch(save = false) },
+                            leadingIcon = { Icon(Ic.Check, null, tint = if (vm.wholeWord) MaterialTheme.colorScheme.primary else Color.Transparent) },
+                            modifier = Modifier.testTag("find_whole"))
+                        DropdownMenuItem({ Text("Match case") }, { vm.matchCase = !vm.matchCase; vm.runSearch(save = false) },
+                            leadingIcon = { Icon(Ic.Check, null, tint = if (vm.matchCase) MaterialTheme.colorScheme.primary else Color.Transparent) },
+                            modifier = Modifier.testTag("find_case"))
+                    }
+                }
             }
         }
-        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilterChip(vm.wholeWord, { vm.wholeWord = !vm.wholeWord; vm.runSearch() }, { Text("Whole word") }, modifier = Modifier.testTag("find_whole"))
-            FilterChip(vm.matchCase, { vm.matchCase = !vm.matchCase; vm.runSearch() }, { Text("Match case") }, modifier = Modifier.testTag("find_case"))
-            Spacer(Modifier.weight(1f))
-            FilledTonalIconButton(onClick = { vm.sheet = Sheet.RESULTS }, shapes = androidx.compose.material3.IconButtonDefaults.shapes(),
-                modifier = Modifier.testTag("find_all")) { Icon(Ic.List, "All results") }
+        // recent searches for this PDF, only while the box is empty
+        AnimatedVisibility(vm.query.isEmpty() && history.isNotEmpty(), enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+            Surface(shape = MaterialTheme.shapes.extraLarge, color = floatColor, shadowElevation = 2.dp, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("find_recent")) {
+                Column(Modifier.padding(vertical = 6.dp)) {
+                    Text("Recent in this PDF", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 20.dp, top = 6.dp, bottom = 4.dp))
+                    history.take(5).forEachIndexed { i, h ->
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { vm.query = h; vm.runSearch(save = true) }
+                            .padding(start = 20.dp, end = 4.dp).testTag("find_recent_$i"), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Ic.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("find_recent_icon_$i"))
+                            Text(h, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f).padding(start = 16.dp).testTag("find_recent_text_$i"))
+                            IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.removeFind(h) },
+                                modifier = Modifier.testTag("find_recent_remove_$i")) { Icon(Ic.Close, "Remove $h", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
+                        }
+                    }
+                }
+            }
         }
-        if (vm.query.isEmpty() && history.isNotEmpty()) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Ic.History, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            history.take(4).forEach { h -> SuggestionChip({ vm.query = h; vm.runSearch() }, { Text(h, maxLines = 1) }) }
+    }
+}
+
+/** Match pill above the keyboard (G2.3 connected group): "3 of 18" | previous | next | all results. */
+@Composable
+fun FindPill(vm: ReaderVm, modifier: Modifier) {
+    val has = vm.hits.isNotEmpty()
+    val label = when {
+        has -> "${vm.hitIndex + 1} of ${vm.hits.size}${if (vm.searching) "+" else ""}"
+        vm.searching -> "Searching…"
+        vm.searchDone -> "No matches"
+        else -> "…"
+    }
+    val count = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Row(modifier.testTag("find_pill"), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Surface(shape = RoundedCornerShape(topStart = 26.dp, bottomStart = 26.dp, topEnd = 8.dp, bottomEnd = 8.dp), color = floatColor, shadowElevation = 3.dp,
+            modifier = Modifier.height(52.dp).testTag("find_count")) {
+            Box(Modifier.padding(start = 20.dp, end = 18.dp), contentAlignment = Alignment.Center) {
+                Text(label, style = MaterialTheme.typography.labelLarge)
+            }
         }
+        com.sushant.pageone.ui.components.ActionGroup(listOf(
+            com.sushant.pageone.ui.components.GroupAction(Ic.KeyboardArrowUp, "Previous match", "find_prev", enabled = has) { vm.nextHit(-1) },
+            com.sushant.pageone.ui.components.GroupAction(Ic.KeyboardArrowDown, "Next match", "find_next", enabled = has) { vm.nextHit(1) },
+            com.sushant.pageone.ui.components.GroupAction(Ic.List, "All results", "find_all", enabled = has) { vm.sheet = Sheet.RESULTS },
+        ), container = floatColor, elevation = 3.dp, size = 52.dp, joinStart = true)
     }
 }
 

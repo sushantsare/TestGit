@@ -264,12 +264,29 @@ class WalkthroughTest {
         if (kotlin.math.abs(pw() - w0) > w0 * 0.05f) problem("zoom not back to fit")
         chrome(true)
         // find
-        click("reader_find"); type("find_field", "tense")
-        compose.onNodeWithTag("find_field").performImeAction()
-        if (!waitTag("find_count", 15_000)) problem("find showed no count")
+        click("reader_find"); waitTag("find_field"); shot("reader_find_empty")
+        // live search: no search key, matches appear shortly after typing stops; nothing is saved yet
+        type("find_field", "tense")
+        if (!waitText(" of ", 15_000, soft = true)) problem("live search showed no '1 of N' count")
         shot("reader_find")
         click("find_next"); shot("reader_find_next")
-        click("find_all"); waitTag("results_list"); shot("reader_find_results"); back()
+        click("find_options"); waitTag("find_whole"); shot("reader_find_options"); click("find_whole"); Thread.sleep(1500)
+        click("find_options"); click("find_whole"); Thread.sleep(800)
+        click("find_all"); waitTag("results_list"); shot("reader_find_results")
+        compose.onNodeWithTag("results_list").onChildren().onFirst().performClick(); Thread.sleep(800)   // opening a result saves "tense"
+        // clear: this PDF's recent searches appear, lined up, and × removes one
+        click("find_clear"); Thread.sleep(600)
+        if (!waitTag("find_recent_0", 5_000, soft = true)) problem("recent searches did not show for this PDF")
+        else {
+            shot("reader_find_recent")
+            val ic = compose.onNodeWithTag("find_recent_icon_0", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val tx = compose.onNodeWithTag("find_recent_text_0", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            if (kotlin.math.abs(ic.center.y - tx.center.y) > 2f) problem("recent search icon not in line with its text")
+        }
+        type("find_field", "zzqxw"); Thread.sleep(400)
+        if (!waitText("No matches", 15_000, soft = true)) problem("no 'No matches' for a missing word") else shot("reader_find_none")
+        click("find_clear"); Thread.sleep(400)
+        if (has("find_recent_0")) { click("find_recent_remove_0"); Thread.sleep(600); if (has("find_recent_0")) problem("× did not remove the recent search") }
         click("find_close")
         // selection (long press on text)
         page().performTouchInput { longClick(Offset(width * 0.3f, height * 0.12f)) }

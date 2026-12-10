@@ -179,7 +179,7 @@ class GroupAction(val icon: ImageVector, val label: String, val tag: String, val
  */
 @Composable
 fun ActionGroup(actions: List<GroupAction>, modifier: Modifier = Modifier, container: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                elevation: Dp = 0.dp, size: Dp = 48.dp) {
+                elevation: Dp = 0.dp, size: Dp = 48.dp, joinStart: Boolean = false) {
     val sources = remember(actions.size) { List(actions.size) { androidx.compose.foundation.interaction.MutableInteractionSource() } }
     val pressed = sources.map { it.collectIsPressedAsState().value }
     val anyPressed = pressed.indexOfFirst { it }
@@ -189,7 +189,8 @@ fun ActionGroup(actions: List<GroupAction>, modifier: Modifier = Modifier, conta
             val w by animateDpAsState(when { pressed[i] -> size + 8.dp; anyPressed >= 0 -> size - 4.dp; else -> size + 4.dp }, spatial, label = "w")
             val inner by animateDpAsState(if (pressed[i]) 4.dp else 8.dp, spatial, label = "c")
             val outer = size / 2
-            val shape = RoundedCornerShape(topStart = if (i == 0) outer else inner, bottomStart = if (i == 0) outer else inner,
+            val lead = if (i == 0 && !joinStart) outer else inner
+            val shape = RoundedCornerShape(topStart = lead, bottomStart = lead,
                 topEnd = if (i == actions.lastIndex) outer else inner, bottomEnd = if (i == actions.lastIndex) outer else inner)
             Box {
                 Surface(onClick = a.onClick, enabled = a.enabled, shape = shape, color = container, shadowElevation = elevation,

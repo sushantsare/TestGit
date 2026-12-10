@@ -167,13 +167,15 @@ class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
 
     // ---------- find
 
-    fun runSearch() {
+    /** Live search runs as you type ([save] = false); pressing search or opening a result saves it to this PDF's history. */
+    fun runSearch(save: Boolean = true) {
         val d = doc ?: return
         searchJob?.cancel()
-        hits.clear(); hitIndex = -1
+        hits.clear(); hitIndex = -1; searchDone = false
         val q = query.trim()
-        if (q.isEmpty()) return
-        viewModelScope.launch { lib.addSearch(q) }
+        if (q.isEmpty()) { searching = false; return }
+        if (save) saveFind()
+        lastRun = "$q|$matchCase|$wholeWord"
         searching = true; searchDone = false
         searchJob = viewModelScope.launch {
             // search from the current page onwards, then wrap around
@@ -198,9 +200,17 @@ class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
         return (if (a > 0) "…" else "") + text.substring(a, b).replace('\n', ' ') + (if (b < text.length) "…" else "")
     }
 
+    private var lastRun = ""
+    /** Called a moment after typing stops: searches only if the words or options changed. */
+    fun searchIfChanged() { val q = query.trim(); if (q.isEmpty()) { searchJob?.cancel(); hits.clear(); hitIndex = -1; searching = false; searchDone = false; lastRun = ""; return }
+        if ("$q|$matchCase|$wholeWord" != lastRun) runSearch(save = false) }
+
+    fun saveFind() { val q = query.trim(); val fp = fingerprint; if (q.isNotEmpty()) viewModelScope.launch { lib.addFind(fp, q) } }
+    fun removeFind(q: String) { val fp = fingerprint; viewModelScope.launch { lib.removeFind(fp, q) } }
+
     fun nextHit(dir: Int) { if (hits.isNotEmpty()) hitIndex = (hitIndex + dir + hits.size) % hits.size }
 
-    fun closeFind() { searchJob?.cancel(); hits.clear(); hitIndex = -1; mode = Mode.READ; searching = false }
+    fun closeFind() { searchJob?.cancel(); hits.clear(); hitIndex = -1; mode = Mode.READ; searching = false; lastRun = "" }
 
     // ---------- selection & annotations
 

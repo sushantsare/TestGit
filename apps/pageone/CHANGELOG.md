@@ -1,5 +1,8 @@
 # PageOne changelog
 
+## 11 Dec 2026 · 1.0.5
+Find in this PDF redesigned: one slim bar (back · words · clear · Aa), with Whole word and Match case inside the Aa menu (Aa stays tinted while one is on). Matches appear as you type — no need to press search. A "3 of 18 · ↑ · ↓ · ☰" pill sits just above the keyboard. Recent searches are now kept per PDF (up to 5), shown in a tidy list while the box is empty, each with × to remove; a search is saved only when you press search or open a result, so half-typed words are no longer kept.
+
 ## 11 Dec 2026 · 1.0.4
 Top bars: the title now sits on the same line as the buttons (no empty band), and shrinks into a slim bar as you scroll. Home has no search bar any more: Search and Settings sit together as one connected button group that is always there, and tapping Search stretches it into the search box right in the bar. Folders get Search | ⋮ the same way (search inside that folder; ⋮ has Select all and Refresh), and the reader's Search | ⋮ and Undo | Redo use the same group. Pull to refresh no longer fights the title bar: dragging down opens the bar fully first, then refreshes.
 
