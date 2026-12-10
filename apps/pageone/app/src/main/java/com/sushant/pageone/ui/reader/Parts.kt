@@ -464,7 +464,7 @@ fun ReadAloudCard(vm: ReaderVm, modifier: Modifier, onMessage: (String) -> Unit,
             // speed: one connected button group
             val rates = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
             com.sushant.pageone.ui.components.ConnectedButtons(listOf("0.75×", "1×", "1.25×", "1.5×", "2×"), rates.indexOf(sp.rate).coerceAtLeast(0),
-                { i -> sp.setRate(rates[i]) }, Modifier.fillMaxWidth().padding(top = 8.dp), height = 36.dp, fill = true, tagPrefix = "speak_rate")
+                { i -> sp.changeRate(rates[i]) }, Modifier.fillMaxWidth().padding(top = 8.dp), height = 36.dp, fill = true, tagPrefix = "speak_rate")
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { onPage(sp.page - 1) }, enabled = sp.page > 0) { Icon(Ic.SkipPrevious, "Previous page") }
                 FilledIconButton(onClick = { sp.toggle() }, shapes = androidx.compose.material3.IconButtonDefaults.shapes(), modifier = Modifier.size(64.dp).testTag("speak_toggle")) {

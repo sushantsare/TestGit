@@ -73,7 +73,7 @@ class Speech(private val context: Context) {
     fun toggle() { if (playing) pause() else if (sentences.isNotEmpty()) { playing = true; speakCurrent() } }
     fun pause() { playing = false; tts?.stop() }
     fun stop() { pause(); active = false; current = "" }
-    fun setRate(r: Float) { rate = r; if (playing) speakCurrent() }
+    fun changeRate(r: Float) { rate = r; if (playing) speakCurrent() }
     fun cycleRate() { rate = when (rate) { 1f -> 1.25f; 1.25f -> 1.5f; 1.5f -> 0.8f; else -> 1f }; if (playing) speakCurrent() }
     fun cycleSleep(): String {
         val now = System.currentTimeMillis()
