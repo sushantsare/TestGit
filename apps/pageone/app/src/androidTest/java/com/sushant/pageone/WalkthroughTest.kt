@@ -145,6 +145,20 @@ class WalkthroughTest {
         runCatching { compose.waitUntil(ms) { compose.onAllNodes(pageMatcher, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() } }.isSuccess
             .also { if (!it && !soft) problem("no page shown") }
 
+    /** Reading options and Read aloud now live in the ⋮ menu. */
+    private fun menu(item: String) { click("reader_menu"); waitTag("reader_menu_list"); click(item) }
+
+    private fun systemBarsVisible(): Boolean? {
+        var v: Boolean? = null
+        inst.runOnMainSync {
+            val act = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).firstOrNull()
+            val ins = act?.window?.decorView?.let { androidx.core.view.ViewCompat.getRootWindowInsets(it) }
+            v = ins?.isVisible(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+        }
+        return v
+    }
+
     private fun clickTab(t: String) { if (has("tab_$t")) click("tab_$t") else { repeat(4) { if (!has("tab_$t")) back() }; click("tab_$t", soft = true) } }
 
     @Test
@@ -174,9 +188,14 @@ class WalkthroughTest {
             if (kotlin.math.abs(a.center.y - b.center.y) > 2f || kotlin.math.abs(a.height - b.height) > 2f) problem("sort arrow not in line")
         }
         click("folder_sort_1"); shot("home_sort_date"); click("folder_sort_0")
+        // pull to refresh: the contained indicator comes down, checks, and goes back up
+        compose.onNodeWithTag("home_list").performTouchInput { swipe(Offset(width / 2f, 40f), Offset(width / 2f, height * 0.55f), 500) }
+        Thread.sleep(250); shot("home_refreshing")
+        Thread.sleep(2500)
 
         // ---------- + tools menu
-        click("tools_fab"); shot("home_tools_menu")
+        click("tools_fab"); Thread.sleep(600); shot("home_tools_menu")
+        if (!has("tool_0") || !has("tool_1") || !has("tool_2")) problem("+ menu items missing")
         click("tool_0"); waitTag("merge_go"); shot("tool_merge"); back()
         click("tools_fab"); click("tool_1"); waitTag("split_pick"); shot("tool_split"); back()
         click("tools_fab"); click("tool_2"); waitTag("compress_pick"); shot("tool_compress"); back()
@@ -191,7 +210,14 @@ class WalkthroughTest {
         compose.onAllNodesWithTag("pdf_row", useUnmergedTree = true).onFirst().performClick()
         if (!waitPage(15_000)) problem("reader did not show page 1")
         Thread.sleep(1500); shot("reader")
-        chrome(false); shot("reader_fullscreen"); chrome(true)
+        chrome(false); Thread.sleep(700); shot("reader_fullscreen")
+        if (systemBarsVisible() == true) problem("status bar still showing in full screen reading")
+        if (has("page_pill")) problem("page pill shows while not scrolling")
+        compose.onNodeWithTag("pages").performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.3f, durationMillis = 600) }
+        if (!waitTag("page_pill", 3_000, soft = true)) problem("page pill did not show while scrolling") else shot("reader_scroll_pill")
+        if (runCatching { compose.waitUntil(5_000) { !has("page_pill") } }.isFailure) problem("page pill did not fade after scrolling")
+        chrome(true)
+        if (systemBarsVisible() == false) problem("status bar not back with the controls")
         // ---------- zoom: pinch holds, double-tap steps 2x → 3.5x → fit, pinch is never a double-tap
         fun area() = compose.onNodeWithTag("reader_area")
         fun pw() = page().fetchSemanticsNode().size.width.toFloat()
@@ -229,30 +255,52 @@ class WalkthroughTest {
         click("sheet_tab_1"); waitTag("toc", soft = true); shot("sheet_contents")
         click("sheet_tab_2"); shot("sheet_bookmarks"); back()
         // reading options
-        click("tb_options"); waitTag("opt_reflow"); shot("sheet_options")
+        menu("m_options"); waitTag("opt_reflow"); shot("sheet_options")
+        compose.onNodeWithTag("opt_reflow").performTouchInput { swipeUp() }; waitTag("opt_fullscreen", soft = true); shot("sheet_options_more")
         click("opt_reflow"); back(); waitTag("reflow"); shot("reader_reflow")
-        click("tb_options"); click("opt_reflow"); click("opt_crop"); back(); shot("reader_crop")
-        click("tb_options"); click("opt_crop"); click("scroll_mode_1"); back(); waitTag("pager"); shot("reader_paged")
-        click("tb_options"); click("scroll_mode_0"); back()
+        chrome(true); menu("m_options"); click("opt_reflow"); click("opt_crop"); back(); shot("reader_crop")
+        chrome(true); menu("m_options"); click("opt_crop"); click("scroll_mode_1"); back(); waitTag("pager"); shot("reader_paged")
+        chrome(true); menu("m_options"); click("scroll_mode_0"); back()
+        chrome(true)
         // night
         click("tb_night"); shot("reader_night"); click("tb_night")
         // read aloud
-        click("tb_speak")
-        if (waitTag("read_aloud", 8_000, soft = true)) { shot("reader_read_aloud"); click("speak_close") } else log("no TTS engine on this emulator")
+        menu("m_read_aloud")
+        if (waitTag("read_aloud", 8_000, soft = true)) { click("speak_rate_3"); shot("reader_read_aloud"); click("speak_close") } else log("no TTS engine on this emulator")
+        chrome(true)
         // annotate + save as copy
         click("pen_fab"); waitTag("annotate_bar"); shot("annotate")
-        click("tool_pen")
-        page().performTouchInput { swipe(Offset(width * 0.2f, height * 0.5f), Offset(width * 0.8f, height * 0.55f), 400) }
-        click("tool_highlight")
+        if (has("tool_options")) problem("tool options open before a second tap")
+        click("tool_highlight"); waitTag("tool_options"); shot("annotate_highlighter_options")
+        click("color_2"); click("hl_style_1"); shot("annotate_underline_style"); click("hl_style_0")
         page().performTouchInput { swipe(Offset(width * 0.12f, height * 0.2f), Offset(width * 0.7f, height * 0.2f), 400) }
+        Thread.sleep(400); if (has("tool_options")) problem("tool options did not step aside while drawing")
+        click("tool_pen"); click("tool_pen"); waitTag("tool_size"); shot("annotate_pen_options")
+        compose.onNodeWithTag("tool_size").performTouchInput { swipeRight() }
+        page().performTouchInput { swipe(Offset(width * 0.2f, height * 0.5f), Offset(width * 0.8f, height * 0.55f), 400) }
         shot("annotate_drawn")
+        click("tool_undo"); Thread.sleep(300); shot("annotate_undone"); click("tool_redo")
         click("annotate_done"); waitTag("save_copy"); shot("save_dialog")
         click("save_copy"); waitText("Saved as", 15_000, soft = true); Thread.sleep(1500); shot("after_save")
         // menu
-        click("reader_menu"); waitTag("reader_menu_list"); shot("reader_menu")
-        click("m_details"); shot("details"); back()
+        chrome(true); click("reader_menu"); waitTag("reader_menu_list"); shot("reader_menu")
+        if (!has("m_options") || !has("m_read_aloud") || !has("m_merge") || !has("m_details")) problem("⋮ menu groups incomplete")
+        if (has("m_save_phone")) problem("Save to phone shown for a PDF already on the phone")
+        back()
+        menu("m_details"); shot("details"); back()
         click("reader_menu"); click("m_star")
         back()
+
+        // ---------- Continue reading strip: × hides it, Undo brings it back, a swipe clears the snackbar
+        clickTab("home")
+        if (waitTag("continue_card", 5_000, soft = true)) {
+            shot("home_continue")
+            click("continue_hide"); if (!waitText("Removed from Continue reading", 4_000, soft = true)) problem("no snackbar after hiding Continue reading")
+            shot("home_continue_hidden")
+            if (has("continue_card")) problem("Continue reading still showing after ×")
+            compose.onAllNodesWithTag("snackbar_swipe", useUnmergedTree = true).onFirst().performTouchInput { swipeRight() }
+            Thread.sleep(800); if (hasText("Removed from Continue reading")) problem("snackbar did not swipe away")
+        } else problem("no Continue reading strip after reading")
 
         // ---------- Recent / Starred
         clickTab("recent"); waitTag("recent_list"); shot("recent")
@@ -306,6 +354,24 @@ class WalkthroughTest {
             app.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/pdf").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 .setClass(app, MainActivity::class.java))
             if (!waitPage(15_000)) problem("PDF from another app did not open") else shot("opened_from_other_app")
+            back()
+        }
+
+        // ---------- a PDF shared by another app that isn't on the phone yet: source hint + Save to phone
+        run {
+            val dir = java.io.File(app.cacheDir, "share").apply { mkdirs() }
+            val f = java.io.File(dir, "DOC-20261210-WA0007.pdf")
+            seeded["Telegram/STET 2025 Paper 2 English.pdf"]?.let { u -> app.contentResolver.openInputStream(u)?.use { i -> f.outputStream().use { i.copyTo(it); it.write("\n%shared copy\n".toByteArray()) } } }
+            val uri = androidx.core.content.FileProvider.getUriForFile(app, app.packageName + ".files", f)
+            app.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/pdf").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                .setClass(app, MainActivity::class.java))
+            if (!waitPage(15_000)) problem("shared PDF did not open")
+            if (!waitText("Opened from", 6_000, soft = true)) problem("no 'Opened from' hint") else shot("opened_from_hint")
+            chrome(true); click("reader_menu"); waitTag("reader_menu_list")
+            if (!has("m_save_phone") || !has("m_save_to")) problem("Save to phone missing for a shared PDF")
+            shot("reader_menu_shared"); click("m_save_phone")
+            if (waitTag("save_name", 5_000, soft = true)) { shot("save_to_phone_dialog"); click("save_phone_go") }
+            if (!waitText("Download › PageOne", 15_000, soft = true) && !waitText("Already saved", 2_000, soft = true)) problem("Save to phone gave no result") else shot("saved_to_phone")
             back()
         }
 

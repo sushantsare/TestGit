@@ -124,11 +124,6 @@ class MainActivity : AppCompatActivity() {
         return DocRef(uri.toString(), null, name)
     }
 
-    private companion object Sources {
-        val KNOWN = mapOf("com.whatsapp" to "WhatsApp", "com.whatsapp.w4b" to "WhatsApp Business", "org.telegram.messenger" to "Telegram",
-            "com.google.android.gm" to "Gmail", "com.google.android.apps.docs" to "Drive")
-    }
-
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (KeyBus.listening && vm.settings.value.volumeKeys &&
             (event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || event.keyCode == KeyEvent.KEYCODE_VOLUME_UP)) {
@@ -142,5 +137,7 @@ class MainActivity : AppCompatActivity() {
         const val ACTION_CONTINUE = "com.sushant.pageone.CONTINUE"
         const val ACTION_SEARCH = "com.sushant.pageone.SEARCH"
         const val ACTION_STARRED = "com.sushant.pageone.STARRED"
+        private val KNOWN = mapOf("com.whatsapp" to "WhatsApp", "com.whatsapp.w4b" to "WhatsApp Business", "org.telegram.messenger" to "Telegram",
+            "com.google.android.gm" to "Gmail", "com.google.android.apps.docs" to "Drive")
     }
 }

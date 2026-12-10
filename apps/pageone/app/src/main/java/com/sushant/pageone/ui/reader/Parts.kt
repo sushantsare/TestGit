@@ -115,6 +115,10 @@ fun SplitPill(onSearch: () -> Unit, menu: @Composable (Boolean, () -> Unit) -> U
     }
 }
 
+/** Highlighter colours (opaque; blended with Multiply so the text shows through) and pen inks. */
+val HIGHLIGHTS = listOf(0xFFF6D23C.toInt(), 0xFF8EE08A.toInt(), 0xFF7FD3F7.toInt(), 0xFFF7A1C4.toInt(), 0xFFFFB066.toInt(), 0xFFC4B5FD.toInt())
+val INKS = listOf(0xFF1F1F1F.toInt(), 0xFF1F4FBF.toInt(), 0xFFC62828.toInt(), 0xFF2E7D32.toInt(), 0xFF6A1B9A.toInt(), 0xFFEF6C00.toInt())
+
 /** Editing: Undo and Redo together as one split pill at the top right; each is greyed out when there's nothing to do. */
 @Composable
 fun UndoRedoPill(vm: ReaderVm) {

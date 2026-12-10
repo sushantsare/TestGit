@@ -2,6 +2,7 @@
 
 package com.sushant.pageone.ui.reader
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import com.sushant.pageone.ui.theme.Ic
 
