@@ -1,5 +1,13 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.sushant.pageone.ui.screens
 
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.ui.draw.rotate
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.sushant.pageone.ui.theme.Ic
 
 import android.content.Intent
@@ -135,80 +143,153 @@ private fun HomeList(vm: MainVm, nav: NavHostController, onFolder: (String) -> U
     val folders = remember(pdfs, s.folderSort, s.folderSortAsc) { vm.lib.folders(pdfs, s.folderSort, s.folderSortAsc) }
     val total = remember(pdfs) { pdfs.sumOf { it.size } }
     val last = recents.firstOrNull()
+    val lastPage = last?.let { positions[it.fingerprint]?.page } ?: 0
+    // Continue reading: hidden by its ×, by the Settings switch, or once that PDF has been read to the end
+    val finished = last != null && last.pages > 0 && lastPage + 1 >= last.pages
+    val showContinue = s.showContinue && last != null && last.openedAt > s.continueHiddenAt && !finished
+
+    val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val collapsed by remember { derivedStateOf { bar.state.collapsedFraction > 0.6f } }
+    var searching by rememberSaveable { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.weight(1f).testTag("home_list"), contentPadding = PaddingValues(bottom = 120.dp)) {
-            item {
-                Spacer(Modifier.statusBarsPadding())
-                LargeTitle(
+        Column(Modifier.fillMaxSize()) {
+            Column(Modifier.weight(1f).nestedScroll(bar.nestedScrollConnection)) {
+                LargeBar(
                     "PageOne",
                     when {
                         !access -> "Allow access to find your PDFs"
                         scan.running && pdfs.isEmpty() -> "Finding your PDFs…"
-                        else -> "${countText(pdfs.size)} · ${Format.size(total)} on this phone"
+                        else -> "${countText(pdfs.size)} · ${Format.size(total)}"
                     },
-                ) { TonalIconButton(Ic.Settings, "Settings", { nav.navigate(Routes.SETTINGS) }, Modifier.testTag("open_settings")) }
-            }
-            item { SearchPill("Search your PDFs", { nav.navigate(Routes.SEARCH) }) }
-            if (last != null) item {
-                val pos = positions[last.fingerprint]
-                ContinueCard(vm, last, pos?.page ?: 0, thumbs) {
-                    vm.viewModelScopeLaunch { nav.navigate(MainVm.readerRoute(vm.lib.resolve(last.fingerprint, last.name, last.uri, last.path))) }
+                    bar,
+                ) {
+                    // the search pill scrolls away with the big title; once the bar is slim, search sits in it instead
+                    if (collapsed) IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { searching = true },
+                        modifier = Modifier.testTag("bar_search")) { Icon(Ic.Search, "Search") }
+                    TonalIconButton(Ic.Settings, "Settings", { nav.navigate(Routes.SETTINGS) }, Modifier.padding(end = 8.dp).testTag("open_settings"))
                 }
-            }
-            if (!access) item { AccessCard(onAllow = { openAllFilesSettings(context) }, onOpen = { /* handled below */ }, vm = vm, nav = nav) }
-            else if (scan.running && pdfs.isEmpty()) {
-                item { ScanningCard(scan.found) }
-                items(4) { i -> Box(Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp)) { SkeletonRow(i, 4) } }
-            } else if (pdfs.isEmpty() && scan.done) item {
-                EmptyState(EmptyType.FIRST_TIME, "No PDFs found", "PDFs you download or receive on WhatsApp and Telegram show up here.",
-                    Modifier.padding(top = 32.dp), icon = Ic.PictureAsPdf, kind = ExpressiveKind.COOKIE)
-            } else {
-                item {
-                    SectionHeader("Folders") {
-                        ConnectedButtons(
-                            listOf("Name", "Date", "Size"), s.folderSort.ordinal, { i -> vm.update { it.copy(folderSort = SortKey.entries[i]) } },
-                            trailingIcon = if (s.folderSortAsc) Ic.ArrowUpward else Ic.ArrowDownward,
-                            onTrailing = { vm.update { it.copy(folderSortAsc = !it.folderSortAsc) } }, tagPrefix = "folder_sort",
-                        )
+                RefreshBox(vm, Modifier.weight(1f)) {
+                    LazyColumn(Modifier.fillMaxSize().testTag("home_list"), contentPadding = PaddingValues(bottom = 120.dp)) {
+                        item { SearchPill("Search your PDFs", { searching = true }) }
+                        if (showContinue && last != null) item {
+                            ContinueStrip(vm, last, lastPage, thumbs,
+                                onResume = { vm.viewModelScopeLaunch { nav.navigate(MainVm.readerRoute(vm.lib.resolve(last.fingerprint, last.name, last.uri, last.path))) } },
+                                onHide = {
+                                    val before = s.continueHiddenAt
+                                    vm.update { it.copy(continueHiddenAt = System.currentTimeMillis()) }
+                                    vm.message("Removed from Continue reading", "Undo") { vm.update { it.copy(continueHiddenAt = before) } }
+                                })
+                        }
+                        if (!access) item { AccessCard(onAllow = { openAllFilesSettings(context) }, onOpen = { }, vm = vm, nav = nav) }
+                        else if (scan.running && pdfs.isEmpty()) {
+                            item { ScanningCard(scan.found) }
+                            items(4) { i -> Box(Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp)) { SkeletonRow(i, 4) } }
+                        } else if (pdfs.isEmpty() && scan.done) item {
+                            EmptyState(EmptyType.FIRST_TIME, "No PDFs found", "PDFs you download or receive on WhatsApp and Telegram show up here.",
+                                Modifier.padding(top = 32.dp), icon = Ic.PictureAsPdf, kind = ExpressiveKind.COOKIE)
+                        } else {
+                            item {
+                                SectionHeader("Folders") {
+                                    ConnectedButtons(
+                                        listOf("Name", "Date", "Size"), s.folderSort.ordinal, { i -> vm.update { it.copy(folderSort = SortKey.entries[i]) } },
+                                        trailingIcon = if (s.folderSortAsc) Ic.ArrowUpward else Ic.ArrowDownward,
+                                        onTrailing = { vm.update { it.copy(folderSortAsc = !it.folderSortAsc) } }, tagPrefix = "folder_sort",
+                                    )
+                                }
+                            }
+                            itemsIndexed(folders, key = { _, f -> f.path }) { i, f ->
+                                Box(Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp)) {
+                                    FolderRow(i, folders.size, f.name, "${countText(f.count)} · ${Format.size(f.size)}", { onFolder(f.path) }, selected = f.path == selectedFolder)
+                                }
+                            }
+                        }
                     }
                 }
-                itemsIndexed(folders, key = { _, f -> f.path }) { i, f ->
-                    Box(Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp)) {
-                        FolderRow(i, folders.size, f.name, "${countText(f.count)} · ${Format.size(f.size)}", { onFolder(f.path) }, selected = f.path == selectedFolder)
-                    }
-                }
             }
+            if (showNav) BottomNav(Tab.HOME) { nav.goTab(it) }
         }
-        if (showNav) BottomNav(Tab.HOME) { nav.goTab(it) }
+        if (showFab) ToolsFab(vm, nav, compact = false)
+        // G1.8 container transform (in-screen): the search pill grows into the full search view and shrinks back
+        AnimatedVisibility(
+            searching,
+            enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec(), expandFrom = Alignment.Top) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+            exit = shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.Top) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+        ) {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) { SearchScreen(vm, nav, onClose = { searching = false }) }
+        }
     }
-    if (showFab) ToolsFab(vm, nav, compact = false)
+}
+
+/**
+ * Pull down to refresh (G3.7): contained loading indicator that grows as you pull, a haptic tick at the release
+ * point, stays at least a moment so it never flickers, and stays silent when nothing new turns up.
+ */
+@Composable
+fun RefreshBox(vm: MainVm, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val state = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
+    var refreshing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    LaunchedEffect(state) {
+        var armed = false
+        snapshotFlow { state.distanceFraction >= 1f }.collect { past ->
+            if (past && !armed && !refreshing) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate)
+            armed = past
+        }
     }
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = {
+            refreshing = true
+            scope.launch {
+                val started = System.currentTimeMillis()
+                vm.lib.scanAndWait()
+                val left = com.sushant.pageone.ui.theme.AppMotion.REFRESH_MIN_MS - (System.currentTimeMillis() - started)
+                if (left > 0) kotlinx.coroutines.delay(left)
+                refreshing = false
+            }
+        },
+        state = state, modifier = modifier.testTag("refresh"),
+        indicator = {
+            androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.LoadingIndicator(
+                state = state, isRefreshing = refreshing, modifier = Modifier.align(Alignment.TopCenter))
+        },
+        content = content,
+    )
 }
 
 internal fun MainVm.viewModelScopeLaunch(block: suspend () -> Unit) {
     a.appScope.launch(kotlinx.coroutines.Dispatchers.Main) { block() }
 }
 
+/** Continue reading (option B, compact strip). Only the round Resume button opens the PDF; × hides the strip. */
 @Composable
-private fun ContinueCard(vm: MainVm, r: RecentEntity, page: Int, thumbs: Int, onResume: () -> Unit) {
+private fun ContinueStrip(vm: MainVm, r: RecentEntity, page: Int, thumbs: Int, onResume: () -> Unit, onHide: () -> Unit) {
     val key = r.path ?: r.uri
     LaunchedEffect(key) { vm.lib.ensureThumb(DocRef(r.uri, r.path, r.name)) }
-    Surface(
-        onClick = onResume, shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).testTag("continue_card"),
-    ) {
-        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-            PdfThumb(vm.lib.thumbFile(key), thumbs, width = 84.dp, height = 112.dp)
-            Column(Modifier.weight(1f)) {
-                Text("Continue reading", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text(r.name.removeSuffix(".pdf"), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (r.pages > 0) Text("${page + 1} / ${r.pages} pages", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (r.pages > 0) ProgressLine((page + 1f) / r.pages, Modifier.padding(top = 6.dp), height = 5.dp)
-                Button(onClick = onResume, modifier = Modifier.padding(top = 12.dp).testTag("resume"), contentPadding = PaddingValues(start = 12.dp, end = 18.dp)) {
-                    Icon(Ic.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text("Resume")
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("continue_card")) {
+        Box {
+            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                PdfThumb(vm.lib.thumbFile(key), thumbs, width = 56.dp, height = 74.dp)
+                Column(Modifier.weight(1f).padding(start = 14.dp, end = 12.dp)) {
+                    Text(r.name.removeSuffix(".pdf"), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (r.pages > 0) {
+                        Text("Page ${page + 1} of ${r.pages}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
+                        ProgressLine((page + 1f) / r.pages)
+                    }
                 }
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 18.dp)) {
+                    androidx.compose.material3.FilledIconButton(onClick = onResume, shapes = androidx.compose.material3.IconButtonDefaults.shapes(),
+                        modifier = Modifier.size(64.dp).testTag("resume")) { Icon(Ic.PlayArrowFilled, "Resume", Modifier.size(32.dp)) }
+                    Text("Resume", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
+            androidx.compose.material3.FilledTonalIconButton(onClick = onHide, shapes = androidx.compose.material3.IconButtonDefaults.shapes(),
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(32.dp).testTag("continue_hide")) {
+                Icon(Ic.Close, "Remove from Continue reading", Modifier.size(18.dp))
             }
         }
     }
@@ -232,9 +313,9 @@ private fun AccessCard(onAllow: () -> Unit, onOpen: () -> Unit, vm: MainVm, nav:
             Text("PageOne needs “All files access” to list your folders. Your files never leave this phone.", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.height(22.dp))
-            Button(onClick = onAllow, modifier = Modifier.testTag("allow_access")) { Text("Allow access") }
+            Button(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = onAllow, modifier = Modifier.testTag("allow_access")) { Text("Allow access") }
             Spacer(Modifier.height(10.dp))
-            OutlinedButton(onClick = { pick.launch(arrayOf("application/pdf")) }, modifier = Modifier.testTag("open_a_file")) {
+            OutlinedButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { pick.launch(arrayOf("application/pdf")) }, modifier = Modifier.testTag("open_a_file")) {
                 Icon(Ic.Description, null); Spacer(Modifier.width(8.dp)); Text("Open a file")
             }
         }
@@ -263,56 +344,48 @@ fun ExpressiveSpinner(modifier: Modifier = Modifier) { LoadingIndicator(modifier
 fun BoxScope.ToolsFab(vm: MainVm, nav: NavHostController, compact: Boolean) {
     var open by rememberSaveable { mutableStateOf(false) }
     BackHandler(open) { open = false }
-    if (!compact) {
-        AnimatedVisibility(open, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.matchParentSize()) {
-            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
-                .clickable(remember { MutableInteractionSource() }, null) { open = false })
-        }
-    }
     val items = listOf(
         Triple(Ic.MergeType, "Merge PDFs & images", Routes.merge()),
         Triple(Ic.ContentCut, "Split or extract pages", Routes.split()),
         Triple(Ic.Compress, "Compress PDF", Routes.compress()),
     )
-    val align = if (compact) Alignment.TopStart else Alignment.BottomEnd
-    Column(
-        Modifier.align(align).then(if (compact) Modifier else Modifier.navigationBarsPadding().padding(end = 16.dp, bottom = 96.dp)),
-        horizontalAlignment = if (compact) Alignment.Start else Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (!compact) AnimatedVisibility(open, enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom), exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom)) {
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    if (compact) {
+        // rail: the FAB opens a menu next to it
+        Box {
+            androidx.compose.material3.FloatingActionButton(onClick = { open = true }, modifier = Modifier.testTag("tools_fab")) { Icon(Ic.Add, "Page tools") }
+            DropdownMenu(open, { open = false }, shape = MaterialTheme.shapes.large) {
                 items.forEachIndexed { i, (icon, label, route) ->
-                    Surface(onClick = { open = false; nav.navigate(route) }, shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.primaryContainer,
-                        shadowElevation = 3.dp, modifier = Modifier.height(56.dp).testTag("tool_$i")) {
-                        Row(Modifier.padding(start = 18.dp, end = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer); Spacer(Modifier.width(12.dp))
-                            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        }
-                    }
+                    DropdownMenuItem({ Text(label) }, { open = false; nav.navigate(route) }, leadingIcon = { Icon(icon, null) }, modifier = Modifier.testTag("tool_$i"))
                 }
             }
         }
-        val size by animateFloatAsState(if (open) 56f else if (compact) 56f else 80f, label = "fab")
-        val corner by animateFloatAsState(if (open) 28f else if (compact) 18f else 24f, label = "fabc")
-        if (compact) Box {
-            var menu by remember { mutableStateOf(false) }
-            Surface(onClick = { menu = true }, shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer, shadowElevation = 3.dp, modifier = Modifier.size(56.dp).testTag("tools_fab")) {
-                Box(contentAlignment = Alignment.Center) { Icon(Ic.Add, "Page tools") }
+        return
+    }
+    AnimatedVisibility(open, enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()), exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+        modifier = Modifier.matchParentSize()) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
+            .clickable(remember { MutableInteractionSource() }, null) { open = false })
+    }
+    // G2.6 FAB menu: the + morphs into a close button and the tools spring out one by one
+    androidx.compose.material3.FloatingActionButtonMenu(
+        expanded = open,
+        button = {
+            androidx.compose.material3.ToggleFloatingActionButton(
+                checked = open, onCheckedChange = { open = it },
+                containerSize = androidx.compose.material3.ToggleFloatingActionButtonDefaults.containerSizeMedium(),
+                containerCornerRadius = androidx.compose.material3.ToggleFloatingActionButtonDefaults.containerCornerRadiusMedium(),
+                modifier = Modifier.testTag("tools_fab"),
+            ) {
+                Icon(Ic.Add, if (open) "Close tools" else "Page tools", Modifier.rotate(checkedProgress * 135f).size(28.dp))
             }
-            DropdownMenu(menu, { menu = false }) {
-                items.forEach { (icon, label, route) -> DropdownMenuItem({ Text(label) }, { menu = false; nav.navigate(route) }, leadingIcon = { Icon(icon, null) }) }
-            }
-        } else Surface(
-            onClick = { open = !open },
-            shape = RoundedCornerShape(corner.dp),
-            color = if (open) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
-            contentColor = if (open) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
-            shadowElevation = 6.dp, modifier = Modifier.padding(end = if (open) 12.dp else 0.dp).size(size.dp).testTag("tools_fab"),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(if (open) Ic.Close else Ic.Add, if (open) "Close" else "Page tools", Modifier.size(if (open) 24.dp else 32.dp))
-            }
+        },
+        modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(bottom = 64.dp),
+    ) {
+        items.forEachIndexed { i, (icon, label, route) ->
+            androidx.compose.material3.FloatingActionButtonMenuItem(
+                onClick = { open = false; nav.navigate(route) }, text = { Text(label) }, icon = { Icon(icon, null) },
+                modifier = Modifier.testTag("tool_$i"),
+            )
         }
     }
 }
@@ -340,7 +413,15 @@ fun PdfRow(
     ).joinToString(" · ")
     val prog = if (s.rowProgress && p.fingerprint.isNotEmpty() && p.pages > 0) positions[p.fingerprint]?.let { (it.page + 1f) / p.pages } else null
     val starred = p.fingerprint.isNotEmpty() && stars.any { it.fingerprint == p.fingerprint }
-    GroupedRow(index, count, onClick, Modifier.testTag("pdf_row"), onLongClick = onLong, selected = selected, minHeight = Sizes.pdfRowMin) {
+    // a PDF found by the latest refresh is tinted for a few seconds once it's on screen, then looks like the rest
+    val newOnes by vm.lib.newPaths.collectAsState()
+    val isNew = p.path in newOnes
+    var tintOn by remember(p.path) { mutableStateOf(isNew) }
+    LaunchedEffect(isNew) { if (isNew) { tintOn = true; kotlinx.coroutines.delay(com.sushant.pageone.ui.theme.AppMotion.NEW_TINT_MS); tintOn = false; vm.lib.seenNew(p.path) } }
+    val normal = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
+    val bg by androidx.compose.animation.animateColorAsState(if (tintOn) MaterialTheme.colorScheme.primaryContainer else normal,
+        com.sushant.pageone.ui.theme.AppMotion.tintFade(), label = "newTint")
+    GroupedRow(index, count, onClick, Modifier.testTag(if (tintOn) "pdf_row_new" else "pdf_row"), onLongClick = onLong, selected = selected, minHeight = Sizes.pdfRowMin, container = bg) {
         if (s.rowThumb) PdfThumb(vm.lib.thumbFile(p.path), thumbs)
         Column(Modifier.weight(1f)) {
             if (nameOverride != null) Text(nameOverride, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -352,8 +433,8 @@ fun PdfRow(
             selecting -> Icon(if (selected) Ic.CheckCircle else Ic.RadioButtonUnchecked, null,
                 tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
             trailing != null -> trailing()
-            else -> IconButton(onClick = { vm.toggleStarPath(p) }, modifier = Modifier.testTag("star_toggle")) {
-                Icon(if (starred) Ic.Star else Ic.StarBorder, if (starred) "Remove star" else "Star",
+            else -> IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.toggleStarPath(p) }, modifier = Modifier.testTag("star_toggle")) {
+                Icon(if (starred) Ic.StarFilled else Ic.StarOutlined, if (starred) "Remove star" else "Star",
                     tint = if (starred) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -373,27 +454,29 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
     BackHandler(selecting) { selected = emptySet() }
     val scope = rememberCoroutineScope()
 
-    Column(Modifier.fillMaxSize()) {
+    val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Column(Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection)) {
         if (selecting) {
             Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).then(if (embedded) Modifier else Modifier.statusBarsPadding())
                 .padding(horizontal = 4.dp, vertical = 8.dp).testTag("selection_bar"), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { selected = emptySet() }) { Icon(Ic.Close, "Cancel selection") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { selected = emptySet() }) { Icon(Ic.Close, "Cancel selection") }
                 Text("${selected.size} selected", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                IconButton(onClick = { shareMany(context, selected.toList()) }) { Icon(Ic.Share, "Share") }
-                IconButton(onClick = {
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { shareMany(context, selected.toList()) }) { Icon(Ic.Share, "Share") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = {
                     items.filter { it.path in selected }.forEach { vm.toggleStarPath(it) }; selected = emptySet()
-                }) { Icon(Ic.StarBorder, "Star") }
-                IconButton(onClick = { confirmDelete = true }, modifier = Modifier.testTag("delete_selected")) { Icon(Ic.Delete, "Delete") }
-                IconButton(onClick = { selected = items.map { it.path }.toSet() }) { Icon(Ic.SelectAll, "Select all") }
+                }) { Icon(Ic.StarOutlined, "Star") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { confirmDelete = true }, modifier = Modifier.testTag("delete_selected")) { Icon(Ic.Delete, "Delete") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { selected = items.map { it.path }.toSet() }) { Icon(Ic.SelectAll, "Select all") }
             }
         } else if (embedded) {
             SmallTopBar(Format.folderName(path), "${countText(items.size)} · ${Format.size(items.sumOf { it.size })}", onBack = null, modifier = Modifier.padding(top = 0.dp))
         } else {
-            SmallTopBar(Format.folderName(path), "${countText(items.size)} · ${Format.size(items.sumOf { it.size })}", onBack = { nav.popBackStack() }) {
-                IconButton(onClick = { nav.navigate(Routes.SEARCH) }) { Icon(Ic.Search, "Search") }
+            LargeBar(Format.folderName(path), "${countText(items.size)} · ${Format.size(items.sumOf { it.size })}", bar, onBack = { nav.popBackStack() }) {
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { nav.navigate(Routes.SEARCH) }) { Icon(Ic.Search, "Search") }
             }
         }
-        LazyColumn(Modifier.weight(1f).testTag("folder_list"), contentPadding = PaddingValues(bottom = 40.dp)) {
+        RefreshBox(vm, Modifier.weight(1f)) {
+        LazyColumn(Modifier.fillMaxSize().testTag("folder_list"), contentPadding = PaddingValues(bottom = 40.dp)) {
             item {
                 SectionHeader("PDFs") {
                     ConnectedButtons(listOf("Name", "Date", "Size"), s.pdfSort.ordinal, { i -> vm.update { it.copy(pdfSort = SortKey.entries[i]) } },
@@ -412,6 +495,7 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
                 }
             }
         }
+        }
     }
     if (confirmDelete) {
         AlertDialog(
@@ -420,7 +504,7 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
             title = { Text(if (selected.size == 1) "Delete this PDF?" else "Delete ${selected.size} PDFs?") },
             text = { Text("They will be removed from your phone. This can't be undone.") },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = {
                     val paths = selected.toList(); confirmDelete = false; selected = emptySet()
                     scope.launch {
                         val n = deleteFiles(context, paths)
@@ -429,7 +513,7 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
                     }
                 }, modifier = Modifier.testTag("confirm_delete")) { Text("Delete") }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { confirmDelete = false }) { Text("Cancel") } },
         )
     }
 }
@@ -454,7 +538,8 @@ suspend fun deleteFiles(context: android.content.Context, paths: List<String>): 
 // ======================= SEARCH =======================
 
 @Composable
-fun SearchScreen(vm: MainVm, nav: NavHostController) {
+fun SearchScreen(vm: MainVm, nav: NavHostController, onClose: () -> Unit = { nav.popBackStack() }) {
+    BackHandler { onClose() }
     val s by vm.settings.collectAsState()
     val all by vm.lib.pdfs.collectAsState()
     val stars by vm.lib.stars.collectAsState()
@@ -474,14 +559,14 @@ fun SearchScreen(vm: MainVm, nav: NavHostController) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { nav.popBackStack() }) { Icon(Ic.ArrowBack, "Back") }
+            IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = onClose) { Icon(Ic.ArrowBack, "Back") }
             Box(Modifier.weight(1f)) {
                 if (q.isEmpty()) Text("Search your PDFs", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 BasicTextField(q, { q = it }, singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { }), modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("search_field"))
             }
-            if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Ic.Close, "Clear") }
+            if (q.isNotEmpty()) IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { q = "" }) { Icon(Ic.Close, "Clear") }
         }
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("All folders", "Starred", "This week").forEachIndexed { i, l ->
@@ -531,20 +616,18 @@ fun RecentScreen(vm: MainVm, nav: NavHostController) {
     var confirmClear by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.lib.cleanRecents() }
     val groups = remember(recents) { recents.groupBy { Format.dayGroup(it.openedAt) } }
+    val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     TabFrame(vm, nav, Tab.RECENT) {
-        LazyColumn(Modifier.weight(1f).testTag("recent_list"), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item {
-                Spacer(Modifier.statusBarsPadding())
-                LargeTitle("Recent", if (recents.isEmpty()) null else "Last opened first") {
-                    if (recents.isNotEmpty()) Box {
-                        TonalIconButton(Ic.MoreVert, "More options", { menu = true }, Modifier.testTag("recent_menu"))
-                        DropdownMenu(menu, { menu = false }) {
-                            DropdownMenuItem({ Text("Clear all history") }, { menu = false; confirmClear = true }, leadingIcon = { Icon(Ic.DeleteSweep, null) },
-                                modifier = Modifier.testTag("clear_history"))
-                        }
-                    }
+        LargeBar("Recent", if (recents.isEmpty()) null else "Last opened first", bar) {
+            if (recents.isNotEmpty()) Box(Modifier.padding(end = 8.dp)) {
+                TonalIconButton(Ic.MoreVert, "More options", { menu = true }, Modifier.testTag("recent_menu"))
+                DropdownMenu(menu, { menu = false }, shape = MaterialTheme.shapes.large) {
+                    DropdownMenuItem({ Text("Clear all history") }, { menu = false; confirmClear = true }, leadingIcon = { Icon(Ic.DeleteSweep, null) },
+                        modifier = Modifier.testTag("clear_history"))
                 }
             }
+        }
+        LazyColumn(Modifier.weight(1f).nestedScroll(bar.nestedScrollConnection).testTag("recent_list"), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (recents.isEmpty()) item {
                 EmptyState(EmptyType.FIRST_TIME, "Nothing opened yet", "PDFs you open from PageOne, WhatsApp or any app show up here.",
                     Modifier.padding(top = 100.dp), icon = Ic.History, kind = ExpressiveKind.CLOVER,
@@ -576,8 +659,8 @@ fun RecentScreen(vm: MainVm, nav: NavHostController) {
         onDismissRequest = { confirmClear = false },
         title = { Text("Clear all history?") },
         text = { Text("Recent will be empty. Your PDFs, stars and reading positions stay.") },
-        confirmButton = { TextButton(onClick = { confirmClear = false; vm.clearRecents() }, modifier = Modifier.testTag("confirm_clear")) { Text("Clear") } },
-        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
+        confirmButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { confirmClear = false; vm.clearRecents() }, modifier = Modifier.testTag("confirm_clear")) { Text("Clear") } },
+        dismissButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { confirmClear = false }) { Text("Cancel") } },
     )
 }
 
@@ -598,8 +681,8 @@ fun RefRow(
             if (s.rowProgress && progress != null) ProgressLine(progress, Modifier.padding(top = 6.dp))
         }
         if (trailing != null) trailing()
-        else IconButton(onClick = onStar) {
-            Icon(if (starred) Ic.Star else Ic.StarBorder, if (starred) "Remove star" else "Star",
+        else IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = onStar) {
+            Icon(if (starred) Ic.StarFilled else Ic.StarOutlined, if (starred) "Remove star" else "Star",
                 tint = if (starred) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -608,21 +691,24 @@ fun RefRow(
 /** Swipe from end to start to remove (red background with an icon); also works as a plain row. */
 @Composable
 fun SwipeToRemove(onRemove: () -> Unit, modifier: Modifier = Modifier, index: Int, count: Int, content: @Composable () -> Unit) {
-    var offset by remember { mutableFloatStateOf(0f) }
-    var width by remember { mutableIntStateOf(1) }
-    val anim by animateFloatAsState(offset, label = "swipe")
-    Box(modifier.onWidth { width = it }) {
-        if (anim < -4f) Box(Modifier.matchParentSize().clip(com.sushant.pageone.ui.theme.GroupShapes.of(index, count)).background(MaterialTheme.colorScheme.errorContainer),
-            contentAlignment = Alignment.CenterEnd) {
-            Icon(Ic.DeleteSweep, "Remove", tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(end = 24.dp))
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val state = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.4f })
+    LaunchedEffect(state) {
+        var past = false
+        snapshotFlow { state.targetValue != SwipeToDismissBoxValue.Settled }.collect { now ->
+            if (now && !past) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate)
+            past = now
         }
-        Box(Modifier.offset { IntOffset(anim.roundToInt(), 0) }.pointerInput(Unit) {
-            detectHorizontalDragGestures(
-                onDragEnd = { if (offset < -width * 0.4f) { offset = -width.toFloat(); onRemove() }; offset = 0f },
-                onDragCancel = { offset = 0f },
-            ) { _, d -> offset = (offset + d).coerceIn(-width.toFloat(), 0f) }
-        }) { content() }
     }
+    LaunchedEffect(state.currentValue) { if (state.currentValue == SwipeToDismissBoxValue.EndToStart) { onRemove(); state.snapTo(SwipeToDismissBoxValue.Settled) } }
+    SwipeToDismissBox(state, enableDismissFromStartToEnd = false, modifier = modifier, backgroundContent = {
+        // the red layer exists only while the row is being swiped, so it never shows through the row
+        if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart)
+            Box(Modifier.fillMaxSize().clip(com.sushant.pageone.ui.theme.GroupShapes.of(index, count)).background(MaterialTheme.colorScheme.errorContainer)
+                .padding(end = 24.dp), contentAlignment = Alignment.CenterEnd) {
+                Icon(Ic.Delete, "Remove", tint = MaterialTheme.colorScheme.onErrorContainer)
+            }
+    }) { content() }
 }
 
 private fun Modifier.onWidth(f: (Int) -> Unit) = this.onSizeChanged { f(it.width) }
@@ -638,16 +724,13 @@ fun StarredScreen(vm: MainVm, nav: NavHostController) {
     var dragging by remember { mutableStateOf<String?>(null) }
     var dragY by remember { mutableFloatStateOf(0f) }
     val rowPx = with(LocalDensity.current) { 75.dp.toPx() }
+    val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     TabFrame(vm, nav, Tab.STARRED) {
-        LazyColumn(Modifier.weight(1f).testTag("starred_list"), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item {
-                Spacer(Modifier.statusBarsPadding())
-                LargeTitle("Starred", if (stars.isEmpty()) null else "Drag to reorder")
-                Spacer(Modifier.height(12.dp))
-            }
+        LargeBar("Starred", if (stars.isEmpty()) null else "Drag to reorder", bar)
+        LazyColumn(Modifier.weight(1f).nestedScroll(bar.nestedScrollConnection).testTag("starred_list"), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (order.isEmpty()) item {
                 EmptyState(EmptyType.FIRST_TIME, "No starred PDFs yet", "Tap the star on any PDF to keep it here for quick access.",
-                    Modifier.padding(top = 100.dp), icon = Ic.Star, kind = ExpressiveKind.SUNNY)
+                    Modifier.padding(top = 100.dp), icon = Ic.StarOutlined, kind = ExpressiveKind.SUNNY)
             }
             itemsIndexed(order, key = { _, st -> st.fingerprint }) { i, st ->
                 val pos = positions[st.fingerprint]
@@ -661,7 +744,7 @@ fun StarredScreen(vm: MainVm, nav: NavHostController) {
                         onClick = { vm.viewModelScopeLaunch { nav.navigate(MainVm.readerRoute(vm.lib.resolve(st.fingerprint, st.name, st.uri, st.path))) } },
                         trailing = {
                             Row {
-                                IconButton(onClick = { vm.toggleStar(DocRef(st.uri, st.path, st.name), st.fingerprint, st.pages) }) {
+                                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.toggleStar(DocRef(st.uri, st.path, st.name), st.fingerprint, st.pages) }) {
                                     Icon(Ic.Star, "Remove star", tint = MaterialTheme.colorScheme.primary)
                                 }
                                 Box(Modifier.size(48.dp).testTag("drag_handle").pointerInput(st.fingerprint) {

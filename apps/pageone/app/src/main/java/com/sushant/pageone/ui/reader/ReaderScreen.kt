@@ -179,9 +179,9 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
         text = { Text("You added ${if (vm.history.all.isEmpty()) "form entries" else vm.history.summary()} to ${vm.ref.name}.") },
         confirmButton = {
             Row {
-                TextButton(onClick = { vm.discard() }, enabled = !vm.saving, modifier = Modifier.testTag("save_discard")) { Text("Discard") }
-                TextButton(onClick = { vm.save(asCopy = true) { main.message(it) } }, enabled = !vm.saving, modifier = Modifier.testTag("save_copy")) { Text("Save as copy") }
-                TextButton(onClick = { vm.save(asCopy = false) { main.message(it) } }, enabled = !vm.saving, modifier = Modifier.testTag("save_save")) { Text("Save") }
+                TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { vm.discard() }, enabled = !vm.saving, modifier = Modifier.testTag("save_discard")) { Text("Discard") }
+                TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { vm.save(asCopy = true) { main.message(it) } }, enabled = !vm.saving, modifier = Modifier.testTag("save_copy")) { Text("Save as copy") }
+                TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { vm.save(asCopy = false) { main.message(it) } }, enabled = !vm.saving, modifier = Modifier.testTag("save_save")) { Text("Save") }
             }
         },
     )
@@ -190,9 +190,9 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
             onDismissRequest = { vm.noteAt = null },
             title = { Text("Add a note") },
             text = { OutlinedTextField(noteText, { noteText = it }, minLines = 3, modifier = Modifier.fillMaxWidth().testTag("note_field")) },
-            confirmButton = { TextButton(onClick = { if (noteText.isNotBlank()) vm.addAnnot(Annot.Note(p, at, noteText.trim())); noteText = ""; vm.noteAt = null },
+            confirmButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { if (noteText.isNotBlank()) vm.addAnnot(Annot.Note(p, at, noteText.trim())); noteText = ""; vm.noteAt = null },
                 modifier = Modifier.testTag("note_add")) { Text("Add") } },
-            dismissButton = { TextButton(onClick = { noteText = ""; vm.noteAt = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { noteText = ""; vm.noteAt = null }) { Text("Cancel") } },
         )
     }
     if (renaming) {
@@ -201,7 +201,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
             onDismissRequest = { renaming = false },
             title = { Text("Rename") },
             text = { OutlinedTextField(name, { name = it }, singleLine = true, suffix = { Text(".pdf") }, modifier = Modifier.testTag("rename_field")) },
-            confirmButton = { TextButton(onClick = {
+            confirmButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = {
                 val path = vm.ref.path ?: return@TextButton
                 val old = File(path); val target = File(old.parentFile, Format.fileName(name))
                 renaming = false
@@ -211,7 +211,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
                     vm.renamed(target.path); main.lib.scan(force = true); main.message("Renamed")
                 } else main.message("Couldn’t rename this file")
             }, enabled = name.isNotBlank(), modifier = Modifier.testTag("rename_ok")) { Text("Rename") } },
-            dismissButton = { TextButton(onClick = { renaming = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { renaming = false }) { Text("Cancel") } },
         )
     }
     if (details && doc != null) AlertDialog(
@@ -228,14 +228,14 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
                 Detail("Protected", if (doc.password != null) "Yes, password" else "No")
             }
         },
-        confirmButton = { TextButton(onClick = { details = false }) { Text("Close") } },
+        confirmButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { details = false }) { Text("Close") } },
     )
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
         icon = { Icon(Ic.Delete, null) },
         title = { Text("Delete this PDF?") },
         text = { Text("${vm.ref.name} will be removed from your phone. This can't be undone.") },
-        confirmButton = { TextButton(onClick = {
+        confirmButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = {
             confirmDelete = false
             val path = vm.ref.path ?: return@TextButton
             if (File(path).delete()) {
@@ -244,7 +244,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
                 main.lib.scan(force = true); main.message("Deleted"); nav.popBackStack()
             } else main.message("Couldn’t delete this file")
         }, modifier = Modifier.testTag("confirm_delete")) { Text("Delete") } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+        dismissButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { confirmDelete = false }) { Text("Cancel") } },
     )
 }
 

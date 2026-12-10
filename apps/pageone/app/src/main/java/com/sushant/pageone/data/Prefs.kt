@@ -20,6 +20,11 @@ data class Settings(
     val rowProgress: Boolean = true,
     val pageByPage: Boolean = false,
     val keepScreenOn: Boolean = true,
+    val showContinue: Boolean = true,
+    /** Continue reading hidden with × until a PDF is opened after this time. */
+    val continueHiddenAt: Long = 0L,
+    /** Reader hides the status and navigation bars while reading. */
+    val fullScreen: Boolean = true,
     /** Wide screens only: two pages side by side. Off = one page per screen everywhere. */
     val twoPages: Boolean = false,
     val volumeKeys: Boolean = false,
@@ -50,6 +55,9 @@ class Prefs(context: Context) {
         rowProgress = sp.getBoolean("rowProgress", true),
         pageByPage = sp.getBoolean("pageByPage", false),
         keepScreenOn = sp.getBoolean("keepScreenOn", true),
+        showContinue = sp.getBoolean("showContinue", true),
+        continueHiddenAt = sp.getLong("continueHiddenAt", 0L),
+        fullScreen = sp.getBoolean("fullScreen", true),
         twoPages = sp.getBoolean("twoPages", false),
         volumeKeys = sp.getBoolean("volumeKeys", false),
         cropMargins = sp.getBoolean("cropMargins", false),
@@ -75,6 +83,9 @@ class Prefs(context: Context) {
             .putBoolean("rowProgress", n.rowProgress)
             .putBoolean("pageByPage", n.pageByPage)
             .putBoolean("keepScreenOn", n.keepScreenOn)
+            .putBoolean("showContinue", n.showContinue)
+            .putLong("continueHiddenAt", n.continueHiddenAt)
+            .putBoolean("fullScreen", n.fullScreen)
             .putBoolean("twoPages", n.twoPages)
             .putBoolean("volumeKeys", n.volumeKeys)
             .putBoolean("cropMargins", n.cropMargins)

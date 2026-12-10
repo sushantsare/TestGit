@@ -33,6 +33,8 @@ class MainVm(app: Application) : AndroidViewModel(app) {
         val was = access.value
         access.value = now
         if (now && (!was || lib.pdfs.value.isEmpty())) lib.scan()
+        // coming back after a while: quietly look for PDFs that arrived meanwhile (e.g. from WhatsApp)
+        else if (now && System.currentTimeMillis() - settings.value.lastScan > 60_000) lib.scan()
     }
 
     fun message(text: String, action: String? = null, onAction: (() -> Unit)? = null) {

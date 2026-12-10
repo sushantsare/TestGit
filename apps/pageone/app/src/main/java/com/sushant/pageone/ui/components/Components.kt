@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.sushant.pageone.ui.components
 
 import com.sushant.pageone.ui.theme.Ic
@@ -31,6 +33,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -100,25 +103,44 @@ fun LargeTitle(title: String, subtitle: String?, modifier: Modifier = Modifier, 
 
 @Composable
 fun TonalIconButton(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(onClick = onClick, shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.size(48.dp)) {
-        Box(contentAlignment = Alignment.Center) { Icon(icon, description, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-    }
+    androidx.compose.material3.FilledTonalIconButton(onClick = onClick, shapes = androidx.compose.material3.IconButtonDefaults.shapes(),
+        modifier = modifier.size(48.dp)) { Icon(icon, description) }
 }
 
+/** G5.1 top app bar with a subtitle; takes the surfaceContainer tone when content scrolls under it. */
 @Composable
 fun SmallTopBar(
     title: String, subtitle: String? = null, onBack: (() -> Unit)?, modifier: Modifier = Modifier,
-    container: Color = Color.Transparent, actions: @Composable RowScope.() -> Unit = {},
+    container: Color = Color.Transparent, scroll: androidx.compose.material3.TopAppBarScrollBehavior? = null,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
-    Row(modifier.fillMaxWidth().background(container).statusBarsPadding().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (onBack != null) IconButton(onClick = onBack, modifier = Modifier.testTag("back")) { Icon(Ic.ArrowBack, "Back") }
-        else Spacer(Modifier.width(20.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
-            if (!subtitle.isNullOrEmpty()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        actions()
-    }
+    val colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+        containerColor = if (container == Color.Transparent) MaterialTheme.colorScheme.surface else container,
+        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer)
+    val nav: @Composable () -> Unit = { if (onBack != null) IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = onBack, modifier = Modifier.testTag("back")) { Icon(Ic.ArrowBack, "Back") } }
+    val t: @Composable () -> Unit = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() }) }
+    if (subtitle.isNullOrEmpty()) androidx.compose.material3.TopAppBar(title = t, modifier = modifier, navigationIcon = nav, actions = actions, colors = colors, scrollBehavior = scroll)
+    else androidx.compose.material3.TopAppBar(title = t, subtitle = { Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis) }, modifier = modifier,
+        navigationIcon = nav, actions = actions, colors = colors, scrollBehavior = scroll)
+}
+
+/**
+ * G5.1 large flexible top bar: a big title (and subtitle) that shrinks into a slim bar as the list scrolls,
+ * taking the surfaceContainer tone once collapsed. Pass the same [scroll] to the list via Modifier.nestedScroll.
+ */
+@Composable
+fun LargeBar(
+    title: String, subtitle: String?, scroll: androidx.compose.material3.TopAppBarScrollBehavior,
+    onBack: (() -> Unit)? = null, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {},
+) {
+    androidx.compose.material3.LargeFlexibleTopAppBar(
+        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() }) },
+        subtitle = if (subtitle.isNullOrEmpty()) null else ({ Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis) }),
+        navigationIcon = { if (onBack != null) IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = onBack, modifier = Modifier.testTag("back")) { Icon(Ic.ArrowBack, "Back") } },
+        actions = actions, scrollBehavior = scroll, modifier = modifier.testTag("top_bar"),
+        colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surface, scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer),
+    )
 }
 
 @Composable
@@ -141,33 +163,34 @@ fun ConnectedButtons(
     fill: Boolean = false,
 ) {
     val total = labels.size + if (trailingIcon != null) 1 else 0
-    // centred on one line: every segment, the arrow too, is exactly [height] tall
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+    // G2.3 connected button group: real M3E toggle buttons. Selecting changes colour only, never size or padding,
+    // so every label keeps equal space on both sides (selected-state symmetry rule).
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(androidx.compose.material3.ButtonGroupDefaults.ConnectedSpaceBetween),
+        verticalAlignment = Alignment.CenterVertically) {
         labels.forEachIndexed { i, l ->
-            val on = i == selected
-            val outer = height / 2
-            val shape = when {
-                on -> RoundedCornerShape(outer)
-                i == 0 -> RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = 8.dp, bottomEnd = 8.dp)
-                i == total - 1 -> RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = outer, bottomEnd = outer)
-                else -> RoundedCornerShape(8.dp)
+            val shapes = when (i) {
+                0 -> androidx.compose.material3.ButtonGroupDefaults.connectedLeadingButtonShapes()
+                total - 1 -> androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes()
+                else -> androidx.compose.material3.ButtonGroupDefaults.connectedMiddleButtonShapes()
             }
-            Surface(
-                onClick = { onSelect(i) }, shape = shape,
-                color = if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = (if (fill) Modifier.weight(1f) else Modifier).height(height).testTag("${tagPrefix}_$i"),
-            ) {
-                Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                    Text(l, style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                }
-            }
+            androidx.compose.material3.ToggleButton(
+                checked = i == selected, onCheckedChange = { onSelect(i) }, shapes = shapes,
+                colors = androidx.compose.material3.ToggleButtonDefaults.toggleButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    checkedContainerColor = MaterialTheme.colorScheme.primary, checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+                contentPadding = PaddingValues(horizontal = 14.dp),
+                modifier = (if (fill) Modifier.weight(1f) else Modifier).height(height).semantics { role = Role.RadioButton }.testTag("${tagPrefix}_$i"),
+            ) { Text(l, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
         }
         if (trailingIcon != null && onTrailing != null) {
-            Surface(onClick = onTrailing, shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = height / 2, bottomEnd = height / 2),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.size(width = height + 2.dp, height = height).testTag("${tagPrefix}_dir")) {
-                Box(contentAlignment = Alignment.Center) { Icon(trailingIcon, "Change order", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
+            androidx.compose.material3.ToggleButton(
+                checked = false, onCheckedChange = { onTrailing() }, shapes = androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                colors = androidx.compose.material3.ToggleButtonDefaults.toggleButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.size(width = height + 4.dp, height = height).testTag("${tagPrefix}_dir"),
+            ) { Icon(trailingIcon, "Change order", Modifier.size(18.dp)) }
         }
     }
 }
@@ -208,10 +231,9 @@ fun RowTexts(title: String, meta: String?, modifier: Modifier = Modifier, progre
 
 @Composable
 fun ProgressLine(fraction: Float, modifier: Modifier = Modifier, height: Dp = Sizes.progressBar) {
+    // G3.2 wavy linear progress (flattens near 0 and 100% by itself)
     val f by animateFloatAsState(fraction.coerceIn(0f, 1f), label = "p")
-    Box(modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(height)).background(MaterialTheme.colorScheme.secondaryContainer)) {
-        Box(Modifier.fillMaxWidth(f).fillMaxHeight().clip(RoundedCornerShape(height)).background(MaterialTheme.colorScheme.primary))
-    }
+    androidx.compose.material3.LinearWavyProgressIndicator(progress = { f }, modifier = modifier.fillMaxWidth())
 }
 
 @Composable
@@ -273,8 +295,8 @@ fun EmptyState(
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (secondLabel != null && onSecond != null) FilledTonalButton(onClick = onSecond) { Text(secondLabel) }
-                Button(onClick = onAction, modifier = Modifier.testTag("empty_action")) { Text(actionLabel) }
+                if (secondLabel != null && onSecond != null) FilledTonalButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = onSecond) { Text(secondLabel) }
+                Button(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = onAction, modifier = Modifier.testTag("empty_action")) { Text(actionLabel) }
             }
         }
     }
@@ -316,15 +338,24 @@ fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> 
 
 enum class Tab { HOME, RECENT, STARRED }
 
+/** G5.2 short navigation bar (64dp; the 80dp bar is deprecated). Outlined icons, filled when selected. */
 @Composable
 fun BottomNav(current: Tab, onSelect: (Tab) -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.testTag("bottom_nav")) {
-        Row(Modifier.fillMaxWidth().navigationBarsPadding().height(80.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
-            NavItem(Tab.HOME, current, Ic.Home, Ic.OutlinedHome, "Home", onSelect)
-            NavItem(Tab.RECENT, current, Ic.History, Ic.History, "Recent", onSelect)
-            NavItem(Tab.STARRED, current, Ic.Star, Ic.StarBorder, "Starred", onSelect)
-        }
+    androidx.compose.material3.ShortNavigationBar(modifier = Modifier.testTag("bottom_nav")) {
+        ShortItem(Tab.HOME, current, Ic.HomeFilled, Ic.HomeOutlined, "Home", onSelect)
+        ShortItem(Tab.RECENT, current, Ic.HistoryFilled, Ic.HistoryOutlined, "Recent", onSelect)
+        ShortItem(Tab.STARRED, current, Ic.StarFilled, Ic.StarOutlined, "Starred", onSelect)
     }
+}
+
+@Composable
+private fun ShortItem(tab: Tab, current: Tab, on: ImageVector, off: ImageVector, label: String, onSelect: (Tab) -> Unit) {
+    val sel = tab == current
+    androidx.compose.material3.ShortNavigationBarItem(
+        selected = sel, onClick = { onSelect(tab) },
+        icon = { Icon(if (sel) on else off, null) }, label = { Text(label) },
+        modifier = Modifier.testTag("tab_${tab.name.lowercase()}"),
+    )
 }
 
 @Composable
@@ -335,7 +366,7 @@ private fun NavItem(tab: Tab, current: Tab, on: ImageVector, off: ImageVector, l
             .testTag("tab_${tab.name.lowercase()}"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(64.dp, 32.dp).clip(RoundedCornerShape(16.dp)).background(if (sel) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(56.dp, 32.dp).clip(RoundedCornerShape(16.dp)).background(if (sel) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent), contentAlignment = Alignment.Center) {
             Icon(if (sel) on else off, null, tint = if (sel) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(4.dp))
@@ -350,9 +381,9 @@ fun SideRail(current: Tab, onSelect: (Tab) -> Unit, fab: @Composable () -> Unit)
     Column(Modifier.fillMaxHeight().width(96.dp).testTag("side_rail").statusBarsPadding().padding(top = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         fab()
         Spacer(Modifier.height(12.dp))
-        NavItem(Tab.HOME, current, Ic.Home, Ic.OutlinedHome, "Home", onSelect)
-        NavItem(Tab.RECENT, current, Ic.History, Ic.History, "Recent", onSelect)
-        NavItem(Tab.STARRED, current, Ic.Star, Ic.StarBorder, "Starred", onSelect)
+        NavItem(Tab.HOME, current, Ic.HomeFilled, Ic.HomeOutlined, "Home", onSelect)
+        NavItem(Tab.RECENT, current, Ic.HistoryFilled, Ic.HistoryOutlined, "Recent", onSelect)
+        NavItem(Tab.STARRED, current, Ic.StarFilled, Ic.StarOutlined, "Starred", onSelect)
     }
 }
 

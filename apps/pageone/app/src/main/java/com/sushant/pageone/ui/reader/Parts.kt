@@ -123,7 +123,7 @@ fun FloatingTools(modifier: Modifier, night: Boolean, bookmarked: Boolean, onPag
 
 @Composable
 fun ToolIcon(icon: ImageVector, description: String, on: Boolean, onClick: () -> Unit, tag: String) {
-    IconButton(onClick = onClick, modifier = Modifier.testTag(tag), colors = if (on) IconButtonDefaults.filledTonalIconButtonColors() else IconButtonDefaults.iconButtonColors()) {
+    IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = onClick, modifier = Modifier.testTag(tag), colors = if (on) IconButtonDefaults.filledTonalIconButtonColors() else IconButtonDefaults.iconButtonColors()) {
         Icon(icon, description)
     }
 }
@@ -185,7 +185,7 @@ fun SelectionPopup(vm: ReaderVm, modifier: Modifier) {
             PopupItem("Underline", "sel_underline") { vm.markSelection(true) }
             PopupItem("Share", "sel_share") { com.sushant.pageone.data.Outputs.shareText(context, vm.selection?.text ?: ""); vm.selection = null }
             Box {
-                IconButton(onClick = { more = true }, modifier = Modifier.size(40.dp)) { Icon(Ic.MoreVert, "More") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { more = true }, modifier = Modifier.size(40.dp)) { Icon(Ic.MoreVert, "More") }
                 DropdownMenu(more, { more = false }) {
                     DropdownMenuItem({ Text("Read aloud from here") }, {
                         more = false
@@ -201,7 +201,7 @@ fun SelectionPopup(vm: ReaderVm, modifier: Modifier) {
 
 @Composable
 private fun PopupItem(label: String, tag: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.testTag(tag), contentPadding = PaddingValues(horizontal = 10.dp)) {
+    TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = onClick, modifier = Modifier.testTag(tag), contentPadding = PaddingValues(horizontal = 10.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
@@ -214,7 +214,7 @@ fun FindBar(vm: ReaderVm, history: List<String>) {
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).testTag("find_bar")) {
         Surface(shape = RoundedCornerShape(28.dp), color = floatColor, shadowElevation = 2.dp, modifier = Modifier.fillMaxWidth().height(56.dp)) {
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { vm.closeFind() }, modifier = Modifier.testTag("find_close")) { Icon(Ic.ArrowBack, "Close find") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.closeFind() }, modifier = Modifier.testTag("find_close")) { Icon(Ic.ArrowBack, "Close find") }
                 Box(Modifier.weight(1f)) {
                     if (vm.query.isEmpty()) Text("Find in this PDF", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     BasicTextField(vm.query, { vm.query = it }, singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
@@ -224,8 +224,8 @@ fun FindBar(vm: ReaderVm, history: List<String>) {
                 if (vm.hits.isNotEmpty() || vm.searching) Text(if (vm.hits.isEmpty()) "…" else "${vm.hitIndex + 1} of ${vm.hits.size}${if (vm.searching) "+" else ""}",
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp).testTag("find_count"))
                 else if (vm.query.isNotBlank() && !vm.searching && vm.searchDone) Text("No matches", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                IconButton(onClick = { vm.nextHit(-1) }, enabled = vm.hits.isNotEmpty()) { Icon(Ic.KeyboardArrowUp, "Previous match") }
-                IconButton(onClick = { vm.nextHit(1) }, enabled = vm.hits.isNotEmpty(), modifier = Modifier.testTag("find_next")) { Icon(Ic.KeyboardArrowDown, "Next match") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.nextHit(-1) }, enabled = vm.hits.isNotEmpty()) { Icon(Ic.KeyboardArrowUp, "Previous match") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.nextHit(1) }, enabled = vm.hits.isNotEmpty(), modifier = Modifier.testTag("find_next")) { Icon(Ic.KeyboardArrowDown, "Next match") }
             }
         }
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -259,7 +259,7 @@ fun PagesSheet(vm: ReaderVm, doc: PdfDoc, bookmarks: List<Int>, onGo: (Int) -> U
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Go),
                         keyboardActions = KeyboardActions(onGo = { if (n != null && n in 1..doc.pageCount) onGo(n - 1) }),
                         isError = goto.isNotEmpty() && (n == null || n !in 1..doc.pageCount), modifier = Modifier.weight(1f).testTag("goto_field"))
-                    Button(onClick = { if (n != null && n in 1..doc.pageCount) onGo(n - 1) }, enabled = n != null && n in 1..doc.pageCount, modifier = Modifier.height(52.dp).testTag("goto_go")) { Text("Go") }
+                    Button(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { if (n != null && n in 1..doc.pageCount) onGo(n - 1) }, enabled = n != null && n in 1..doc.pageCount, modifier = Modifier.height(52.dp).testTag("goto_go")) { Text("Go") }
                 }
                 Spacer(Modifier.height(14.dp))
                 LazyVerticalGrid(GridCells.Adaptive(100.dp), Modifier.heightIn(max = 520.dp).padding(horizontal = 20.dp).testTag("thumb_grid"),
@@ -298,7 +298,7 @@ fun PagesSheet(vm: ReaderVm, doc: PdfDoc, bookmarks: List<Int>, onGo: (Int) -> U
                         Row(Modifier.fillMaxWidth().clickable { onGo(p) }.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Ic.Bookmark, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(16.dp))
                             Text("Page ${p + 1}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                            IconButton(onClick = { vm.removeBookmark(p) }) { Icon(Ic.Close, "Remove bookmark") }
+                            IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.removeBookmark(p) }) { Icon(Ic.Close, "Remove bookmark") }
                         }
                     }
                 }
@@ -382,17 +382,17 @@ fun ReadAloudCard(vm: ReaderVm, modifier: Modifier, onMessage: (String) -> Unit,
                     Text("Reading aloud · page ${sp.page + 1}", style = MaterialTheme.typography.titleSmall)
                     Text("${sp.voiceName} · ${sp.rate}×", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                IconButton(onClick = { sp.stop() }, modifier = Modifier.testTag("speak_close")) { Icon(Ic.Close, "Stop reading") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { sp.stop() }, modifier = Modifier.testTag("speak_close")) { Icon(Ic.Close, "Stop reading") }
             }
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { sp.cycleRate() }) { Icon(Ic.Speed, "Speed") }
-                IconButton(onClick = { onPage(sp.page - 1) }, enabled = sp.page > 0) { Icon(Ic.SkipPrevious, "Previous page") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { sp.cycleRate() }) { Icon(Ic.Speed, "Speed") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { onPage(sp.page - 1) }, enabled = sp.page > 0) { Icon(Ic.SkipPrevious, "Previous page") }
                 Surface(onClick = { sp.toggle() }, shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(64.dp).testTag("speak_toggle")) {
                     Box(contentAlignment = Alignment.Center) { Icon(if (sp.playing) Ic.Pause else Ic.PlayArrow, if (sp.playing) "Pause" else "Play", Modifier.size(30.dp)) }
                 }
-                IconButton(onClick = { onPage(sp.page + 1) }) { Icon(Ic.SkipNext, "Next page") }
-                IconButton(onClick = { onMessage(sp.cycleSleep()) }) { Icon(if (sp.sleepAt != null) Ic.TimerOff else Ic.Timer, "Sleep timer") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { onPage(sp.page + 1) }) { Icon(Ic.SkipNext, "Next page") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { onMessage(sp.cycleSleep()) }) { Icon(if (sp.sleepAt != null) Ic.TimerOff else Ic.Timer, "Sleep timer") }
             }
         }
     }
@@ -414,13 +414,13 @@ fun PasswordDialog(wrong: Boolean, name: String, onOpen: (String) -> Unit, onCan
                     visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { if (pw.isNotEmpty()) onOpen(pw) }),
-                    trailingIcon = { IconButton(onClick = { show = !show }) { Icon(if (show) Ic.VisibilityOff else Ic.Visibility, if (show) "Hide password" else "Show password") } },
+                    trailingIcon = { IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { show = !show }) { Icon(if (show) Ic.VisibilityOff else Ic.Visibility, if (show) "Hide password" else "Show password") } },
                     supportingText = { Text(if (wrong) "Password incorrect. Try again." else "The password is not saved") },
                     modifier = Modifier.fillMaxWidth().testTag("password_field"))
             }
         },
-        confirmButton = { TextButton(onClick = { onOpen(pw) }, enabled = pw.isNotEmpty(), modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("password_open")) { Text("Open") } },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
+        confirmButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { onOpen(pw) }, enabled = pw.isNotEmpty(), modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("password_open")) { Text("Open") } },
+        dismissButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = onCancel) { Text("Cancel") } },
     )
 }
 

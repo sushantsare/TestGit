@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.sushant.pageone.ui
 
 import android.net.Uri
@@ -130,15 +132,23 @@ fun AppRoot(vm: MainVm, activity: MainActivity) {
                 ReaderScreen(vm, nav, ref)
             }
         }
-        // list screens scroll under the status bar: keep the clock and icons on a solid strip
-        if (!inReader) Box(
-            Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
-                .background(MaterialTheme.colorScheme.surface)
-        )
         SnackbarHost(
             vm.snackbar,
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = when { inTabs && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < com.sushant.pageone.ui.screens.WIDE_DP -> 88.dp; inReader -> 100.dp; else -> 16.dp }, start = 12.dp, end = 12.dp).testTag("snackbar"),
-        ) { Snackbar(it) }
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = when { inTabs && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < com.sushant.pageone.ui.screens.WIDE_DP -> 76.dp; inReader -> 108.dp; else -> 16.dp }, start = 12.dp, end = 12.dp).testTag("snackbar"),
+        ) { data -> SwipeableSnackbar(data) }
         if (locked) LockScreen(activity, onUnlocked = { vm.locked.value = false }, onClose = { activity.finish() })
+    }
+}
+
+
+/** Every snackbar can be swiped away sideways (house rule); a swipe dismisses it without running its action. */
+@androidx.compose.runtime.Composable
+private fun SwipeableSnackbar(data: androidx.compose.material3.SnackbarData) {
+    val state = androidx.compose.material3.rememberSwipeToDismissBoxState()
+    androidx.compose.runtime.LaunchedEffect(state.currentValue) {
+        if (state.currentValue != androidx.compose.material3.SwipeToDismissBoxValue.Settled) data.dismiss()
+    }
+    androidx.compose.material3.SwipeToDismissBox(state, backgroundContent = {}, modifier = Modifier.testTag("snackbar_swipe")) {
+        androidx.compose.material3.Snackbar(data)
     }
 }

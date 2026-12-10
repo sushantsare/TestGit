@@ -1,5 +1,6 @@
 package com.sushant.pageone.data
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
@@ -70,6 +71,16 @@ class Library(private val context: Context, private val db: PageOneDb, private v
         return if (asc) s else s.reversed()
     }
 
+    /** PDFs found by the latest scan that weren't there before (tinted briefly in their folder). */
+    val newPaths = MutableStateFlow<Set<String>>(emptySet())
+    fun seenNew(path: String) { newPaths.value = newPaths.value - path }
+
+    /** Pull to refresh: rescan and wait until it has finished. */
+    suspend fun scanAndWait() {
+        scan(force = true)
+        scanJob?.join()
+    }
+
     /** Rescan the phone for PDFs (needs All files access). */
     fun scan(force: Boolean = false) {
         if (!hasAllFilesAccess()) return
@@ -88,6 +99,10 @@ class Library(private val context: Context, private val db: PageOneDb, private v
                     if (old != null && old.size == n.size && old.modified == n.modified) n.copy(pages = old.pages, fingerprint = old.fingerprint) else n
                 }
                 db.pdfs().upsert(merged)
+                if (existing.isNotEmpty()) {
+                    val fresh = found.map { it.path }.toSet() - existing.keys
+                    if (fresh.isNotEmpty()) newPaths.value = newPaths.value + fresh
+                }
                 val gone = existing.keys - found.map { it.path }.toSet()
                 if (gone.isNotEmpty()) db.pdfs().delete(gone.toList())
                 prefs.update { it.copy(lastScan = System.currentTimeMillis()) }

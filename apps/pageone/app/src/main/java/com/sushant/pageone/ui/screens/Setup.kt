@@ -74,8 +74,8 @@ fun SetupScreen(vm: MainVm, onDone: () -> Unit) {
                             1 -> Row(Modifier.padding(top = 24.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 if (access) AssistChip({}, { Text("Access allowed") }, leadingIcon = { Icon(Ic.Check, null) })
                                 else {
-                                    Button(onClick = { openAllFilesSettings(context) }, modifier = Modifier.testTag("allow_access")) { Text("Allow access") }
-                                    OutlinedButton(onClick = { step = 2 }, modifier = Modifier.testTag("skip")) { Text("Skip") }
+                                    Button(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { openAllFilesSettings(context) }, modifier = Modifier.testTag("allow_access")) { Text("Allow access") }
+                                    OutlinedButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { step = 2 }, modifier = Modifier.testTag("skip")) { Text("Skip") }
                                 }
                             }
                             2 -> {
@@ -243,7 +243,7 @@ fun LockScreen(activity: FragmentActivity, onUnlocked: () -> Unit, onClose: () -
             Text("PageOne is locked", style = MaterialTheme.typography.headlineSmall)
             Text("Unlock with face, fingerprint or your phone PIN", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             Spacer(Modifier.height(28.dp))
-            FilledTonalButton(onClick = { ask() }, modifier = Modifier.testTag("unlock")) { Icon(Ic.Fingerprint, null); Spacer(Modifier.width(8.dp)); Text("Unlock") }
+            FilledTonalButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { ask() }, modifier = Modifier.testTag("unlock")) { Icon(Ic.Fingerprint, null); Spacer(Modifier.width(8.dp)); Text("Unlock") }
         }
     }
 }

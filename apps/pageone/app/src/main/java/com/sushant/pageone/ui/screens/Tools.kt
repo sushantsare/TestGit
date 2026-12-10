@@ -1,5 +1,8 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.sushant.pageone.ui.screens
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.sushant.pageone.ui.theme.Ic
 
 import android.content.Context
@@ -89,8 +92,9 @@ private fun ToolThumb(item: MergeItem) {
 
 @Composable
 private fun ToolScaffold(title: String, subtitle: String?, nav: NavHostController, bottom: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        SmallTopBar(title, subtitle, onBack = { nav.popBackStack() })
+    val bar = androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior()
+    Column(Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection)) {
+        SmallTopBar(title, subtitle, onBack = { nav.popBackStack() }, scroll = bar)
         Column(Modifier.weight(1f), content = content)
         Box(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(16.dp)) { bottom() }
     }
@@ -98,7 +102,7 @@ private fun ToolScaffold(title: String, subtitle: String?, nav: NavHostControlle
 
 @Composable
 private fun BigButton(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, enabled: Boolean, tag: String, error: Boolean = false, onClick: () -> Unit) {
-    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().height(56.dp).testTag(tag), shape = RoundedCornerShape(28.dp),
+    Button(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().height(56.dp).testTag(tag),
         colors = if (error) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError) else ButtonDefaults.buttonColors()) {
         if (icon != null) { Icon(icon, null); Spacer(Modifier.width(8.dp)) }
         Text(text, style = MaterialTheme.typography.labelLarge)
@@ -199,9 +203,9 @@ fun MergeScreen(vm: MainVm, nav: NavHostController, seed: String) {
             }
         }
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = { pickPdf.launch(arrayOf("application/pdf")) }, modifier = Modifier.weight(1f).testTag("add_pdfs")) {
+            FilledTonalButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { pickPdf.launch(arrayOf("application/pdf")) }, modifier = Modifier.weight(1f).testTag("add_pdfs")) {
                 Icon(Ic.PictureAsPdf, null); Spacer(Modifier.width(8.dp)); Text("Add PDFs") }
-            FilledTonalButton(onClick = { pickImg.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.weight(1f).testTag("add_images")) {
+            FilledTonalButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { pickImg.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.weight(1f).testTag("add_images")) {
                 Icon(Ic.AddPhotoAlternate, null); Spacer(Modifier.width(8.dp)); Text("Add images") }
         }
         if (items.isNotEmpty()) {
@@ -306,8 +310,7 @@ fun CompressScreen(vm: MainVm, nav: NavHostController, seed: String) {
     val factors = listOf(0.75f, 0.4f, 0.22f)
     ToolScaffold("Compress PDF", if (src != null) "$srcName · ${Format.size(size)}" else null, nav,
         bottom = {
-            if (progress != null) OutlinedButton(onClick = { job?.cancel(); job = null; progress = null }, modifier = Modifier.fillMaxWidth().height(56.dp).testTag("compress_cancel"),
-                shape = RoundedCornerShape(28.dp)) { Text("Cancel") }
+            if (progress != null) OutlinedButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { job?.cancel(); job = null; progress = null }, modifier = Modifier.fillMaxWidth().height(56.dp).testTag("compress_cancel")) { Text("Cancel") }
             else BigButton("Compress", Ic.Compress, src != null, "compress_go") {
                 val u = src ?: return@BigButton
                 job = scope.launch {
@@ -369,8 +372,8 @@ fun CompressScreen(vm: MainVm, nav: NavHostController, seed: String) {
                                 color = MaterialTheme.colorScheme.onPrimaryContainer)
                             Text("Saved as ${out.name}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = { nav.navigate(MainVm.readerRoute(if (out.path != null) DocRef.ofFile(out.path) else DocRef(out.uri.toString(), null, out.name))) }) { Text("Open") }
-                                FilledTonalButton(onClick = { Outputs.share(context, if (out.path != null) DocRef.ofFile(out.path) else DocRef(out.uri.toString(), null, out.name)) }) { Text("Share") }
+                                Button(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { nav.navigate(MainVm.readerRoute(if (out.path != null) DocRef.ofFile(out.path) else DocRef(out.uri.toString(), null, out.name))) }) { Text("Open") }
+                                FilledTonalButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { Outputs.share(context, if (out.path != null) DocRef.ofFile(out.path) else DocRef(out.uri.toString(), null, out.name)) }) { Text("Share") }
                             }
                         }
                     }
@@ -428,11 +431,11 @@ fun DuplicatesScreen(vm: MainVm, nav: NavHostController) {
         icon = { Icon(Ic.Delete, null) },
         title = { Text("Delete ${toDelete.size} cop${if (toDelete.size == 1) "y" else "ies"}?") },
         text = { Text("One copy of each PDF stays. This frees ${Format.size(freed)} and can't be undone.") },
-        confirmButton = { TextButton(onClick = {
+        confirmButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = {
             confirm = false
             scope.launch { val n = deleteFiles(context, toDelete.map { it.path }); vm.lib.scan(force = true); vm.message("Deleted $n cop${if (n == 1) "y" else "ies"}") }
         }, modifier = Modifier.testTag("confirm_dup_delete")) { Text("Delete") } },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },
+        dismissButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { confirm = false }) { Text("Cancel") } },
     )
 }
 

@@ -1,5 +1,8 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.sushant.pageone.ui.screens
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.sushant.pageone.ui.theme.Ic
 
 import android.content.Intent
@@ -52,8 +55,9 @@ fun SettingsScreen(vm: MainVm, nav: NavHostController) {
     val scope = rememberCoroutineScope()
     val dupGroups = remember(pdfs) { pdfs.filter { it.fingerprint.isNotEmpty() }.groupBy { it.fingerprint }.count { it.value.size > 1 } }
 
-    Column(Modifier.fillMaxSize()) {
-        SmallTopBar("Settings", onBack = { nav.popBackStack() })
+    val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Column(Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection)) {
+        LargeBar("Settings", null, bar, onBack = { nav.popBackStack() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).testTag("settings_list").padding(bottom = 32.dp)) {
             Label("Appearance")
             Group {
@@ -62,6 +66,11 @@ fun SettingsScreen(vm: MainVm, nav: NavHostController) {
                     { themeDialog = true }, 0, n, "set_theme")
                 SettingSwitch(Ic.Wallpaper, "Wallpaper colours", "Match your phone’s colours", s.wallpaperColors, { v -> vm.update { it.copy(wallpaperColors = v) } }, 1, n, "set_wallpaper")
                 if (dark) SettingSwitch(Ic.DarkMode, "Pure black", "Darker dark mode for OLED screens", s.pureBlack, { v -> vm.update { it.copy(pureBlack = v) } }, 2, n, "set_pure_black")
+            }
+            Label("Home")
+            Group {
+                SettingSwitch(Ic.AutoStories, "Show Continue reading", "The last PDF you were reading, at the top of Home", s.showContinue,
+                    { v -> vm.update { it.copy(showContinue = v) } }, 0, 1, "set_continue")
             }
             Label("PDF rows show")
             Group {
@@ -82,10 +91,7 @@ fun SettingsScreen(vm: MainVm, nav: NavHostController) {
             Label("Library")
             Group {
                 SettingNav(Ic.ContentCopy, "Find duplicate PDFs", if (dupGroups == 0) "No copies found" else "$dupGroups group${if (dupGroups > 1) "s" else ""} found",
-                    { nav.navigate(Routes.DUPLICATES) }, 0, 2, "set_duplicates")
-                SettingNav(Ic.Refresh, "Rescan phone for PDFs",
-                    if (scan.running) "Scanning…" else if (s.lastScan > 0) "Last scan ${Format.opened(s.lastScan).removePrefix("Opened ")}" else null,
-                    { vm.lib.scan(force = true); vm.message("Scanning for PDFs…") }, 1, 2, "set_rescan", chevron = false)
+                    { nav.navigate(Routes.DUPLICATES) }, 0, 1, "set_duplicates")
             }
             Label("Privacy")
             Group {
@@ -124,7 +130,7 @@ fun ChoiceDialog(title: String, options: List<String>, selected: Int, onPick: (I
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -133,8 +139,9 @@ fun AboutScreen(vm: MainVm, nav: NavHostController) {
     val context = LocalContext.current
     var taps by remember { mutableIntStateOf(0) }
     var licences by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize()) {
-        SmallTopBar("About", onBack = { nav.popBackStack() })
+    val bar = androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior()
+    Column(Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection)) {
+        SmallTopBar("About", onBack = { nav.popBackStack() }, scroll = bar)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(30.dp))
             Box(Modifier.size(112.dp).shadow(3.dp, RoundedCornerShape(34.dp)).clip(RoundedCornerShape(34.dp)).background(Color(0xFFF7FAF4)), contentAlignment = Alignment.Center) {
@@ -172,7 +179,7 @@ fun AboutScreen(vm: MainVm, nav: NavHostController) {
                 Text("PDFs are shown with Android's own PDF renderer.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        confirmButton = { TextButton(onClick = { licences = false }) { Text("Close") } },
+        confirmButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { licences = false }) { Text("Close") } },
     )
 }
 
@@ -182,8 +189,9 @@ fun DiagnosticsScreen(vm: MainVm, nav: NavHostController) {
     val context = LocalContext.current
     var log by remember { mutableStateOf(runCatching { vm.a.crashFile().readText() }.getOrDefault("")) }
     val counts = remember { vm.a.local.counts() }
-    Column(Modifier.fillMaxSize()) {
-        SmallTopBar("Diagnostics", "Crash log and usage counts · on this phone only", onBack = { nav.popBackStack() })
+    val bar = androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior()
+    Column(Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection)) {
+        SmallTopBar("Diagnostics", "Crash log and usage counts", onBack = { nav.popBackStack() }, scroll = bar)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).testTag("diagnostics")) {
             Text("Usage", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
             if (counts.isEmpty()) Text("Nothing counted yet", style = MaterialTheme.typography.bodyMedium)
@@ -193,14 +201,14 @@ fun DiagnosticsScreen(vm: MainVm, nav: NavHostController) {
                 Text(log.ifBlank { "No crashes recorded." }, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 14.sp, modifier = Modifier.fillMaxWidth().padding(12.dp))
             }
             Row(Modifier.padding(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = {
+                Button(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = {
                     val f = vm.a.crashFile()
                     if (!f.exists()) { vm.message("No crash log to share"); return@Button }
                     val uri = FileProvider.getUriForFile(context, context.packageName + ".files", f)
                     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
                 }, enabled = log.isNotBlank()) { Icon(Ic.Share, null); Spacer(Modifier.width(8.dp)); Text("Share log") }
-                OutlinedButton(onClick = { vm.a.crashFile().delete(); log = "" }, enabled = log.isNotBlank()) { Text("Clear") }
+                OutlinedButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { vm.a.crashFile().delete(); log = "" }, enabled = log.isNotBlank()) { Text("Clear") }
             }
         }
     }
