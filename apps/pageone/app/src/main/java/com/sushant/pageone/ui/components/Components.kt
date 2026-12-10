@@ -2,6 +2,7 @@
 
 package com.sushant.pageone.ui.components
 
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.graphics.graphicsLayer
@@ -155,7 +156,10 @@ fun LargeBar(
             verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = onBack, modifier = Modifier.testTag("back")) { Icon(Ic.ArrowBack, "Back") }
             Column(Modifier.weight(1f).padding(start = if (onBack != null) 4.dp else 0.dp, end = 8.dp)) {
-                Text(title, style = titleStyle, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+                // a long name (e.g. a folder) steps down in size before it is cut short
+                Text(title, style = titleStyle, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() },
+                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                        minFontSize = MaterialTheme.typography.titleLarge.fontSize, maxFontSize = titleStyle.fontSize, stepSize = 1.sp))
                 if (!subtitle.isNullOrEmpty() && subAlpha > 0f)
                     Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.graphicsLayer { alpha = subAlpha }.height(Sizes.barSubtitle * subAlpha).clipToBounds())
