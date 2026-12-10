@@ -2,6 +2,12 @@
 
 package com.sushant.pageone.ui.components
 
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import com.sushant.pageone.ui.theme.Ic
 
 import android.graphics.BitmapFactory
@@ -133,14 +139,65 @@ fun LargeBar(
     title: String, subtitle: String?, scroll: androidx.compose.material3.TopAppBarScrollBehavior,
     onBack: (() -> Unit)? = null, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {},
 ) {
-    androidx.compose.material3.LargeFlexibleTopAppBar(
-        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() }) },
-        subtitle = if (subtitle.isNullOrEmpty()) null else ({ Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis) }),
-        navigationIcon = { if (onBack != null) IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = onBack, modifier = Modifier.testTag("back")) { Icon(Ic.ArrowBack, "Back") } },
-        actions = actions, scrollBehavior = scroll, modifier = modifier.testTag("top_bar"),
-        colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface, scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer),
-    )
+    // Title on the same line as the buttons (no empty first row). As you scroll, the title shrinks into a slim
+    // tinted bar and the subtitle fades; the bar follows the finger and settles at either end.
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val expanded = if (subtitle.isNullOrEmpty()) Sizes.barExpanded else Sizes.barExpandedSub
+    val limit = with(density) { (Sizes.barCollapsed - expanded).toPx() }
+    androidx.compose.runtime.SideEffect { if (scroll.state.heightOffsetLimit != limit) scroll.state.heightOffsetLimit = limit }
+    val f = scroll.state.collapsedFraction.coerceIn(0f, 1f)
+    val height = expanded + with(density) { scroll.state.heightOffset.toDp() }
+    val bg = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surfaceContainer, f)
+    val titleStyle = androidx.compose.ui.text.lerp(MaterialTheme.typography.headlineLarge, MaterialTheme.typography.titleLarge, f)
+    val subAlpha = (1f - f * 2.5f).coerceIn(0f, 1f)
+    Surface(color = bg, modifier = modifier.fillMaxWidth().testTag("top_bar")) {
+        Row(Modifier.statusBarsPadding().fillMaxWidth().height(height).padding(start = if (onBack != null) 4.dp else 20.dp, end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = onBack, modifier = Modifier.testTag("back")) { Icon(Ic.ArrowBack, "Back") }
+            Column(Modifier.weight(1f).padding(start = if (onBack != null) 4.dp else 0.dp, end = 8.dp)) {
+                Text(title, style = titleStyle, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+                if (!subtitle.isNullOrEmpty() && subAlpha > 0f)
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.graphicsLayer { alpha = subAlpha }.height(Sizes.barSubtitle * subAlpha).clipToBounds())
+            }
+            actions()
+        }
+    }
+}
+
+/** One button in a [ActionGroup]. [anchored] is drawn in the button's box, e.g. its dropdown menu. */
+class GroupAction(val icon: ImageVector, val label: String, val tag: String, val enabled: Boolean = true,
+                  val anchored: (@Composable () -> Unit)? = null, val onClick: () -> Unit)
+
+/**
+ * Connected button group (G2.3) for actions: buttons 2dp apart, full outer corners, 8dp inner corners.
+ * Pressing a button tightens its inner corners and widens it while its neighbours give way, then it springs back.
+ */
+@Composable
+fun ActionGroup(actions: List<GroupAction>, modifier: Modifier = Modifier, container: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                elevation: Dp = 0.dp, size: Dp = 48.dp) {
+    val sources = remember(actions.size) { List(actions.size) { androidx.compose.foundation.interaction.MutableInteractionSource() } }
+    val pressed = sources.map { it.collectIsPressedAsState().value }
+    val anyPressed = pressed.indexOfFirst { it }
+    val spatial = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
+    Row(modifier.testTag("action_group"), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+        actions.forEachIndexed { i, a ->
+            val w by animateDpAsState(when { pressed[i] -> size + 8.dp; anyPressed >= 0 -> size - 4.dp; else -> size + 4.dp }, spatial, label = "w")
+            val inner by animateDpAsState(if (pressed[i]) 4.dp else 8.dp, spatial, label = "c")
+            val outer = size / 2
+            val shape = RoundedCornerShape(topStart = if (i == 0) outer else inner, bottomStart = if (i == 0) outer else inner,
+                topEnd = if (i == actions.lastIndex) outer else inner, bottomEnd = if (i == actions.lastIndex) outer else inner)
+            Box {
+                Surface(onClick = a.onClick, enabled = a.enabled, shape = shape, color = container, shadowElevation = elevation,
+                    interactionSource = sources[i], modifier = Modifier.size(w, size).testTag(a.tag)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(a.icon, a.label, tint = LocalContentColor.current.copy(alpha = if (a.enabled) 1f else 0.38f))
+                    }
+                }
+                a.anchored?.invoke()
+            }
+        }
+    }
 }
 
 @Composable

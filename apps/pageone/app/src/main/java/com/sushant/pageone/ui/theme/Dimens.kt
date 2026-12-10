@@ -14,6 +14,11 @@ data class Spacing(
 )
 
 object Sizes {
+    // top bar: title beside the buttons at rest, slim when scrolled
+    val barExpanded = 76.dp
+    val barExpandedSub = 88.dp
+    val barCollapsed = 64.dp
+    val barSubtitle = 20.dp
     val rowMin = 60.dp
     val pdfRowMin = 72.dp
     val folderShape = 48.dp

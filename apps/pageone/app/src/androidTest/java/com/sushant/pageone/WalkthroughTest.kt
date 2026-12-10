@@ -123,7 +123,7 @@ class WalkthroughTest {
 
     private fun openReaderFor(name: String) {
         // from Search: the quickest way to any PDF
-        clickTab("home"); click("search_pill"); type("search_field", name.take(12))
+        clickTab("home"); click("bar_search"); type("search_field", name.take(12))
         waitTag("pdf_row"); compose.onAllNodesWithTag("pdf_row", useUnmergedTree = true).onFirst().performClick(); compose.waitForIdle()
     }
 
@@ -189,6 +189,27 @@ class WalkthroughTest {
         }
         click("folder_sort_1"); shot("home_sort_date"); click("folder_sort_0")
         // pull to refresh: the contained indicator comes down, checks, and goes back up
+        // top bar: title beside Search | Settings; scrolling shrinks it, and dragging back opens it fully before refresh starts
+        val barH = { compose.onNodeWithTag("top_bar", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.height }
+        val restH = barH()
+        compose.onNodeWithTag("home_list").performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.2f, durationMillis = 400) }
+        Thread.sleep(600); shot("home_bar_collapsed")
+        if (barH() >= restH - 4f) log("home list too short to collapse the bar")
+        else {
+            // a slow drag down, checked mid-gesture: the refresh indicator may only appear once the bar is fully open
+            compose.onNodeWithTag("home_list").performTouchInput { down(Offset(width / 2f, height * 0.15f)) }
+            var clash = false
+            repeat(24) {
+                compose.onNodeWithTag("home_list").performTouchInput { moveBy(Offset(0f, 18f)) }
+                compose.waitForIdle()
+                if (has("refresh_pulling") && barH() < restH - 4f) clash = true
+            }
+            shot("home_drag_back"); compose.onNodeWithTag("home_list").performTouchInput { up() }; Thread.sleep(2500)
+            if (clash) problem("pull to refresh started before the title bar opened")
+        }
+        compose.onNodeWithTag("home_list").performTouchInput { swipeDown(startY = height * 0.1f, endY = height * 0.9f, durationMillis = 400) }; Thread.sleep(800)
+        if (barH() < restH - 4f) problem("title bar did not open fully when scrolling back to the top")
+        click("bar_search"); waitTag("search_field"); shot("home_search_open"); back(); repeat(2) { if (has("search_field")) back() }
         compose.onNodeWithTag("home_list").performTouchInput { swipe(Offset(width / 2f, 40f), Offset(width / 2f, height * 0.55f), 500) }
         Thread.sleep(250); shot("home_refreshing")
         Thread.sleep(2500)
@@ -311,7 +332,7 @@ class WalkthroughTest {
         clickTab("home")
 
         // ---------- search
-        click("search_pill"); type("search_field", "stet"); waitTag("search_results"); shot("search")
+        click("bar_search"); type("search_field", "stet"); waitTag("search_results"); shot("search")
         click("search_filter_2"); shot("search_this_week"); back()
 
         // ---------- password PDF

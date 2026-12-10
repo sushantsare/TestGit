@@ -2,6 +2,8 @@
 
 package com.sushant.pageone.ui.screens
 
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.expandVertically
 import androidx.compose.ui.draw.rotate
@@ -149,12 +151,11 @@ private fun HomeList(vm: MainVm, nav: NavHostController, onFolder: (String) -> U
     val showContinue = s.showContinue && last != null && last.openedAt > s.continueHiddenAt && !finished
 
     val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val collapsed by remember { derivedStateOf { bar.state.collapsedFraction > 0.6f } }
     var searching by rememberSaveable { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            Column(Modifier.weight(1f).nestedScroll(bar.nestedScrollConnection)) {
+            Column(Modifier.weight(1f)) {
                 LargeBar(
                     "PageOne",
                     when {
@@ -164,14 +165,14 @@ private fun HomeList(vm: MainVm, nav: NavHostController, onFolder: (String) -> U
                     },
                     bar,
                 ) {
-                    // the search pill scrolls away with the big title; once the bar is slim, search sits in it instead
-                    if (collapsed) IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { searching = true },
-                        modifier = Modifier.testTag("bar_search")) { Icon(Ic.Search, "Search") }
-                    TonalIconButton(Ic.Settings, "Settings", { nav.navigate(Routes.SETTINGS) }, Modifier.padding(end = 8.dp).testTag("open_settings"))
+                    // Search | Settings: one connected group, always in the bar; search opens right there
+                    ActionGroup(listOf(
+                        GroupAction(Ic.Search, "Search", "bar_search") { searching = true },
+                        GroupAction(Ic.Settings, "Settings", "open_settings") { nav.navigate(Routes.SETTINGS) },
+                    ))
                 }
                 RefreshBox(vm, Modifier.weight(1f)) {
-                    LazyColumn(Modifier.fillMaxSize().testTag("home_list"), contentPadding = PaddingValues(bottom = 120.dp)) {
-                        item { SearchPill("Search your PDFs", { searching = true }) }
+                    LazyColumn(Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection).testTag("home_list"), contentPadding = PaddingValues(bottom = 120.dp)) {
                         if (showContinue && last != null) item {
                             ContinueStrip(vm, last, lastPage, thumbs,
                                 onResume = { vm.viewModelScopeLaunch { nav.navigate(MainVm.readerRoute(vm.lib.resolve(last.fingerprint, last.name, last.uri, last.path))) } },
@@ -210,11 +211,11 @@ private fun HomeList(vm: MainVm, nav: NavHostController, onFolder: (String) -> U
             if (showNav) BottomNav(Tab.HOME) { nav.goTab(it) }
         }
         if (showFab) ToolsFab(vm, nav, compact = false)
-        // G1.8 container transform (in-screen): the search pill grows into the full search view and shrinks back
+        // the search icon stretches into the full search box across the bar, and shrinks back into it
         AnimatedVisibility(
             searching,
-            enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec(), expandFrom = Alignment.Top) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-            exit = shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.Top) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+            enter = expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec(), expandFrom = Alignment.End) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+            exit = shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.End) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         ) {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) { SearchScreen(vm, nav, onClose = { searching = false }) }
         }
@@ -253,7 +254,8 @@ fun RefreshBox(vm: MainVm, modifier: Modifier = Modifier, content: @Composable B
         state = state, modifier = modifier.testTag("refresh"),
         indicator = {
             androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.LoadingIndicator(
-                state = state, isRefreshing = refreshing, modifier = Modifier.align(Alignment.TopCenter))
+                state = state, isRefreshing = refreshing,
+                modifier = Modifier.align(Alignment.TopCenter).then(if (state.distanceFraction > 0.02f) Modifier.testTag("refresh_pulling") else Modifier))
         },
         content = content,
     )
@@ -455,7 +457,10 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
     val scope = rememberCoroutineScope()
 
     val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Column(Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection)) {
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
         if (selecting) {
             Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).then(if (embedded) Modifier else Modifier.statusBarsPadding())
                 .padding(horizontal = 4.dp, vertical = 8.dp).testTag("selection_bar"), verticalAlignment = Alignment.CenterVertically) {
@@ -472,11 +477,21 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
             SmallTopBar(Format.folderName(path), "${countText(items.size)} · ${Format.size(items.sumOf { it.size })}", onBack = null, modifier = Modifier.padding(top = 0.dp))
         } else {
             LargeBar(Format.folderName(path), "${countText(items.size)} · ${Format.size(items.sumOf { it.size })}", bar, onBack = { nav.popBackStack() }) {
-                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { nav.navigate(Routes.SEARCH) }) { Icon(Ic.Search, "Search") }
+                ActionGroup(listOf(
+                    GroupAction(Ic.Search, "Search in this folder", "bar_search") { searching = true },
+                    GroupAction(Ic.MoreVert, "More options", "folder_menu", anchored = {
+                        DropdownMenu(menu, { menu = false }, shape = MaterialTheme.shapes.large) {
+                            DropdownMenuItem({ Text("Select all") }, { menu = false; selected = items.map { it.path }.toSet() },
+                                leadingIcon = { Icon(Ic.SelectAll, null) }, enabled = items.isNotEmpty(), modifier = Modifier.testTag("folder_select_all"))
+                            DropdownMenuItem({ Text("Refresh") }, { menu = false; vm.lib.scan(force = true) },
+                                leadingIcon = { Icon(Ic.Refresh, null) }, modifier = Modifier.testTag("folder_refresh"))
+                        }
+                    }) { menu = true },
+                ))
             }
         }
         RefreshBox(vm, Modifier.weight(1f)) {
-        LazyColumn(Modifier.fillMaxSize().testTag("folder_list"), contentPadding = PaddingValues(bottom = 40.dp)) {
+        LazyColumn(Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection).testTag("folder_list"), contentPadding = PaddingValues(bottom = 40.dp)) {
             item {
                 SectionHeader("PDFs") {
                     ConnectedButtons(listOf("Name", "Date", "Size"), s.pdfSort.ordinal, { i -> vm.update { it.copy(pdfSort = SortKey.entries[i]) } },
@@ -496,6 +511,17 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
             }
         }
         }
+    }
+    if (!embedded) {
+        // the search icon stretches into the full search box across the bar, and shrinks back into it
+        AnimatedVisibility(
+            searching,
+            enter = expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec(), expandFrom = Alignment.End) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+            exit = shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.End) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+        ) {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) { SearchScreen(vm, nav, onClose = { searching = false }, folder = path) }
+        }
+    }
     }
     if (confirmDelete) {
         AlertDialog(
@@ -538,7 +564,7 @@ suspend fun deleteFiles(context: android.content.Context, paths: List<String>): 
 // ======================= SEARCH =======================
 
 @Composable
-fun SearchScreen(vm: MainVm, nav: NavHostController, onClose: () -> Unit = { nav.popBackStack() }) {
+fun SearchScreen(vm: MainVm, nav: NavHostController, onClose: () -> Unit = { nav.popBackStack() }, folder: String? = null) {
     BackHandler { onClose() }
     val s by vm.settings.collectAsState()
     val all by vm.lib.pdfs.collectAsState()
@@ -549,9 +575,10 @@ fun SearchScreen(vm: MainVm, nav: NavHostController, onClose: () -> Unit = { nav
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     val weekAgo = remember { System.currentTimeMillis() - 7 * 86_400_000L }
-    val results = remember(q, filter, all, stars) {
+    val results = remember(q, filter, all, stars, folder) {
         val starFps = stars.map { it.fingerprint }.toSet()
         all.asSequence()
+            .filter { folder == null || filter != 0 || it.folder == folder }
             .filter { q.isBlank() || it.name.contains(q.trim(), ignoreCase = true) }
             .filter { when (filter) { 1 -> it.fingerprint in starFps; 2 -> it.modified >= weekAgo; else -> true } }
             .sortedByDescending { it.modified }.take(300).toList()
@@ -561,7 +588,7 @@ fun SearchScreen(vm: MainVm, nav: NavHostController, onClose: () -> Unit = { nav
             .background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = onClose) { Icon(Ic.ArrowBack, "Back") }
             Box(Modifier.weight(1f)) {
-                if (q.isEmpty()) Text("Search your PDFs", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (q.isEmpty()) Text(if (folder != null) "Search in ${Format.folderName(folder)}" else "Search your PDFs", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 BasicTextField(q, { q = it }, singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { }), modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("search_field"))
@@ -569,7 +596,7 @@ fun SearchScreen(vm: MainVm, nav: NavHostController, onClose: () -> Unit = { nav
             if (q.isNotEmpty()) IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { q = "" }) { Icon(Ic.Close, "Clear") }
         }
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("All folders", "Starred", "This week").forEachIndexed { i, l ->
+            listOf(if (folder != null) "This folder" else "All folders", "Starred", "This week").forEachIndexed { i, l ->
                 FilterChip(filter == i, { filter = i }, { Text(l) }, leadingIcon = if (filter == i) ({ Icon(Ic.Check, null, Modifier.size(18.dp)) }) else null,
                     modifier = Modifier.testTag("search_filter_$i"))
             }

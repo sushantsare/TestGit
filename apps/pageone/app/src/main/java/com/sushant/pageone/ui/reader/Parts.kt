@@ -101,45 +101,28 @@ fun ReaderTop(title: String, subtitle: String, onBack: () -> Unit, right: @Compo
 
 @Composable
 fun SplitPill(onSearch: () -> Unit, menu: @Composable (Boolean, () -> Unit) -> Unit) {
+    // Search | ⋮ — the same connected button group (G2.3) as Home and folders
     var open by remember { mutableStateOf(false) }
-    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        Surface(onClick = onSearch, shape = PageOneCorners.splitLeft, color = floatColor, shadowElevation = 3.dp, modifier = Modifier.size(52.dp).testTag("reader_find")) {
-            Box(contentAlignment = Alignment.Center) { Icon(Ic.Search, "Find in PDF") }
-        }
-        Box {
-            Surface(onClick = { open = true }, shape = PageOneCorners.splitRight, color = floatColor, shadowElevation = 3.dp, modifier = Modifier.size(52.dp).testTag("reader_menu")) {
-                Box(contentAlignment = Alignment.Center) { Icon(Ic.MoreVert, "More options") }
-            }
-            menu(open) { open = false }
-        }
-    }
+    com.sushant.pageone.ui.components.ActionGroup(listOf(
+        com.sushant.pageone.ui.components.GroupAction(Ic.Search, "Find in PDF", "reader_find") { onSearch() },
+        com.sushant.pageone.ui.components.GroupAction(Ic.MoreVert, "More options", "reader_menu", anchored = { menu(open) { open = false } }) { open = true },
+    ), container = floatColor, elevation = 3.dp, size = 52.dp)
 }
 
 /** Highlighter colours (opaque; blended with Multiply so the text shows through) and pen inks. */
 val HIGHLIGHTS = listOf(0xFFF6D23C.toInt(), 0xFF8EE08A.toInt(), 0xFF7FD3F7.toInt(), 0xFFF7A1C4.toInt(), 0xFFFFB066.toInt(), 0xFFC4B5FD.toInt())
 val INKS = listOf(0xFF1F1F1F.toInt(), 0xFF1F4FBF.toInt(), 0xFFC62828.toInt(), 0xFF2E7D32.toInt(), 0xFF6A1B9A.toInt(), 0xFFEF6C00.toInt())
 
-/** Editing: Undo and Redo together as one split pill at the top right; each is greyed out when there's nothing to do. */
+/** Editing: Undo and Redo together as one connected group (G2.3); each is greyed out when there's nothing to do. */
 @Composable
 fun UndoRedoPill(vm: ReaderVm) {
     @Suppress("UNUSED_VARIABLE") val v = vm.annotVersion
-    val canUndo = vm.canUndo(); val canRedo = vm.canRedo()
-    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        Surface(onClick = { vm.undo() }, enabled = canUndo, shape = PageOneCorners.splitLeft, color = floatColor, shadowElevation = 3.dp,
-            modifier = Modifier.size(52.dp).testTag("tool_undo")) {
-            Box(contentAlignment = Alignment.Center) { Icon(Ic.Undo, "Undo", tint = LocalContentColor.current.copy(alpha = if (canUndo) 1f else 0.38f)) }
-        }
-        Surface(onClick = { vm.redo() }, enabled = canRedo, shape = PageOneCorners.splitRight, color = floatColor, shadowElevation = 3.dp,
-            modifier = Modifier.size(52.dp).testTag("tool_redo")) {
-            Box(contentAlignment = Alignment.Center) { Icon(Ic.Redo, "Redo", tint = LocalContentColor.current.copy(alpha = if (canRedo) 1f else 0.38f)) }
-        }
-    }
+    com.sushant.pageone.ui.components.ActionGroup(listOf(
+        com.sushant.pageone.ui.components.GroupAction(Ic.Undo, "Undo", "tool_undo", enabled = vm.canUndo()) { vm.undo() },
+        com.sushant.pageone.ui.components.GroupAction(Ic.Redo, "Redo", "tool_redo", enabled = vm.canRedo()) { vm.redo() },
+    ), container = floatColor, elevation = 3.dp, size = 52.dp)
 }
 
-/**
- * Reading toolbar (G5.6 floating toolbar with its FAB): Pages · Night · Bookmark, and the pen button joined to it.
- * Reading options and Read aloud live in the ⋮ menu.
- */
 @Composable
 fun ReaderToolbar(modifier: Modifier, night: Boolean, bookmarked: Boolean, onPages: () -> Unit, onNight: () -> Unit, onBookmark: () -> Unit, onPen: () -> Unit) {
     androidx.compose.material3.HorizontalFloatingToolbar(
