@@ -145,7 +145,7 @@ fun LargeBar(
 
 @Composable
 fun SearchPill(hint: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    Surface(onClick = onClick, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).height(Sizes.searchPill).testTag("search_pill")) {
         Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Ic.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -175,10 +175,7 @@ fun ConnectedButtons(
             }
             androidx.compose.material3.ToggleButton(
                 checked = i == selected, onCheckedChange = { onSelect(i) }, shapes = shapes,
-                colors = androidx.compose.material3.ToggleButtonDefaults.toggleButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    checkedContainerColor = MaterialTheme.colorScheme.primary, checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
+                colors = segColors(),
                 contentPadding = PaddingValues(horizontal = 14.dp),
                 modifier = (if (fill) Modifier.weight(1f) else Modifier).height(height).semantics { role = Role.RadioButton }.testTag("${tagPrefix}_$i"),
             ) { Text(l, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
@@ -186,8 +183,7 @@ fun ConnectedButtons(
         if (trailingIcon != null && onTrailing != null) {
             androidx.compose.material3.ToggleButton(
                 checked = false, onCheckedChange = { onTrailing() }, shapes = androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes(),
-                colors = androidx.compose.material3.ToggleButtonDefaults.toggleButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+                colors = segColors(),
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier.size(width = height + 4.dp, height = height).testTag("${tagPrefix}_dir"),
             ) { Icon(trailingIcon, "Change order", Modifier.size(18.dp)) }
@@ -245,6 +241,7 @@ fun FolderRow(index: Int, count: Int, name: String, meta: String, onClick: () ->
     }
 }
 
+@Composable
 fun folderIcon(name: String): ImageVector {
     val n = name.lowercase()
     return when {
@@ -362,11 +359,11 @@ private fun ShortItem(tab: Tab, current: Tab, on: ImageVector, off: ImageVector,
 private fun NavItem(tab: Tab, current: Tab, on: ImageVector, off: ImageVector, label: String, onSelect: (Tab) -> Unit) {
     val sel = tab == current
     Column(
-        Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Tab) { onSelect(tab) }.padding(horizontal = 12.dp, vertical = 6.dp)
+        Modifier.clip(MaterialTheme.shapes.large).clickable(role = Role.Tab) { onSelect(tab) }.padding(horizontal = 12.dp, vertical = 6.dp)
             .testTag("tab_${tab.name.lowercase()}"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(56.dp, 32.dp).clip(RoundedCornerShape(16.dp)).background(if (sel) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(56.dp, 32.dp).clip(MaterialTheme.shapes.large).background(if (sel) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent), contentAlignment = Alignment.Center) {
             Icon(if (sel) on else off, null, tint = if (sel) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(4.dp))
@@ -403,4 +400,13 @@ fun SkeletonRow(index: Int, count: Int) {
 
 @Composable
 fun OutlinedChoiceBorder(on: Boolean): Modifier =
-    if (on) Modifier else Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+    if (on) Modifier else Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
+
+
+/** Connected-group colours: tonal when unselected, primary when selected (selection changes colour only, never size). */
+@Composable
+private fun segColors() = androidx.compose.material3.ToggleButtonColors(
+    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f), disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+    checkedContainerColor = MaterialTheme.colorScheme.primary, checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+)

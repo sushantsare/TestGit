@@ -1,5 +1,6 @@
 package com.sushant.pageone.ui.reader
 
+import androidx.compose.ui.graphics.BlendMode
 import android.graphics.Bitmap
 import android.graphics.PointF
 import android.graphics.RectF
@@ -164,13 +165,16 @@ fun PageView(
                                         val end = pts.last()
                                         scope.launch {
                                             val r = doc.select(index, s, end)
-                                            if (r != null) vm.addAnnot(Annot.Mark(index, r.rects, if (vm.tool == Tool.UNDERLINE) vm.penColor else vm.color, vm.tool == Tool.UNDERLINE))
-                                            else if (pts.size > 1) vm.addAnnot(Annot.Ink(index, pts.toList(), vm.color, 14f, marker = true))
+                                            val under = vm.tool == Tool.UNDERLINE
+                                            if (r != null) vm.addAnnot(Annot.Mark(index, r.rects, vm.color, under))
+                                            // scanned page (no text): a straight freehand stroke in the right style
+                                            else if (pts.size > 1) vm.addAnnot(if (under) Annot.Ink(index, pts.toList(), vm.color or 0xFF000000.toInt(), 2.4f, marker = false)
+                                                else Annot.Ink(index, pts.toList(), vm.color, vm.hlWidth, marker = true))
                                             vm.draft = null
                                         }
                                     } else if (pts.size > 1) {
                                         val marker = vm.tool != Tool.PEN
-                                        vm.addAnnot(Annot.Ink(index, pts.toList(), if (marker) vm.color else vm.penColor, if (marker) 14f else 2.2f, marker))
+                                        vm.addAnnot(Annot.Ink(index, pts.toList(), if (marker) vm.color else vm.penColor, if (marker) vm.hlWidth else vm.penWidth, marker))
                                         vm.draft = null
                                     } else vm.draft = null
                                 },
@@ -179,7 +183,8 @@ fun PageView(
                                 ch.consume()
                                 pts += geo.toPoint(ch.position)
                                 val marker = vm.tool != Tool.PEN
-                                vm.draft = Annot.Ink(index, pts.toList(), if (marker) vm.color else vm.penColor, if (marker) 14f else 2.2f, marker)
+                                vm.toolOptions = false          // the options panel steps aside while you draw
+                                vm.draft = Annot.Ink(index, pts.toList(), if (marker) vm.color else vm.penColor, if (marker) vm.hlWidth else vm.penWidth, marker)
                             }
                         }
                     }
@@ -194,12 +199,15 @@ fun PageView(
     ) {
         bmp?.let { Image(it.asImageBitmap(), "Page ${index + 1}", Modifier.fillMaxSize(), colorFilter = pageFilter(pageMode)) }
         if (editable) Canvas(Modifier.fillMaxSize()) {
+            // search matches: highlighter yellow blended into the page, text stays readable; current match a deeper yellow
+            val night = pageMode == PageMode.NIGHT
             for (h in hits) for (r in h.rects) {
                 val rr = geo.toPx(r)
-                drawRect(if (h === current) Color(0xCCF2B54A) else Color(0x66F7E26B), rr.topLeft, rr.size)
+                if (night) drawRect(if (h === current) Color(0x8CFFC21A) else Color(0x59FFE95C), rr.topLeft, rr.size)
+                else drawRect(if (h === current) Color(0xFFFFC21A) else Color(0xFFFFE95C), rr.topLeft, rr.size, blendMode = BlendMode.Multiply)
             }
             for (r in speakRects) { val rr = geo.toPx(r); drawRect(Color(0x669BE7A8), rr.topLeft, rr.size) }
-            for (an in annots + listOfNotNull(vm.draft?.takeIf { it.page == index })) drawAnnot(an, geo)
+            for (an in annots + listOfNotNull(vm.draft?.takeIf { it.page == index })) drawAnnot(an, geo, pageMode == PageMode.NIGHT)
             sel?.let { s ->
                 for (r in s.rects) { val rr = geo.toPx(r); drawRect(Color(0x5538A0FF), rr.topLeft, rr.size) }
             }
@@ -209,17 +217,22 @@ fun PageView(
     }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawAnnot(a: Annot, geo: PageGeo) {
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawAnnot(a: Annot, geo: PageGeo, night: Boolean = false) {
+    // highlights work like a real highlighter: multiplied into the page so the text stays fully visible
+    // (on a night-mode page, multiply would vanish, so a soft see-through tint is used there instead)
+    val hlBlend = if (night) BlendMode.SrcOver else BlendMode.Multiply
+    fun hl(c: Int) = if (night) Color(c).copy(alpha = 0.45f) else Color(c).copy(alpha = 1f)
     when (a) {
         is Annot.Mark -> for (r in a.rects) {
             val rr = geo.toPx(r)
-            if (a.underline) drawLine(Color(a.color), Offset(rr.left, rr.bottom), Offset(rr.right, rr.bottom), strokeWidth = 1.6f * geo.scale)
-            else drawRect(Color(a.color).copy(alpha = 0.4f), rr.topLeft, rr.size)
+            if (a.underline) drawLine(Color(a.color).copy(alpha = 1f), Offset(rr.left, rr.bottom), Offset(rr.right, rr.bottom), strokeWidth = 1.6f * geo.scale)
+            else drawRect(hl(a.color), rr.topLeft, rr.size, blendMode = hlBlend)
         }
         is Annot.Ink -> if (a.points.size > 1) {
             val p = Path()
             a.points.forEachIndexed { i, pt -> val o = geo.toPx(pt); if (i == 0) p.moveTo(o.x, o.y) else p.lineTo(o.x, o.y) }
-            drawPath(p, Color(a.color).copy(alpha = if (a.marker) 0.4f else 1f), style = Stroke(width = a.width * geo.scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(p, if (a.marker) hl(a.color) else Color(a.color), style = Stroke(width = a.width * geo.scale, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                blendMode = if (a.marker) hlBlend else BlendMode.SrcOver)
         }
         is Annot.Note -> {
             val o = geo.toPx(a.at); val s = Annot.NOTE_SIZE * geo.scale

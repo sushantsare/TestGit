@@ -123,7 +123,7 @@ fun ChoiceDialog(title: String, options: List<String>, selected: Int, onPick: (I
         text = {
             Column {
                 options.forEachIndexed { i, o ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).selectable(i == selected, role = Role.RadioButton) { onPick(i) }
+                    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).selectable(i == selected, role = Role.RadioButton) { onPick(i) }
                         .padding(vertical = 12.dp).testTag("choice_$i"), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(i == selected, null); Spacer(Modifier.width(12.dp)); Text(o, style = MaterialTheme.typography.bodyLarge)
                     }
@@ -149,7 +149,7 @@ fun AboutScreen(vm: MainVm, nav: NavHostController) {
             }
             Text("PageOne", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 16.dp))
             Text("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { taps++; if (taps >= 5) { taps = 0; nav.navigate(Routes.DIAGNOSTICS) } }.padding(8.dp).testTag("about_version"))
+                modifier = Modifier.clip(MaterialTheme.shapes.small).clickable { taps++; if (taps >= 5) { taps = 0; nav.navigate(Routes.DIAGNOSTICS) } }.padding(8.dp).testTag("about_version"))
             Spacer(Modifier.height(20.dp))
             Group {
                 SettingNav(Ic.Person, "Developer", "Sushant Kumar", null, 0, 3, "about_dev")
@@ -197,7 +197,7 @@ fun DiagnosticsScreen(vm: MainVm, nav: NavHostController) {
             if (counts.isEmpty()) Text("Nothing counted yet", style = MaterialTheme.typography.bodyMedium)
             counts.toSortedMap().forEach { (k, v) -> Text("$k: $v", style = MaterialTheme.typography.bodyMedium) }
             Text("Crash log", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 20.dp, bottom = 6.dp))
-            Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
                 Text(log.ifBlank { "No crashes recorded." }, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 14.sp, modifier = Modifier.fillMaxWidth().padding(12.dp))
             }
             Row(Modifier.padding(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

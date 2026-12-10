@@ -1,5 +1,13 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.sushant.pageone.ui.reader
 
+import kotlin.math.roundToInt
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import com.sushant.pageone.ui.theme.Ic
 
 import android.content.Context
@@ -107,17 +115,41 @@ fun SplitPill(onSearch: () -> Unit, menu: @Composable (Boolean, () -> Unit) -> U
     }
 }
 
-/** Bottom floating toolbar (M3 Expressive): pages · reading options · night · read aloud · bookmark. */
+/** Editing: Undo and Redo together as one split pill at the top right; each is greyed out when there's nothing to do. */
 @Composable
-fun FloatingTools(modifier: Modifier, night: Boolean, bookmarked: Boolean, onPages: () -> Unit, onOptions: () -> Unit, onNight: () -> Unit, onSpeak: () -> Unit, onBookmark: () -> Unit) {
-    Surface(shape = RoundedCornerShape(32.dp), color = floatColor, shadowElevation = 6.dp, modifier = modifier.height(64.dp).testTag("floating_toolbar")) {
-        Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            ToolIcon(Ic.GridView, "Pages, contents and bookmarks", false, onPages, "tb_pages")
-            ToolIcon(Ic.MenuBook, "Reading options", false, onOptions, "tb_options")
-            ToolIcon(if (night) Ic.LightMode else Ic.DarkMode, if (night) "Normal pages" else "Night mode", night, onNight, "tb_night")
-            ToolIcon(Ic.RecordVoiceOver, "Read aloud", false, onSpeak, "tb_speak")
-            ToolIcon(if (bookmarked) Ic.Bookmark else Ic.BookmarkAdd, if (bookmarked) "Remove bookmark" else "Bookmark this page", bookmarked, onBookmark, "tb_bookmark")
+fun UndoRedoPill(vm: ReaderVm) {
+    @Suppress("UNUSED_VARIABLE") val v = vm.annotVersion
+    val canUndo = vm.canUndo(); val canRedo = vm.canRedo()
+    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Surface(onClick = { vm.undo() }, enabled = canUndo, shape = PageOneCorners.splitLeft, color = floatColor, shadowElevation = 3.dp,
+            modifier = Modifier.size(52.dp).testTag("tool_undo")) {
+            Box(contentAlignment = Alignment.Center) { Icon(Ic.Undo, "Undo", tint = LocalContentColor.current.copy(alpha = if (canUndo) 1f else 0.38f)) }
         }
+        Surface(onClick = { vm.redo() }, enabled = canRedo, shape = PageOneCorners.splitRight, color = floatColor, shadowElevation = 3.dp,
+            modifier = Modifier.size(52.dp).testTag("tool_redo")) {
+            Box(contentAlignment = Alignment.Center) { Icon(Ic.Redo, "Redo", tint = LocalContentColor.current.copy(alpha = if (canRedo) 1f else 0.38f)) }
+        }
+    }
+}
+
+/**
+ * Reading toolbar (G5.6 floating toolbar with its FAB): Pages · Night · Bookmark, and the pen button joined to it.
+ * Reading options and Read aloud live in the ⋮ menu.
+ */
+@Composable
+fun ReaderToolbar(modifier: Modifier, night: Boolean, bookmarked: Boolean, onPages: () -> Unit, onNight: () -> Unit, onBookmark: () -> Unit, onPen: () -> Unit) {
+    androidx.compose.material3.HorizontalFloatingToolbar(
+        expanded = true,
+        floatingActionButton = {
+            androidx.compose.material3.FloatingToolbarDefaults.VibrantFloatingActionButton(onClick = onPen, modifier = Modifier.testTag("pen_fab")) {
+                Icon(Ic.Edit, "Edit and annotate")
+            }
+        },
+        modifier = modifier.testTag("floating_toolbar"),
+    ) {
+        ToolIcon(Ic.GridView, "Pages, contents and bookmarks", false, onPages, "tb_pages")
+        ToolIcon(if (night) Ic.LightMode else Ic.DarkMode, if (night) "Normal pages" else "Night mode", night, onNight, "tb_night")
+        ToolIcon(if (bookmarked) Ic.BookmarkFilled else Ic.BookmarkAdd, if (bookmarked) "Remove bookmark" else "Bookmark this page", bookmarked, onBookmark, "tb_bookmark")
     }
 }
 
@@ -129,42 +161,82 @@ fun ToolIcon(icon: ImageVector, description: String, on: Boolean, onClick: () ->
 }
 
 @Composable
-fun PenFab(modifier: Modifier, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
-        shadowElevation = 6.dp, modifier = modifier.size(64.dp).testTag("pen_fab")) {
-        Box(contentAlignment = Alignment.Center) { Icon(Ic.Edit, "Edit and annotate", Modifier.size(26.dp)) }
+fun AnnotateBar(vm: ReaderVm, modifier: Modifier, onDone: () -> Unit) {
+    val hl = vm.tool == Tool.HIGHLIGHT || vm.tool == Tool.UNDERLINE
+    fun pick(t: Tool) {
+        val same = (t == Tool.HIGHLIGHT && hl) || t == vm.tool
+        if (same) vm.toolOptions = !vm.toolOptions
+        else { vm.tool = if (t == Tool.HIGHLIGHT && vm.underlineStyle) Tool.UNDERLINE else t; vm.toolOptions = false }
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        AnimatedVisibility(vm.toolOptions && (hl || vm.tool == Tool.PEN),
+            enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) + expandVertically(MaterialTheme.motionScheme.fastSpatialSpec(), expandFrom = Alignment.Bottom),
+            exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.Bottom)) {
+            ToolOptions(vm, pen = vm.tool == Tool.PEN)
+        }
+        androidx.compose.material3.HorizontalFloatingToolbar(
+            expanded = true,
+            floatingActionButton = {
+                androidx.compose.material3.FloatingToolbarDefaults.VibrantFloatingActionButton(onClick = onDone, modifier = Modifier.testTag("annotate_done")) {
+                    Icon(Ic.Check, "Done")
+                }
+            },
+            modifier = Modifier.testTag("annotate_bar"),
+        ) {
+            ToolButton(Ic.Highlighter, Ic.HighlighterFilled, "Highlighter", hl, vm.color, "tool_highlight") { pick(Tool.HIGHLIGHT) }
+            ToolButton(Ic.Edit, Ic.EditFilled, "Pen", vm.tool == Tool.PEN, vm.penColor, "tool_pen") { pick(Tool.PEN) }
+            ToolButton(Ic.Eraser, Ic.EraserFilled, "Eraser", vm.tool == Tool.ERASER, null, "tool_eraser") { pick(Tool.ERASER) }
+            ToolButton(Ic.StickyNote, Ic.StickyNoteFilled, "Note", vm.tool == Tool.NOTE, null, "tool_note") { pick(Tool.NOTE) }
+        }
     }
 }
 
-val HIGHLIGHTS = listOf(0x99F7E26B.toInt(), 0x999BE7A8.toInt(), 0x998EC5FF.toInt(), 0x99F9A8C9.toInt(), 0x99FFB36B.toInt())
-val INKS = listOf(0xFFB3261E.toInt(), 0xFF1A1A1A.toInt(), 0xFF1D4ED8.toInt(), 0xFF2E6B3F.toInt(), 0xFF7A3EB1.toInt())
-
 @Composable
-fun AnnotateBar(vm: ReaderVm, modifier: Modifier, onDone: () -> Unit) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (vm.tool != Tool.ERASER && vm.tool != Tool.NOTE) {
-            val pen = vm.tool == Tool.PEN || vm.tool == Tool.UNDERLINE
+private fun ToolButton(icon: ImageVector, iconOn: ImageVector, label: String, on: Boolean, dot: Int?, tag: String, onClick: () -> Unit) {
+    androidx.compose.material3.FilledTonalIconToggleButton(checked = on, onCheckedChange = { onClick() },
+        shapes = androidx.compose.material3.IconButtonDefaults.toggleableShapes(),
+        colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconToggleButtonColors(containerColor = Color.Transparent),
+        modifier = Modifier.size(52.dp, 48.dp).testTag(tag)) {
+        Box {
+            Icon(if (on) iconOn else icon, label)
+            if (dot != null) Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(10.dp).clip(CircleShape)
+                .background(Color(dot).copy(alpha = 1f)).border(2.dp, MaterialTheme.colorScheme.surfaceContainer, CircleShape))
+        }
+    }
+}
+
+/** The options panel: style (highlighter only), colours and a size slider with a live preview dot. */
+@Composable
+private fun ToolOptions(vm: ReaderVm, pen: Boolean) {
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp,
+        modifier = Modifier.fillMaxWidth().testTag("tool_options")) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+            if (pen) Text("Pen", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 10.dp))
+            else com.sushant.pageone.ui.components.ConnectedButtons(listOf("Highlight", "Underline"), if (vm.underlineStyle) 1 else 0,
+                { i -> vm.underlineStyle = i == 1; vm.tool = if (i == 1) Tool.UNDERLINE else Tool.HIGHLIGHT },
+                modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp), tagPrefix = "hl_style", fill = true)
             val colors = if (pen) INKS else HIGHLIGHTS
-            Surface(shape = RoundedCornerShape(26.dp), color = floatColor, shadowElevation = 3.dp, modifier = Modifier.height(52.dp)) {
-                Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    colors.forEachIndexed { i, c ->
-                        val sel = if (pen) vm.penColor == c else vm.color == c
-                        Box(Modifier.size(30.dp).then(if (sel) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, CircleShape).padding(5.dp) else Modifier)
-                            .clip(CircleShape).background(Color(c).copy(alpha = 1f)).clickable { if (pen) vm.penColor = c else vm.color = c }.testTag("color_$i"))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                colors.forEachIndexed { i, c ->
+                    val sel = if (pen) vm.penColor == c else vm.color == c
+                    Box(Modifier.size(40.dp).clip(CircleShape).clickable { if (pen) vm.penColor = c else vm.color = c }.testTag("color_$i"),
+                        contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(if (sel) 28.dp else 34.dp).clip(CircleShape).background(Color(c))
+                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape))
+                        if (sel) Box(Modifier.matchParentSize().border(3.dp, MaterialTheme.colorScheme.primary, CircleShape))
                     }
                 }
             }
-        }
-        Surface(shape = RoundedCornerShape(32.dp), color = floatColor, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth().height(64.dp).testTag("annotate_bar")) {
-            Row(Modifier.padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                ToolIcon(Ic.BorderColor, "Highlight", vm.tool == Tool.HIGHLIGHT, { vm.tool = Tool.HIGHLIGHT }, "tool_highlight")
-                ToolIcon(Ic.FormatUnderlined, "Underline", vm.tool == Tool.UNDERLINE, { vm.tool = Tool.UNDERLINE }, "tool_underline")
-                ToolIcon(Ic.Draw, "Pen", vm.tool == Tool.PEN, { vm.tool = Tool.PEN }, "tool_pen")
-                ToolIcon(Ic.CleaningServices, "Eraser", vm.tool == Tool.ERASER, { vm.tool = Tool.ERASER }, "tool_eraser")
-                ToolIcon(Ic.EditNote, "Note", vm.tool == Tool.NOTE, { vm.tool = Tool.NOTE }, "tool_note")
-                ToolIcon(Ic.Undo, "Undo", false, { vm.undo() }, "tool_undo")
-                Surface(onClick = onDone, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(52.dp, 48.dp).testTag("annotate_done")) { Box(contentAlignment = Alignment.Center) { Icon(Ic.Check, "Done") } }
+            val range = if (pen) 0.8f..6f else 6f..24f
+            val value = if (pen) vm.penWidth else vm.hlWidth
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
+                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                    val d = (4f + (value - range.start) / (range.endInclusive - range.start) * 20f).dp
+                    Box(Modifier.size(d).clip(CircleShape).background(MaterialTheme.colorScheme.onSurface))
+                }
+                androidx.compose.material3.Slider(value = value, onValueChange = { if (pen) vm.penWidth = it else vm.hlWidth = it }, valueRange = range,
+                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp).testTag("tool_size"))
+                Text(value.roundToInt().toString(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(28.dp))
             }
         }
     }
@@ -212,7 +284,7 @@ fun FindBar(vm: ReaderVm, history: List<String>) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).testTag("find_bar")) {
-        Surface(shape = RoundedCornerShape(28.dp), color = floatColor, shadowElevation = 2.dp, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = floatColor, shadowElevation = 2.dp, modifier = Modifier.fillMaxWidth().height(56.dp)) {
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.closeFind() }, modifier = Modifier.testTag("find_close")) { Icon(Ic.ArrowBack, "Close find") }
                 Box(Modifier.weight(1f)) {
@@ -232,8 +304,8 @@ fun FindBar(vm: ReaderVm, history: List<String>) {
             FilterChip(vm.wholeWord, { vm.wholeWord = !vm.wholeWord; vm.runSearch() }, { Text("Whole word") }, modifier = Modifier.testTag("find_whole"))
             FilterChip(vm.matchCase, { vm.matchCase = !vm.matchCase; vm.runSearch() }, { Text("Match case") }, modifier = Modifier.testTag("find_case"))
             Spacer(Modifier.weight(1f))
-            AssistChip({ vm.sheet = Sheet.RESULTS }, { Text("All results") }, leadingIcon = { Icon(Ic.List, null, Modifier.size(18.dp)) },
-                modifier = Modifier.testTag("find_all"))
+            FilledTonalIconButton(onClick = { vm.sheet = Sheet.RESULTS }, shapes = androidx.compose.material3.IconButtonDefaults.shapes(),
+                modifier = Modifier.testTag("find_all")) { Icon(Ic.List, "All results") }
         }
         if (vm.query.isEmpty() && history.isNotEmpty()) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(Ic.History, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -270,7 +342,7 @@ fun PagesSheet(vm: ReaderVm, doc: PdfDoc, bookmarks: List<Int>, onGo: (Int) -> U
             1 -> {
                 val o = vm.outline
                 when {
-                    o == null -> Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    o == null -> Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) { LoadingIndicator(Modifier.testTag("contents_loading")) }
                     o.isEmpty() -> Text("This PDF has no table of contents.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(24.dp))
                     else -> {
@@ -278,7 +350,7 @@ fun PagesSheet(vm: ReaderVm, doc: PdfDoc, bookmarks: List<Int>, onGo: (Int) -> U
                         LazyColumn(Modifier.heightIn(max = 520.dp).testTag("toc")) {
                             itemsIndexed(o) { i, it ->
                                 val on = i == currentIdx
-                                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(28.dp))
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(MaterialTheme.shapes.extraLarge)
                                     .background(if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                                     .clickable(enabled = it.page >= 0) { onGo(it.page) }.padding(start = 12.dp + 16.dp * it.level, end = 16.dp, top = 14.dp, bottom = 14.dp)) {
                                     Text(it.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -357,7 +429,7 @@ fun OptionsSheet(vm: ReaderVm, s: Settings, update: ((Settings) -> Settings) -> 
             Modifier.padding(horizontal = 24.dp).fillMaxWidth(), height = 40.dp, fill = true, tagPrefix = "scroll_mode")
         Spacer(Modifier.height(14.dp))
         val wideScreen = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840
-        val n = if (wideScreen) 7 else 6
+        val n = if (wideScreen) 8 else 7
         Group {
             SettingSwitch(Ic.Article, "Reflow text", if (doc.hasRichText) "Fit text to the screen" else "Fit text to the screen (text PDFs)", vm.reflow, { vm.reflow = it }, 0, n, "opt_reflow")
             SettingSwitch(Ic.Crop, "Crop white margins", null, s.cropMargins, { v -> update { it.copy(cropMargins = v) } }, 1, n, "opt_crop")
@@ -367,6 +439,7 @@ fun OptionsSheet(vm: ReaderVm, s: Settings, update: ((Settings) -> Settings) -> 
             SettingSwitch(Ic.ScreenLockRotation, "Lock rotation", null, vm.lockRotation, { vm.lockRotation = it }, 3 + o, n, "opt_lock_rotation")
             SettingSwitch(Ic.LightMode, "Keep screen on", null, s.keepScreenOn, { v -> update { it.copy(keepScreenOn = v) } }, 4 + o, n, "opt_screen_on")
             SettingSwitch(Ic.VolumeUp, "Volume keys turn pages", null, s.volumeKeys, { v -> update { it.copy(volumeKeys = v) } }, 5 + o, n, "opt_volume")
+            SettingSwitch(Ic.Fullscreen, "Full screen while reading", "Hide the status and navigation bars with the controls", s.fullScreen, { v -> update { it.copy(fullScreen = v) } }, 6 + o, n, "opt_fullscreen")
         }
     }
 }
@@ -374,7 +447,7 @@ fun OptionsSheet(vm: ReaderVm, s: Settings, update: ((Settings) -> Settings) -> 
 @Composable
 fun ReadAloudCard(vm: ReaderVm, modifier: Modifier, onMessage: (String) -> Unit, onPage: (Int) -> Unit) {
     val sp = vm.speech
-    Surface(shape = RoundedCornerShape(32.dp), color = floatColor, shadowElevation = 6.dp, modifier = modifier.fillMaxWidth().testTag("read_aloud")) {
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = floatColor, shadowElevation = 6.dp, modifier = modifier.fillMaxWidth().testTag("read_aloud")) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Ic.RecordVoiceOver, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(12.dp))
@@ -384,12 +457,14 @@ fun ReadAloudCard(vm: ReaderVm, modifier: Modifier, onMessage: (String) -> Unit,
                 }
                 IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { sp.stop() }, modifier = Modifier.testTag("speak_close")) { Icon(Ic.Close, "Stop reading") }
             }
+            // speed: one connected button group
+            val rates = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
+            com.sushant.pageone.ui.components.ConnectedButtons(listOf("0.75×", "1×", "1.25×", "1.5×", "2×"), rates.indexOf(sp.rate).coerceAtLeast(0),
+                { i -> sp.setRate(rates[i]) }, Modifier.fillMaxWidth().padding(top = 8.dp), height = 36.dp, fill = true, tagPrefix = "speak_rate")
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { sp.cycleRate() }) { Icon(Ic.Speed, "Speed") }
                 IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { onPage(sp.page - 1) }, enabled = sp.page > 0) { Icon(Ic.SkipPrevious, "Previous page") }
-                Surface(onClick = { sp.toggle() }, shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(64.dp).testTag("speak_toggle")) {
-                    Box(contentAlignment = Alignment.Center) { Icon(if (sp.playing) Ic.Pause else Ic.PlayArrow, if (sp.playing) "Pause" else "Play", Modifier.size(30.dp)) }
+                FilledIconButton(onClick = { sp.toggle() }, shapes = androidx.compose.material3.IconButtonDefaults.shapes(), modifier = Modifier.size(64.dp).testTag("speak_toggle")) {
+                    Icon(if (sp.playing) Ic.PauseFilled else Ic.PlayArrowFilled, if (sp.playing) "Pause" else "Play", Modifier.size(30.dp))
                 }
                 IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { onPage(sp.page + 1) }) { Icon(Ic.SkipNext, "Next page") }
                 IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { onMessage(sp.cycleSleep()) }) { Icon(if (sp.sleepAt != null) Ic.TimerOff else Ic.Timer, "Sleep timer") }

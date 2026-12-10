@@ -113,7 +113,7 @@ private fun BigButton(text: String, icon: androidx.compose.ui.graphics.vector.Im
 private fun WorkingDialog(title: String, done: Int, total: Int) {
     AlertDialog(onDismissRequest = {}, confirmButton = {}, title = { Text(title) }, text = {
         Column {
-            LinearProgressIndicator(progress = { if (total == 0) 0f else done.toFloat() / total }, modifier = Modifier.fillMaxWidth().testTag("working"))
+            LinearWavyProgressIndicator(progress = { if (total == 0) 0f else done.toFloat() / total }, modifier = Modifier.fillMaxWidth().testTag("working"))
             Spacer(Modifier.height(8.dp))
             Text(if (total > 0) "$done of $total" else "Working…", style = MaterialTheme.typography.bodySmall)
         }
@@ -189,7 +189,7 @@ fun MergeScreen(vm: MainVm, nav: NavHostController, seed: String) {
                     }) {
                         ToolThumb(it)
                         RowTexts(it.name, (if (it.pages == 1) "1 page" else "${it.pages} pages") + " · " + Format.size(it.size), Modifier.weight(1f))
-                        AssistChip({}, { Text(if (it.isImage) "Image" else "PDF") }, modifier = Modifier.height(28.dp))
+                        Text(if (it.isImage) "Image" else "PDF", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Box(Modifier.size(44.dp).pointerInput(i, items.size) {
                             detectDragGestures(onDragStart = { dragging = i; dragY = 0f }, onDragEnd = { dragging = null; dragY = 0f }, onDragCancel = { dragging = null; dragY = 0f }) { ch, d ->
                                 ch.consume(); dragY += d.y
@@ -343,7 +343,7 @@ fun CompressScreen(vm: MainVm, nav: NavHostController, seed: String) {
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     listOf("Light", "Balanced", "Strong").forEachIndexed { i, l ->
                         val on = i == level
-                        Surface(onClick = { level = i }, shape = when { on -> RoundedCornerShape(24.dp); i == 0 -> RoundedCornerShape(24.dp, 8.dp, 8.dp, 24.dp); i == 2 -> RoundedCornerShape(8.dp, 24.dp, 24.dp, 8.dp); else -> RoundedCornerShape(8.dp) },
+                        Surface(onClick = { level = i }, shape = when { on -> RoundedCornerShape(24.dp); i == 0 -> RoundedCornerShape(24.dp, 8.dp, 8.dp, 24.dp); i == 2 -> RoundedCornerShape(8.dp, 24.dp, 24.dp, 8.dp); else -> MaterialTheme.shapes.small },
                             color = if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.weight(1f).testTag("level_$i")) {
                             Column(Modifier.padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(l, style = MaterialTheme.typography.titleMedium)
@@ -356,7 +356,7 @@ fun CompressScreen(vm: MainVm, nav: NavHostController, seed: String) {
                     "Strong makes the smallest file. Photos look softer.")[level], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(12.dp))
                 progress?.let { (d, t) ->
-                    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("compress_progress")) {
+                    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("compress_progress")) {
                         Column(Modifier.padding(20.dp)) {
                             Row { Text("Compressing…", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f)); Text(if (t > 0) "${d * 100 / t}%" else "", style = MaterialTheme.typography.titleMedium) }
                             Spacer(Modifier.height(12.dp))
@@ -366,7 +366,7 @@ fun CompressScreen(vm: MainVm, nav: NavHostController, seed: String) {
                     }
                 }
                 result?.let { (out, newSize) ->
-                    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("compress_result")) {
+                    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("compress_result")) {
                         Column(Modifier.padding(20.dp)) {
                             Text(if (newSize < size) "${Format.size(size)} → ${Format.size(newSize)}" else "Already small: ${Format.size(newSize)}", style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer)

@@ -73,8 +73,8 @@ class MainActivity : AppCompatActivity() {
     private fun handle(i: Intent?) {
         i ?: return
         incoming.value = when (i.action) {
-            Intent.ACTION_VIEW -> i.data?.let { Incoming.Open(refFor(it)) }
-            Intent.ACTION_SEND -> streamOf(i)?.let { Incoming.Open(refFor(it)) }
+            Intent.ACTION_VIEW -> i.data?.let { Incoming.Open(refFor(it).also { r -> noteSource(i, r) }) }
+            Intent.ACTION_SEND -> streamOf(i)?.let { Incoming.Open(refFor(it).also { r -> noteSource(i, r) }) }
             ACTION_CONTINUE -> Incoming.Continue
             ACTION_SEARCH -> Incoming.Search
             ACTION_STARRED -> Incoming.Starred
@@ -86,11 +86,47 @@ class MainActivity : AppCompatActivity() {
     private fun streamOf(i: Intent): Uri? =
         if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableExtra(Intent.EXTRA_STREAM)
 
+    /** Remember which app sent us a PDF that isn't a file on the phone yet, for "Opened from WhatsApp". */
+    private fun noteSource(i: Intent, ref: DocRef) {
+        if (ref.path != null) return
+        vm.sources[ref.uri] = sourceLabel(i, Uri.parse(ref.uri))
+    }
+
+    private fun sourceLabel(i: Intent, uri: Uri): String {
+        val pkgs = buildList {
+            runCatching { referrer?.takeIf { it.scheme == "android-app" }?.host }.getOrNull()?.let(::add)
+            @Suppress("DEPRECATION")
+            runCatching { (i.getParcelableExtra<Uri>(Intent.EXTRA_REFERRER))?.host }.getOrNull()?.let(::add)
+            i.getStringExtra(Intent.EXTRA_REFERRER_NAME)?.let { runCatching { Uri.parse(it).host }.getOrNull() }?.let(::add)
+            uri.authority?.let { auth ->
+                when {
+                    auth.startsWith("com.whatsapp.w4b") -> add("com.whatsapp.w4b")
+                    auth.startsWith("com.whatsapp") -> add("com.whatsapp")
+                    auth.startsWith("org.telegram") -> add("org.telegram.messenger")
+                    auth.startsWith("com.google.android.gm") -> add("com.google.android.gm")
+                    auth.startsWith("com.google.android.apps.docs") -> add("com.google.android.apps.docs")
+                    else -> runCatching { packageManager.resolveContentProvider(auth, 0)?.packageName }.getOrNull()?.let(::add)
+                }
+            }
+        }.filter { it.isNotBlank() && it != packageName && it != "com.android.providers.downloads" && it != "com.android.externalstorage" && it != "android" }
+        for (p in pkgs) {
+            val label = runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(p, 0)).toString() }.getOrNull()
+                ?: KNOWN[p]
+            if (!label.isNullOrBlank()) return label
+        }
+        return "another app"
+    }
+
     private fun refFor(uri: Uri): DocRef {
         val path = Library.pathFromUri(contentResolver, uri)
         if (path != null) return DocRef.ofFile(path)
         val name = Library.displayName(contentResolver, uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: "Document.pdf"
         return DocRef(uri.toString(), null, name)
+    }
+
+    private companion object Sources {
+        val KNOWN = mapOf("com.whatsapp" to "WhatsApp", "com.whatsapp.w4b" to "WhatsApp Business", "org.telegram.messenger" to "Telegram",
+            "com.google.android.gm" to "Gmail", "com.google.android.apps.docs" to "Drive")
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {

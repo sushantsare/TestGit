@@ -77,8 +77,14 @@ class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
     val history = AnnotHistory()
     var annotVersion by mutableIntStateOf(0)
     var tool by mutableStateOf(Tool.HIGHLIGHT)
-    var color by mutableIntStateOf(0x99F7E26B.toInt())
-    var penColor by mutableIntStateOf(0xFFB3261E.toInt())
+    /** Options panel (colours, size, highlight/underline) for the selected tool; opens on a second tap. */
+    var toolOptions by mutableStateOf(false)
+    /** Highlighter style: false = highlight behind the words, true = underline them. */
+    var underlineStyle by mutableStateOf(false)
+    var penWidth by mutableFloatStateOf(2.2f)
+    var hlWidth by mutableFloatStateOf(14f)
+    var color by mutableIntStateOf(0xFFF6D23C.toInt())
+    var penColor by mutableIntStateOf(0xFF1F4FBF.toInt())
     var draft by mutableStateOf<Annot.Ink?>(null)
     var showSave by mutableStateOf(false)
     var saving by mutableStateOf(false)
@@ -116,6 +122,7 @@ class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
                 if (pos != null && pos.page in 0 until d.pageCount) { restore = pos.page to pos.zoom.coerceIn(1f, 5f); page = pos.page }
                 else restore = 0 to 1f
                 lib.recordOpen(ref, d.fingerprint, d.pageCount)
+                if (ref.path == null) loadTitle()
                 bmJob?.cancel()
                 bmJob = launch { lib.bookmarks(d.fingerprint).collect { l -> _bookmarks.value = l.map { it.page } } }
                 launch(Dispatchers.IO) {
@@ -222,6 +229,8 @@ class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
 
     fun addAnnot(an: Annot) { history.add(an); annotVersion++ }
     fun removeAnnot(an: Annot) { history.remove(an); annotVersion++ }
+    fun canUndo() = history.canUndo
+    fun canRedo() = history.canRedo
     fun undo() { if (history.undo()) annotVersion++ }
     fun redo() { if (history.redo()) annotVersion++ }
 
@@ -277,6 +286,80 @@ class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
                 restore = keepPage to zoom
                 done(msg)
             }.onFailure { done("Couldn’t save: ${it.message ?: "unknown error"}") }
+        }
+    }
+
+    /** Set once the "Opened from …" hint has shown for this PDF. */
+    var sourceHintShown = false
+
+    /** The same PDF already on the phone (same fingerprint), if any. */
+    fun alreadyOnPhone(): com.sushant.pageone.data.PdfEntity? {
+        val fp = fingerprint.ifEmpty { return null }
+        return lib.pdfs.value.firstOrNull { it.fingerprint == fp }
+    }
+
+    /** File name for Save to phone: the shared name, unless it's a messenger code; then the PDF's own title. */
+    fun suggestedName(): String {
+        val shared = ref.name.removeSuffix(".pdf").removeSuffix(".PDF").trim()
+        val letters = shared.count { it.isLetter() }
+        val looksCoded = shared.isEmpty() || letters < 3 || Regex("^(DOC|IMG|FILE|PDF)[-_ ]?\\d", RegexOption.IGNORE_CASE).containsMatchIn(shared) ||
+            Regex("^[0-9a-f\\-]{16,}$", RegexOption.IGNORE_CASE).matches(shared)
+        val title = docTitle?.trim()?.takeIf { it.length in 3..80 }
+        return if (looksCoded && title != null) title else shared.ifEmpty { title ?: "Document" }
+    }
+
+    /** The PDF's own title from its info dictionary (read once, off the main thread). */
+    var docTitle: String? = null
+        private set
+    fun loadTitle() {
+        val d = doc ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            docTitle = runCatching { PdfTools.title(d.sourceFile, password) }.getOrNull()
+        }
+    }
+
+    /**
+     * Save a PDF opened from another app onto the phone: Download › PageOne (or the folder picked with Save to…).
+     * Keeps the reading position, and Recent switches to the saved copy. Password PDFs stay locked (bytes copied as they are).
+     */
+    fun saveToPhone(name: String, withEdits: Boolean, target: android.net.Uri?, done: (String, String?) -> Unit) {
+        val d = doc ?: return
+        saving = true
+        viewModelScope.launch {
+            val edited = withEdits && hasUnsaved
+            val write: (java.io.OutputStream) -> Unit = { out ->
+                if (edited) PdfTools.saveEdits(d.sourceFile, password, history.all.toList(), formValues.toMap(), formChecks.toMap(), out)
+                else d.sourceFile.inputStream().use { it.copyTo(out) }
+            }
+            val r = withContext(Dispatchers.IO) {
+                runCatching {
+                    if (target != null) {
+                        a.contentResolver.openOutputStream(target, "wt")!!.use(write)
+                        val path = Library.pathFromUri(a.contentResolver, target)
+                        path?.let { lib.afterFileChanged(it) }
+                        val nm = Library.displayName(a.contentResolver, target) ?: "$name.pdf"
+                        Triple(if (path != null) DocRef.ofFile(path) else DocRef(target.toString(), null, nm), "Saved $nm", path?.let { java.io.File(it).parent })
+                    } else {
+                        val out = Outputs.create(a, name, downloads = true, write = write)
+                        out.path?.let { lib.afterFileChanged(it) }
+                        val folder = out.path?.let { java.io.File(it).parent }
+                            ?: (android.os.Environment.getExternalStorageDirectory().path + "/" + android.os.Environment.DIRECTORY_DOWNLOADS + "/PageOne")
+                        val path = out.path ?: Library.pathFromUri(a.contentResolver, out.uri)
+                        Triple(if (path != null) DocRef.ofFile(path) else DocRef(out.uri.toString(), null, out.name), "Saved to Download › PageOne", folder)
+                    }
+                }
+            }
+            saving = false
+            r.onSuccess { (newRef, msg, folder) ->
+                a.local.count("save_to_phone")
+                if (edited) { history.clear(); formValues.clear(); formChecks.clear(); annotVersion++ }
+                val keepPage = page
+                ref = newRef
+                // the saved copy is the same PDF when unedited: same fingerprint, so position/bookmarks/stars carry over
+                lib.recordOpen(newRef, fingerprint, d.pageCount)
+                if (edited) { d.close(); doc = null; open(password); restore = keepPage to zoom }
+                done(msg, folder)
+            }.onFailure { done("Couldn’t save: ${it.message ?: "unknown error"}", null) }
         }
     }
 

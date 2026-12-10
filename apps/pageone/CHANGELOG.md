@@ -1,5 +1,8 @@
 # PageOne changelog
 
+## 10 Dec 2026 · 1.0.3
+Material 3 Expressive everywhere: Material Symbols icons (filled when selected), springy buttons, connected button groups, wavy progress and expressive menus. Home: a compact Continue reading strip (only Resume opens the PDF; × hides it until you open the next PDF), a + button that springs open into Merge / Split / Compress, a short navigation bar, a big title that shrinks as you scroll, and pull to refresh (new PDFs glow for a few seconds). Search opens right where the search bar is. Reader: full screen while reading (status and navigation bars hide with the controls), a floating toolbar with Pages, Night and Bookmark joined to the pen button, a grouped ⋮ menu with Reading options and Read aloud, and the page number shows beside the scrollbar only while you scroll. Search results and highlights now look like a real highlighter, on screen and in the saved PDF. Editing: Undo and Redo together at the top, tools Highlighter (Highlight or Underline), Pen, Eraser and Note with their own colour and size — tap a tool again for its options. Underline on scanned pages draws a straight line. PDFs opened from WhatsApp, Telegram or Gmail show where they came from and can be saved with Save to phone (Download › PageOne) or Save to…. Snackbars can be swiped away. Back swipe fades like the back button.
+
 ## 27 Nov 2026 · 1.0.2
 App lock: the fingerprint / face / PIN prompt comes up by itself every time PageOne opens or comes back to the front — no need to tap Unlock. Removed the offline and privacy claim lines from Settings, About and the setup guide.
 

@@ -21,6 +21,8 @@ class MainVm(app: Application) : AndroidViewModel(app) {
     /** App lock: true while the lock screen should cover the app. */
     val locked = MutableStateFlow(a.prefs.state.value.appLock)
     val access = MutableStateFlow(lib.hasAllFilesAccess())
+    /** Which app a shared/opened PDF came from (by its uri), e.g. "WhatsApp"; shown until it's saved on the phone. */
+    val sources = androidx.compose.runtime.mutableStateMapOf<String, String>()
 
     init {
         if (access.value) lib.scan()

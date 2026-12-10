@@ -16,11 +16,12 @@ import java.io.OutputStream
 class NewFile(val path: String?, val uri: Uri, val name: String)
 
 object Outputs {
-    fun create(context: Context, rawName: String, write: (OutputStream) -> Unit): NewFile {
+    /** [downloads] = always Download › PageOne (Save to phone); otherwise Documents/PageOne when All files access is on. */
+    fun create(context: Context, rawName: String, downloads: Boolean = false, write: (OutputStream) -> Unit): NewFile {
         val name = Format.fileName(rawName)
         if (Environment.isExternalStorageManager()) {
             @Suppress("DEPRECATION")
-            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "PageOne").apply { mkdirs() }
+            val dir = File(Environment.getExternalStoragePublicDirectory(if (downloads) Environment.DIRECTORY_DOWNLOADS else Environment.DIRECTORY_DOCUMENTS), "PageOne").apply { mkdirs() }
             val f = unique(dir, name)
             val tmp = File(dir, ".${f.name}.part")
             try {

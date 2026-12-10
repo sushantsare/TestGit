@@ -89,7 +89,7 @@ fun HomeScreen(vm: MainVm, nav: NavHostController) {
                 Box { ToolsFab(vm, nav, compact = true) }
             }
             Box(Modifier.width(440.dp).fillMaxHeight()) { HomeList(vm, nav, onFolder = { selected = it }, selectedFolder = selected, showFab = false, showNav = false) }
-            Surface(Modifier.weight(1f).fillMaxHeight().statusBarsPadding().padding(16.dp), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Surface(Modifier.weight(1f).fillMaxHeight().statusBarsPadding().padding(16.dp), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 val folder = selected ?: vm.lib.pdfs.collectAsState().value.groupBy { it.folder }.keys.minOrNull()
                 if (folder != null) FolderContent(vm, nav, folder, embedded = true)
                 else EmptyState(EmptyType.CLEARED, "Pick a folder", "Its PDFs show up here.", Modifier.padding(top = 120.dp), icon = Ic.Folder, kind = ExpressiveKind.CLOVER)
@@ -304,7 +304,7 @@ private fun AccessCard(onAllow: () -> Unit, onOpen: () -> Unit, vm: MainVm, nav:
             nav.navigate(MainVm.readerRoute(DocRef(uri.toString(), null, name)))
         }
     }
-    Surface(shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("access_card")) {
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("access_card")) {
         Column(Modifier.padding(horizontal = 24.dp, vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             ShapedIcon(Ic.FolderOpen, ExpressiveKind.COOKIE, 88.dp, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, iconSize = 40.dp)
             Spacer(Modifier.height(18.dp))
@@ -324,7 +324,7 @@ private fun AccessCard(onAllow: () -> Unit, onOpen: () -> Unit, vm: MainVm, nav:
 
 @Composable
 private fun ScanningCard(found: Int) {
-    Surface(shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("scanning")) {
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("scanning")) {
         Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             ExpressiveSpinner()
             Spacer(Modifier.height(12.dp))
@@ -382,7 +382,7 @@ fun BoxScope.ToolsFab(vm: MainVm, nav: NavHostController, compact: Boolean) {
         modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(bottom = 64.dp),
     ) {
         items.forEachIndexed { i, (icon, label, route) ->
-            androidx.compose.material3.FloatingActionButtonMenuItem(
+            FloatingActionButtonMenuItem(
                 onClick = { open = false; nav.navigate(route) }, text = { Text(label) }, icon = { Icon(icon, null) },
                 modifier = Modifier.testTag("tool_$i"),
             )
@@ -557,7 +557,7 @@ fun SearchScreen(vm: MainVm, nav: NavHostController, onClose: () -> Unit = { nav
             .sortedByDescending { it.modified }.take(300).toList()
     }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp))
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().height(56.dp).clip(MaterialTheme.shapes.extraLarge)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = onClose) { Icon(Ic.ArrowBack, "Back") }
             Box(Modifier.weight(1f)) {
@@ -737,7 +737,7 @@ fun StarredScreen(vm: MainVm, nav: NavHostController) {
                 val isDrag = dragging == st.fingerprint
                 Box(Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp).zIndex(if (isDrag) 1f else 0f)
                     .graphicsLayer { translationY = if (isDrag) dragY else 0f; scaleX = if (isDrag) 1.02f else 1f; scaleY = if (isDrag) 1.02f else 1f }
-                    .then(if (isDrag) Modifier.shadow(6.dp, RoundedCornerShape(16.dp)) else Modifier)) {
+                    .then(if (isDrag) Modifier.shadow(6.dp, MaterialTheme.shapes.large) else Modifier)) {
                     RefRow(vm, st.fingerprint, st.name, st.uri, st.path,
                         listOfNotNull(if (st.pages > 0) "${st.pages} pages" else null, pos?.let { "page ${it.page + 1}" }).joinToString(" · "),
                         if (st.pages > 0 && pos != null) (pos.page + 1f) / st.pages else null, i, order.size, thumbs, starred = true, onStar = {},

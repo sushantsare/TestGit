@@ -1,5 +1,8 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.sushant.pageone.ui.reader
 
+import androidx.compose.foundation.shape.CircleShape
 import com.sushant.pageone.ui.theme.Ic
 
 import android.app.Activity
@@ -88,6 +91,36 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
         onDispose { act?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
     }
     DisposableEffect(Unit) { KeyBus.listening = true; onDispose { KeyBus.listening = false } }
+
+    // Full screen while reading: with the controls hidden, the status and navigation bars hide too.
+    // A swipe from the edge peeks at them; leaving the reader always brings them back.
+    val immersive = s.fullScreen && vm.mode == Mode.READ && !vm.chrome && vm.status == Status.Ready && vm.sheet == Sheet.NONE
+    DisposableEffect(immersive) {
+        val win = (context as? Activity)?.window
+        val ctl = win?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
+        ctl?.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (immersive) ctl?.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars()) else ctl?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        onDispose { ctl?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
+    }
+
+    // Opened from another app and not saved on the phone yet: say where it came from, offer Save to phone
+    val source = if (vm.ref.path == null) main.sources[vm.ref.uri] else null
+    var saveDialog by remember { mutableStateOf<android.net.Uri?>(null) }
+    var showSaveDialog by remember { mutableStateOf(false) }
+    val saveTo = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/pdf")) { u ->
+        if (u != null) { saveDialog = u; showSaveDialog = true }
+    }
+    fun startSave(toFolder: Boolean) {
+        val dup = vm.alreadyOnPhone()
+        if (dup != null) { main.message("Already saved in ${com.sushant.pageone.data.Format.folderName(dup.folder)}", "Show") { nav.navigate(Routes.folder(dup.folder)) }; return }
+        if (toFolder) saveTo.launch(vm.suggestedName()) else { saveDialog = null; showSaveDialog = true }
+    }
+    LaunchedEffect(vm.status, source) {
+        if (vm.status == Status.Ready && source != null && !vm.sourceHintShown) {
+            vm.sourceHintShown = true
+            main.message("Opened from $source", "Save to phone") { startSave(false) }
+        }
+    }
     LaunchedEffect(vm.speechMessage) { vm.speechMessage?.let { main.message(it); vm.speechMessage = null } }
 
     BackHandler {
@@ -115,47 +148,50 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
         // ---------- top
         AnimatedVisibility(vm.mode == Mode.FIND, enter = fadeIn() + slideInVertically { -it / 3 }, exit = fadeOut()) { FindBar(vm, history) }
         AnimatedVisibility(vm.mode == Mode.ANNOTATE, enter = fadeIn(), exit = fadeOut()) {
-            ReaderTop(title, "Editing · ${vm.page + 1} of $pages", onBack = { if (vm.hasUnsaved) vm.showSave = true else vm.mode = Mode.READ }) {
-                CircleButton(Ic.Redo, "Redo", { vm.redo() }, "tool_redo")
+            ReaderTop(title, "Editing · page ${vm.page + 1} of $pages", onBack = { if (vm.hasUnsaved) vm.showSave = true else vm.mode = Mode.READ }) {
+                UndoRedoPill(vm)
             }
         }
-        AnimatedVisibility(vm.mode == Mode.READ && (vm.chrome || vm.status !is Status.Ready), enter = fadeIn() + slideInVertically { -it / 4 }, exit = fadeOut() + slideOutVertically { -it / 4 }) {
-            ReaderTop(title, if (pages > 0) "${vm.page + 1} of $pages" else "", onBack = { if (vm.hasUnsaved) vm.showSave = true else nav.popBackStack() }) {
+        val ms = MaterialTheme.motionScheme
+        AnimatedVisibility(vm.mode == Mode.READ && (vm.chrome || vm.status !is Status.Ready),
+            enter = fadeIn(ms.defaultEffectsSpec()) + slideInVertically(ms.defaultSpatialSpec()) { -it / 4 },
+            exit = fadeOut(ms.fastEffectsSpec()) + slideOutVertically(ms.fastSpatialSpec()) { -it / 4 }) {
+            val sub = if (pages > 0) (if (source != null) "$source · ${vm.page + 1} of $pages" else "Page ${vm.page + 1} of $pages") else ""
+            ReaderTop(title, sub, onBack = { if (vm.hasUnsaved) vm.showSave = true else nav.popBackStack() }) {
                 if (doc != null) SplitPill(onSearch = { vm.mode = Mode.FIND; vm.selection = null }) { open, close ->
                     ReaderMenu(open, close, vm, main, nav, starred = stars.any { it.fingerprint == vm.fingerprint },
-                        onRename = { renaming = true }, onDetails = { details = true }, onDelete = { confirmDelete = true })
+                        onRename = { renaming = true }, onDetails = { details = true }, onDelete = { confirmDelete = true },
+                        onSaveToPhone = { startSave(false) }, onSaveTo = { startSave(true) })
                 }
             }
         }
 
         // ---------- bottom
-        val bottomMod = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
+        val bottomMod = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
         if (doc != null && vm.status == Status.Ready) {
             when {
                 vm.mode == Mode.ANNOTATE -> AnnotateBar(vm, bottomMod.fillMaxWidth()) { if (vm.hasUnsaved) vm.showSave = true else vm.mode = Mode.READ }
                 vm.speech.active -> ReadAloudCard(vm, bottomMod, onMessage = { main.message(it) }) { p ->
                     if (p in 0 until doc.pageCount) { vm.goTo?.invoke(p); vm.speakFrom(p) }
                 }
-                vm.mode == Mode.READ -> {
-                    AnimatedVisibility(vm.chrome, modifier = bottomMod, enter = fadeIn() + slideInVertically { it / 3 }, exit = fadeOut() + slideOutVertically { it / 3 }) {
-                        Box(Modifier.fillMaxWidth()) {
-                            FloatingTools(Modifier.align(Alignment.CenterStart), s.pageMode == PageMode.NIGHT, vm.page in bookmarks,
-                                onPages = { vm.sheet = Sheet.PAGES }, onOptions = { vm.sheet = Sheet.OPTIONS },
-                                onNight = { main.update { it.copy(pageMode = if (it.pageMode == PageMode.NIGHT) PageMode.NORMAL else PageMode.NIGHT) } },
-                                onSpeak = { vm.speakFrom(vm.page) },
-                                onBookmark = { val had = vm.page in bookmarks; vm.toggleBookmark(); main.message(if (had) "Bookmark removed" else "Page ${vm.page + 1} bookmarked") })
-                            PenFab(Modifier.align(Alignment.CenterEnd)) {
-                                if (vm.rotation != 0) main.message("Turn pages upright to edit") else { vm.mode = Mode.ANNOTATE; vm.selection = null; vm.chrome = true }
-                            }
-                        }
-                    }
-                    AnimatedVisibility(!vm.chrome, modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 24.dp), enter = fadeIn(), exit = fadeOut()) {
-                        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface) {
-                            Text("${vm.page + 1} / $pages", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp).testTag("page_pill"))
-                        }
-                    }
+                vm.mode == Mode.READ -> AnimatedVisibility(vm.chrome, modifier = bottomMod,
+                    enter = fadeIn(ms.defaultEffectsSpec()) + slideInVertically(ms.defaultSpatialSpec()) { it / 3 },
+                    exit = fadeOut(ms.fastEffectsSpec()) + slideOutVertically(ms.fastSpatialSpec()) { it / 3 }) {
+                    ReaderToolbar(Modifier, s.pageMode == PageMode.NIGHT, vm.page in bookmarks,
+                        onPages = { vm.sheet = Sheet.PAGES },
+                        onNight = { main.update { it.copy(pageMode = if (it.pageMode == PageMode.NIGHT) PageMode.NORMAL else PageMode.NIGHT) } },
+                        onBookmark = { val had = vm.page in bookmarks; vm.toggleBookmark(); main.message(if (had) "Bookmark removed" else "Page ${vm.page + 1} bookmarked") },
+                        onPen = { if (vm.rotation != 0) main.message("Turn pages upright to edit") else { vm.mode = Mode.ANNOTATE; vm.selection = null; vm.chrome = true } })
                 }
             }
+        }
+    }
+
+    if (showSaveDialog) SaveToPhoneDialog(vm, folderPicked = saveDialog != null, onCancel = { showSaveDialog = false; saveDialog = null }) { name, withEdits ->
+        showSaveDialog = false
+        val target = saveDialog; saveDialog = null
+        vm.saveToPhone(name, withEdits, target) { msg, folder ->
+            if (folder != null) main.message(msg, "Show") { nav.navigate(Routes.folder(folder)) } else main.message(msg)
         }
     }
 
@@ -255,15 +291,28 @@ private fun Detail(k: String, v: String) {
 
 @Composable
 private fun ReaderMenu(open: Boolean, close: () -> Unit, vm: ReaderVm, main: MainVm, nav: NavHostController, starred: Boolean,
-                       onRename: () -> Unit, onDetails: () -> Unit, onDelete: () -> Unit) {
+                       onRename: () -> Unit, onDetails: () -> Unit, onDelete: () -> Unit, onSaveToPhone: () -> Unit, onSaveTo: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val doc = vm.doc ?: return
     val isFile = vm.ref.path != null
-    DropdownMenu(open, close, modifier = Modifier.testTag("reader_menu_list")) {
-        @Composable fun item(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, action: () -> Unit) =
-            DropdownMenuItem({ Text(label) }, { close(); action() }, leadingIcon = { Icon(icon, null) }, modifier = Modifier.testTag(tag))
-        item(if (starred) Ic.Star else Ic.StarBorder, if (starred) "Remove star" else "Star", "m_star") { main.toggleStar(vm.ref, vm.fingerprint, doc.pageCount) }
+    // grouped menu: Reading · This PDF · Tools · File
+    DropdownMenu(open, close, shape = MaterialTheme.shapes.large, modifier = Modifier.testTag("reader_menu_list")) {
+        @Composable fun group(label: String) = Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp))
+        @Composable fun item(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, strong: Boolean = false, action: () -> Unit) =
+            DropdownMenuItem({ Text(label, fontWeight = if (strong) androidx.compose.ui.text.font.FontWeight.SemiBold else null) }, { close(); action() },
+                leadingIcon = { Icon(icon, null) }, modifier = Modifier.testTag(tag))
+        group("Reading")
+        item(Ic.AutoStories, "Reading options", "m_options") { vm.sheet = Sheet.OPTIONS }
+        item(Ic.RecordVoiceOver, "Read aloud", "m_read_aloud") { vm.speakFrom(vm.page) }
+        HorizontalDivider(Modifier.padding(vertical = 4.dp))
+        group("This PDF")
+        if (!isFile) {
+            item(Ic.Download, "Save to phone", "m_save_phone", strong = true) { onSaveToPhone() }
+            item(Ic.SaveToFolder, "Save to…", "m_save_to") { onSaveTo() }
+        }
+        item(if (starred) Ic.StarFilled else Ic.StarOutlined, if (starred) "Remove star" else "Star", "m_star") { main.toggleStar(vm.ref, vm.fingerprint, doc.pageCount) }
         item(Ic.Share, "Share", "m_share") { Outputs.share(context, vm.ref) }
         item(Ic.OpenInNew, "Open with", "m_open_with") { runCatching { Outputs.openWith(context, vm.ref) } }
         item(Ic.Print, "Print", "m_print") { printFile(context, vm.ref.name, doc.sourceFile, doc.pageCount) }
@@ -275,16 +324,49 @@ private fun ReaderMenu(open: Boolean, close: () -> Unit, vm: ReaderVm, main: Mai
                     .onSuccess { main.message("Page ${vm.page + 1} saved to Pictures/PageOne") }.onFailure { main.message("Couldn’t save the page") }
             }
         }
-        HorizontalDivider()
+        HorizontalDivider(Modifier.padding(vertical = 4.dp))
+        group("Tools")
         val seed = vm.ref.path ?: vm.ref.uri
         item(Ic.MergeType, "Merge with PDFs & images…", "m_merge") { nav.navigate(Routes.merge(seed)) }
         item(Ic.ContentCut, "Split or extract pages", "m_split") { nav.navigate(Routes.split(if (isFile) seed else vm.ref.uri)) }
         item(Ic.Compress, "Compress", "m_compress") { nav.navigate(Routes.compress(if (isFile) seed else vm.ref.uri)) }
-        HorizontalDivider()
+        HorizontalDivider(Modifier.padding(vertical = 4.dp))
+        group("File")
         if (isFile) item(Ic.Edit, "Rename", "m_rename") { onRename() }
         item(Ic.Info, "Details", "m_details") { onDetails() }
         if (isFile) item(Ic.Delete, "Delete", "m_delete") { onDelete() }
     }
+}
+
+/** Save to phone: name (from the PDF's own title when the file name is a messenger code) and, if edited, with or without edits. */
+@Composable
+private fun SaveToPhoneDialog(vm: ReaderVm, folderPicked: Boolean, onCancel: () -> Unit, onSave: (String, Boolean) -> Unit) {
+    var name by remember { mutableStateOf(vm.suggestedName()) }
+    var withEdits by remember { mutableStateOf(true) }
+    AlertDialog(
+        onDismissRequest = onCancel,
+        icon = { Icon(Ic.Download, null) },
+        title = { Text("Save to phone") },
+        text = {
+            Column {
+                if (!folderPicked) OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("save_name"))
+                if (vm.hasUnsaved) {
+                    Spacer(Modifier.height(12.dp))
+                    Row(Modifier.fillMaxWidth().clickable { withEdits = true }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(withEdits, { withEdits = true }); Text("With my highlights and notes")
+                    }
+                    Row(Modifier.fillMaxWidth().clickable { withEdits = false }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(!withEdits, { withEdits = false }); Text("Original only")
+                    }
+                }
+                if (!folderPicked) Text("Download › PageOne", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 12.dp))
+            }
+        },
+        confirmButton = { Button(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { onSave(name.ifBlank { vm.suggestedName() }, withEdits) },
+            modifier = Modifier.testTag("save_phone_go")) { Text("Save") } },
+        dismissButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = onCancel) { Text("Cancel") } },
+    )
 }
 
 /** The page area: scroll or page-by-page, pinch zoom, reflow, fast-scroll handle. */
@@ -441,15 +523,25 @@ private fun BoxScope.Body(vm: ReaderVm, main: MainVm, doc: com.sushant.pageone.p
     if (!paged && !vm.reflow && doc.pageCount > 3) FastScroll(vm, doc.pageCount, list, perRow)
 }
 
-/** Drag handle on the right edge with a page bubble. */
+/**
+ * Scrollbar on the right edge with the page pill beside it — like Google's PDF viewer, both show only while the
+ * pages move (or the handle is dragged) and fade ~1.5 s after scrolling stops. Starting to scroll hides the controls.
+ */
 @Composable
 private fun BoxScope.FastScroll(vm: ReaderVm, count: Int, list: androidx.compose.foundation.lazy.LazyListState, perRow: Int) {
     val scope = rememberCoroutineScope()
     var dragging by remember { mutableStateOf(false) }
     var trackH by remember { mutableIntStateOf(1) }
+    var linger by remember { mutableStateOf(false) }
+    val moving = dragging || list.isScrollInProgress
+    LaunchedEffect(moving) {
+        if (moving) { linger = true; if (!dragging && vm.mode == Mode.READ) vm.chrome = false }
+        else { delay(com.sushant.pageone.ui.theme.AppMotion.SCROLLER_LINGER_MS.toLong()); linger = false }
+    }
     val frac = if (count <= 1) 0f else vm.page / (count - 1f)
-    val visible = vm.chrome || dragging || list.isScrollInProgress
-    AnimatedVisibility(visible, modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(top = 120.dp, bottom = 130.dp), enter = fadeIn(), exit = fadeOut()) {
+    val ms = MaterialTheme.motionScheme
+    AnimatedVisibility(moving || linger, modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(top = 120.dp, bottom = 130.dp),
+        enter = fadeIn(ms.fastEffectsSpec()), exit = fadeOut(ms.slowEffectsSpec())) {
         Box(Modifier.fillMaxHeight().width(44.dp).onSizeChanged { trackH = it.height }.testTag("fast_scroll")
             .pointerInput(count) {
                 detectVerticalDragGestures(onDragStart = { dragging = true }, onDragEnd = { dragging = false }, onDragCancel = { dragging = false }) { ch, _ ->
@@ -460,11 +552,16 @@ private fun BoxScope.FastScroll(vm: ReaderVm, count: Int, list: androidx.compose
                 }
             }) {
             val y = with(LocalDensity.current) { ((trackH - 56.dp.toPx()) * frac).toDp() }
-            Box(Modifier.align(Alignment.TopEnd).offset(y = y).padding(end = 6.dp).size(if (dragging) 10.dp else 6.dp, 56.dp).clip(RoundedCornerShape(5.dp)).background(MaterialTheme.colorScheme.primary))
-            if (dragging) Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-                modifier = Modifier.align(Alignment.TopEnd).offset(x = (-24).dp, y = y + 14.dp)) {
-                Text("${vm.page + 1}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
-            }
+            Box(Modifier.align(Alignment.TopEnd).offset(y = y).padding(end = 6.dp).size(if (dragging) 10.dp else 6.dp, 56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+        }
+    }
+    // page pill next to the scrollbar
+    AnimatedVisibility(moving || linger, modifier = Modifier.align(Alignment.TopEnd).padding(top = 120.dp, end = 22.dp),
+        enter = fadeIn(ms.fastEffectsSpec()), exit = fadeOut(ms.slowEffectsSpec())) {
+        val hPx = with(LocalDensity.current) { ((trackH - 56.dp.toPx()) * frac).toDp() }
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+            modifier = Modifier.offset(y = hPx + 12.dp).testTag("page_pill")) {
+            Text("${vm.page + 1} / $count", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
         }
     }
 }

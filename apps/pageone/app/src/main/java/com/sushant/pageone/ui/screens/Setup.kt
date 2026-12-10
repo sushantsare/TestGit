@@ -1,5 +1,14 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.sushant.pageone.ui.screens
 
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.snap
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.material3.toPath
+import androidx.compose.material3.MaterialShapes
 import com.sushant.pageone.ui.theme.Ic
 
 import androidx.activity.compose.BackHandler
@@ -55,6 +64,7 @@ fun SetupScreen(vm: MainVm, onDone: () -> Unit) {
     LaunchedEffect(Unit) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { vm.refreshAccess() } }
     LaunchedEffect(Unit) { delay(1100); intro = false }
     BackHandler(step > 0) { step-- }
+    val slidePx = with(androidx.compose.ui.platform.LocalDensity.current) { com.sushant.pageone.ui.theme.AppMotion.SETUP_SLIDE_DP.dp.roundToPx() }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).testTag("setup")) {
         AnimatedVisibility(intro, enter = fadeIn(), exit = fadeOut()) { OpeningAnimation() }
@@ -62,7 +72,7 @@ fun SetupScreen(vm: MainVm, onDone: () -> Unit) {
             Column(Modifier.fillMaxSize().systemBarsPadding()) {
                 AnimatedContent(step, transitionSpec = {
                     val dir = if (targetState > initialState) 1 else -1
-                    (slideInHorizontally { it / 4 * dir } + fadeIn()) togetherWith (slideOutHorizontally { -it / 4 * dir } + fadeOut())
+                    (slideInHorizontally { slidePx * dir } + fadeIn()) togetherWith (slideOutHorizontally { -slidePx * dir } + fadeOut())
                 }, modifier = Modifier.weight(1f), label = "setup") { st ->
                     Column(Modifier.fillMaxSize().padding(horizontal = 28.dp).padding(top = 40.dp)) {
                         Box(Modifier.fillMaxWidth().height(280.dp)) { Art(st) }
@@ -72,7 +82,8 @@ fun SetupScreen(vm: MainVm, onDone: () -> Unit) {
                         Text(bodies[st], style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         when (st) {
                             1 -> Row(Modifier.padding(top = 24.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                if (access) AssistChip({}, { Text("Access allowed") }, leadingIcon = { Icon(Ic.Check, null) })
+                                if (access) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("access_allowed")) {
+                                    Icon(Ic.CheckCircleFilled, null, tint = MaterialTheme.colorScheme.primary); Text("Access allowed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
                                 else {
                                     Button(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { openAllFilesSettings(context) }, modifier = Modifier.testTag("allow_access")) { Text("Allow access") }
                                     OutlinedButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { step = 2 }, modifier = Modifier.testTag("skip")) { Text("Skip") }
@@ -136,21 +147,39 @@ private fun Art(step: Int) {
     }
 }
 
-/** Next button: circle → rounded square → cookie → tick, spinning a little on every step. */
+/**
+ * Next button (his rule): one Material shape that morphs into the next on every page — only shapes with five or
+ * more sides, fewest to most, with a full turn per step (reversed on Back) — and the last page is a Circle with a tick.
+ * PageOne has 4 pages: soft Pentagon → Cookie6Sided → Cookie7Sided → Circle.
+ */
+private val SETUP_SHAPES = listOf(MaterialShapes.Pentagon, MaterialShapes.Cookie6Sided, MaterialShapes.Cookie7Sided, MaterialShapes.Circle)
+
+private class MorphShape(private val morph: androidx.graphics.shapes.Morph, private val progress: Float) : Shape {
+    override fun createOutline(size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection, density: androidx.compose.ui.unit.Density): Outline {
+        val path = morph.toPath(progress)
+        path.transform(androidx.compose.ui.graphics.Matrix().apply { scale(size.width, size.height) })
+        return Outline.Generic(path)
+    }
+}
+
 @Composable
 private fun MorphButton(step: Int, onClick: () -> Unit) {
-    val rot by animateFloatAsState(step * 90f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow), label = "rot")
-    val shape: Shape = when (step) {
-        0 -> CircleShape
-        1 -> RoundedCornerShape(24.dp)
-        2 -> ExpressiveShape(ExpressiveKind.COOKIE)
-        else -> RoundedCornerShape(24.dp)
+    val last = SETUP_SHAPES.lastIndex
+    val target = step.coerceIn(0, last)
+    var from by remember { mutableIntStateOf(target) }
+    val progress = remember { Animatable(1f) }
+    val spatial = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+    val morph = remember(from, target) { androidx.graphics.shapes.Morph(SETUP_SHAPES[from], SETUP_SHAPES[target]) }
+    LaunchedEffect(target) {
+        if (from != target) { progress.snapTo(0f); progress.animateTo(1f, spatial); from = target }
     }
-    Surface(onClick = onClick, shape = shape, color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
-        modifier = Modifier.size(72.dp).rotate(if (step == 3) 0f else rot).testTag("setup_next")) {
+    val reduced = com.sushant.pageone.ui.theme.rememberReducedMotion()
+    val rot by animateFloatAsState(target * 360f, if (reduced) snap() else MaterialTheme.motionScheme.slowSpatialSpec(), label = "rot")
+    Surface(onClick = onClick, shape = MorphShape(morph, progress.value.coerceIn(0f, 1f)), color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
+        modifier = Modifier.size(76.dp).rotate(rot).testTag("setup_next").semantics { stateDescription = "Step ${target + 1} of ${last + 1}" }) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(if (step == 3) Ic.Check else Ic.ArrowForward, if (step == 3) "Done" else "Next",
-                Modifier.size(30.dp).rotate(if (step == 3) 0f else -rot))
+            Icon(if (target == last) Ic.Check else Ic.ArrowForward, if (target == last) "Done" else "Next",
+                Modifier.size(30.dp).rotate(-rot))
         }
     }
 }

@@ -35,6 +35,9 @@ enum class CompressLevel(val maxDim: Int, val quality: Float) { LIGHT(2200, 0.82
 object PdfTools {
     private const val TAG = "PageOneTools"
 
+    /** The PDF's own title (document info), or null. */
+    fun title(file: File, password: String?): String? = load(file, password).use { it.documentInformation?.title?.takeIf { t -> t.isNotBlank() } }
+
     private fun load(file: File, password: String?): PDDocument =
         if (password != null) PDDocument.load(file, password, MemoryUsageSetting.setupTempFileOnly())
         else PDDocument.load(file, MemoryUsageSetting.setupTempFileOnly())
@@ -122,7 +125,8 @@ object PdfTools {
                                     for (rc in a.rects) { cs.moveTo(x(rc.left), y(rc.bottom) + 0.8f); cs.lineTo(x(rc.right), y(rc.bottom) + 0.8f) }
                                     cs.stroke()
                                 } else {
-                                    cs.setGraphicsStateParameters(PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = 0.38f })
+                                    // a real highlighter: multiplied into the page, so the text stays fully dark in any PDF app
+                                    cs.setGraphicsStateParameters(PDExtendedGraphicsState().apply { blendMode = com.tom_roush.pdfbox.pdmodel.graphics.blend.BlendMode.MULTIPLY })
                                     cs.setNonStrokingColor(r, g, b)
                                     for (rc in a.rects) cs.addRect(x(rc.left), y(rc.bottom), rc.width(), rc.height())
                                     cs.fill()
@@ -132,7 +136,7 @@ object PdfTools {
                             is Annot.Ink -> if (a.points.size > 1) {
                                 cs.saveGraphicsState()
                                 val (r, g, b) = rgb(a.color)
-                                if (a.marker) cs.setGraphicsStateParameters(PDExtendedGraphicsState().apply { strokingAlphaConstant = 0.4f })
+                                if (a.marker) cs.setGraphicsStateParameters(PDExtendedGraphicsState().apply { blendMode = com.tom_roush.pdfbox.pdmodel.graphics.blend.BlendMode.MULTIPLY })
                                 cs.setStrokingColor(r, g, b); cs.setLineWidth(a.width); cs.setLineCapStyle(1); cs.setLineJoinStyle(1)
                                 cs.moveTo(x(a.points[0].x), y(a.points[0].y))
                                 for (p in a.points.drop(1)) cs.lineTo(x(p.x), y(p.y))
