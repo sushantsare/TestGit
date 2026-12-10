@@ -616,7 +616,7 @@ fun SearchScreen(vm: MainVm, nav: NavHostController, onClose: () -> Unit = { nav
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().height(56.dp)) {
         Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = onClose) { Icon(Ic.ArrowBack, "Back") }
+            IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = onClose, modifier = Modifier.testTag("search_back")) { Icon(Ic.ArrowBack, "Back") }
             Box(Modifier.weight(1f)) {
                 if (q.isEmpty()) Text(if (folder != null) "Search in ${Format.folderName(folder)}" else "Search your PDFs", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 BasicTextField(q, { q = it }, singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),

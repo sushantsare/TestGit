@@ -1,5 +1,6 @@
 package com.sushant.pageone
 
+import androidx.compose.ui.graphics.asAndroidBitmap
 import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Bitmap
@@ -76,6 +77,10 @@ class WalkthroughTest {
         Thread.sleep(900)
         compose.waitForIdle()
         val bmp = inst.uiAutomation.takeScreenshot() ?: return
+        saveBitmap(name, bmp)
+    }
+
+    private fun saveBitmap(name: String, bmp: Bitmap) {
         shots++
         val file = "%02d_%s%s.png".format(shots, name, suffix)
         val cv = ContentValues().apply {
@@ -392,6 +397,32 @@ class WalkthroughTest {
         }
         click("search_filter_2"); type("search_field", "stet"); shot("search_this_week"); back(); repeat(2) { if (has("search_field")) back() }
         Thread.sleep(800); if (has("search_field")) problem("search did not close")
+
+        // ---------- film the search transform frame by frame (animations on, test clock stepped), opening and closing
+        runCatching {
+            inst.uiAutomation.executeShellCommand("settings put global animator_duration_scale 1").close(); Thread.sleep(400)
+            clickTab("home")
+            compose.onAllNodesWithTag("folder_row", useUnmergedTree = true).onFirst().performClick(); waitTag("bar_search")
+            Thread.sleep(800)
+            val frames = ArrayList<Bitmap>()
+            fun grab() { frames += compose.onRoot().captureToImage().asAndroidBitmap() }
+            compose.mainClock.autoAdvance = false
+            compose.onNodeWithTag("bar_search").performClick()
+            repeat(9) { compose.mainClock.advanceTimeBy(48); grab() }
+            compose.mainClock.advanceTimeBy(600)
+            compose.onNodeWithTag("search_back").performClick()
+            repeat(9) { compose.mainClock.advanceTimeBy(48); grab() }
+            compose.mainClock.autoAdvance = true
+            // one strip: top row opening, bottom row closing
+            val w = frames[0].width / 3; val h = frames[0].height / 3
+            val strip = Bitmap.createBitmap(w * 9 + 8 * 6, h * 2 + 6, Bitmap.Config.ARGB_8888)
+            val c = android.graphics.Canvas(strip); c.drawColor(android.graphics.Color.WHITE)
+            frames.forEachIndexed { i, f -> c.drawBitmap(Bitmap.createScaledBitmap(f, w, h, true), ((i % 9) * (w + 6)).toFloat(), ((i / 9) * (h + 6)).toFloat(), null) }
+            saveBitmap("search_transform_frames", strip)
+            back(); repeat(2) { if (has("search_field")) back() }
+            back()
+        }.onFailure { log("filmstrip skipped: ${it.message}") }
+        inst.uiAutomation.executeShellCommand("settings put global animator_duration_scale 0").close()
 
         // ---------- password PDF
         openReaderFor("SBI Statement")
