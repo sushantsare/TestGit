@@ -1,5 +1,7 @@
 package com.sushant.pageone.ui.reader
 
+import com.sushant.pageone.ui.theme.Ic
+
 import android.app.Activity
 import android.app.Application
 import android.content.pm.ActivityInfo
@@ -14,10 +16,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.Redo
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -107,7 +105,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
         when (val st = vm.status) {
             Status.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ExpressiveSpinner() }
             is Status.Failed -> EmptyState(EmptyType.FIRST_TIME, "Can’t open this PDF", "The file looks damaged or isn’t a real PDF. Try downloading it again.",
-                Modifier.align(Alignment.Center), icon = Icons.Rounded.ErrorOutline, kind = ExpressiveKind.FLOWER,
+                Modifier.align(Alignment.Center), icon = Ic.ErrorOutline, kind = ExpressiveKind.FLOWER,
                 container = MaterialTheme.colorScheme.errorContainer, content = MaterialTheme.colorScheme.onErrorContainer,
                 actionLabel = "Go back", onAction = { nav.popBackStack() }, secondLabel = "Open with…", onSecond = { runCatching { Outputs.openWith(context, vm.ref) } })
             is Status.NeedPassword -> PasswordDialog(st.wrong, vm.ref.name, onOpen = { vm.open(it) }, onCancel = { nav.popBackStack() })
@@ -118,7 +116,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
         AnimatedVisibility(vm.mode == Mode.FIND, enter = fadeIn() + slideInVertically { -it / 3 }, exit = fadeOut()) { FindBar(vm, history) }
         AnimatedVisibility(vm.mode == Mode.ANNOTATE, enter = fadeIn(), exit = fadeOut()) {
             ReaderTop(title, "Editing · ${vm.page + 1} of $pages", onBack = { if (vm.hasUnsaved) vm.showSave = true else vm.mode = Mode.READ }) {
-                CircleButton(Icons.AutoMirrored.Rounded.Redo, "Redo", { vm.redo() }, "tool_redo")
+                CircleButton(Ic.Redo, "Redo", { vm.redo() }, "tool_redo")
             }
         }
         AnimatedVisibility(vm.mode == Mode.READ && (vm.chrome || vm.status !is Status.Ready), enter = fadeIn() + slideInVertically { -it / 4 }, exit = fadeOut() + slideOutVertically { -it / 4 }) {
@@ -176,7 +174,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
     // ---------- dialogs
     if (vm.showSave) AlertDialog(
         onDismissRequest = { if (!vm.saving) vm.showSave = false },
-        icon = { Icon(Icons.Rounded.Save, null) },
+        icon = { Icon(Ic.Save, null) },
         title = { Text("Save your changes?") },
         text = { Text("You added ${if (vm.history.all.isEmpty()) "form entries" else vm.history.summary()} to ${vm.ref.name}.") },
         confirmButton = {
@@ -234,7 +232,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
     )
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
-        icon = { Icon(Icons.Rounded.Delete, null) },
+        icon = { Icon(Ic.Delete, null) },
         title = { Text("Delete this PDF?") },
         text = { Text("${vm.ref.name} will be removed from your phone. This can't be undone.") },
         confirmButton = { TextButton(onClick = {
@@ -265,11 +263,11 @@ private fun ReaderMenu(open: Boolean, close: () -> Unit, vm: ReaderVm, main: Mai
     DropdownMenu(open, close, modifier = Modifier.testTag("reader_menu_list")) {
         @Composable fun item(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, action: () -> Unit) =
             DropdownMenuItem({ Text(label) }, { close(); action() }, leadingIcon = { Icon(icon, null) }, modifier = Modifier.testTag(tag))
-        item(if (starred) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (starred) "Remove star" else "Star", "m_star") { main.toggleStar(vm.ref, vm.fingerprint, doc.pageCount) }
-        item(Icons.Rounded.Share, "Share", "m_share") { Outputs.share(context, vm.ref) }
-        item(Icons.Rounded.OpenInNew, "Open with", "m_open_with") { runCatching { Outputs.openWith(context, vm.ref) } }
-        item(Icons.Rounded.Print, "Print", "m_print") { printFile(context, vm.ref.name, doc.sourceFile, doc.pageCount) }
-        item(Icons.Rounded.Image, "Save page as image", "m_save_image") {
+        item(if (starred) Ic.Star else Ic.StarBorder, if (starred) "Remove star" else "Star", "m_star") { main.toggleStar(vm.ref, vm.fingerprint, doc.pageCount) }
+        item(Ic.Share, "Share", "m_share") { Outputs.share(context, vm.ref) }
+        item(Ic.OpenInNew, "Open with", "m_open_with") { runCatching { Outputs.openWith(context, vm.ref) } }
+        item(Ic.Print, "Print", "m_print") { printFile(context, vm.ref.name, doc.sourceFile, doc.pageCount) }
+        item(Ic.Image, "Save page as image", "m_save_image") {
             scope.launch {
                 val bmp = doc.render(vm.page, 2000)
                 if (bmp == null) { main.message("Couldn’t save the page"); return@launch }
@@ -279,13 +277,13 @@ private fun ReaderMenu(open: Boolean, close: () -> Unit, vm: ReaderVm, main: Mai
         }
         HorizontalDivider()
         val seed = vm.ref.path ?: vm.ref.uri
-        item(Icons.Rounded.MergeType, "Merge with PDFs & images…", "m_merge") { nav.navigate(Routes.merge(seed)) }
-        item(Icons.Rounded.ContentCut, "Split or extract pages", "m_split") { nav.navigate(Routes.split(if (isFile) seed else vm.ref.uri)) }
-        item(Icons.Rounded.Compress, "Compress", "m_compress") { nav.navigate(Routes.compress(if (isFile) seed else vm.ref.uri)) }
+        item(Ic.MergeType, "Merge with PDFs & images…", "m_merge") { nav.navigate(Routes.merge(seed)) }
+        item(Ic.ContentCut, "Split or extract pages", "m_split") { nav.navigate(Routes.split(if (isFile) seed else vm.ref.uri)) }
+        item(Ic.Compress, "Compress", "m_compress") { nav.navigate(Routes.compress(if (isFile) seed else vm.ref.uri)) }
         HorizontalDivider()
-        if (isFile) item(Icons.Rounded.Edit, "Rename", "m_rename") { onRename() }
-        item(Icons.Rounded.Info, "Details", "m_details") { onDetails() }
-        if (isFile) item(Icons.Rounded.Delete, "Delete", "m_delete") { onDelete() }
+        if (isFile) item(Ic.Edit, "Rename", "m_rename") { onRename() }
+        item(Ic.Info, "Details", "m_details") { onDetails() }
+        if (isFile) item(Ic.Delete, "Delete", "m_delete") { onDelete() }
     }
 }
 

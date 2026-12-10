@@ -1,5 +1,7 @@
 package com.sushant.pageone.ui.screens
 
+import com.sushant.pageone.ui.theme.Ic
+
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings as AndroidSettings
@@ -22,9 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -85,7 +84,7 @@ fun HomeScreen(vm: MainVm, nav: NavHostController) {
             Surface(Modifier.weight(1f).fillMaxHeight().statusBarsPadding().padding(16.dp), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 val folder = selected ?: vm.lib.pdfs.collectAsState().value.groupBy { it.folder }.keys.minOrNull()
                 if (folder != null) FolderContent(vm, nav, folder, embedded = true)
-                else EmptyState(EmptyType.CLEARED, "Pick a folder", "Its PDFs show up here.", Modifier.padding(top = 120.dp), icon = Icons.Rounded.Folder, kind = ExpressiveKind.CLOVER)
+                else EmptyState(EmptyType.CLEARED, "Pick a folder", "Its PDFs show up here.", Modifier.padding(top = 120.dp), icon = Ic.Folder, kind = ExpressiveKind.CLOVER)
             }
         }
     } else {
@@ -149,7 +148,7 @@ private fun HomeList(vm: MainVm, nav: NavHostController, onFolder: (String) -> U
                         scan.running && pdfs.isEmpty() -> "Finding your PDFs…"
                         else -> "${countText(pdfs.size)} · ${Format.size(total)} on this phone"
                     },
-                ) { TonalIconButton(Icons.Rounded.Settings, "Settings", { nav.navigate(Routes.SETTINGS) }, Modifier.testTag("open_settings")) }
+                ) { TonalIconButton(Ic.Settings, "Settings", { nav.navigate(Routes.SETTINGS) }, Modifier.testTag("open_settings")) }
             }
             item { SearchPill("Search your PDFs", { nav.navigate(Routes.SEARCH) }) }
             if (last != null) item {
@@ -164,13 +163,13 @@ private fun HomeList(vm: MainVm, nav: NavHostController, onFolder: (String) -> U
                 items(4) { i -> Box(Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp)) { SkeletonRow(i, 4) } }
             } else if (pdfs.isEmpty() && scan.done) item {
                 EmptyState(EmptyType.FIRST_TIME, "No PDFs found", "PDFs you download or receive on WhatsApp and Telegram show up here.",
-                    Modifier.padding(top = 32.dp), icon = Icons.Rounded.PictureAsPdf, kind = ExpressiveKind.COOKIE)
+                    Modifier.padding(top = 32.dp), icon = Ic.PictureAsPdf, kind = ExpressiveKind.COOKIE)
             } else {
                 item {
                     SectionHeader("Folders") {
                         ConnectedButtons(
                             listOf("Name", "Date", "Size"), s.folderSort.ordinal, { i -> vm.update { it.copy(folderSort = SortKey.entries[i]) } },
-                            trailingIcon = if (s.folderSortAsc) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
+                            trailingIcon = if (s.folderSortAsc) Ic.ArrowUpward else Ic.ArrowDownward,
                             onTrailing = { vm.update { it.copy(folderSortAsc = !it.folderSortAsc) } }, tagPrefix = "folder_sort",
                         )
                     }
@@ -208,7 +207,7 @@ private fun ContinueCard(vm: MainVm, r: RecentEntity, page: Int, thumbs: Int, on
                 if (r.pages > 0) Text("${page + 1} / ${r.pages} pages", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (r.pages > 0) ProgressLine((page + 1f) / r.pages, Modifier.padding(top = 6.dp), height = 5.dp)
                 Button(onClick = onResume, modifier = Modifier.padding(top = 12.dp).testTag("resume"), contentPadding = PaddingValues(start = 12.dp, end = 18.dp)) {
-                    Icon(Icons.Rounded.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text("Resume")
+                    Icon(Ic.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text("Resume")
                 }
             }
         }
@@ -226,7 +225,7 @@ private fun AccessCard(onAllow: () -> Unit, onOpen: () -> Unit, vm: MainVm, nav:
     }
     Surface(shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("access_card")) {
         Column(Modifier.padding(horizontal = 24.dp, vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            ShapedIcon(Icons.Rounded.FolderOpen, ExpressiveKind.COOKIE, 88.dp, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, iconSize = 40.dp)
+            ShapedIcon(Ic.FolderOpen, ExpressiveKind.COOKIE, 88.dp, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, iconSize = 40.dp)
             Spacer(Modifier.height(18.dp))
             Text("Find every PDF on your phone", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(10.dp))
@@ -236,7 +235,7 @@ private fun AccessCard(onAllow: () -> Unit, onOpen: () -> Unit, vm: MainVm, nav:
             Button(onClick = onAllow, modifier = Modifier.testTag("allow_access")) { Text("Allow access") }
             Spacer(Modifier.height(10.dp))
             OutlinedButton(onClick = { pick.launch(arrayOf("application/pdf")) }, modifier = Modifier.testTag("open_a_file")) {
-                Icon(Icons.Rounded.Description, null); Spacer(Modifier.width(8.dp)); Text("Open a file")
+                Icon(Ic.Description, null); Spacer(Modifier.width(8.dp)); Text("Open a file")
             }
         }
     }
@@ -271,9 +270,9 @@ fun BoxScope.ToolsFab(vm: MainVm, nav: NavHostController, compact: Boolean) {
         }
     }
     val items = listOf(
-        Triple(Icons.Rounded.MergeType, "Merge PDFs & images", Routes.merge()),
-        Triple(Icons.Rounded.ContentCut, "Split or extract pages", Routes.split()),
-        Triple(Icons.Rounded.Compress, "Compress PDF", Routes.compress()),
+        Triple(Ic.MergeType, "Merge PDFs & images", Routes.merge()),
+        Triple(Ic.ContentCut, "Split or extract pages", Routes.split()),
+        Triple(Ic.Compress, "Compress PDF", Routes.compress()),
     )
     val align = if (compact) Alignment.TopStart else Alignment.BottomEnd
     Column(
@@ -299,7 +298,7 @@ fun BoxScope.ToolsFab(vm: MainVm, nav: NavHostController, compact: Boolean) {
             var menu by remember { mutableStateOf(false) }
             Surface(onClick = { menu = true }, shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer, shadowElevation = 3.dp, modifier = Modifier.size(56.dp).testTag("tools_fab")) {
-                Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Add, "Page tools") }
+                Box(contentAlignment = Alignment.Center) { Icon(Ic.Add, "Page tools") }
             }
             DropdownMenu(menu, { menu = false }) {
                 items.forEach { (icon, label, route) -> DropdownMenuItem({ Text(label) }, { menu = false; nav.navigate(route) }, leadingIcon = { Icon(icon, null) }) }
@@ -312,7 +311,7 @@ fun BoxScope.ToolsFab(vm: MainVm, nav: NavHostController, compact: Boolean) {
             shadowElevation = 6.dp, modifier = Modifier.padding(end = if (open) 12.dp else 0.dp).size(size.dp).testTag("tools_fab"),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(if (open) Icons.Rounded.Close else Icons.Rounded.Add, if (open) "Close" else "Page tools", Modifier.size(if (open) 24.dp else 32.dp))
+                Icon(if (open) Ic.Close else Ic.Add, if (open) "Close" else "Page tools", Modifier.size(if (open) 24.dp else 32.dp))
             }
         }
     }
@@ -350,11 +349,11 @@ fun PdfRow(
             if (prog != null) ProgressLine(prog, Modifier.padding(top = 6.dp))
         }
         when {
-            selecting -> Icon(if (selected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
+            selecting -> Icon(if (selected) Ic.CheckCircle else Ic.RadioButtonUnchecked, null,
                 tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
             trailing != null -> trailing()
             else -> IconButton(onClick = { vm.toggleStarPath(p) }, modifier = Modifier.testTag("star_toggle")) {
-                Icon(if (starred) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (starred) "Remove star" else "Star",
+                Icon(if (starred) Ic.Star else Ic.StarBorder, if (starred) "Remove star" else "Star",
                     tint = if (starred) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -378,32 +377,32 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
         if (selecting) {
             Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).then(if (embedded) Modifier else Modifier.statusBarsPadding())
                 .padding(horizontal = 4.dp, vertical = 8.dp).testTag("selection_bar"), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { selected = emptySet() }) { Icon(Icons.Rounded.Close, "Cancel selection") }
+                IconButton(onClick = { selected = emptySet() }) { Icon(Ic.Close, "Cancel selection") }
                 Text("${selected.size} selected", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                IconButton(onClick = { shareMany(context, selected.toList()) }) { Icon(Icons.Rounded.Share, "Share") }
+                IconButton(onClick = { shareMany(context, selected.toList()) }) { Icon(Ic.Share, "Share") }
                 IconButton(onClick = {
                     items.filter { it.path in selected }.forEach { vm.toggleStarPath(it) }; selected = emptySet()
-                }) { Icon(Icons.Rounded.StarBorder, "Star") }
-                IconButton(onClick = { confirmDelete = true }, modifier = Modifier.testTag("delete_selected")) { Icon(Icons.Rounded.Delete, "Delete") }
-                IconButton(onClick = { selected = items.map { it.path }.toSet() }) { Icon(Icons.Rounded.SelectAll, "Select all") }
+                }) { Icon(Ic.StarBorder, "Star") }
+                IconButton(onClick = { confirmDelete = true }, modifier = Modifier.testTag("delete_selected")) { Icon(Ic.Delete, "Delete") }
+                IconButton(onClick = { selected = items.map { it.path }.toSet() }) { Icon(Ic.SelectAll, "Select all") }
             }
         } else if (embedded) {
             SmallTopBar(Format.folderName(path), "${countText(items.size)} · ${Format.size(items.sumOf { it.size })}", onBack = null, modifier = Modifier.padding(top = 0.dp))
         } else {
             SmallTopBar(Format.folderName(path), "${countText(items.size)} · ${Format.size(items.sumOf { it.size })}", onBack = { nav.popBackStack() }) {
-                IconButton(onClick = { nav.navigate(Routes.SEARCH) }) { Icon(Icons.Rounded.Search, "Search") }
+                IconButton(onClick = { nav.navigate(Routes.SEARCH) }) { Icon(Ic.Search, "Search") }
             }
         }
         LazyColumn(Modifier.weight(1f).testTag("folder_list"), contentPadding = PaddingValues(bottom = 40.dp)) {
             item {
                 SectionHeader("PDFs") {
                     ConnectedButtons(listOf("Name", "Date", "Size"), s.pdfSort.ordinal, { i -> vm.update { it.copy(pdfSort = SortKey.entries[i]) } },
-                        trailingIcon = if (s.pdfSortAsc) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
+                        trailingIcon = if (s.pdfSortAsc) Ic.ArrowUpward else Ic.ArrowDownward,
                         onTrailing = { vm.update { it.copy(pdfSortAsc = !it.pdfSortAsc) } }, tagPrefix = "pdf_sort")
                 }
             }
             if (items.isEmpty()) item {
-                EmptyState(EmptyType.CLEARED, "No PDFs here", "This folder has no PDFs any more.", Modifier.padding(top = 60.dp), icon = Icons.Rounded.FolderOff, kind = ExpressiveKind.CLOVER)
+                EmptyState(EmptyType.CLEARED, "No PDFs here", "This folder has no PDFs any more.", Modifier.padding(top = 60.dp), icon = Ic.FolderOff, kind = ExpressiveKind.CLOVER)
             }
             itemsIndexed(items, key = { _, p -> p.path }) { i, p ->
                 Box(Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp)) {
@@ -417,7 +416,7 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            icon = { Icon(Icons.Rounded.Delete, null) },
+            icon = { Icon(Ic.Delete, null) },
             title = { Text(if (selected.size == 1) "Delete this PDF?" else "Delete ${selected.size} PDFs?") },
             text = { Text("They will be removed from your phone. This can't be undone.") },
             confirmButton = {
@@ -475,18 +474,18 @@ fun SearchScreen(vm: MainVm, nav: NavHostController) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+            IconButton(onClick = { nav.popBackStack() }) { Icon(Ic.ArrowBack, "Back") }
             Box(Modifier.weight(1f)) {
                 if (q.isEmpty()) Text("Search your PDFs", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 BasicTextField(q, { q = it }, singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { }), modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("search_field"))
             }
-            if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Icons.Rounded.Close, "Clear") }
+            if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Ic.Close, "Clear") }
         }
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("All folders", "Starred", "This week").forEachIndexed { i, l ->
-                FilterChip(filter == i, { filter = i }, { Text(l) }, leadingIcon = if (filter == i) ({ Icon(Icons.Rounded.Check, null, Modifier.size(18.dp)) }) else null,
+                FilterChip(filter == i, { filter = i }, { Text(l) }, leadingIcon = if (filter == i) ({ Icon(Ic.Check, null, Modifier.size(18.dp)) }) else null,
                     modifier = Modifier.testTag("search_filter_$i"))
             }
         }
@@ -538,9 +537,9 @@ fun RecentScreen(vm: MainVm, nav: NavHostController) {
                 Spacer(Modifier.statusBarsPadding())
                 LargeTitle("Recent", if (recents.isEmpty()) null else "Last opened first") {
                     if (recents.isNotEmpty()) Box {
-                        TonalIconButton(Icons.Rounded.MoreVert, "More options", { menu = true }, Modifier.testTag("recent_menu"))
+                        TonalIconButton(Ic.MoreVert, "More options", { menu = true }, Modifier.testTag("recent_menu"))
                         DropdownMenu(menu, { menu = false }) {
-                            DropdownMenuItem({ Text("Clear all history") }, { menu = false; confirmClear = true }, leadingIcon = { Icon(Icons.Rounded.DeleteSweep, null) },
+                            DropdownMenuItem({ Text("Clear all history") }, { menu = false; confirmClear = true }, leadingIcon = { Icon(Ic.DeleteSweep, null) },
                                 modifier = Modifier.testTag("clear_history"))
                         }
                     }
@@ -548,7 +547,7 @@ fun RecentScreen(vm: MainVm, nav: NavHostController) {
             }
             if (recents.isEmpty()) item {
                 EmptyState(EmptyType.FIRST_TIME, "Nothing opened yet", "PDFs you open from PageOne, WhatsApp or any app show up here.",
-                    Modifier.padding(top = 100.dp), icon = Icons.Rounded.History, kind = ExpressiveKind.CLOVER,
+                    Modifier.padding(top = 100.dp), icon = Ic.History, kind = ExpressiveKind.CLOVER,
                     container = MaterialTheme.colorScheme.secondaryContainer, content = MaterialTheme.colorScheme.onSecondaryContainer)
             }
             for (day in Format.Day.entries) {
@@ -600,7 +599,7 @@ fun RefRow(
         }
         if (trailing != null) trailing()
         else IconButton(onClick = onStar) {
-            Icon(if (starred) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (starred) "Remove star" else "Star",
+            Icon(if (starred) Ic.Star else Ic.StarBorder, if (starred) "Remove star" else "Star",
                 tint = if (starred) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -615,7 +614,7 @@ fun SwipeToRemove(onRemove: () -> Unit, modifier: Modifier = Modifier, index: In
     Box(modifier.onWidth { width = it }) {
         if (anim < -4f) Box(Modifier.matchParentSize().clip(com.sushant.pageone.ui.theme.GroupShapes.of(index, count)).background(MaterialTheme.colorScheme.errorContainer),
             contentAlignment = Alignment.CenterEnd) {
-            Icon(Icons.Rounded.DeleteSweep, "Remove", tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(end = 24.dp))
+            Icon(Ic.DeleteSweep, "Remove", tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(end = 24.dp))
         }
         Box(Modifier.offset { IntOffset(anim.roundToInt(), 0) }.pointerInput(Unit) {
             detectHorizontalDragGestures(
@@ -648,7 +647,7 @@ fun StarredScreen(vm: MainVm, nav: NavHostController) {
             }
             if (order.isEmpty()) item {
                 EmptyState(EmptyType.FIRST_TIME, "No starred PDFs yet", "Tap the star on any PDF to keep it here for quick access.",
-                    Modifier.padding(top = 100.dp), icon = Icons.Rounded.Star, kind = ExpressiveKind.SUNNY)
+                    Modifier.padding(top = 100.dp), icon = Ic.Star, kind = ExpressiveKind.SUNNY)
             }
             itemsIndexed(order, key = { _, st -> st.fingerprint }) { i, st ->
                 val pos = positions[st.fingerprint]
@@ -663,7 +662,7 @@ fun StarredScreen(vm: MainVm, nav: NavHostController) {
                         trailing = {
                             Row {
                                 IconButton(onClick = { vm.toggleStar(DocRef(st.uri, st.path, st.name), st.fingerprint, st.pages) }) {
-                                    Icon(Icons.Rounded.Star, "Remove star", tint = MaterialTheme.colorScheme.primary)
+                                    Icon(Ic.Star, "Remove star", tint = MaterialTheme.colorScheme.primary)
                                 }
                                 Box(Modifier.size(48.dp).testTag("drag_handle").pointerInput(st.fingerprint) {
                                     detectDragGestures(
@@ -680,7 +679,7 @@ fun StarredScreen(vm: MainVm, nav: NavHostController) {
                                             order = order.toMutableList().apply { add(idx - 1, removeAt(idx)) }; dragY += rowPx
                                         }
                                     }
-                                }, contentAlignment = Alignment.Center) { Icon(Icons.Rounded.DragIndicator, "Drag to reorder", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                }, contentAlignment = Alignment.Center) { Icon(Ic.DragIndicator, "Drag to reorder", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                             }
                         })
                 }

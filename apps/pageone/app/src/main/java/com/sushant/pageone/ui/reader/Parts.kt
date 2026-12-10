@@ -1,5 +1,7 @@
 package com.sushant.pageone.ui.reader
 
+import com.sushant.pageone.ui.theme.Ic
+
 import android.content.Context
 import android.os.Bundle
 import android.os.CancellationSignal
@@ -25,15 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.Article
-import androidx.compose.material.icons.automirrored.rounded.List
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.automirrored.rounded.Redo
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -88,7 +81,7 @@ fun ReaderTop(title: String, subtitle: String, onBack: () -> Unit, right: @Compo
     Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(0f to c.surfaceContainerHigh, 0.55f to c.surfaceContainerHigh.copy(alpha = 0.92f), 1f to Color.Transparent))
         .statusBarsPadding().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CircleButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", onBack, "reader_back")
+            CircleButton(Ic.ArrowBack, "Back", onBack, "reader_back")
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("reader_title"))
                 Text(subtitle, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant, modifier = Modifier.testTag("reader_page"))
@@ -103,11 +96,11 @@ fun SplitPill(onSearch: () -> Unit, menu: @Composable (Boolean, () -> Unit) -> U
     var open by remember { mutableStateOf(false) }
     Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         Surface(onClick = onSearch, shape = PageOneCorners.splitLeft, color = floatColor, shadowElevation = 3.dp, modifier = Modifier.size(52.dp).testTag("reader_find")) {
-            Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Search, "Find in PDF") }
+            Box(contentAlignment = Alignment.Center) { Icon(Ic.Search, "Find in PDF") }
         }
         Box {
             Surface(onClick = { open = true }, shape = PageOneCorners.splitRight, color = floatColor, shadowElevation = 3.dp, modifier = Modifier.size(52.dp).testTag("reader_menu")) {
-                Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.MoreVert, "More options") }
+                Box(contentAlignment = Alignment.Center) { Icon(Ic.MoreVert, "More options") }
             }
             menu(open) { open = false }
         }
@@ -119,11 +112,11 @@ fun SplitPill(onSearch: () -> Unit, menu: @Composable (Boolean, () -> Unit) -> U
 fun FloatingTools(modifier: Modifier, night: Boolean, bookmarked: Boolean, onPages: () -> Unit, onOptions: () -> Unit, onNight: () -> Unit, onSpeak: () -> Unit, onBookmark: () -> Unit) {
     Surface(shape = RoundedCornerShape(32.dp), color = floatColor, shadowElevation = 6.dp, modifier = modifier.height(64.dp).testTag("floating_toolbar")) {
         Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            ToolIcon(Icons.Rounded.GridView, "Pages, contents and bookmarks", false, onPages, "tb_pages")
-            ToolIcon(Icons.AutoMirrored.Rounded.MenuBook, "Reading options", false, onOptions, "tb_options")
-            ToolIcon(if (night) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, if (night) "Normal pages" else "Night mode", night, onNight, "tb_night")
-            ToolIcon(Icons.Rounded.RecordVoiceOver, "Read aloud", false, onSpeak, "tb_speak")
-            ToolIcon(if (bookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkAdd, if (bookmarked) "Remove bookmark" else "Bookmark this page", bookmarked, onBookmark, "tb_bookmark")
+            ToolIcon(Ic.GridView, "Pages, contents and bookmarks", false, onPages, "tb_pages")
+            ToolIcon(Ic.MenuBook, "Reading options", false, onOptions, "tb_options")
+            ToolIcon(if (night) Ic.LightMode else Ic.DarkMode, if (night) "Normal pages" else "Night mode", night, onNight, "tb_night")
+            ToolIcon(Ic.RecordVoiceOver, "Read aloud", false, onSpeak, "tb_speak")
+            ToolIcon(if (bookmarked) Ic.Bookmark else Ic.BookmarkAdd, if (bookmarked) "Remove bookmark" else "Bookmark this page", bookmarked, onBookmark, "tb_bookmark")
         }
     }
 }
@@ -139,7 +132,7 @@ fun ToolIcon(icon: ImageVector, description: String, on: Boolean, onClick: () ->
 fun PenFab(modifier: Modifier, onClick: () -> Unit) {
     Surface(onClick = onClick, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
         shadowElevation = 6.dp, modifier = modifier.size(64.dp).testTag("pen_fab")) {
-        Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Edit, "Edit and annotate", Modifier.size(26.dp)) }
+        Box(contentAlignment = Alignment.Center) { Icon(Ic.Edit, "Edit and annotate", Modifier.size(26.dp)) }
     }
 }
 
@@ -164,14 +157,14 @@ fun AnnotateBar(vm: ReaderVm, modifier: Modifier, onDone: () -> Unit) {
         }
         Surface(shape = RoundedCornerShape(32.dp), color = floatColor, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth().height(64.dp).testTag("annotate_bar")) {
             Row(Modifier.padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                ToolIcon(Icons.Rounded.BorderColor, "Highlight", vm.tool == Tool.HIGHLIGHT, { vm.tool = Tool.HIGHLIGHT }, "tool_highlight")
-                ToolIcon(Icons.Rounded.FormatUnderlined, "Underline", vm.tool == Tool.UNDERLINE, { vm.tool = Tool.UNDERLINE }, "tool_underline")
-                ToolIcon(Icons.Rounded.Draw, "Pen", vm.tool == Tool.PEN, { vm.tool = Tool.PEN }, "tool_pen")
-                ToolIcon(Icons.Rounded.CleaningServices, "Eraser", vm.tool == Tool.ERASER, { vm.tool = Tool.ERASER }, "tool_eraser")
-                ToolIcon(Icons.Rounded.EditNote, "Note", vm.tool == Tool.NOTE, { vm.tool = Tool.NOTE }, "tool_note")
-                ToolIcon(Icons.AutoMirrored.Rounded.Undo, "Undo", false, { vm.undo() }, "tool_undo")
+                ToolIcon(Ic.BorderColor, "Highlight", vm.tool == Tool.HIGHLIGHT, { vm.tool = Tool.HIGHLIGHT }, "tool_highlight")
+                ToolIcon(Ic.FormatUnderlined, "Underline", vm.tool == Tool.UNDERLINE, { vm.tool = Tool.UNDERLINE }, "tool_underline")
+                ToolIcon(Ic.Draw, "Pen", vm.tool == Tool.PEN, { vm.tool = Tool.PEN }, "tool_pen")
+                ToolIcon(Ic.CleaningServices, "Eraser", vm.tool == Tool.ERASER, { vm.tool = Tool.ERASER }, "tool_eraser")
+                ToolIcon(Ic.EditNote, "Note", vm.tool == Tool.NOTE, { vm.tool = Tool.NOTE }, "tool_note")
+                ToolIcon(Ic.Undo, "Undo", false, { vm.undo() }, "tool_undo")
                 Surface(onClick = onDone, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(52.dp, 48.dp).testTag("annotate_done")) { Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Check, "Done") } }
+                    modifier = Modifier.size(52.dp, 48.dp).testTag("annotate_done")) { Box(contentAlignment = Alignment.Center) { Icon(Ic.Check, "Done") } }
             }
         }
     }
@@ -192,14 +185,14 @@ fun SelectionPopup(vm: ReaderVm, modifier: Modifier) {
             PopupItem("Underline", "sel_underline") { vm.markSelection(true) }
             PopupItem("Share", "sel_share") { com.sushant.pageone.data.Outputs.shareText(context, vm.selection?.text ?: ""); vm.selection = null }
             Box {
-                IconButton(onClick = { more = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Rounded.MoreVert, "More") }
+                IconButton(onClick = { more = true }, modifier = Modifier.size(40.dp)) { Icon(Ic.MoreVert, "More") }
                 DropdownMenu(more, { more = false }) {
                     DropdownMenuItem({ Text("Read aloud from here") }, {
                         more = false
                         val s = vm.selection ?: return@DropdownMenuItem
                         vm.speakFrom(s.page, s.text)
                         vm.selection = null
-                    }, leadingIcon = { Icon(Icons.Rounded.RecordVoiceOver, null) })
+                    }, leadingIcon = { Icon(Ic.RecordVoiceOver, null) })
                 }
             }
         }
@@ -221,7 +214,7 @@ fun FindBar(vm: ReaderVm, history: List<String>) {
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).testTag("find_bar")) {
         Surface(shape = RoundedCornerShape(28.dp), color = floatColor, shadowElevation = 2.dp, modifier = Modifier.fillMaxWidth().height(56.dp)) {
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { vm.closeFind() }, modifier = Modifier.testTag("find_close")) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Close find") }
+                IconButton(onClick = { vm.closeFind() }, modifier = Modifier.testTag("find_close")) { Icon(Ic.ArrowBack, "Close find") }
                 Box(Modifier.weight(1f)) {
                     if (vm.query.isEmpty()) Text("Find in this PDF", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     BasicTextField(vm.query, { vm.query = it }, singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
@@ -231,19 +224,19 @@ fun FindBar(vm: ReaderVm, history: List<String>) {
                 if (vm.hits.isNotEmpty() || vm.searching) Text(if (vm.hits.isEmpty()) "…" else "${vm.hitIndex + 1} of ${vm.hits.size}${if (vm.searching) "+" else ""}",
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp).testTag("find_count"))
                 else if (vm.query.isNotBlank() && !vm.searching && vm.searchDone) Text("No matches", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                IconButton(onClick = { vm.nextHit(-1) }, enabled = vm.hits.isNotEmpty()) { Icon(Icons.Rounded.KeyboardArrowUp, "Previous match") }
-                IconButton(onClick = { vm.nextHit(1) }, enabled = vm.hits.isNotEmpty(), modifier = Modifier.testTag("find_next")) { Icon(Icons.Rounded.KeyboardArrowDown, "Next match") }
+                IconButton(onClick = { vm.nextHit(-1) }, enabled = vm.hits.isNotEmpty()) { Icon(Ic.KeyboardArrowUp, "Previous match") }
+                IconButton(onClick = { vm.nextHit(1) }, enabled = vm.hits.isNotEmpty(), modifier = Modifier.testTag("find_next")) { Icon(Ic.KeyboardArrowDown, "Next match") }
             }
         }
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             FilterChip(vm.wholeWord, { vm.wholeWord = !vm.wholeWord; vm.runSearch() }, { Text("Whole word") }, modifier = Modifier.testTag("find_whole"))
             FilterChip(vm.matchCase, { vm.matchCase = !vm.matchCase; vm.runSearch() }, { Text("Match case") }, modifier = Modifier.testTag("find_case"))
             Spacer(Modifier.weight(1f))
-            AssistChip({ vm.sheet = Sheet.RESULTS }, { Text("All results") }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.List, null, Modifier.size(18.dp)) },
+            AssistChip({ vm.sheet = Sheet.RESULTS }, { Text("All results") }, leadingIcon = { Icon(Ic.List, null, Modifier.size(18.dp)) },
                 modifier = Modifier.testTag("find_all"))
         }
         if (vm.query.isEmpty() && history.isNotEmpty()) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Rounded.History, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Ic.History, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             history.take(4).forEach { h -> SuggestionChip({ vm.query = h; vm.runSearch() }, { Text(h, maxLines = 1) }) }
         }
     }
@@ -303,9 +296,9 @@ fun PagesSheet(vm: ReaderVm, doc: PdfDoc, bookmarks: List<Int>, onGo: (Int) -> U
                 else LazyColumn(Modifier.heightIn(max = 520.dp).testTag("bookmark_list")) {
                     items(bookmarks) { p ->
                         Row(Modifier.fillMaxWidth().clickable { onGo(p) }.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Bookmark, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(16.dp))
+                            Icon(Ic.Bookmark, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(16.dp))
                             Text("Page ${p + 1}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                            IconButton(onClick = { vm.removeBookmark(p) }) { Icon(Icons.Rounded.Close, "Remove bookmark") }
+                            IconButton(onClick = { vm.removeBookmark(p) }) { Icon(Ic.Close, "Remove bookmark") }
                         }
                     }
                 }
@@ -350,7 +343,7 @@ fun OptionsSheet(vm: ReaderVm, s: Settings, update: ((Settings) -> Settings) -> 
         Text("Reading options", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
         Spacer(Modifier.height(12.dp))
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(Triple(PageMode.NORMAL, Icons.Rounded.LightMode, "Normal"), Triple(PageMode.NIGHT, Icons.Rounded.DarkMode, "Night"), Triple(PageMode.SEPIA, Icons.Rounded.Coffee, "Sepia"))
+            listOf(Triple(PageMode.NORMAL, Ic.LightMode, "Normal"), Triple(PageMode.NIGHT, Ic.DarkMode, "Night"), Triple(PageMode.SEPIA, Ic.Coffee, "Sepia"))
                 .forEach { (m, ic, l) ->
                     val on = s.pageMode == m
                     Surface(onClick = { update { it.copy(pageMode = m) } }, shape = RoundedCornerShape(20.dp),
@@ -366,14 +359,14 @@ fun OptionsSheet(vm: ReaderVm, s: Settings, update: ((Settings) -> Settings) -> 
         val wideScreen = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840
         val n = if (wideScreen) 7 else 6
         Group {
-            SettingSwitch(Icons.AutoMirrored.Rounded.Article, "Reflow text", if (doc.hasRichText) "Fit text to the screen" else "Fit text to the screen (text PDFs)", vm.reflow, { vm.reflow = it }, 0, n, "opt_reflow")
-            SettingSwitch(Icons.Rounded.Crop, "Crop white margins", null, s.cropMargins, { v -> update { it.copy(cropMargins = v) } }, 1, n, "opt_crop")
-            if (wideScreen) SettingSwitch(Icons.Rounded.AutoStories, "Two pages side by side", "When the screen is wide", s.twoPages, { v -> update { it.copy(twoPages = v) } }, 2, n, "opt_two_pages")
+            SettingSwitch(Ic.Article, "Reflow text", if (doc.hasRichText) "Fit text to the screen" else "Fit text to the screen (text PDFs)", vm.reflow, { vm.reflow = it }, 0, n, "opt_reflow")
+            SettingSwitch(Ic.Crop, "Crop white margins", null, s.cropMargins, { v -> update { it.copy(cropMargins = v) } }, 1, n, "opt_crop")
+            if (wideScreen) SettingSwitch(Ic.AutoStories, "Two pages side by side", "When the screen is wide", s.twoPages, { v -> update { it.copy(twoPages = v) } }, 2, n, "opt_two_pages")
             val o = if (wideScreen) 1 else 0
-            SettingNav(Icons.Rounded.Rotate90DegreesCw, "Rotate pages", if (vm.rotation == 0) "Upright" else "${vm.rotation}°", { vm.rotation = (vm.rotation + 90) % 360; vm.selection = null }, 2 + o, n, "opt_rotate", chevron = false)
-            SettingSwitch(Icons.Rounded.ScreenLockRotation, "Lock rotation", null, vm.lockRotation, { vm.lockRotation = it }, 3 + o, n, "opt_lock_rotation")
-            SettingSwitch(Icons.Rounded.LightMode, "Keep screen on", null, s.keepScreenOn, { v -> update { it.copy(keepScreenOn = v) } }, 4 + o, n, "opt_screen_on")
-            SettingSwitch(Icons.AutoMirrored.Rounded.VolumeUp, "Volume keys turn pages", null, s.volumeKeys, { v -> update { it.copy(volumeKeys = v) } }, 5 + o, n, "opt_volume")
+            SettingNav(Ic.Rotate90DegreesCw, "Rotate pages", if (vm.rotation == 0) "Upright" else "${vm.rotation}°", { vm.rotation = (vm.rotation + 90) % 360; vm.selection = null }, 2 + o, n, "opt_rotate", chevron = false)
+            SettingSwitch(Ic.ScreenLockRotation, "Lock rotation", null, vm.lockRotation, { vm.lockRotation = it }, 3 + o, n, "opt_lock_rotation")
+            SettingSwitch(Ic.LightMode, "Keep screen on", null, s.keepScreenOn, { v -> update { it.copy(keepScreenOn = v) } }, 4 + o, n, "opt_screen_on")
+            SettingSwitch(Ic.VolumeUp, "Volume keys turn pages", null, s.volumeKeys, { v -> update { it.copy(volumeKeys = v) } }, 5 + o, n, "opt_volume")
         }
     }
 }
@@ -384,22 +377,22 @@ fun ReadAloudCard(vm: ReaderVm, modifier: Modifier, onMessage: (String) -> Unit,
     Surface(shape = RoundedCornerShape(32.dp), color = floatColor, shadowElevation = 6.dp, modifier = modifier.fillMaxWidth().testTag("read_aloud")) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.RecordVoiceOver, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(12.dp))
+                Icon(Ic.RecordVoiceOver, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Reading aloud · page ${sp.page + 1}", style = MaterialTheme.typography.titleSmall)
                     Text("${sp.voiceName} · ${sp.rate}×", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                IconButton(onClick = { sp.stop() }, modifier = Modifier.testTag("speak_close")) { Icon(Icons.Rounded.Close, "Stop reading") }
+                IconButton(onClick = { sp.stop() }, modifier = Modifier.testTag("speak_close")) { Icon(Ic.Close, "Stop reading") }
             }
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { sp.cycleRate() }) { Icon(Icons.Rounded.Speed, "Speed") }
-                IconButton(onClick = { onPage(sp.page - 1) }, enabled = sp.page > 0) { Icon(Icons.Rounded.SkipPrevious, "Previous page") }
+                IconButton(onClick = { sp.cycleRate() }) { Icon(Ic.Speed, "Speed") }
+                IconButton(onClick = { onPage(sp.page - 1) }, enabled = sp.page > 0) { Icon(Ic.SkipPrevious, "Previous page") }
                 Surface(onClick = { sp.toggle() }, shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(64.dp).testTag("speak_toggle")) {
-                    Box(contentAlignment = Alignment.Center) { Icon(if (sp.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (sp.playing) "Pause" else "Play", Modifier.size(30.dp)) }
+                    Box(contentAlignment = Alignment.Center) { Icon(if (sp.playing) Ic.Pause else Ic.PlayArrow, if (sp.playing) "Pause" else "Play", Modifier.size(30.dp)) }
                 }
-                IconButton(onClick = { onPage(sp.page + 1) }) { Icon(Icons.Rounded.SkipNext, "Next page") }
-                IconButton(onClick = { onMessage(sp.cycleSleep()) }) { Icon(if (sp.sleepAt != null) Icons.Rounded.TimerOff else Icons.Rounded.Timer, "Sleep timer") }
+                IconButton(onClick = { onPage(sp.page + 1) }) { Icon(Ic.SkipNext, "Next page") }
+                IconButton(onClick = { onMessage(sp.cycleSleep()) }) { Icon(if (sp.sleepAt != null) Ic.TimerOff else Ic.Timer, "Sleep timer") }
             }
         }
     }
@@ -411,7 +404,7 @@ fun PasswordDialog(wrong: Boolean, name: String, onOpen: (String) -> Unit, onCan
     var show by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onCancel,
-        icon = { Icon(Icons.Rounded.Lock, null) },
+        icon = { Icon(Ic.Lock, null) },
         title = { Text("This PDF is protected") },
         text = {
             Column(Modifier.semantics { testTagsAsResourceId = true }) {
@@ -421,7 +414,7 @@ fun PasswordDialog(wrong: Boolean, name: String, onOpen: (String) -> Unit, onCan
                     visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { if (pw.isNotEmpty()) onOpen(pw) }),
-                    trailingIcon = { IconButton(onClick = { show = !show }) { Icon(if (show) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (show) "Hide password" else "Show password") } },
+                    trailingIcon = { IconButton(onClick = { show = !show }) { Icon(if (show) Ic.VisibilityOff else Ic.Visibility, if (show) "Hide password" else "Show password") } },
                     supportingText = { Text(if (wrong) "Password incorrect. Try again." else "The password is not saved") },
                     modifier = Modifier.fillMaxWidth().testTag("password_field"))
             }

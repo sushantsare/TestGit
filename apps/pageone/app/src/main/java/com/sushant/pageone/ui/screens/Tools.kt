@@ -1,5 +1,7 @@
 package com.sushant.pageone.ui.screens
 
+import com.sushant.pageone.ui.theme.Ic
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -16,8 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -160,7 +160,7 @@ fun MergeScreen(vm: MainVm, nav: NavHostController, seed: String) {
             pdfCount.takeIf { it > 0 }?.let { "$it PDF${if (it > 1) "s" else ""}" },
             imgCount.takeIf { it > 0 }?.let { "$it image${if (it > 1) "s" else ""}" },
         ).joinToString(" + ") + " · $pages pages", nav,
-        bottom = { BigButton(if (items.isEmpty()) "Add files to merge" else "Merge ${items.size} file${if (items.size > 1) "s" else ""}", Icons.Rounded.MergeType,
+        bottom = { BigButton(if (items.isEmpty()) "Add files to merge" else "Merge ${items.size} file${if (items.size > 1) "s" else ""}", Ic.MergeType,
             items.isNotEmpty() && (items.size > 1 || items.first().isImage) && working == null, "merge_go") {
             scope.launch {
                 working = 0 to items.size
@@ -193,16 +193,16 @@ fun MergeScreen(vm: MainVm, nav: NavHostController, seed: String) {
                                 if (dragY > rowPx * 0.6f && idx < items.size - 1) { items = items.toMutableList().apply { add(idx + 1, removeAt(idx)) }; dragging = idx + 1; dragY -= rowPx }
                                 else if (dragY < -rowPx * 0.6f && idx > 0) { items = items.toMutableList().apply { add(idx - 1, removeAt(idx)) }; dragging = idx - 1; dragY += rowPx }
                             }
-                        }, contentAlignment = Alignment.Center) { Icon(Icons.Rounded.DragIndicator, "Drag to reorder", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        }, contentAlignment = Alignment.Center) { Icon(Ic.DragIndicator, "Drag to reorder", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                 }
             }
         }
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(onClick = { pickPdf.launch(arrayOf("application/pdf")) }, modifier = Modifier.weight(1f).testTag("add_pdfs")) {
-                Icon(Icons.Rounded.PictureAsPdf, null); Spacer(Modifier.width(8.dp)); Text("Add PDFs") }
+                Icon(Ic.PictureAsPdf, null); Spacer(Modifier.width(8.dp)); Text("Add PDFs") }
             FilledTonalButton(onClick = { pickImg.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.weight(1f).testTag("add_images")) {
-                Icon(Icons.Rounded.AddPhotoAlternate, null); Spacer(Modifier.width(8.dp)); Text("Add images") }
+                Icon(Ic.AddPhotoAlternate, null); Spacer(Modifier.width(8.dp)); Text("Add images") }
         }
         if (items.isNotEmpty()) {
             Text("Save as", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 28.dp, top = 4.dp, bottom = 6.dp))
@@ -239,7 +239,7 @@ fun SplitScreen(vm: MainVm, nav: NavHostController, seed: String) {
     ToolScaffold("Split or extract pages", if (src != null) "$srcName · $pages pages" else null, nav,
         bottom = {
             BigButton(if (mode == 0) "Extract ${parsed?.size ?: 0} page${if (parsed?.size == 1) "" else "s"}" else "Split into ${if (n != null && pages > 0) (pages + n - 1) / n else 0} files",
-                Icons.Rounded.ContentCut, src != null && pages > 0 && !working && (if (mode == 0) parsed != null else n != null), "split_go") {
+                Ic.ContentCut, src != null && pages > 0 && !working && (if (mode == 0) parsed != null else n != null), "split_go") {
                 val u = src ?: return@BigButton
                 scope.launch {
                     working = true
@@ -261,7 +261,7 @@ fun SplitScreen(vm: MainVm, nav: NavHostController, seed: String) {
     ) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             Group {
-                SettingNav(Icons.Rounded.PictureAsPdf, if (src == null) "Choose a PDF" else srcName, if (src == null) null else "$pages pages · tap to change",
+                SettingNav(Ic.PictureAsPdf, if (src == null) "Choose a PDF" else srcName, if (src == null) null else "$pages pages · tap to change",
                     { pick.launch(arrayOf("application/pdf")) }, 0, 1, "split_pick")
             }
             if (src != null) {
@@ -308,7 +308,7 @@ fun CompressScreen(vm: MainVm, nav: NavHostController, seed: String) {
         bottom = {
             if (progress != null) OutlinedButton(onClick = { job?.cancel(); job = null; progress = null }, modifier = Modifier.fillMaxWidth().height(56.dp).testTag("compress_cancel"),
                 shape = RoundedCornerShape(28.dp)) { Text("Cancel") }
-            else BigButton("Compress", Icons.Rounded.Compress, src != null, "compress_go") {
+            else BigButton("Compress", Ic.Compress, src != null, "compress_go") {
                 val u = src ?: return@BigButton
                 job = scope.launch {
                     progress = 0 to 0
@@ -332,7 +332,7 @@ fun CompressScreen(vm: MainVm, nav: NavHostController, seed: String) {
     ) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             Group {
-                SettingNav(Icons.Rounded.PictureAsPdf, if (src == null) "Choose a PDF" else srcName, if (src == null) null else "${Format.size(size)} · tap to change",
+                SettingNav(Ic.PictureAsPdf, if (src == null) "Choose a PDF" else srcName, if (src == null) null else "${Format.size(size)} · tap to change",
                     { pick.launch(arrayOf("application/pdf")) }, 0, 1, "compress_pick")
             }
             if (src != null) {
@@ -405,10 +405,10 @@ fun DuplicatesScreen(vm: MainVm, nav: NavHostController) {
     var confirm by remember { mutableStateOf(false) }
     val pending = pdfs.count { it.fingerprint.isEmpty() }
     ToolScaffold("Duplicate PDFs", if (groups.isEmpty()) null else "${groups.size} group${if (groups.size > 1) "s" else ""} · ${Format.size(freed)} can be freed", nav,
-        bottom = { if (groups.isNotEmpty()) BigButton("Delete ${toDelete.size} cop${if (toDelete.size == 1) "y" else "ies"} · free ${Format.size(freed)}", Icons.Rounded.Delete, toDelete.isNotEmpty(), "dup_delete", error = true) { confirm = true } },
+        bottom = { if (groups.isNotEmpty()) BigButton("Delete ${toDelete.size} cop${if (toDelete.size == 1) "y" else "ies"} · free ${Format.size(freed)}", Ic.Delete, toDelete.isNotEmpty(), "dup_delete", error = true) { confirm = true } },
     ) {
         if (groups.isEmpty()) EmptyState(EmptyType.CLEARED, if (pending > 0) "Still checking files…" else "No duplicates", if (pending > 0) "$pending PDFs still being read. Come back in a moment." else "Every PDF on your phone is saved only once.",
-            Modifier.padding(top = 100.dp), icon = Icons.Rounded.DoneAll, kind = ExpressiveKind.SUNNY)
+            Modifier.padding(top = 100.dp), icon = Ic.DoneAll, kind = ExpressiveKind.SUNNY)
         else LazyColumn(Modifier.fillMaxSize().testTag("dup_list")) {
             groups.forEach { g ->
                 item { SectionHeader("${g.first().name.removeSuffix(".pdf")} · ${Format.size(g.first().size)} each", color = MaterialTheme.colorScheme.primary) }
@@ -425,7 +425,7 @@ fun DuplicatesScreen(vm: MainVm, nav: NavHostController) {
     }
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
-        icon = { Icon(Icons.Rounded.Delete, null) },
+        icon = { Icon(Ic.Delete, null) },
         title = { Text("Delete ${toDelete.size} cop${if (toDelete.size == 1) "y" else "ies"}?") },
         text = { Text("One copy of each PDF stays. This frees ${Format.size(freed)} and can't be undone.") },
         confirmButton = { TextButton(onClick = {

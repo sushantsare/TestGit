@@ -1,5 +1,7 @@
 package com.sushant.pageone.ui.components
 
+import com.sushant.pageone.ui.theme.Ic
+
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -11,13 +13,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.*
-import androidx.compose.material.icons.outlined.Home as OutlinedHome
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -116,7 +111,7 @@ fun SmallTopBar(
     container: Color = Color.Transparent, actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(modifier.fillMaxWidth().background(container).statusBarsPadding().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (onBack != null) IconButton(onClick = onBack, modifier = Modifier.testTag("back")) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+        if (onBack != null) IconButton(onClick = onBack, modifier = Modifier.testTag("back")) { Icon(Ic.ArrowBack, "Back") }
         else Spacer(Modifier.width(20.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
@@ -131,7 +126,7 @@ fun SearchPill(hint: String, onClick: () -> Unit, modifier: Modifier = Modifier)
     Surface(onClick = onClick, shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).height(Sizes.searchPill).testTag("search_pill")) {
         Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Ic.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(14.dp))
             Text(hint, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -224,21 +219,21 @@ fun FolderRow(index: Int, count: Int, name: String, meta: String, onClick: () ->
     GroupedRow(index, count, onClick, modifier.testTag("folder_row"), selected = selected) {
         ShapedIcon(folderIcon(name), kindFor(index))
         RowTexts(name, meta, Modifier.weight(1f))
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Ic.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 fun folderIcon(name: String): ImageVector {
     val n = name.lowercase()
     return when {
-        "whatsapp" in n -> Icons.Rounded.Chat
-        "telegram" in n -> Icons.AutoMirrored.Rounded.Send
-        n.startsWith("download") -> Icons.Rounded.Download
-        "pyq" in n || "paper" in n || "exam" in n -> Icons.Rounded.Quiz
-        "book" in n || "lucent" in n -> Icons.AutoMirrored.Rounded.MenuBook
-        "admit" in n || "card" in n -> Icons.Rounded.Badge
-        "pageone" in n -> Icons.Rounded.AutoAwesome
-        else -> Icons.Rounded.Folder
+        "whatsapp" in n -> Ic.Chat
+        "telegram" in n -> Ic.Send
+        n.startsWith("download") -> Ic.Download
+        "pyq" in n || "paper" in n || "exam" in n -> Ic.Quiz
+        "book" in n || "lucent" in n -> Ic.MenuBook
+        "admit" in n || "card" in n -> Ic.Badge
+        "pageone" in n -> Ic.AutoAwesome
+        else -> Ic.Folder
     }
 }
 
@@ -307,7 +302,7 @@ fun SettingNav(icon: ImageVector, title: String, subtitle: String?, onClick: (()
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (onClick != null && chevron) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (onClick != null && chevron) Icon(Ic.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -325,9 +320,9 @@ enum class Tab { HOME, RECENT, STARRED }
 fun BottomNav(current: Tab, onSelect: (Tab) -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.testTag("bottom_nav")) {
         Row(Modifier.fillMaxWidth().navigationBarsPadding().height(80.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
-            NavItem(Tab.HOME, current, Icons.Rounded.Home, Icons.Outlined.OutlinedHome, "Home", onSelect)
-            NavItem(Tab.RECENT, current, Icons.Rounded.History, Icons.Rounded.History, "Recent", onSelect)
-            NavItem(Tab.STARRED, current, Icons.Rounded.Star, Icons.Rounded.StarBorder, "Starred", onSelect)
+            NavItem(Tab.HOME, current, Ic.Home, Ic.OutlinedHome, "Home", onSelect)
+            NavItem(Tab.RECENT, current, Ic.History, Ic.History, "Recent", onSelect)
+            NavItem(Tab.STARRED, current, Ic.Star, Ic.StarBorder, "Starred", onSelect)
         }
     }
 }
@@ -355,9 +350,9 @@ fun SideRail(current: Tab, onSelect: (Tab) -> Unit, fab: @Composable () -> Unit)
     Column(Modifier.fillMaxHeight().width(96.dp).testTag("side_rail").statusBarsPadding().padding(top = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         fab()
         Spacer(Modifier.height(12.dp))
-        NavItem(Tab.HOME, current, Icons.Rounded.Home, Icons.Outlined.OutlinedHome, "Home", onSelect)
-        NavItem(Tab.RECENT, current, Icons.Rounded.History, Icons.Rounded.History, "Recent", onSelect)
-        NavItem(Tab.STARRED, current, Icons.Rounded.Star, Icons.Rounded.StarBorder, "Starred", onSelect)
+        NavItem(Tab.HOME, current, Ic.Home, Ic.OutlinedHome, "Home", onSelect)
+        NavItem(Tab.RECENT, current, Ic.History, Ic.History, "Recent", onSelect)
+        NavItem(Tab.STARRED, current, Ic.Star, Ic.StarBorder, "Starred", onSelect)
     }
 }
 

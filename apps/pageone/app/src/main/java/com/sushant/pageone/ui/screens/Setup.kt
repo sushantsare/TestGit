@@ -1,5 +1,7 @@
 package com.sushant.pageone.ui.screens
 
+import com.sushant.pageone.ui.theme.Ic
+
 import androidx.activity.compose.BackHandler
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -13,9 +15,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -73,7 +72,7 @@ fun SetupScreen(vm: MainVm, onDone: () -> Unit) {
                         Text(bodies[st], style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         when (st) {
                             1 -> Row(Modifier.padding(top = 24.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                if (access) AssistChip({}, { Text("Access allowed") }, leadingIcon = { Icon(Icons.Rounded.Check, null) })
+                                if (access) AssistChip({}, { Text("Access allowed") }, leadingIcon = { Icon(Ic.Check, null) })
                                 else {
                                     Button(onClick = { openAllFilesSettings(context) }, modifier = Modifier.testTag("allow_access")) { Text("Allow access") }
                                     OutlinedButton(onClick = { step = 2 }, modifier = Modifier.testTag("skip")) { Text("Skip") }
@@ -82,8 +81,8 @@ fun SetupScreen(vm: MainVm, onDone: () -> Unit) {
                             2 -> {
                                 Spacer(Modifier.height(20.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    listOf(Triple(ThemeMode.SYSTEM, Icons.Rounded.BrightnessAuto, "System"), Triple(ThemeMode.LIGHT, Icons.Rounded.LightMode, "Light"),
-                                        Triple(ThemeMode.DARK, Icons.Rounded.DarkMode, "Dark")).forEach { (m, ic, l) ->
+                                    listOf(Triple(ThemeMode.SYSTEM, Ic.BrightnessAuto, "System"), Triple(ThemeMode.LIGHT, Ic.LightMode, "Light"),
+                                        Triple(ThemeMode.DARK, Ic.DarkMode, "Dark")).forEach { (m, ic, l) ->
                                         val on = s.themeMode == m
                                         Surface(onClick = { vm.update { it.copy(themeMode = m) } }, shape = RoundedCornerShape(20.dp),
                                             color = if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -95,7 +94,7 @@ fun SetupScreen(vm: MainVm, onDone: () -> Unit) {
                                     }
                                 }
                                 Spacer(Modifier.height(12.dp))
-                                Group { SettingSwitch(Icons.Rounded.DarkMode, "Pure black", "Darker dark mode for OLED screens", s.pureBlack, { v -> vm.update { it.copy(pureBlack = v) } }, 0, 1, "setup_pure_black") }
+                                Group { SettingSwitch(Ic.DarkMode, "Pure black", "Darker dark mode for OLED screens", s.pureBlack, { v -> vm.update { it.copy(pureBlack = v) } }, 0, 1, "setup_pure_black") }
                             }
                         }
                     }
@@ -124,10 +123,10 @@ private val bodies = listOf(
 private fun Art(step: Int) {
     val c = MaterialTheme.colorScheme
     val items = when (step) {
-        0 -> listOf(Shapelet(ExpressiveKind.COOKIE, Icons.Rounded.PictureAsPdf, 150.dp, 10.dp, 40.dp, -8f, 0), Shapelet(ExpressiveKind.CLOVER, Icons.Rounded.Bookmark, 100.dp, 180.dp, 10.dp, 12f, 2), Shapelet(ExpressiveKind.SUNNY, Icons.Rounded.Search, 90.dp, 200.dp, 160.dp, -10f, 1))
-        1 -> listOf(Shapelet(ExpressiveKind.FLOWER, Icons.Rounded.FolderOpen, 160.dp, 90.dp, 50.dp, 6f, 0), Shapelet(ExpressiveKind.BURST, Icons.Rounded.LockOpen, 80.dp, 10.dp, 180.dp, -12f, 2))
-        2 -> listOf(Shapelet(ExpressiveKind.CLOVER, Icons.Rounded.LightMode, 110.dp, 10.dp, 60.dp, -6f, 1), Shapelet(ExpressiveKind.COOKIE, Icons.Rounded.DarkMode, 110.dp, 170.dp, 90.dp, 8f, 0))
-        else -> listOf(Shapelet(ExpressiveKind.BURST, Icons.Rounded.Check, 170.dp, 80.dp, 50.dp, 0f, 0))
+        0 -> listOf(Shapelet(ExpressiveKind.COOKIE, Ic.PictureAsPdf, 150.dp, 10.dp, 40.dp, -8f, 0), Shapelet(ExpressiveKind.CLOVER, Ic.Bookmark, 100.dp, 180.dp, 10.dp, 12f, 2), Shapelet(ExpressiveKind.SUNNY, Ic.Search, 90.dp, 200.dp, 160.dp, -10f, 1))
+        1 -> listOf(Shapelet(ExpressiveKind.FLOWER, Ic.FolderOpen, 160.dp, 90.dp, 50.dp, 6f, 0), Shapelet(ExpressiveKind.BURST, Ic.LockOpen, 80.dp, 10.dp, 180.dp, -12f, 2))
+        2 -> listOf(Shapelet(ExpressiveKind.CLOVER, Ic.LightMode, 110.dp, 10.dp, 60.dp, -6f, 1), Shapelet(ExpressiveKind.COOKIE, Ic.DarkMode, 110.dp, 170.dp, 90.dp, 8f, 0))
+        else -> listOf(Shapelet(ExpressiveKind.BURST, Ic.Check, 170.dp, 80.dp, 50.dp, 0f, 0))
     }
     val spin = rememberInfiniteTransition(label = "art")
     val wobble by spin.animateFloat(-4f, 4f, infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "w")
@@ -150,7 +149,7 @@ private fun MorphButton(step: Int, onClick: () -> Unit) {
     Surface(onClick = onClick, shape = shape, color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
         modifier = Modifier.size(72.dp).rotate(if (step == 3) 0f else rot).testTag("setup_next")) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(if (step == 3) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.ArrowForward, if (step == 3) "Done" else "Next",
+            Icon(if (step == 3) Ic.Check else Ic.ArrowForward, if (step == 3) "Done" else "Next",
                 Modifier.size(30.dp).rotate(if (step == 3) 0f else -rot))
         }
     }
@@ -169,7 +168,7 @@ private fun OpeningAnimation() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Box(Modifier.size(140.dp).scale(scale.value).rotate(turn.value).clip(ExpressiveShape(ExpressiveKind.COOKIE)).background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Description, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(56.dp).rotate(-turn.value))
+            Icon(Ic.Description, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(56.dp).rotate(-turn.value))
         }
     }
 }
@@ -239,12 +238,12 @@ fun LockScreen(activity: FragmentActivity, onUnlocked: () -> Unit, onClose: () -
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).clickable(remember { MutableInteractionSource() }, null) {}.testTag("lock_screen"),
         contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            ShapedIcon(Icons.Rounded.Lock, ExpressiveKind.COOKIE, 88.dp, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, iconSize = 36.dp)
+            ShapedIcon(Ic.Lock, ExpressiveKind.COOKIE, 88.dp, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, iconSize = 36.dp)
             Spacer(Modifier.height(18.dp))
             Text("PageOne is locked", style = MaterialTheme.typography.headlineSmall)
             Text("Unlock with face, fingerprint or your phone PIN", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             Spacer(Modifier.height(28.dp))
-            FilledTonalButton(onClick = { ask() }, modifier = Modifier.testTag("unlock")) { Icon(Icons.Rounded.Fingerprint, null); Spacer(Modifier.width(8.dp)); Text("Unlock") }
+            FilledTonalButton(onClick = { ask() }, modifier = Modifier.testTag("unlock")) { Icon(Ic.Fingerprint, null); Spacer(Modifier.width(8.dp)); Text("Unlock") }
         }
     }
 }

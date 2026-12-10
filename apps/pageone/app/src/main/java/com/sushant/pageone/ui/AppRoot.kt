@@ -86,13 +86,15 @@ fun AppRoot(vm: MainVm, activity: MainActivity) {
         }
     }
 
-    val fIn = fadeIn(tween(250, delayMillis = 50, easing = LinearEasing))
-    val fOut = fadeOut(tween(250, easing = LinearEasing))
+    val reduced = com.sushant.pageone.ui.theme.rememberReducedMotion()
+    val enter = if (reduced) com.sushant.pageone.ui.theme.AppNavTransitions.enterNone else com.sushant.pageone.ui.theme.AppNavTransitions.enter
+    val exit = if (reduced) com.sushant.pageone.ui.theme.AppNavTransitions.exitNone else com.sushant.pageone.ui.theme.AppNavTransitions.exit
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).semantics { testTagsAsResourceId = true }) {
         NavHost(
             nav, startDestination = start,
-            enterTransition = { fIn }, exitTransition = { fOut },
-            popEnterTransition = { fIn }, popExitTransition = { fOut },
+            enterTransition = enter, exitTransition = exit, popEnterTransition = enter, popExitTransition = exit,
+            // a held back swipe uses the same fade (otherwise navigation shrinks/zooms the page)
+            predictivePopEnterTransition = { enter(this) }, predictivePopExitTransition = { exit(this) },
         ) {
             composable(Routes.SETUP) { SetupScreen(vm) { vm.update { it.copy(setupDone = true) }; nav.navigate(Routes.HOME) { popUpTo(Routes.SETUP) { inclusive = true } } } }
             composable(Routes.HOME) { HomeScreen(vm, nav) }

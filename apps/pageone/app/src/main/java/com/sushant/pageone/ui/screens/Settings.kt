@@ -1,5 +1,7 @@
 package com.sushant.pageone.ui.screens
 
+import com.sushant.pageone.ui.theme.Ic
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -10,9 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -59,47 +58,47 @@ fun SettingsScreen(vm: MainVm, nav: NavHostController) {
             Label("Appearance")
             Group {
                 val n = if (dark) 3 else 2
-                SettingNav(Icons.Rounded.Contrast, "Theme", when (s.themeMode) { ThemeMode.SYSTEM -> "Follow system"; ThemeMode.LIGHT -> "Light"; ThemeMode.DARK -> "Dark" },
+                SettingNav(Ic.Contrast, "Theme", when (s.themeMode) { ThemeMode.SYSTEM -> "Follow system"; ThemeMode.LIGHT -> "Light"; ThemeMode.DARK -> "Dark" },
                     { themeDialog = true }, 0, n, "set_theme")
-                SettingSwitch(Icons.Rounded.Wallpaper, "Wallpaper colours", "Match your phone’s colours", s.wallpaperColors, { v -> vm.update { it.copy(wallpaperColors = v) } }, 1, n, "set_wallpaper")
-                if (dark) SettingSwitch(Icons.Rounded.DarkMode, "Pure black", "Darker dark mode for OLED screens", s.pureBlack, { v -> vm.update { it.copy(pureBlack = v) } }, 2, n, "set_pure_black")
+                SettingSwitch(Ic.Wallpaper, "Wallpaper colours", "Match your phone’s colours", s.wallpaperColors, { v -> vm.update { it.copy(wallpaperColors = v) } }, 1, n, "set_wallpaper")
+                if (dark) SettingSwitch(Ic.DarkMode, "Pure black", "Darker dark mode for OLED screens", s.pureBlack, { v -> vm.update { it.copy(pureBlack = v) } }, 2, n, "set_pure_black")
             }
             Label("PDF rows show")
             Group {
-                SettingSwitch(Icons.Rounded.Image, "First-page thumbnail", null, s.rowThumb, { v -> vm.update { it.copy(rowThumb = v) } }, 0, 4, "set_row_thumb")
-                SettingSwitch(Icons.Rounded.Description, "Page count", null, s.rowPages, { v -> vm.update { it.copy(rowPages = v) } }, 1, 4, "set_row_pages")
-                SettingSwitch(Icons.Rounded.Event, "Size and date", null, s.rowSizeDate, { v -> vm.update { it.copy(rowSizeDate = v) } }, 2, 4, "set_row_size")
-                SettingSwitch(Icons.Rounded.Percent, "Reading progress", null, s.rowProgress, { v -> vm.update { it.copy(rowProgress = v) } }, 3, 4, "set_row_progress")
+                SettingSwitch(Ic.Image, "First-page thumbnail", null, s.rowThumb, { v -> vm.update { it.copy(rowThumb = v) } }, 0, 4, "set_row_thumb")
+                SettingSwitch(Ic.Description, "Page count", null, s.rowPages, { v -> vm.update { it.copy(rowPages = v) } }, 1, 4, "set_row_pages")
+                SettingSwitch(Ic.Event, "Size and date", null, s.rowSizeDate, { v -> vm.update { it.copy(rowSizeDate = v) } }, 2, 4, "set_row_size")
+                SettingSwitch(Ic.Percent, "Reading progress", null, s.rowProgress, { v -> vm.update { it.copy(rowProgress = v) } }, 3, 4, "set_row_progress")
             }
             Label("Reading")
             Group {
-                SettingNav(Icons.Rounded.SwapVert, "Default scroll", if (s.pageByPage) "Page by page" else "Vertical scroll", { scrollDialog = true }, 0, 4, "set_scroll")
-                SettingSwitch(Icons.Rounded.LightMode, "Keep screen on", "While a PDF is open", s.keepScreenOn, { v -> vm.update { it.copy(keepScreenOn = v) } }, 1, 4, "set_screen_on")
-                SettingSwitch(Icons.AutoMirrored.Rounded.VolumeUp, "Volume keys turn pages", null, s.volumeKeys, { v -> vm.update { it.copy(volumeKeys = v) } }, 2, 4, "set_volume")
-                SettingNav(Icons.Rounded.History, "Clear search history", null, {
+                SettingNav(Ic.SwapVert, "Default scroll", if (s.pageByPage) "Page by page" else "Vertical scroll", { scrollDialog = true }, 0, 4, "set_scroll")
+                SettingSwitch(Ic.LightMode, "Keep screen on", "While a PDF is open", s.keepScreenOn, { v -> vm.update { it.copy(keepScreenOn = v) } }, 1, 4, "set_screen_on")
+                SettingSwitch(Ic.VolumeUp, "Volume keys turn pages", null, s.volumeKeys, { v -> vm.update { it.copy(volumeKeys = v) } }, 2, 4, "set_volume")
+                SettingNav(Ic.History, "Clear search history", null, {
                     scope.launch { vm.lib.clearSearchHistory(); vm.message("Search history cleared") }
                 }, 3, 4, "set_clear_search")
             }
             Label("Library")
             Group {
-                SettingNav(Icons.Rounded.ContentCopy, "Find duplicate PDFs", if (dupGroups == 0) "No copies found" else "$dupGroups group${if (dupGroups > 1) "s" else ""} found",
+                SettingNav(Ic.ContentCopy, "Find duplicate PDFs", if (dupGroups == 0) "No copies found" else "$dupGroups group${if (dupGroups > 1) "s" else ""} found",
                     { nav.navigate(Routes.DUPLICATES) }, 0, 2, "set_duplicates")
-                SettingNav(Icons.Rounded.Refresh, "Rescan phone for PDFs",
+                SettingNav(Ic.Refresh, "Rescan phone for PDFs",
                     if (scan.running) "Scanning…" else if (s.lastScan > 0) "Last scan ${Format.opened(s.lastScan).removePrefix("Opened ")}" else null,
                     { vm.lib.scan(force = true); vm.message("Scanning for PDFs…") }, 1, 2, "set_rescan", chevron = false)
             }
             Label("Privacy")
             Group {
-                SettingSwitch(Icons.Rounded.Fingerprint, "App lock", "Face, fingerprint or phone PIN", s.appLock, { v ->
+                SettingSwitch(Ic.Fingerprint, "App lock", "Face, fingerprint or phone PIN", s.appLock, { v ->
                     val act = context as? FragmentActivity
                     if (!v) vm.update { it.copy(appLock = false) }
                     else if (act != null && canUnlock(act)) authenticate(act, "Turn on app lock", onOk = { vm.update { it.copy(appLock = true) }; vm.message("App lock is on") })
                     else vm.message("Set a screen lock on your phone first")
                 }, 0, 2, "set_app_lock")
-                SettingNav(Icons.Rounded.FolderOpen, "Files access", if (access) "Allowed" else "Not allowed · tap to allow", { openAllFilesSettings(context) }, 1, 2, "set_files_access")
+                SettingNav(Ic.FolderOpen, "Files access", if (access) "Allowed" else "Not allowed · tap to allow", { openAllFilesSettings(context) }, 1, 2, "set_files_access")
             }
             Label("About")
-            Group { SettingNav(Icons.Rounded.Info, "About PageOne", "Version ${BuildConfig.VERSION_NAME}", { nav.navigate(Routes.ABOUT) }, 0, 1, "set_about") }
+            Group { SettingNav(Ic.Info, "About PageOne", "Version ${BuildConfig.VERSION_NAME}", { nav.navigate(Routes.ABOUT) }, 0, 1, "set_about") }
         }
     }
 
@@ -146,11 +145,11 @@ fun AboutScreen(vm: MainVm, nav: NavHostController) {
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { taps++; if (taps >= 5) { taps = 0; nav.navigate(Routes.DIAGNOSTICS) } }.padding(8.dp).testTag("about_version"))
             Spacer(Modifier.height(20.dp))
             Group {
-                SettingNav(Icons.Rounded.Person, "Developer", "Sushant Kumar", null, 0, 3, "about_dev")
-                SettingNav(Icons.Rounded.Mail, "Email", "sushant.sare@gmail.com", {
+                SettingNav(Ic.Person, "Developer", "Sushant Kumar", null, 0, 3, "about_dev")
+                SettingNav(Ic.Mail, "Email", "sushant.sare@gmail.com", {
                     runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:sushant.sare@gmail.com"))) }
                 }, 1, 3, "about_email")
-                SettingNav(Icons.Rounded.Gavel, "Open-source licences", null, { licences = true }, 2, 3, "about_licences")
+                SettingNav(Ic.Gavel, "Open-source licences", null, { licences = true }, 2, 3, "about_licences")
             }
             Spacer(Modifier.height(32.dp))
         }
@@ -200,7 +199,7 @@ fun DiagnosticsScreen(vm: MainVm, nav: NavHostController) {
                     val uri = FileProvider.getUriForFile(context, context.packageName + ".files", f)
                     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
-                }, enabled = log.isNotBlank()) { Icon(Icons.Rounded.Share, null); Spacer(Modifier.width(8.dp)); Text("Share log") }
+                }, enabled = log.isNotBlank()) { Icon(Ic.Share, null); Spacer(Modifier.width(8.dp)); Text("Share log") }
                 OutlinedButton(onClick = { vm.a.crashFile().delete(); log = "" }, enabled = log.isNotBlank()) { Text("Clear") }
             }
         }
