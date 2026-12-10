@@ -1,5 +1,8 @@
 # PageOne changelog
 
+## 11 Dec 2026 · 1.0.6
+Find options menu (Aa): Whole word and Match case now each have their own icon, and an option that's on is tinted with a tick on the right — no more empty space on the left.
+
 ## 11 Dec 2026 · 1.0.5
 Find in this PDF redesigned: one slim bar (back · words · clear · Aa), with Whole word and Match case inside the Aa menu (Aa stays tinted while one is on). Matches appear as you type — no need to press search. A "3 of 18 · ↑ · ↓ · ☰" pill sits just above the keyboard. Recent searches are now kept per PDF (up to 5), shown in a tidy list while the box is empty, each with × to remove; a search is saved only when you press search or open a result, so half-typed words are no longer kept.
 

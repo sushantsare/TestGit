@@ -2,6 +2,9 @@
 
 package com.sushant.pageone.ui.reader
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.contentDescription
 import kotlin.math.roundToInt
@@ -298,13 +301,10 @@ fun FindBar(vm: ReaderVm, history: List<String>) {
                         modifier = Modifier.size(48.dp, 40.dp).testTag("find_options").semantics { contentDescription = "Search options" }) {
                         Text("Aa", style = MaterialTheme.typography.titleSmall)
                     }
-                    DropdownMenu(options, { options = false }, shape = MaterialTheme.shapes.large) {
-                        DropdownMenuItem({ Text("Whole word") }, { options = false; vm.wholeWord = !vm.wholeWord; vm.runSearch(save = false) },
-                            leadingIcon = { Icon(Ic.Check, null, tint = if (vm.wholeWord) MaterialTheme.colorScheme.primary else Color.Transparent) },
-                            modifier = Modifier.testTag("find_whole"))
-                        DropdownMenuItem({ Text("Match case") }, { options = false; vm.matchCase = !vm.matchCase; vm.runSearch(save = false) },
-                            leadingIcon = { Icon(Ic.Check, null, tint = if (vm.matchCase) MaterialTheme.colorScheme.primary else Color.Transparent) },
-                            modifier = Modifier.testTag("find_case"))
+                    // each option has its own icon; when on, its row is tinted and ticked on the right (nothing shifts)
+                    DropdownMenu(options, { options = false }, shape = MaterialTheme.shapes.large, modifier = Modifier.padding(horizontal = 6.dp)) {
+                        FindOption(Ic.MatchWord, "Whole word", vm.wholeWord, "find_whole") { options = false; vm.wholeWord = !vm.wholeWord; vm.runSearch(save = false) }
+                        FindOption(Ic.MatchCase, "Match case", vm.matchCase, "find_case") { options = false; vm.matchCase = !vm.matchCase; vm.runSearch(save = false) }
                     }
                 }
             }
@@ -327,6 +327,20 @@ fun FindBar(vm: ReaderVm, history: List<String>) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun FindOption(icon: ImageVector, label: String, on: Boolean, tag: String, onClick: () -> Unit) {
+    val bg = if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+    val fg = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
+    Surface(onClick = onClick, shape = MaterialTheme.shapes.medium, color = bg, contentColor = fg,
+        modifier = Modifier.padding(vertical = 2.dp).widthIn(min = 200.dp).height(48.dp).testTag(tag).semantics { stateDescription = if (on) "On" else "Off" }) {
+        Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null)
+            Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 12.dp, end = 12.dp))
+            Icon(Ic.Check, null, modifier = Modifier.graphicsLayer { alpha = if (on) 1f else 0f })
         }
     }
 }

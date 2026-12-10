@@ -236,6 +236,8 @@ object Ic {
     val ScreenLockRotation: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_screen_lock_rotation)
     val ScreenLockRotationFilled: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_screen_lock_rotation_filled)
     val ScreenLockRotationOutlined: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_screen_lock_rotation)
+    val MatchWord: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_match_word)
+    val MatchCase: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_match_case)
     val Search: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_search)
     val SearchFilled: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_search_filled)
     val SearchOutlined: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_search)
