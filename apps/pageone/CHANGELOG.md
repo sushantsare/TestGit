@@ -1,5 +1,8 @@
 # PageOne changelog
 
+## 11 Dec 2026 · 1.0.7
+Every search opens the same Material 3 Expressive way: Home search and folder search grow straight out of the search button into the full search view (no pop-up look) and shrink back into it; in the reader, the find button stretches into the find bar. A back swipe follows your finger and a short swipe springs it open again. Search now shows your recent searches (each with ×), filters are one connected group (All · Starred · This week) that never changes width, the search key saves your search, and the search box has a slight lift. The Continue reading card is now swiped away (either direction) instead of having an ×, with Undo, a haptic tick, and a one-time nudge the first time it appears.
+
 ## 11 Dec 2026 · 1.0.6
 Find options menu (Aa): Whole word and Match case now each have their own icon, and an option that's on is tinted with a tick on the right — no more empty space on the left.
 

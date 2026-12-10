@@ -134,6 +134,9 @@ interface ReadingDao {
     @Query("DELETE FROM search_history")
     suspend fun clearSearchHistory()
 
+    @Query("DELETE FROM search_history WHERE `query` = :q")
+    suspend fun removeSearch(q: String)
+
     @Query("SELECT * FROM find_history WHERE fingerprint = :fp ORDER BY at DESC LIMIT 5")
     fun findHistory(fp: String): Flow<List<FindHistoryEntity>>
 

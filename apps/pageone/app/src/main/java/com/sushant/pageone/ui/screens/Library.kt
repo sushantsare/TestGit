@@ -2,6 +2,8 @@
 
 package com.sushant.pageone.ui.screens
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkVertically
@@ -152,6 +154,7 @@ private fun HomeList(vm: MainVm, nav: NavHostController, onFolder: (String) -> U
 
     val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var searching by rememberSaveable { mutableStateOf(false) }
+    val searchAnchor = remember { SearchAnchor() }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -167,14 +170,14 @@ private fun HomeList(vm: MainVm, nav: NavHostController, onFolder: (String) -> U
                 ) {
                     // Search | Settings: one connected group, always in the bar; search opens right there
                     ActionGroup(listOf(
-                        GroupAction(Ic.Search, "Search", "bar_search") { searching = true },
+                        GroupAction(Ic.Search, "Search", "bar_search", modifier = Modifier.searchAnchor(searchAnchor)) { searching = true },
                         GroupAction(Ic.Settings, "Settings", "open_settings") { nav.navigate(Routes.SETTINGS) },
                     ))
                 }
                 RefreshBox(vm, Modifier.weight(1f)) {
                     LazyColumn(Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection).testTag("home_list"), contentPadding = PaddingValues(bottom = 120.dp)) {
-                        if (showContinue && last != null) item {
-                            ContinueStrip(vm, last, lastPage, thumbs,
+                        if (showContinue && last != null) item(key = "continue") {
+                            ContinueStrip(vm, last, lastPage, thumbs, Modifier.animateItem(),
                                 onResume = { vm.viewModelScopeLaunch { nav.navigate(MainVm.readerRoute(vm.lib.resolve(last.fingerprint, last.name, last.uri, last.path))) } },
                                 onHide = {
                                     val before = s.continueHiddenAt
@@ -190,8 +193,8 @@ private fun HomeList(vm: MainVm, nav: NavHostController, onFolder: (String) -> U
                             EmptyState(EmptyType.FIRST_TIME, "No PDFs found", "PDFs you download or receive on WhatsApp and Telegram show up here.",
                                 Modifier.padding(top = 32.dp), icon = Ic.PictureAsPdf, kind = ExpressiveKind.COOKIE)
                         } else {
-                            item {
-                                SectionHeader("Folders") {
+                            item(key = "folders_header") {
+                                SectionHeader("Folders", Modifier.animateItem()) {
                                     ConnectedButtons(
                                         listOf("Name", "Date", "Size"), s.folderSort.ordinal, { i -> vm.update { it.copy(folderSort = SortKey.entries[i]) } },
                                         trailingIcon = if (s.folderSortAsc) Ic.ArrowUpward else Ic.ArrowDownward,
@@ -200,7 +203,7 @@ private fun HomeList(vm: MainVm, nav: NavHostController, onFolder: (String) -> U
                                 }
                             }
                             itemsIndexed(folders, key = { _, f -> f.path }) { i, f ->
-                                Box(Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp)) {
+                                Box(Modifier.animateItem().padding(horizontal = 12.dp, vertical = 1.5.dp)) {
                                     FolderRow(i, folders.size, f.name, "${countText(f.count)} · ${Format.size(f.size)}", { onFolder(f.path) }, selected = f.path == selectedFolder)
                                 }
                             }
@@ -211,13 +214,9 @@ private fun HomeList(vm: MainVm, nav: NavHostController, onFolder: (String) -> U
             if (showNav) BottomNav(Tab.HOME) { nav.goTab(it) }
         }
         if (showFab) ToolsFab(vm, nav, compact = false)
-        // the search icon stretches into the full search box across the bar, and shrinks back into it
-        AnimatedVisibility(
-            searching,
-            enter = expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec(), expandFrom = Alignment.End) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-            exit = shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.End) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
-        ) {
-            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) { SearchScreen(vm, nav, onClose = { searching = false }) }
+        // the search button grows into the full search view (container transform) and shrinks back into it
+        SearchReveal(searching, searchAnchor, onClose = { searching = false }, Modifier.fillMaxSize()) {
+            SearchScreen(vm, nav, onClose = { searching = false }, handleBack = false)
         }
     }
 }
@@ -267,12 +266,46 @@ internal fun MainVm.viewModelScopeLaunch(block: suspend () -> Unit) {
 
 /** Continue reading (option B, compact strip). Only the round Resume button opens the PDF; × hides the strip. */
 @Composable
-private fun ContinueStrip(vm: MainVm, r: RecentEntity, page: Int, thumbs: Int, onResume: () -> Unit, onHide: () -> Unit) {
+private fun ContinueStrip(vm: MainVm, r: RecentEntity, page: Int, thumbs: Int, modifier: Modifier = Modifier, onResume: () -> Unit, onHide: () -> Unit) {
     val key = r.path ?: r.uri
     LaunchedEffect(key) { vm.lib.ensureThumb(DocRef(r.uri, r.path, r.name)) }
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("continue_card")) {
-        Box {
+    val s by vm.settings.collectAsState()
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    // swipe either way to remove it (tick at the point of no return); a short swipe springs back
+    val state = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.4f })
+    LaunchedEffect(state) {
+        var past = false
+        snapshotFlow { state.targetValue != SwipeToDismissBoxValue.Settled }.collect { now ->
+            if (now && !past) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate)
+            past = now
+        }
+    }
+    LaunchedEffect(state.currentValue) { if (state.currentValue != SwipeToDismissBoxValue.Settled) onHide() }
+    // one-time hint, the first time the card ever appears: a small sideways nudge
+    val nudge = remember { androidx.compose.animation.core.Animatable(0f) }
+    val reduced = com.sushant.pageone.ui.theme.rememberReducedMotion()
+    val spring = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val nudgePx = with(LocalDensity.current) { 28.dp.toPx() }
+    LaunchedEffect(s.continueHintShown) {
+        if (!s.continueHintShown) {
+            if (!reduced) { kotlinx.coroutines.delay(700); nudge.animateTo(-nudgePx, spring); nudge.animateTo(0f, spring) }
+            vm.update { it.copy(continueHintShown = true) }
+        }
+    }
+    SwipeToDismissBox(state, modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("continue_swipe"), backgroundContent = {
+        val dir = state.dismissDirection
+        if (dir != SwipeToDismissBoxValue.Settled)
+            Box(Modifier.fillMaxSize().clip(MaterialTheme.shapes.extraLarge).background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 24.dp),
+                contentAlignment = if (dir == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Ic.Delete, null, tint = MaterialTheme.colorScheme.onErrorContainer)
+                    Text("Remove", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onErrorContainer)
+                }
+            }
+    }) {
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.fillMaxWidth().graphicsLayer { translationX = nudge.value }.testTag("continue_card")
+                .semantics { customActions = listOf(androidx.compose.ui.semantics.CustomAccessibilityAction("Remove from Continue reading") { onHide(); true }) }) {
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 PdfThumb(vm.lib.thumbFile(key), thumbs, width = 56.dp, height = 74.dp)
                 Column(Modifier.weight(1f).padding(start = 14.dp, end = 12.dp)) {
@@ -283,15 +316,11 @@ private fun ContinueStrip(vm: MainVm, r: RecentEntity, page: Int, thumbs: Int, o
                         ProgressLine((page + 1f) / r.pages)
                     }
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 18.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     androidx.compose.material3.FilledIconButton(onClick = onResume, shapes = androidx.compose.material3.IconButtonDefaults.shapes(),
                         modifier = Modifier.size(64.dp).testTag("resume")) { Icon(Ic.PlayArrowFilled, "Resume", Modifier.size(32.dp)) }
                     Text("Resume", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
                 }
-            }
-            androidx.compose.material3.FilledTonalIconButton(onClick = onHide, shapes = androidx.compose.material3.IconButtonDefaults.shapes(),
-                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(32.dp).testTag("continue_hide")) {
-                Icon(Ic.Close, "Remove from Continue reading", Modifier.size(18.dp))
             }
         }
     }
@@ -459,6 +488,7 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
     val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var searching by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
+    val searchAnchor = remember { SearchAnchor() }
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         if (selecting) {
@@ -478,7 +508,7 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
         } else {
             LargeBar(Format.folderName(path), "${countText(items.size)} · ${Format.size(items.sumOf { it.size })}", bar, onBack = { nav.popBackStack() }) {
                 ActionGroup(listOf(
-                    GroupAction(Ic.Search, "Search in this folder", "bar_search") { searching = true },
+                    GroupAction(Ic.Search, "Search in this folder", "bar_search", modifier = Modifier.searchAnchor(searchAnchor)) { searching = true },
                     GroupAction(Ic.MoreVert, "More options", "folder_menu", anchored = {
                         DropdownMenu(menu, { menu = false }, shape = MaterialTheme.shapes.large) {
                             DropdownMenuItem({ Text("Select all") }, { menu = false; selected = items.map { it.path }.toSet() },
@@ -513,13 +543,8 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
         }
     }
     if (!embedded) {
-        // the search icon stretches into the full search box across the bar, and shrinks back into it
-        AnimatedVisibility(
-            searching,
-            enter = expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec(), expandFrom = Alignment.End) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-            exit = shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.End) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
-        ) {
-            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) { SearchScreen(vm, nav, onClose = { searching = false }, folder = path) }
+        SearchReveal(searching, searchAnchor, onClose = { searching = false }, Modifier.fillMaxSize()) {
+            SearchScreen(vm, nav, onClose = { searching = false }, folder = path, handleBack = false)
         }
     }
     }
@@ -564,8 +589,11 @@ suspend fun deleteFiles(context: android.content.Context, paths: List<String>): 
 // ======================= SEARCH =======================
 
 @Composable
-fun SearchScreen(vm: MainVm, nav: NavHostController, onClose: () -> Unit = { nav.popBackStack() }, folder: String? = null) {
-    BackHandler { onClose() }
+fun SearchScreen(vm: MainVm, nav: NavHostController, onClose: () -> Unit = { nav.popBackStack() }, folder: String? = null, handleBack: Boolean = true) {
+    if (handleBack) BackHandler { onClose() }
+    val recent by vm.lib.searchHistory.collectAsState()
+    val scope = rememberCoroutineScope()
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val s by vm.settings.collectAsState()
     val all by vm.lib.pdfs.collectAsState()
     val stars by vm.lib.stars.collectAsState()
@@ -584,32 +612,52 @@ fun SearchScreen(vm: MainVm, nav: NavHostController, onClose: () -> Unit = { nav
             .sortedByDescending { it.modified }.take(300).toList()
     }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().height(56.dp).clip(MaterialTheme.shapes.extraLarge)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        // slightly lifted search field (level 3)
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().height(56.dp)) {
+        Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = onClose) { Icon(Ic.ArrowBack, "Back") }
             Box(Modifier.weight(1f)) {
                 if (q.isEmpty()) Text(if (folder != null) "Search in ${Format.folderName(folder)}" else "Search your PDFs", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 BasicTextField(q, { q = it }, singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { }), modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("search_field"))
+                    keyboardActions = KeyboardActions(onSearch = { keyboard?.hide(); scope.launch { vm.lib.addSearch(q) } }),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("search_field"))
             }
-            if (q.isNotEmpty()) IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { q = "" }) { Icon(Ic.Close, "Clear") }
+            if (q.isNotEmpty()) IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { q = "" }, modifier = Modifier.testTag("search_clear")) { Icon(Ic.Close, "Clear") }
         }
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(if (folder != null) "This folder" else "All folders", "Starred", "This week").forEachIndexed { i, l ->
-                FilterChip(filter == i, { filter = i }, { Text(l) }, leadingIcon = if (filter == i) ({ Icon(Ic.Check, null, Modifier.size(18.dp)) }) else null,
-                    modifier = Modifier.testTag("search_filter_$i"))
+        }
+        // filters: one connected button group — selecting changes colour only, never width
+        ConnectedButtons(listOf(if (folder != null) "This folder" else "All", "Starred", "This week"), filter, { filter = it },
+            Modifier.padding(horizontal = 16.dp).fillMaxWidth(), height = 40.dp, fill = true, tagPrefix = "search_filter")
+        Spacer(Modifier.height(10.dp))
+        if (q.isBlank() && recent.isNotEmpty()) {
+            // recent searches (grouped list) while the box is empty
+            Text("Recent searches", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 24.dp, top = 6.dp, bottom = 8.dp))
+            val shown = recent.take(5)
+            Column(Modifier.padding(horizontal = 12.dp).testTag("search_recent")) {
+                shown.forEachIndexed { i, h ->
+                    Surface(onClick = { q = h; scope.launch { vm.lib.addSearch(h) } }, shape = com.sushant.pageone.ui.theme.GroupShapes.of(i, shown.size),
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest, modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp).testTag("search_recent_$i")) {
+                        Row(Modifier.heightIn(min = 56.dp).padding(start = 18.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Ic.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("search_recent_icon_$i"))
+                            Text(h, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f).padding(start = 16.dp).testTag("search_recent_text_$i"))
+                            IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { scope.launch { vm.lib.removeSearch(h) } },
+                                modifier = Modifier.testTag("search_recent_remove_$i")) { Icon(Ic.Close, "Remove $h", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        }
+                    }
+                }
             }
-        }
-        Spacer(Modifier.height(8.dp))
-        if (results.isEmpty()) {
+        } else if (results.isEmpty()) {
             EmptyState(EmptyType.NO_RESULTS, if (q.isBlank()) "Nothing here yet" else "No results for “${q.trim()}”",
-                if (filter != 0) "Try All folders, or check the spelling." else "Check the spelling or try fewer words.", Modifier.padding(top = 80.dp),
+                if (filter != 0) "Try All, or check the spelling." else "Check the spelling or try fewer words.", Modifier.padding(top = 80.dp),
                 actionLabel = if (filter != 0) "Clear filters" else null, onAction = if (filter != 0) ({ filter = 0 }) else null)
         } else LazyColumn(Modifier.weight(1f).testTag("search_results"), contentPadding = PaddingValues(bottom = 32.dp)) {
             itemsIndexed(results, key = { _, p -> p.path }) { i, p ->
                 Box(Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp)) {
-                    PdfRow(vm, p, i, results.size, s.copy(rowSizeDate = false), thumbs, onClick = { nav.navigate(MainVm.readerRoute(vm.refOf(p))) },
+                    PdfRow(vm, p, i, results.size, s.copy(rowSizeDate = false), thumbs, onClick = { if (q.isNotBlank()) scope.launch { vm.lib.addSearch(q) }; nav.navigate(MainVm.readerRoute(vm.refOf(p))) },
                         nameOverride = highlight(p.name, q.trim()), metaPrefix = Format.folderName(p.folder))
                 }
             }

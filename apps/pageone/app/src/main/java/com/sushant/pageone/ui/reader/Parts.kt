@@ -2,6 +2,7 @@
 
 package com.sushant.pageone.ui.reader
 
+import com.sushant.pageone.ui.components.searchAnchor
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.stateDescription
@@ -105,11 +106,12 @@ fun ReaderTop(title: String, subtitle: String, onBack: () -> Unit, right: @Compo
 }
 
 @Composable
-fun SplitPill(onSearch: () -> Unit, menu: @Composable (Boolean, () -> Unit) -> Unit) {
+fun SplitPill(onSearch: () -> Unit, anchor: com.sushant.pageone.ui.components.SearchAnchor? = null, menu: @Composable (Boolean, () -> Unit) -> Unit) {
     // Search | ⋮ — the same connected button group (G2.3) as Home and folders
     var open by remember { mutableStateOf(false) }
     com.sushant.pageone.ui.components.ActionGroup(listOf(
-        com.sushant.pageone.ui.components.GroupAction(Ic.Search, "Find in PDF", "reader_find") { onSearch() },
+        com.sushant.pageone.ui.components.GroupAction(Ic.Search, "Find in PDF", "reader_find",
+            modifier = if (anchor != null) Modifier.searchAnchor(anchor) else Modifier) { onSearch() },
         com.sushant.pageone.ui.components.GroupAction(Ic.MoreVert, "More options", "reader_menu", anchored = { menu(open) { open = false } }) { open = true },
     ), container = floatColor, elevation = 3.dp, size = 52.dp)
 }

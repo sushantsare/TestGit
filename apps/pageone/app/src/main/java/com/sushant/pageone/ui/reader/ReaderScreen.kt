@@ -72,6 +72,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
     val vm: ReaderVm = viewModel(key = "reader:" + ref.uri, initializer = { ReaderVm(app, ref) })
     val s by main.settings.collectAsState()
     val stars by main.lib.stars.collectAsState()
+    val findAnchor = remember { com.sushant.pageone.ui.components.SearchAnchor() }
     val history by remember(vm.fingerprint) { main.lib.findHistory(vm.fingerprint) }.collectAsState(emptyList())
     // live search: a moment after typing stops
     LaunchedEffect(vm.query, vm.mode) { if (vm.mode == Mode.FIND) { delay(300); vm.searchIfChanged() } }
@@ -149,7 +150,9 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
         }
 
         // ---------- top
-        AnimatedVisibility(vm.mode == Mode.FIND, enter = fadeIn() + slideInVertically { -it / 3 }, exit = fadeOut()) { FindBar(vm, history) }
+        // the find button stretches out into the find bar (container transform) and shrinks back into it
+        com.sushant.pageone.ui.components.SearchReveal(vm.mode == Mode.FIND, findAnchor, onClose = { vm.closeFind() },
+            background = androidx.compose.ui.graphics.Color.Transparent, fullScreen = false) { FindBar(vm, history) }
         AnimatedVisibility(vm.mode == Mode.ANNOTATE, enter = fadeIn(), exit = fadeOut()) {
             ReaderTop(title, "Editing · page ${vm.page + 1} of $pages", onBack = { if (vm.hasUnsaved) vm.showSave = true else vm.mode = Mode.READ }) {
                 UndoRedoPill(vm)
@@ -161,7 +164,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
             exit = fadeOut(ms.fastEffectsSpec()) + slideOutVertically(ms.fastSpatialSpec()) { -it / 4 }) {
             val sub = if (pages > 0) (if (source != null) "$source · ${vm.page + 1} of $pages" else "Page ${vm.page + 1} of $pages") else ""
             ReaderTop(title, sub, onBack = { if (vm.hasUnsaved) vm.showSave = true else nav.popBackStack() }) {
-                if (doc != null) SplitPill(onSearch = { vm.mode = Mode.FIND; vm.selection = null }) { open, close ->
+                if (doc != null) SplitPill(onSearch = { vm.mode = Mode.FIND; vm.selection = null }, anchor = findAnchor) { open, close ->
                     ReaderMenu(open, close, vm, main, nav, starred = stars.any { it.fingerprint == vm.fingerprint },
                         onRename = { renaming = true }, onDetails = { details = true }, onDelete = { confirmDelete = true },
                         onSaveToPhone = { startSave(false) }, onSaveTo = { startSave(true) })

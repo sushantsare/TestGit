@@ -171,7 +171,7 @@ fun LargeBar(
 
 /** One button in a [ActionGroup]. [anchored] is drawn in the button's box, e.g. its dropdown menu. */
 class GroupAction(val icon: ImageVector, val label: String, val tag: String, val enabled: Boolean = true,
-                  val anchored: (@Composable () -> Unit)? = null, val onClick: () -> Unit)
+                  val anchored: (@Composable () -> Unit)? = null, val modifier: Modifier = Modifier, val onClick: () -> Unit)
 
 /**
  * Connected button group (G2.3) for actions: buttons 2dp apart, full outer corners, 8dp inner corners.
@@ -194,7 +194,7 @@ fun ActionGroup(actions: List<GroupAction>, modifier: Modifier = Modifier, conta
                 topEnd = if (i == actions.lastIndex) outer else inner, bottomEnd = if (i == actions.lastIndex) outer else inner)
             Box {
                 Surface(onClick = a.onClick, enabled = a.enabled, shape = shape, color = container, shadowElevation = elevation,
-                    interactionSource = sources[i], modifier = Modifier.size(w, size).testTag(a.tag)) {
+                    interactionSource = sources[i], modifier = a.modifier.size(w, size).testTag(a.tag)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(a.icon, a.label, tint = LocalContentColor.current.copy(alpha = if (a.enabled) 1f else 0.38f))
                     }

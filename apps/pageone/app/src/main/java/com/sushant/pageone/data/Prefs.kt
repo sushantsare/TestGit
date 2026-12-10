@@ -23,6 +23,8 @@ data class Settings(
     val showContinue: Boolean = true,
     /** Continue reading hidden with × until a PDF is opened after this time. */
     val continueHiddenAt: Long = 0L,
+    /** The Continue reading card has shown its one-time sideways nudge (hint that it can be swiped away). */
+    val continueHintShown: Boolean = false,
     /** Reader hides the status and navigation bars while reading. */
     val fullScreen: Boolean = true,
     /** Wide screens only: two pages side by side. Off = one page per screen everywhere. */
@@ -57,6 +59,7 @@ class Prefs(context: Context) {
         keepScreenOn = sp.getBoolean("keepScreenOn", true),
         showContinue = sp.getBoolean("showContinue", true),
         continueHiddenAt = sp.getLong("continueHiddenAt", 0L),
+        continueHintShown = sp.getBoolean("continueHintShown", false),
         fullScreen = sp.getBoolean("fullScreen", true),
         twoPages = sp.getBoolean("twoPages", false),
         volumeKeys = sp.getBoolean("volumeKeys", false),
@@ -85,6 +88,7 @@ class Prefs(context: Context) {
             .putBoolean("keepScreenOn", n.keepScreenOn)
             .putBoolean("showContinue", n.showContinue)
             .putLong("continueHiddenAt", n.continueHiddenAt)
+            .putBoolean("continueHintShown", n.continueHintShown)
             .putBoolean("fullScreen", n.fullScreen)
             .putBoolean("twoPages", n.twoPages)
             .putBoolean("volumeKeys", n.volumeKeys)

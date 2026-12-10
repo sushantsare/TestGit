@@ -341,7 +341,9 @@ class WalkthroughTest {
         clickTab("home")
         if (waitTag("continue_card", 5_000, soft = true)) {
             shot("home_continue")
-            click("continue_hide"); if (!waitText("Removed from Continue reading", 4_000, soft = true)) problem("no snackbar after hiding Continue reading")
+            if (has("continue_hide")) problem("× still on the Continue reading card")
+            compose.onNodeWithTag("continue_swipe").performTouchInput { swipeLeft(startX = width * 0.9f, endX = width * 0.05f, durationMillis = 400) }
+            if (!waitText("Removed from Continue reading", 4_000, soft = true)) problem("no snackbar after hiding Continue reading")
             shot("home_continue_hidden")
             if (has("continue_card")) problem("Continue reading still showing after ×")
             compose.onAllNodesWithTag("snackbar_swipe", useUnmergedTree = true).onFirst().performTouchInput { swipeRight() }
@@ -354,8 +356,31 @@ class WalkthroughTest {
         clickTab("home")
 
         // ---------- search
-        click("bar_search"); type("search_field", "stet"); waitTag("search_results"); shot("search")
-        click("search_filter_2"); shot("search_this_week"); back()
+        // the search button grows into the search view (container transform), full screen once open
+        click("bar_search"); Thread.sleep(120); shot("search_opening"); waitTag("search_field"); Thread.sleep(600)
+        run {
+            val r = compose.onNodeWithTag("search_reveal", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val root = compose.onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot
+            if (r.width < root.width * 0.95f || r.height < root.height * 0.9f) problem("search view not full screen once open: $r of $root")
+        }
+        type("search_field", "stet"); waitTag("search_results"); shot("search")
+        compose.onNodeWithTag("search_field").performImeAction(); Thread.sleep(500)   // search key saves it
+        click("search_filter_1"); shot("search_starred")
+        run {   // the filter group keeps its widths when one is selected
+            val w0 = compose.onNodeWithTag("search_filter_0", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.width
+            val w1 = compose.onNodeWithTag("search_filter_1", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.width
+            if (kotlin.math.abs(w0 - w1) > 2f) problem("search filters change width when selected: $w0 vs $w1")
+        }
+        click("search_filter_0"); click("search_clear"); Thread.sleep(500)
+        if (!waitTag("search_recent_0", 4_000, soft = true)) problem("recent searches missing after pressing search")
+        else {
+            shot("search_recent")
+            val ic = compose.onNodeWithTag("search_recent_icon_0", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val tx = compose.onNodeWithTag("search_recent_text_0", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            if (kotlin.math.abs(ic.center.y - tx.center.y) > 2f) problem("recent search icon not in line with its text")
+        }
+        click("search_filter_2"); type("search_field", "stet"); shot("search_this_week"); back(); repeat(2) { if (has("search_field")) back() }
+        Thread.sleep(800); if (has("search_field")) problem("search did not close")
 
         // ---------- password PDF
         openReaderFor("SBI Statement")

@@ -248,6 +248,7 @@ class Library(private val context: Context, private val db: PageOneDb, private v
     }
 
     suspend fun addSearch(q: String) { if (q.isNotBlank()) db.reading().addSearch(SearchHistoryEntity(q.trim(), System.currentTimeMillis())) }
+    suspend fun removeSearch(q: String) = db.reading().removeSearch(q)
     suspend fun clearSearchHistory() { db.reading().clearSearchHistory(); db.reading().clearFindHistory() }
     fun findHistory(fp: String) = db.reading().findHistory(fp).map { l -> l.map { it.query } }
     suspend fun addFind(fp: String, q: String) { if (fp.isNotEmpty() && q.isNotBlank()) db.reading().addFind(FindHistoryEntity(fp, q.trim(), System.currentTimeMillis())) }
