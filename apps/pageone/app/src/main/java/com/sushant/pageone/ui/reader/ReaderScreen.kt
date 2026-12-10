@@ -119,7 +119,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
     LaunchedEffect(vm.status, source) {
         if (vm.status == Status.Ready && source != null && !vm.sourceHintShown) {
             vm.sourceHintShown = true
-            main.message("Opened from $source", "Save to phone") { startSave(false) }
+            main.message("Opened from ${if (source == "Another app") "another app" else source}", "Save to phone") { startSave(false) }
         }
     }
     LaunchedEffect(vm.speechMessage) { vm.speechMessage?.let { main.message(it); vm.speechMessage = null } }

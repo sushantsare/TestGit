@@ -304,7 +304,9 @@ class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
         val letters = shared.count { it.isLetter() }
         val looksCoded = shared.isEmpty() || letters < 3 || Regex("^(DOC|IMG|FILE|PDF)[-_ ]?\\d", RegexOption.IGNORE_CASE).containsMatchIn(shared) ||
             Regex("^[0-9a-f\\-]{16,}$", RegexOption.IGNORE_CASE).matches(shared)
-        val title = docTitle?.trim()?.takeIf { it.length in 3..80 }
+        // ignore placeholder titles PDF makers leave behind ("untitled", "Microsoft Word - x.docx" → "x")
+        val title = docTitle?.trim()?.removePrefix("Microsoft Word - ")?.removeSuffix(".docx")?.removeSuffix(".doc")?.trim()
+            ?.takeIf { it.length in 3..80 && it.lowercase() !in setOf("untitled", "document", "untitled document", "pdf", "title", "new document") }
         return if (looksCoded && title != null) title else shared.ifEmpty { title ?: "Document" }
     }
 

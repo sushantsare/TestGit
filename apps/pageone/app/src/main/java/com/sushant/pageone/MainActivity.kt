@@ -114,7 +114,7 @@ class MainActivity : AppCompatActivity() {
                 ?: KNOWN[p]
             if (!label.isNullOrBlank()) return label
         }
-        return "another app"
+        return "Another app"
     }
 
     private fun refFor(uri: Uri): DocRef {
