@@ -23,7 +23,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
@@ -77,7 +76,11 @@ fun SearchReveal(
 
     LaunchedEffect(open) {
         if (open) { shown = true; back = 0f; if (reduced) progress.snapTo(1f) else progress.animateTo(1f, spatial) }
-        else { if (reduced) progress.snapTo(0f) else progress.animateTo(0f, spatial); shown = false; back = 0f }
+        else {
+            // close without a lingering tail: a quick, non-bouncy return into the button
+            if (reduced) progress.snapTo(0f) else progress.animateTo(0f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            shown = false; back = 0f
+        }
     }
     PredictiveBackHandler(enabled = open) { events ->
         try {
@@ -102,7 +105,13 @@ fun SearchReveal(
             clip = true
         }
         // a real container transform: the container starts as the button (its colour) and becomes the page
-        .drawBehind { drawRect(androidx.compose.ui.graphics.lerp(from, background, ((progress.value - 0.15f) / 0.6f).coerceIn(0f, 1f))) }
+        // a real container transform: the container starts as the button (its colour, see-through at the very start
+        // and end so the button's own icon never disappears under a blank blob) and becomes the page
+        .drawBehind {
+            val p = progress.value
+            val c = androidx.compose.ui.graphics.lerp(from, background, ((p - 0.15f) / 0.6f).coerceIn(0f, 1f))
+            drawRect(c.copy(alpha = c.alpha * (p / 0.12f).coerceIn(0f, 1f)))
+        }
         .testTag("search_reveal")) {
         Box(Modifier.graphicsLayer { alpha = ((progress.value - 0.25f) / 0.75f).coerceIn(0f, 1f) }) { content() }
     }
@@ -113,9 +122,12 @@ private class RevealShape(private val from: Rect?, private val p: Float, private
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val full = Rect(0f, 0f, size.width, size.height)
         val start = from ?: Rect(full.right - full.height.coerceAtMost(48f * density.density), full.top, full.right, full.top + 48f * density.density)
-        val r = lerp(start, full, p)
+        // stretch across first (the button becomes a search bar), then drop down into the full view
+        val fx = 1f - (1f - p) * (1f - p) * (1f - p)
+        val fy = p * p
+        val r = Rect(lerp(start.left, full.left, fx), lerp(start.top, full.top, fy), lerp(start.right, full.right, fx), lerp(start.bottom, full.bottom, fy))
         val startCorner = start.height / 2f
-        val c = lerp(startCorner, endCorner, p)
+        val c = lerp(startCorner, endCorner, fy)
         return Outline.Rounded(RoundRect(r, CornerRadius(c)))
     }
 }

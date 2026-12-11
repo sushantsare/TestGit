@@ -419,8 +419,8 @@ class WalkthroughTest {
             val c = android.graphics.Canvas(strip); c.drawColor(android.graphics.Color.WHITE)
             frames.forEachIndexed { i, f -> c.drawBitmap(Bitmap.createScaledBitmap(f, w, h, true), ((i % 9) * (w + 6)).toFloat(), ((i / 9) * (h + 6)).toFloat(), null) }
             saveBitmap("search_transform_frames", strip)
-            back(); repeat(2) { if (has("search_field")) back() }
-            back()
+            repeat(2) { if (has("search_field")) back() }
+            if (has("folder_list")) back()
         }.onFailure { log("filmstrip skipped: ${it.message}") }
         inst.uiAutomation.executeShellCommand("settings put global animator_duration_scale 0").close()
 
