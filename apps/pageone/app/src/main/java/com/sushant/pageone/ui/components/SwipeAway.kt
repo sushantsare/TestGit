@@ -45,7 +45,7 @@ fun SwipeAway(onSwiped: () -> Unit, shape: Shape, icon: ImageVector, label: Stri
     LaunchedEffect(state) {
         var armed = false
         snapshotFlow { state.dismissDirection != SwipeToDismissBoxValue.Settled && state.targetValue != SwipeToDismissBoxValue.Settled }.collect { now ->
-            if (now != armed) haptic.performHapticFeedback(if (now) HapticFeedbackType.GestureThresholdActivate else HapticFeedbackType.SegmentFrequentTick)
+            if (now != armed) haptic.performHapticFeedback(if (now) HapticFeedbackType.GestureThresholdActivate else HapticFeedbackType.SegmentTick)
             armed = now
         }
     }
