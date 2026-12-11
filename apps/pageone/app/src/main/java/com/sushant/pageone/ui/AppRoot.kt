@@ -121,8 +121,10 @@ fun AppRoot(vm: MainVm, activity: MainActivity) {
                 CompressScreen(vm, nav, it.arguments?.getString("uri").orEmpty())
             }
             composable(
-                "reader?uri={uri}&path={path}&name={name}",
+                "reader?uri={uri}&path={path}&name={name}&page={page}&find={find}",
                 listOf(
+                    navArgument("page") { type = NavType.IntType; defaultValue = -1 },
+                    navArgument("find") { type = NavType.StringType; defaultValue = "" },
                     navArgument("uri") { type = NavType.StringType; defaultValue = "" },
                     navArgument("path") { type = NavType.StringType; defaultValue = "" },
                     navArgument("name") { type = NavType.StringType; defaultValue = "" },
@@ -130,7 +132,7 @@ fun AppRoot(vm: MainVm, activity: MainActivity) {
             ) {
                 val a = it.arguments
                 val ref = DocRef(a?.getString("uri").orEmpty(), a?.getString("path")?.takeIf { p -> p.isNotEmpty() }, a?.getString("name").orEmpty())
-                ReaderScreen(vm, nav, ref)
+                ReaderScreen(vm, nav, ref, a?.getInt("page") ?: -1, a?.getString("find").orEmpty())
             }
         }
         SnackbarHost(

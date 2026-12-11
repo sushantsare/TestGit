@@ -67,10 +67,10 @@ import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
+fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: Int = -1, startFind: String = "") {
     val context = LocalContext.current
     val app = context.applicationContext as Application
-    val vm: ReaderVm = viewModel(key = "reader:" + ref.uri, initializer = { ReaderVm(app, ref) })
+    val vm: ReaderVm = viewModel(key = "reader:" + ref.uri, initializer = { ReaderVm(app, ref, startPage, startFind) })
     val s by main.settings.collectAsState()
     val stars by main.lib.stars.collectAsState()
     val findAnchor = remember { com.sushant.pageone.ui.components.SearchAnchor() }
@@ -155,6 +155,15 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
         // the find button stretches out into the find bar (container transform) and shrinks back into it
         com.sushant.pageone.ui.components.SearchReveal(vm.mode == Mode.FIND, findAnchor, onClose = { vm.closeFind() },
             background = androidx.compose.ui.graphics.Color.Transparent, from = floatColor, fullScreen = false) { FindBar(vm, history) }
+        AnimatedVisibility(vm.scanCard, modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 76.dp, start = 12.dp, end = 12.dp).widthIn(max = 560.dp),
+            enter = fadeIn() + slideInVertically { -it / 3 }, exit = fadeOut()) {
+            ScanCard(onRead = { vm.readText() }, onNotNow = { vm.notNowScan() })
+        }
+        val ocrRun by vm.ocrRun.collectAsState()
+        ocrRun?.takeIf { it.fingerprint == vm.fingerprint }?.let { run ->
+            ReadingPill(run, onStop = { vm.stopReadingText() },
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = if (vm.mode == Mode.READ && vm.chrome) 108.dp else 24.dp))
+        }
         AnimatedVisibility(vm.mode == Mode.ANNOTATE, enter = fadeIn(), exit = fadeOut()) {
             ReaderTop(title, "Editing · page ${vm.page + 1} of $pages", onBack = { if (vm.hasUnsaved) vm.showSave = true else vm.mode = Mode.READ }) {
                 UndoRedoPill(vm)
@@ -164,7 +173,8 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
         AnimatedVisibility(vm.mode == Mode.READ && (vm.chrome || vm.status !is Status.Ready),
             enter = fadeIn(ms.defaultEffectsSpec()) + slideInVertically(ms.defaultSpatialSpec()) { -it / 4 },
             exit = fadeOut(ms.fastEffectsSpec()) + slideOutVertically(ms.fastSpatialSpec()) { -it / 4 }) {
-            val sub = if (pages > 0) (if (source != null) "$source · ${vm.page + 1} of $pages" else "Page ${vm.page + 1} of $pages") else ""
+            val scanned = vm.indexState?.let { st -> st.scanPages.isNotEmpty() && st.scanPages.count { it == ',' } + 1 >= st.pages * 3 / 10 } == true
+            val sub = if (pages > 0) (if (source != null) "$source · ${vm.page + 1} of $pages" else if (scanned) "Scanned · page ${vm.page + 1} of $pages" else "Page ${vm.page + 1} of $pages") else ""
             ReaderTop(title, sub, onBack = { if (vm.hasUnsaved) vm.showSave = true else nav.popBackStack() }) {
                 if (doc != null) SplitPill(onSearch = { vm.mode = Mode.FIND; vm.selection = null }, anchor = findAnchor) { open, close ->
                     ReaderMenu(open, close, vm, main, nav, starred = stars.any { it.fingerprint == vm.fingerprint },

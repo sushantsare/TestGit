@@ -83,10 +83,24 @@ fun SettingsScreen(vm: MainVm, nav: NavHostController) {
             Group {
                 SettingNav(Ic.SwapVert, "Default scroll", if (s.pageByPage) "Page by page" else "Vertical scroll", { scrollDialog = true }, 0, 4, "set_scroll")
                 SettingSwitch(Ic.LightMode, "Keep screen on", "While a PDF is open", s.keepScreenOn, { v -> vm.update { it.copy(keepScreenOn = v) } }, 1, 4, "set_screen_on")
-                SettingSwitch(Ic.VolumeUp, "Volume keys turn pages", null, s.volumeKeys, { v -> vm.update { it.copy(volumeKeys = v) } }, 2, 4, "set_volume")
+                SettingSwitch(Ic.VolumeUp, "Volume keys turn pages", null, s.volumeKeys, { v -> vm.update { it.copy(volumeKeys = v) } }, 2, 3, "set_volume")
+            }
+            Label("Search")
+            Group {
+                val states by vm.a.indexer.states.collectAsState(initial = emptyList())
+                val waiting = states.count { vm.a.indexer.needsOcr(it) }
+                val ocr by vm.a.indexer.ocr.collectAsState()
+                SettingSwitch(Ic.DocumentScanner, "Read scanned PDFs automatically", "While charging · Hindi and English", s.autoOcr,
+                    { v -> vm.update { it.copy(autoOcr = v) }; vm.a.indexer.scheduleOcr() }, 0, 3, "set_auto_ocr")
+                SettingNav(Ic.ManageSearch, "Read now", when {
+                    ocr != null -> "Reading · page ${ocr!!.page + 1}"
+                    waiting == 0 -> "Every scanned PDF can be searched"
+                    waiting == 1 -> "1 scanned PDF waiting"
+                    else -> "$waiting scanned PDFs waiting"
+                }, { if (waiting > 0) { vm.a.indexer.readAllNow(); vm.message("Reading scanned PDFs") } }, 1, 3, "set_read_now")
                 SettingNav(Ic.History, "Clear search history", null, {
                     scope.launch { vm.lib.clearSearchHistory(); vm.message("Search history cleared") }
-                }, 3, 4, "set_clear_search")
+                }, 2, 3, "set_clear_search")
             }
             Label("Library")
             Group {

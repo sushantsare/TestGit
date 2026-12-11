@@ -21,11 +21,13 @@ class PageOneApp : Application() {
     val prefs by lazy { Prefs(this) }
     val local by lazy { LocalPrefs(this) }
     val library by lazy { Library(this, db, prefs, appScope) }
+    val indexer by lazy { com.sushant.pageone.data.Indexer(this, db, prefs, appScope) }
 
     override fun onCreate() {
         super.onCreate()
         installCrashLog()
         PDFBoxResourceLoader.init(applicationContext)
+        library.afterEnrich = { indexer.indexAll(it) }
     }
 
     /** Crashes are written to a local log (Diagnostics). Nothing leaves the phone. */

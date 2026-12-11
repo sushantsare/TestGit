@@ -633,19 +633,131 @@ fun SearchScreen(vm: MainVm, nav: NavHostController, onClose: () -> Unit = { nav
                     }
                 }
             }
-        } else if (results.isEmpty()) {
-            EmptyState(EmptyType.NO_RESULTS, if (q.isBlank()) "Nothing here yet" else "No results for “${q.trim()}”",
-                if (filter != 0) "Try All, or check the spelling." else "Check the spelling or try fewer words.", Modifier.padding(top = 80.dp),
+        } else if (q.isBlank() && results.isEmpty()) {
+            EmptyState(EmptyType.NO_RESULTS, "Nothing here yet", if (filter != 0) "Try All." else "PDFs on your phone show up here.", Modifier.padding(top = 80.dp),
                 actionLabel = if (filter != 0) "Clear filters" else null, onAction = if (filter != 0) ({ filter = 0 }) else null)
-        } else LazyColumn(Modifier.weight(1f).testTag("search_results"), contentPadding = PaddingValues(bottom = 32.dp)) {
-            itemsIndexed(results, key = { _, p -> p.path }) { i, p ->
-                Box(Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp)) {
-                    PdfRow(vm, p, i, results.size, s.copy(rowSizeDate = false), thumbs, onClick = { if (q.isNotBlank()) scope.launch { vm.lib.addSearch(q) }; nav.navigate(MainVm.readerRoute(vm.refOf(p))) },
-                        nameOverride = highlight(p.name, q.trim()), metaPrefix = Format.folderName(p.folder))
+        } else {
+            // words typed: file names first, then the pages inside your PDFs that contain them
+            val progress by vm.a.indexer.progress.collectAsState()
+            var inside by remember { mutableStateOf<List<com.sushant.pageone.data.DocHits>>(emptyList()) }
+            var insideFor by remember { mutableStateOf("") }
+            LaunchedEffect(q, progress.done) {
+                if (q.isBlank()) { inside = emptyList(); insideFor = ""; return@LaunchedEffect }
+                kotlinx.coroutines.delay(250)
+                inside = vm.a.indexer.search(q, vm.lib); insideFor = q
+            }
+            val starFps = remember(stars) { stars.map { it.fingerprint }.toSet() }
+            val byFp = remember(all) { all.filter { it.fingerprint.isNotEmpty() }.associateBy { it.fingerprint } }
+            val shownInside = remember(inside, filter, folder, starFps, byFp) {
+                inside.filter { h ->
+                    val p = byFp[h.fingerprint]
+                    (folder == null || filter != 0 || p?.folder == folder) && when (filter) {
+                        1 -> h.fingerprint in starFps
+                        2 -> (p?.modified ?: 0L) >= weekAgo
+                        else -> true
+                    }
                 }
             }
-            item { Text(if (results.size == 1) "1 result" else "${results.size} results", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 28.dp, vertical = 14.dp)) }
+            val pageCount = shownInside.sumOf { it.pages.size }
+            LazyColumn(Modifier.weight(1f).testTag("search_results"), contentPadding = PaddingValues(bottom = 32.dp)) {
+                if (progress.running && q.isNotBlank()) item(key = "indexing") { IndexingCard(progress.done, progress.total) }
+                if (q.isNotBlank()) item(key = "h_names") { SearchHeader("File names") }
+                if (results.isEmpty()) {
+                    if (q.isNotBlank()) item(key = "no_names") {
+                        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            modifier = Modifier.padding(horizontal = 12.dp).fillMaxWidth().testTag("no_name_match")) {
+                            Text("No PDF named “${q.trim()}”", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 18.dp))
+                        }
+                    }
+                } else itemsIndexed(results.take(if (shownInside.isEmpty()) 300 else 20), key = { _, p -> p.path }) { i, p ->
+                    Box(Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp)) {
+                        PdfRow(vm, p, i, minOf(results.size, if (shownInside.isEmpty()) 300 else 20), s.copy(rowSizeDate = false), thumbs, onClick = { if (q.isNotBlank()) scope.launch { vm.lib.addSearch(q) }; nav.navigate(MainVm.readerRoute(vm.refOf(p))) },
+                            nameOverride = highlight(p.name, q.trim()), metaPrefix = Format.folderName(p.folder))
+                    }
+                }
+                if (q.isNotBlank() && (shownInside.isNotEmpty() || insideFor == q)) {
+                    item(key = "h_inside") {
+                        SearchHeader(if (shownInside.isEmpty()) (if (progress.running) "Inside your PDFs · so far, none" else "Inside your PDFs · no pages with these words")
+                            else "Inside your PDFs · ${shownInside.size} PDF${if (shownInside.size == 1) "" else "s"}, $pageCount page${if (pageCount == 1) "" else "s"}")
+                    }
+                    itemsIndexed(shownInside, key = { _, h -> "in_" + h.fingerprint }) { i, h ->
+                        InsideCard(vm, h, i, shownInside.size, byFp[h.fingerprint]?.path, thumbs) { page ->
+                            scope.launch { vm.lib.addSearch(q) }
+                            nav.navigate(MainVm.readerRoute(h.ref, page, q.trim()))
+                        }
+                    }
+                }
+                if (q.isNotBlank() && results.isEmpty() && shownInside.isEmpty() && insideFor == q && !progress.running) item(key = "none") {
+                    EmptyState(EmptyType.NO_RESULTS, "No results for “${q.trim()}”",
+                        if (filter != 0) "Try All, or check the spelling." else "Check the spelling or try fewer words.", Modifier.padding(top = 40.dp),
+                        actionLabel = if (filter != 0) "Clear filters" else null, onAction = if (filter != 0) ({ filter = 0 }) else null)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchHeader(text: String) {
+    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 24.dp, top = 14.dp, bottom = 8.dp))
+}
+
+@Composable
+private fun IndexingCard(done: Int, total: Int) {
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().testTag("indexing_card")) {
+        Column(Modifier.padding(20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Ic.ManageSearch, null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(14.dp))
+                Text("Getting your PDFs ready for search", style = MaterialTheme.typography.titleMedium)
+            }
+            Text("Reading ${done + 1} of $total PDFs · results fill in as it goes", style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
+            LinearWavyProgressIndicator(progress = { if (total == 0) 0f else done.toFloat() / total }, modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
+
+/** One PDF with the pages where your words appear; tap a page to open it there with the words highlighted. */
+@Composable
+private fun InsideCard(vm: MainVm, h: com.sushant.pageone.data.DocHits, index: Int, count: Int, path: String?, thumbs: Int, onOpen: (Int) -> Unit) {
+    var all by remember(h.fingerprint) { mutableStateOf(false) }
+    val pages = if (all) h.pages else h.pages.take(3)
+    Surface(shape = com.sushant.pageone.ui.theme.GroupShapes.of(index, count), color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp).fillMaxWidth().testTag("inside_$index")) {
+        Column(Modifier.padding(vertical = 12.dp)) {
+            Row(Modifier.clickable { onOpen(h.pages.firstOrNull()?.page ?: 0) }.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                PdfThumb(vm.lib.thumbFile(path ?: h.ref.uri), thumbs)
+                Column(Modifier.weight(1f)) {
+                    Text(h.ref.name.removeSuffix(".pdf"), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val n = h.pages.size
+                    Text(h.folderLabel + " · " + (if (n == 0) "title or author" else if (n == 1) "1 page" else "$n pages"), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                }
+            }
+            pages.forEachIndexed { i, ph ->
+                Row(Modifier.fillMaxWidth().clickable { onOpen(ph.page) }.padding(start = 20.dp, end = 16.dp, top = 8.dp, bottom = 8.dp).testTag("inside_${index}_page_$i"),
+                    verticalAlignment = Alignment.Top) {
+                    Text("p.${ph.page + 1}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(52.dp))
+                    Text(snippetText(ph.snip), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                }
+            }
+            if (h.pages.size > 3) TextButton({ all = !all }, Modifier.padding(start = 64.dp).testTag("inside_${index}_more")) {
+                Text(if (all) "Show fewer" else "Show all ${h.pages.size} pages")
+            }
+        }
+    }
+}
+
+@Composable
+private fun snippetText(snip: String): AnnotatedString {
+    val hl = MaterialTheme.colorScheme.primaryContainer; val on = MaterialTheme.colorScheme.onPrimaryContainer
+    return buildAnnotatedString {
+        com.sushant.pageone.data.FtsQuery.parts(snip).forEach { (t, mark) ->
+            if (mark) withStyle(SpanStyle(background = hl, color = on, fontWeight = FontWeight.SemiBold)) { append(t) } else append(t)
         }
     }
 }

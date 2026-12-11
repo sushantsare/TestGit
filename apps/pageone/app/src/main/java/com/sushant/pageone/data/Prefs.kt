@@ -38,6 +38,7 @@ data class Settings(
     val pdfSort: SortKey = SortKey.DATE,
     val pdfSortAsc: Boolean = false,
     val lastScan: Long = 0,
+    val autoOcr: Boolean = true,
 )
 
 /** App settings. Changes apply instantly (no Save button). */
@@ -71,6 +72,7 @@ class Prefs(context: Context) {
         pdfSort = runCatching { SortKey.valueOf(sp.getString("pdfSort", "DATE")!!) }.getOrDefault(SortKey.DATE),
         pdfSortAsc = sp.getBoolean("pdfSortAsc", false),
         lastScan = sp.getLong("lastScan", 0),
+        autoOcr = sp.getBoolean("autoOcr", true),
     )
 
     fun update(block: (Settings) -> Settings) {
@@ -100,6 +102,7 @@ class Prefs(context: Context) {
             .putString("pdfSort", n.pdfSort.name)
             .putBoolean("pdfSortAsc", n.pdfSortAsc)
             .putLong("lastScan", n.lastScan)
+            .putBoolean("autoOcr", n.autoOcr)
             .apply()
         _state.value = n
     }

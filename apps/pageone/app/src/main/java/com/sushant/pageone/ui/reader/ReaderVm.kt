@@ -30,7 +30,7 @@ data class Hit(val page: Int, val rects: List<RectF>, val snippet: String)
 
 data class Selection(val page: Int, val text: String, val rects: List<RectF>, val start: PointF, val end: PointF)
 
-class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
+class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -1, private val startFind: String = "") : AndroidViewModel(app) {
     private val a = app as PageOneApp
     val lib: Library = a.library
     var ref by mutableStateOf(initial)
@@ -43,6 +43,8 @@ class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
     var restore by mutableStateOf<Pair<Int, Float>?>(null)          // page + zoom to jump to once after opening
     var chrome by mutableStateOf(true)
     var mode by mutableStateOf(Mode.READ)
+    /** Bumps when OCR adds text to this PDF. */
+    var textVersion by mutableStateOf(0)
     var sheet by mutableStateOf(Sheet.NONE)
     var rotation by mutableIntStateOf(0)
     var reflow by mutableStateOf(false)
@@ -106,6 +108,27 @@ class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
     // read aloud
     val speech = Speech(app)
 
+    // scanned PDFs: OCR offer card and progress
+    private val ix = (app as com.sushant.pageone.PageOneApp).indexer
+    var indexState by mutableStateOf<com.sushant.pageone.data.IndexStateEntity?>(null)
+    var scanCard by mutableStateOf(false)
+    private var scanCardDismissed = false
+    val ocrRun get() = ix.ocr
+
+    /** A scan worth offering to read: most pages have no text, or the page you're on doesn't. */
+    private fun scanWorthOffering(): Boolean {
+        val s = indexState ?: return false
+        if (!ix.needsOcr(s) || scanCardDismissed) return false
+        if (ix.ocr.value?.fingerprint == s.fingerprint) return false
+        val scans = ix.scanPagesOf(s)
+        return scans.size * 10 >= s.pages * 3 || page in scans
+    }
+    fun maybeOfferScan() { if (scanWorthOffering()) scanCard = true }
+    fun readText() { val d = doc ?: return; scanCard = false; ix.readNow(d.sourceFile, d.fingerprint, password) }
+    fun notNowScan() { scanCard = false; scanCardDismissed = true; val fp = fingerprint; viewModelScope.launch { ix.notNow(fp) } }
+    fun stopReadingText() = ix.stopReading()
+
+    private var startUsed = false
     init { open(null) }
 
     fun open(pw: String?) {
@@ -119,12 +142,26 @@ class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
                 status = Status.Ready
                 a.local.count("open")
                 val pos = lib.position(d.fingerprint)
-                if (pos != null && pos.page in 0 until d.pageCount) { restore = pos.page to pos.zoom.coerceIn(1f, 5f); page = pos.page }
+                if (startPage in 0 until d.pageCount && !startUsed) { restore = startPage to 1f; page = startPage }
+                else if (pos != null && pos.page in 0 until d.pageCount) { restore = pos.page to pos.zoom.coerceIn(1f, 5f); page = pos.page }
                 else restore = 0 to 1f
+                if (startFind.isNotBlank() && !startUsed) { mode = Mode.FIND; query = startFind; runSearch(save = false) }
+                startUsed = true
                 lib.recordOpen(ref, d.fingerprint, d.pageCount)
                 if (ref.path == null) loadTitle()
                 bmJob?.cancel()
                 bmJob = launch { lib.bookmarks(d.fingerprint).collect { l -> _bookmarks.value = l.map { it.page } } }
+                d.ocrSource = { p -> ix.ocrLines(d.fingerprint, p) }
+                ix.indexOne(d.sourceFile, d.fingerprint, pw)
+                launch { ix.stateFlow(d.fingerprint).collect { indexState = it } }
+                launch {
+                    var first = true
+                    ix.changed.collect {
+                        if (first) { first = false; return@collect }
+                        d.ocrChanged(); textVersion++
+                        if (mode == Mode.FIND) { lastRun = ""; searchIfChanged() }
+                    }
+                }
                 launch(Dispatchers.IO) {
                     fields = PdfTools.formFields(d.sourceFile, pw)
                     outline = PdfTools.outline(d.sourceFile, pw)
@@ -178,6 +215,7 @@ class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
         val q = query.trim()
         if (q.isEmpty()) { searching = false; return }
         if (save) saveFind()
+        maybeOfferScan()
         lastRun = "$q|$matchCase|$wholeWord"
         searching = true; searchDone = false
         searchJob = viewModelScope.launch {
@@ -221,6 +259,7 @@ class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
         val d = doc ?: return
         viewModelScope.launch {
             val w = d.wordAt(page, at)
+            if (w == null) maybeOfferScan()
             selection = w?.let { Selection(page, it.text, it.rects, PointF(it.rects.first().left + 1, it.rects.first().centerY()), PointF(it.rects.last().right - 1, it.rects.last().centerY())) }
         }
     }

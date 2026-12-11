@@ -14,8 +14,8 @@ android {
         applicationId = "com.sushant.pageone"
         minSdk = 31
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.0.9"
+        versionCode = 11
+        versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -82,6 +82,10 @@ dependencies {
     // PDF editing (merge, split, compress, save annotations, fill forms, outline): Apache-2.0 Android port of PDFBox.
     // Rendering, text, search and selection use Android's own PdfRenderer (no proprietary engine).
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    // 2.0.0: on-device OCR for scanned PDFs (bundled Hindi + English model, no download)
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+    // read scanned PDFs in the background while charging
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

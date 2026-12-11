@@ -1,0 +1,110 @@
+package com.sushant.pageone.data
+
+import androidx.room.*
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * Text of one page, for "search inside all PDFs". Page -1 holds the PDF's title and author.
+ * [lines] is only filled for pages read by OCR: one line per row, "l,t,r,b\ttext" in page points,
+ * so find-in-page can draw highlights on scanned pages.
+ */
+@Entity(tableName = "page_text", indices = [Index(value = ["fingerprint", "page"], unique = true)])
+data class PageTextEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val fingerprint: String,
+    val page: Int,
+    val text: String,
+    val ocr: Boolean = false,
+    val lines: String = "",
+)
+
+@Fts4(contentEntity = PageTextEntity::class)
+@Entity(tableName = "page_fts")
+data class PageFts(@PrimaryKey @ColumnInfo(name = "rowid") val rowid: Long, val text: String)
+
+/** How far each PDF has been read for search. */
+@Entity(tableName = "index_state")
+data class IndexStateEntity(
+    @PrimaryKey val fingerprint: String,
+    val path: String,
+    val pages: Int,
+    val scanPages: String,     // comma list of pages with no text (need OCR)
+    val ocrDone: Int,          // how many of those have been read
+    val skipOcr: Boolean,      // "Not now" was tapped
+    val indexedAt: Long,
+)
+
+data class PageHit(val fingerprint: String, val page: Int, val snip: String)
+
+@Dao
+interface IndexDao {
+    @Query("SELECT * FROM index_state")
+    suspend fun states(): List<IndexStateEntity>
+
+    @Query("SELECT * FROM index_state")
+    fun statesFlow(): Flow<List<IndexStateEntity>>
+
+    @Query("SELECT * FROM index_state WHERE fingerprint = :fp")
+    suspend fun state(fp: String): IndexStateEntity?
+
+    @Query("SELECT * FROM index_state WHERE fingerprint = :fp")
+    fun stateFlow(fp: String): Flow<IndexStateEntity?>
+
+    @Upsert suspend fun putState(s: IndexStateEntity)
+
+    @Query("DELETE FROM index_state WHERE fingerprint = :fp")
+    suspend fun dropState(fp: String)
+
+    @Upsert suspend fun putPages(p: List<PageTextEntity>)
+
+    @Query("SELECT id FROM page_text WHERE fingerprint = :fp AND page = :page")
+    suspend fun rowOf(fp: String, page: Int): Long?
+
+    @Query("DELETE FROM page_text WHERE fingerprint = :fp")
+    suspend fun dropPages(fp: String)
+
+    @Query("SELECT * FROM page_text WHERE fingerprint = :fp AND page = :page")
+    suspend fun page(fp: String, page: Int): PageTextEntity?
+
+    @Query("SELECT * FROM page_text WHERE fingerprint = :fp AND ocr = 1")
+    suspend fun ocrPages(fp: String): List<PageTextEntity>
+
+    @Query(
+        """SELECT t.fingerprint AS fingerprint, t.page AS page,
+           snippet(page_fts, '[[', ']]', '…', -1, 9) AS snip
+           FROM page_fts JOIN page_text t ON t.id = page_fts.rowid
+           WHERE page_fts MATCH :q ORDER BY t.fingerprint, t.page LIMIT 600"""
+    )
+    suspend fun search(q: String): List<PageHit>
+
+    @Query("DELETE FROM page_text")
+    suspend fun clearPages()
+
+    @Query("DELETE FROM index_state")
+    suspend fun clearStates()
+}
+
+object FtsQuery {
+    /** "trophic lev" → "trophic* lev*" with every word quoted, so typing shows results live. */
+    fun of(input: String): String? {
+        val words = input.trim().split(Regex("[\\s\\p{Punct}&&[^'’]]+")).map { it.replace("\"", "") }.filter { it.isNotBlank() }
+        if (words.isEmpty()) return null
+        return words.joinToString(" ") { "\"$it\"*" }
+    }
+
+    /** Splits a snippet with [[ ]] marks into (text, highlighted) parts. */
+    fun parts(snip: String): List<Pair<String, Boolean>> {
+        val out = ArrayList<Pair<String, Boolean>>()
+        var rest = snip.replace('\n', ' ')
+        while (rest.isNotEmpty()) {
+            val a = rest.indexOf("[[")
+            if (a < 0) { out += rest to false; break }
+            if (a > 0) out += rest.substring(0, a) to false
+            val b = rest.indexOf("]]", a + 2)
+            if (b < 0) { out += rest.substring(a + 2) to true; break }
+            out += rest.substring(a + 2, b) to true
+            rest = rest.substring(b + 2)
+        }
+        return out
+    }
+}

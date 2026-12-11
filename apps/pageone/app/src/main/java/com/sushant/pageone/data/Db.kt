@@ -150,17 +150,19 @@ interface ReadingDao {
 }
 
 @Database(
-    entities = [PdfEntity::class, RecentEntity::class, StarEntity::class, PositionEntity::class, BookmarkEntity::class, SearchHistoryEntity::class, FindHistoryEntity::class],
-    version = 2,
+    entities = [PdfEntity::class, RecentEntity::class, StarEntity::class, PositionEntity::class, BookmarkEntity::class, SearchHistoryEntity::class, FindHistoryEntity::class,
+        PageTextEntity::class, PageFts::class, IndexStateEntity::class],
+    version = 3,
     exportSchema = true,
 )
 abstract class PageOneDb : RoomDatabase() {
     abstract fun pdfs(): PdfDao
     abstract fun reading(): ReadingDao
+    abstract fun index(): IndexDao
 
     companion object {
         fun create(context: Context): PageOneDb =
-            Room.databaseBuilder(context, PageOneDb::class.java, "pageone.db").addMigrations(MIGRATION_1_2).build()
+            Room.databaseBuilder(context, PageOneDb::class.java, "pageone.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
     }
 }
 
@@ -171,3 +173,21 @@ val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `find_history` (`fingerprint` TEXT NOT NULL, `query` TEXT NOT NULL, `at` INTEGER NOT NULL, PRIMARY KEY(`fingerprint`, `query`))")
     }
 }
+
+/** 2.0.0: text of every page for "search inside all PDFs" (FTS4, kept in sync by triggers) and index progress. */
+val MIGRATION_2_3 = object : androidx.room.migration.Migration(2, 3) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        MIGRATION_2_3_SQL.forEach { db.execSQL(it) }
+    }
+}
+
+val MIGRATION_2_3_SQL = listOf(
+    "CREATE TABLE IF NOT EXISTS `page_text` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `fingerprint` TEXT NOT NULL, `page` INTEGER NOT NULL, `text` TEXT NOT NULL, `ocr` INTEGER NOT NULL, `lines` TEXT NOT NULL)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS `index_page_text_fingerprint_page` ON `page_text` (`fingerprint`, `page`)",
+    "CREATE VIRTUAL TABLE IF NOT EXISTS `page_fts` USING FTS4(`text` TEXT NOT NULL, content=`page_text`)",
+    "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_page_fts_BEFORE_UPDATE BEFORE UPDATE ON `page_text` BEGIN DELETE FROM `page_fts` WHERE `docid`=OLD.`rowid`; END",
+    "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_page_fts_BEFORE_DELETE BEFORE DELETE ON `page_text` BEGIN DELETE FROM `page_fts` WHERE `docid`=OLD.`rowid`; END",
+    "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_page_fts_AFTER_UPDATE AFTER UPDATE ON `page_text` BEGIN INSERT INTO `page_fts`(`docid`, `text`) VALUES (NEW.`rowid`, NEW.`text`); END",
+    "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_page_fts_AFTER_INSERT AFTER INSERT ON `page_text` BEGIN INSERT INTO `page_fts`(`docid`, `text`) VALUES (NEW.`rowid`, NEW.`text`); END",
+    "CREATE TABLE IF NOT EXISTS `index_state` (`fingerprint` TEXT NOT NULL, `path` TEXT NOT NULL, `pages` INTEGER NOT NULL, `scanPages` TEXT NOT NULL, `ocrDone` INTEGER NOT NULL, `skipOcr` INTEGER NOT NULL, `indexedAt` INTEGER NOT NULL, PRIMARY KEY(`fingerprint`))",
+)

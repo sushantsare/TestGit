@@ -86,7 +86,7 @@ class MainVm(app: Application) : AndroidViewModel(app) {
     fun isStarred(fp: String) = fp.isNotEmpty() && lib.stars.value.any { it.fingerprint == fp }
 
     companion object {
-        fun readerRoute(ref: DocRef): String =
-            "reader?uri=${Uri.encode(ref.uri)}&path=${Uri.encode(ref.path ?: "")}&name=${Uri.encode(ref.name)}"
+        fun readerRoute(ref: DocRef, page: Int = -1, find: String = ""): String =
+            "reader?uri=${Uri.encode(ref.uri)}&path=${Uri.encode(ref.path ?: "")}&name=${Uri.encode(ref.name)}&page=$page&find=${Uri.encode(find)}"
     }
 }

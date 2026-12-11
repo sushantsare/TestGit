@@ -113,8 +113,12 @@ class Library(private val context: Context, private val db: PageOneDb, private v
                 _scan.value = ScanState(running = false, found = pdfs.value.size, done = true)
             }
             enrichAll()
+            afterEnrich?.invoke(db.pdfs().allOnce())
         }
     }
+
+    /** Called once page counts and fingerprints are known (the search indexer starts here). */
+    var afterEnrich: ((List<PdfEntity>) -> Unit)? = null
 
     private fun queryMediaStore(): List<PdfEntity> {
         val uri = MediaStore.Files.getContentUri("external")

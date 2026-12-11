@@ -38,7 +38,7 @@ object PdfTools {
     /** The PDF's own title (document info), or null. */
     fun title(file: File, password: String?): String? = load(file, password).use { it.documentInformation?.title?.takeIf { t -> t.isNotBlank() } }
 
-    private fun load(file: File, password: String?): PDDocument =
+    internal fun load(file: File, password: String?): PDDocument =
         if (password != null) PDDocument.load(file, password, MemoryUsageSetting.setupTempFileOnly())
         else PDDocument.load(file, MemoryUsageSetting.setupTempFileOnly())
 

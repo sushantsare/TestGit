@@ -102,6 +102,7 @@ class WalkthroughTest {
             "STET 2025 Paper 2 English.pdf" to "WhatsApp Documents",
             "Admit Card - Sushant Kumar.pdf" to "WhatsApp Documents",
             "SBI Statement Oct 2026.pdf" to "",
+            "British Drama Notes (scan).pdf" to "Notes",
         )
         val out = HashMap<String, Uri>()
         val r = app.contentResolver
@@ -537,6 +538,45 @@ class WalkthroughTest {
         app.prefs.update { it.copy(pureBlack = true) }; suffix = "_black"
         clickTab("home"); shot("home"); click("open_settings"); shot("settings"); back()
         app.prefs.update { it.copy(themeMode = ThemeMode.LIGHT, pureBlack = false) }; suffix = ""
+
+
+        // ---------- 2.0.0: search inside every PDF, and a scanned PDF read by OCR
+        run {
+            val until = System.currentTimeMillis() + 60_000
+            while (System.currentTimeMillis() < until && kotlinx.coroutines.runBlocking { app.db.index().states().size } < 5) Thread.sleep(500)
+            log("index states: ${kotlinx.coroutines.runBlocking { app.db.index().states().map { it.path.substringAfterLast('/') + ":" + it.pages + ":" + it.scanPages } }}")
+            clickTab("home"); click("bar_search"); type("search_field", "indefinite")
+            if (!waitTag("inside_0", 15_000, soft = true)) problem("search did not find words inside PDFs")
+            else {
+                shot("search_inside")
+                click("inside_0_page_0")
+                if (!waitTag("find_count", 15_000, soft = true)) problem("opening an inside-PDF result did not show the words found")
+                else shot("search_inside_opened")
+                back(); back(); repeat(2) { if (has("search_field") || has("find_field")) back() }
+            }
+            clickTab("home"); click("bar_search"); type("search_field", "zzqxwv")
+            if (!waitTag("no_name_match", 8_000, soft = true)) problem("no 'No PDF named' card") else shot("search_inside_none")
+            back(); repeat(2) { if (has("search_field")) back() }
+
+            openReaderFor("British Drama")
+            waitPage(); chrome(true)
+            click("reader_find"); waitTag("find_field"); type("find_field", "drama")
+            if (!waitTag("scan_card", 15_000, soft = true)) problem("scanned PDF: no 'This PDF is a scan' card")
+            else {
+                shot("reader_scan_card")
+                click("scan_read")
+                if (waitTag("ocr_pill", 10_000, soft = true)) shot("reader_ocr_pill")
+                val end = System.currentTimeMillis() + 120_000
+                while (System.currentTimeMillis() < end && kotlinx.coroutines.runBlocking { app.db.index().states().firstOrNull { it.path.contains("British") }?.ocrDone ?: 0 } < 3) {
+                    runCatching { compose.waitForIdle() }; Thread.sleep(500)
+                }
+                Thread.sleep(1500)
+                if (!waitTag("find_count", 20_000, soft = true)) problem("scanned PDF: words not found after reading its text")
+                else { Thread.sleep(800); shot("reader_scan_found") }
+            }
+            repeat(3) { if (has("find_field")) back() }
+            back()
+        }
 
         // ---------- app lock: coming back to PageOne brings up the unlock prompt by itself (no tap)
         val dev = UiDevice.getInstance(inst)

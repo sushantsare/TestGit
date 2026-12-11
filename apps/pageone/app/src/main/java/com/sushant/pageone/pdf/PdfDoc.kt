@@ -63,6 +63,20 @@ class PdfDoc private constructor(
 
     val hasRichText get() = Build.VERSION.SDK_INT >= 35
 
+    /** Text read by OCR for scanned pages (from the search index); empty when the page hasn't been read. */
+    var ocrSource: (suspend (Int) -> List<OcrLine>)? = null
+    private val ocrCache = HashMap<Int, List<OcrLine>>()
+    suspend fun ocrLines(page: Int): List<OcrLine> {
+        ocrCache[page]?.let { return it }
+        val l = runCatching { ocrSource?.invoke(page) }.getOrNull() ?: emptyList()
+        if (l.isNotEmpty()) ocrCache[page] = l
+        return l
+    }
+    /** OCR text arrived: forget cached blanks so find and selection see it. */
+    fun ocrChanged() { ocrCache.clear(); plainText.entries.removeIf { it.value.isBlank() } }
+    /** True when this page's text comes from OCR (it has no text of its own). */
+    suspend fun isScanPage(page: Int): Boolean = textRuns(page).isEmpty() && pageText(page).isNotBlank() && ocrLines(page).isNotEmpty()
+
     private fun measureRest(from: Int) {
         exec.execute {
             for (i in from until pageCount) {
@@ -154,8 +168,9 @@ class PdfDoc private constructor(
     suspend fun pageText(page: Int): String {
         plainText[page]?.let { return it }
         val runs = textRuns(page)
-        val t = if (runs.isNotEmpty()) runs.joinToString("\n") { it.text } else PdfTools.pageText(sourceFile, password, page)
-        plainText[page] = t
+        var t = if (runs.isNotEmpty()) runs.joinToString("\n") { it.text } else PdfTools.pageText(sourceFile, password, page)
+        if (t.isBlank()) t = ocrLines(page).joinToString("\n") { it.text }
+        if (t.isNotBlank()) plainText[page] = t
         return t
     }
 
@@ -167,13 +182,17 @@ class PdfDoc private constructor(
             val raw = withContext(thread) { runCatching { renderer.openPage(page).use { p -> p.searchText(query).map { Match(it.textStartIndex, it.bounds) } } }.getOrDefault(emptyList()) }
             if (raw.isNotEmpty() || text.isBlank()) return raw.filter { TextMatch.ok(text, it.start, query, matchCase, wholeWord) }
         }
-        return TextMatch.indices(text, query, matchCase, wholeWord).map { Match(it, emptyList()) }
+        val idx = TextMatch.indices(text, query, matchCase, wholeWord)
+        val lines = if (idx.isNotEmpty() && textRuns(page).isEmpty()) ocrLines(page) else emptyList()
+        return idx.map { Match(it, if (lines.isNotEmpty()) OcrGeom.rects(lines, it, query.length) else emptyList()) }
     }
 
     /** Select text between two points (page points). Android 15+. */
     suspend fun select(page: Int, start: android.graphics.PointF, end: android.graphics.PointF): PageSelectionResult? {
-        if (Build.VERSION.SDK_INT < 35) return null
-        return withContext(thread) { runCatching { select35(page, start, end) }.getOrNull() }
+        val native = if (Build.VERSION.SDK_INT >= 35) withContext(thread) { runCatching { select35(page, start, end) }.getOrNull() } else null
+        if (native != null) return native
+        val lines = ocrLines(page)
+        return if (lines.isEmpty()) null else OcrGeom.select(lines, start, end)
     }
 
     @RequiresApi(35)
@@ -193,8 +212,9 @@ class PdfDoc private constructor(
     suspend fun wordAt(page: Int, at: android.graphics.PointF): PageSelectionResult? {
         select(page, at, android.graphics.PointF(at.x + 1f, at.y))?.let { if (it.text.trim().length > 1) return it }
         val runs = textRuns(page)
-        val hit = runs.firstOrNull { r -> r.rects.any { it.contains(at.x, at.y) } } ?: return null
-        return PageSelectionResult(hit.text, hit.rects)
+        val hit = runs.firstOrNull { r -> r.rects.any { it.contains(at.x, at.y) } }
+        if (hit != null) return PageSelectionResult(hit.text, hit.rects)
+        return OcrGeom.wordAt(ocrLines(page), at)
     }
 
     fun close() {
@@ -285,5 +305,58 @@ object TextMatch {
             i = text.indexOf(q, i + 1, ignoreCase = !matchCase)
         }
         return out
+    }
+}
+
+/** Positions inside OCR lines (characters are spread evenly across a line's box). Unit-tested. */
+object OcrGeom {
+    fun rects(lines: List<OcrLine>, start: Int, len: Int): List<RectF> {
+        val out = ArrayList<RectF>()
+        var off = 0
+        for (l in lines) {
+            val a = off; val b = off + l.text.length
+            val s = maxOf(start, a); val e = minOf(start + len, b)
+            if (e > s && l.text.isNotEmpty()) {
+                val cw = l.box.width() / l.text.length
+                out += RectF(l.box.left + (s - a) * cw, l.box.top, l.box.left + (e - a) * cw, l.box.bottom)
+            }
+            off = b + 1
+        }
+        return out
+    }
+
+    private fun nearest(lines: List<OcrLine>, p: android.graphics.PointF): Int =
+        lines.indices.minByOrNull { i -> val b = lines[i].box
+            val dy = if (p.y < b.top) b.top - p.y else if (p.y > b.bottom) p.y - b.bottom else 0f
+            val dx = if (p.x < b.left) b.left - p.x else if (p.x > b.right) p.x - b.right else 0f
+            dy * 4 + dx } ?: 0
+
+    private fun charAt(l: OcrLine, x: Float): Int =
+        if (l.text.isEmpty()) 0 else ((x - l.box.left) / (l.box.width() / l.text.length)).toInt().coerceIn(0, l.text.length)
+
+    fun select(lines: List<OcrLine>, start: android.graphics.PointF, end: android.graphics.PointF): PageSelectionResult? {
+        var i = nearest(lines, start); var j = nearest(lines, end)
+        var ci = charAt(lines[i], start.x); var cj = charAt(lines[j], end.x)
+        if (i > j || (i == j && ci > cj)) { val t = i; i = j; j = t; val c = ci; ci = cj; cj = c }
+        val sb = StringBuilder(); val rects = ArrayList<RectF>()
+        for (k in i..j) {
+            val l = lines[k]; val a = if (k == i) ci else 0; val b = if (k == j) cj else l.text.length
+            if (b <= a) continue
+            sb.append(l.text, a, b); if (k < j) sb.append('\n')
+            val cw = l.box.width() / l.text.length.coerceAtLeast(1)
+            rects += RectF(l.box.left + a * cw, l.box.top, l.box.left + b * cw, l.box.bottom)
+        }
+        return if (sb.isBlank() || rects.isEmpty()) null else PageSelectionResult(sb.toString(), rects)
+    }
+
+    fun wordAt(lines: List<OcrLine>, at: android.graphics.PointF): PageSelectionResult? {
+        val l = lines.firstOrNull { it.box.contains(at.x, at.y) } ?: return null
+        val c = charAt(l, at.x).coerceAtMost(l.text.length - 1).coerceAtLeast(0)
+        var a = c; var b = c
+        while (a > 0 && !l.text[a - 1].isWhitespace()) a--
+        while (b < l.text.length && !l.text[b].isWhitespace()) b++
+        if (b <= a) return null
+        val cw = l.box.width() / l.text.length
+        return PageSelectionResult(l.text.substring(a, b), listOf(RectF(l.box.left + a * cw, l.box.top, l.box.left + b * cw, l.box.bottom)))
     }
 }
