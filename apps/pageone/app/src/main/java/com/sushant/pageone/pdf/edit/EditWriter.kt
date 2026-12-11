@@ -228,7 +228,7 @@ object EditWriter {
         // rebuild the page's content
         val out = ArrayList<Any>(tokens.size + 64)
         val reemit = ArrayList<Any>()
-        out += op("q")
+        out.add(op("q"))
         ranges.forEachIndexed { i, r ->
             val info = ops.getOrNull(i)
             val rm = remove[i]
@@ -237,40 +237,40 @@ object EditWriter {
             if (whole || isOurWm) return@forEachIndexed
             val dy = moves[i]
             if (info != null && info.image != null && boxes.containsKey(i)) {
-                boxes[i]?.let { to -> reemitImage(info, crop, to)?.let { reemit += it } }
+                boxes[i]?.let { to -> reemitImage(info, crop, to)?.let { reemit.addAll(it) } }
                 return@forEachIndexed
             }
             if (info != null && dy != null && dy != 0f) {
                 val re = if (info.image != null) reemitImage(info, crop, RectF(info.image!!.box).apply { offset(0f, dy) })
                     else reemitText(tokens, r, info, dy, rm.orEmpty(), page.resources)
-                if (re != null) { reemit += re; return@forEachIndexed }
+                if (re != null) { reemit.addAll(re); return@forEachIndexed }
             }
             if (info != null && rm != null && rm.isNotEmpty()) {
                 val part = partialText(tokens.subList(r.first, r.last), info, rm)
-                if (part != null) { out += part; return@forEachIndexed }
+                if (part != null) { out.addAll(part); return@forEachIndexed }
                 // can't take those letters out exactly: cover them instead
                 info.glyphs.filter { it.index in rm }.forEach { g -> covers += Overlay.Cover(p, RectF(g.box).apply { inset(-0.6f, -0.6f) }, Color.WHITE) }
             }
             val nn = newImageName[i]
-            for (k in r) out += if (nn != null && k == r.last - 1 && tokens[k] is COSName) nn else tokens[k]
+            for (k in r) out.add(if (nn != null && k == r.last - 1 && tokens[k] is COSName) nn else tokens[k])
         }
-        out += op("Q")
-        out += reemit
+        out.add(op("Q"))
+        out.addAll(reemit)
 
         // layer with new things (edited paragraphs, text boxes, pictures, shapes, stamps, signatures, black boxes)
         val texts = e.textEdits[p].orEmpty().values.toList()
         val layerItems = covers + e.overlays.filter { it.page == p && it !is Overlay.BlackBox } + texts + e.overlays.filter { it.page == p && it is Overlay.BlackBox }
         if (layerItems.isNotEmpty()) {
             val (form, H) = layer(doc, crop.width, crop.height, keep) { c -> Painter.draw(c, layerItems) }
-            out += placeLayer(page, form, H, "PageOneEdit")
+            out.addAll(placeLayer(page, form, H, "PageOneEdit"))
         }
         if (e.numbers != null) {
             val (form, H) = layer(doc, crop.width, crop.height, keep) { c -> Painter.numbers(c, crop.width, crop.height, e.numbers, p, count) }
-            out += placeLayer(page, form, H, "PageOnePN")
+            out.addAll(placeLayer(page, form, H, "PageOnePN"))
         }
         if (wmHere) {
             val (form, H) = layer(doc, crop.width, crop.height, keep) { c -> Painter.watermark(c, crop.width, crop.height, e.watermark!!, wmLogo) }
-            out += placeLayer(page, form, H, WM_PREFIX)
+            out.addAll(placeLayer(page, form, H, WM_PREFIX))
         }
 
         val stream = PDStream(doc)
