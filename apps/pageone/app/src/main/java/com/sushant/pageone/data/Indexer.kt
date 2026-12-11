@@ -110,7 +110,13 @@ class Indexer(private val context: Context, private val db: PageOneDb, private v
 
     suspend fun search(query: String, lib: Library): List<DocHits> = withContext(Dispatchers.IO) {
         val q = FtsQuery.of(query) ?: return@withContext emptyList()
-        val hits = runCatching { dao.search(q) }.getOrElse { Log.w(TAG, "fts: ${it.message}"); emptyList() }
+        var hits = runCatching { dao.search(q) }.getOrElse { Log.w(TAG, "fts: ${it.message}"); emptyList() }
+        if (hits.isEmpty() && query.any { it.code > 127 }) {
+            val words = FtsQuery.words(query)
+            hits = runCatching { dao.searchLike(words.maxByOrNull { it.length } ?: return@withContext emptyList()) }.getOrDefault(emptyList())
+                .filter { r -> words.all { r.text.contains(it, ignoreCase = true) } }
+                .map { PageHit(it.fingerprint, it.page, FtsQuery.snippet(it.text, words)) }
+        }
         val byFp = hits.groupBy { it.fingerprint }
         val pdfs = lib.pdfs.value.filter { it.fingerprint.isNotEmpty() }.groupBy { it.fingerprint }
         val recents = lib.recents.value.associateBy { it.fingerprint }

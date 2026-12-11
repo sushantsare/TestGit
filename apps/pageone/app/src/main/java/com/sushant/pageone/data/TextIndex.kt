@@ -77,6 +77,10 @@ interface IndexDao {
     )
     suspend fun search(q: String): List<PageHit>
 
+    /** Plain substring search (used for Hindi and other scripts the FTS tokenizer may not split well). */
+    @Query("SELECT * FROM page_text WHERE text LIKE '%' || :w || '%' LIMIT 600")
+    suspend fun searchLike(w: String): List<PageTextEntity>
+
     @Query("DELETE FROM page_text")
     suspend fun clearPages()
 
@@ -90,6 +94,19 @@ object FtsQuery {
         val words = input.trim().split(Regex("[\\s\\p{Punct}&&[^'’]]+")).map { it.replace("\"", "") }.filter { it.isNotBlank() }
         if (words.isEmpty()) return null
         return words.joinToString(" ") { "\"$it\"*" }
+    }
+
+    /** Words of a query (as typed). */
+    fun words(input: String) = input.trim().split(Regex("[\\s\\p{Punct}&&[^'’]]+")).map { it.replace("\"", "") }.filter { it.isNotBlank() }
+
+    /** A snippet with [[ ]] marks around the words, made by hand (for the plain search). */
+    fun snippet(text: String, words: List<String>): String {
+        val flat = text.replace('\n', ' ')
+        val first = words.map { flat.indexOf(it, ignoreCase = true) }.filter { it >= 0 }.minOrNull() ?: 0
+        val a = (first - 40).coerceAtLeast(0); val b = (first + 80).coerceAtMost(flat.length)
+        var part = (if (a > 0) "…" else "") + flat.substring(a, b) + (if (b < flat.length) "…" else "")
+        for (w in words) part = part.replace(Regex(Regex.escape(w), RegexOption.IGNORE_CASE)) { "[[" + it.value + "]]" }
+        return part
     }
 
     /** Splits a snippet with [[ ]] marks into (text, highlighted) parts. */

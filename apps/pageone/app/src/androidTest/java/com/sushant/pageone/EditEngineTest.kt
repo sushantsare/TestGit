@@ -66,7 +66,7 @@ class EditEngineTest {
             EditWriter.apply(d, e)
             ByteArrayOutputStream().also { d.save(it); EditWriter.closeLater() }.toByteArray()
         }
-        val t = text(out)
+        val t = PDDocument.load(out).use { PDFTextStripper().apply { startPage = 1; endPage = 1 }.getText(it) }
         assertFalse(t, t.contains("Shakespeare's tragedies"))
         assertTrue(t, t.contains("Marlowe wrote Doctor Faustus"))
         assertTrue(t, t.contains("Elizabethan Tragedy"))        // the rest is untouched

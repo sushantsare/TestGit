@@ -42,10 +42,25 @@ class WalkthroughTest {
     private fun problem(what: String) { problems += what; log("PROBLEM $what"); runCatching { shot("PROBLEM_" + what.replace(Regex("[^A-Za-z0-9_]"), "_").take(40)) } }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun hasText(t: String) = compose.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    /** Polls (works even while an endless progress animation keeps the screen from ever being idle). */
+    private fun poll(ms: Long, check: () -> Boolean): Boolean {
+        val end = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < end) { if (runCatching(check).getOrDefault(false)) return true; Thread.sleep(150) }
+        return runCatching(check).getOrDefault(false)
+    }
     private fun waitTag(tag: String, ms: Long = 10_000, soft: Boolean = false): Boolean =
-        runCatching { compose.waitUntil(ms) { has(tag) } }.isSuccess.also { if (!it && !soft) problem("missing $tag") }
+        poll(ms) { has(tag) }.also { if (!it && !soft) problem("missing $tag") }
     private fun waitText(t: String, ms: Long = 10_000, soft: Boolean = false): Boolean =
-        runCatching { compose.waitUntil(ms) { hasText(t) } }.isSuccess.also { if (!it && !soft) problem("missing text $t") }
+        poll(ms) { hasText(t) }.also { if (!it && !soft) problem("missing text $t") }
+    /** Back to Home without ever leaving the app (relaunches it if a back press did). */
+    private fun toHome() {
+        repeat(6) { if (has("tab_home")) return; back() }
+        if (!has("tab_home")) {
+            log("relaunching PageOne")
+            app.startActivity(app.packageManager.getLaunchIntentForPackage(app.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            poll(8_000) { has("tab_home") }
+        }
+    }
     private fun click(tag: String, soft: Boolean = false) {
         dismissSystemDialogs(); log("click $tag"); if (!waitTag(tag, soft = soft)) return
         runCatching { compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().also { n -> runCatching { n.performScrollTo() } }.performClick() }
@@ -563,8 +578,11 @@ class WalkthroughTest {
             openReaderFor("British Drama")
             waitPage(); chrome(true)
             click("reader_find"); waitTag("find_field"); type("find_field", "drama")
-            if (!waitTag("scan_card", 15_000, soft = true)) problem("scanned PDF: no 'This PDF is a scan' card")
-            else {
+            if (!waitTag("scan_card", 15_000, soft = true)) {
+                // read already in the background (the emulator counts as charging): the words must be findable
+                if (waitTag("find_count", 10_000, soft = true)) { log("scan already read in the background"); shot("reader_scan_found_background") }
+                else problem("scanned PDF: no 'This PDF is a scan' card and no matches")
+            } else {
                 shot("reader_scan_card")
                 click("scan_read")
                 if (waitTag("ocr_pill", 10_000, soft = true)) shot("reader_ocr_pill")
@@ -576,8 +594,7 @@ class WalkthroughTest {
                 if (!waitTag("find_count", 20_000, soft = true)) problem("scanned PDF: words not found after reading its text")
                 else { Thread.sleep(800); shot("reader_scan_found") }
             }
-            repeat(3) { if (has("find_field")) back() }
-            back()
+            toHome()
         }
 
 
@@ -639,7 +656,7 @@ class WalkthroughTest {
                     back()
                 } else problem("no Translate in the selection menu")
             }
-            if (has("reader")) { back(); if (has("reader")) back() }
+            toHome()
         }
 
 
@@ -660,6 +677,7 @@ class WalkthroughTest {
                 val after = compose.onAllNodes(hasTestTag("page_0"), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.top
                 log("auto-scroll: page 1 top $before → $after")
                 if (before != null && after != null && after >= before) problem("auto-scroll did not move the pages")
+                if (before == null) log("auto-scroll: page 1 already off screen")
                 click("auto_play"); Thread.sleep(500); click("auto_close")
             }
             chrome(true); menu("m_side")
@@ -685,10 +703,11 @@ class WalkthroughTest {
                 click("org_add"); if (waitTag("org_add_blank", 3_000, soft = true)) { shot("organise_add_menu"); click("org_add_blank") }
                 click("org_save"); if (!waitTag("org_save_copy", 3_000, soft = true)) problem("organise: no save choice") else {
                     shot("organise_save"); click("org_save_copy")
-                    if (!waitText("Saved as", 10_000, soft = true)) problem("organise: saving a copy failed")
+                    val made = poll(20_000) { java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "PageOne").listFiles()?.any { it.name.contains("(organised)") } == true }
+                    if (!made) problem("organise: saving a copy failed") else { poll(8_000) { !has("organise") }; shot("organise_saved") }
                 }
             }
-            repeat(3) { if (has("reader") || has("organise")) back() }
+            toHome()
         }
 
 
@@ -749,7 +768,8 @@ class WalkthroughTest {
                 shot("edit_save_dialog"); click("edit_save_copy")
                 if (!waitText("Saved as", 30_000, soft = true)) problem("saving the edited PDF failed") else { Thread.sleep(1500); shot("edit_saved_reopened") }
             }
-            repeat(3) { if (has("reader") || has("edit_screen")) back() }
+            poll(5_000) { !has("edit_screen") }
+            toHome()
             // many PDFs at once
             clickTab("home"); Thread.sleep(600)
             if (waitTag("folder_list", 3_000, soft = true) || true) {

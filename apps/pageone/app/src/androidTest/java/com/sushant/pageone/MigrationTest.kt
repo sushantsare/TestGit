@@ -68,7 +68,9 @@ class MigrationTest {
         val hits = ix.search(com.sushant.pageone.data.FtsQuery.of("trophic lev")!!)
         assertEquals(1, hits.size); assertEquals(13, hits[0].page)
         org.junit.Assert.assertTrue(hits[0].snip, hits[0].snip.contains("[[trophic]]"))
-        assertEquals(1, ix.search(com.sushant.pageone.data.FtsQuery.of("परीक्षा")!!).size)
+        // Hindi: FTS or, failing that, the plain search the app falls back to
+        val hi = ix.search(com.sushant.pageone.data.FtsQuery.of("परीक्षा")!!).size + (if (ix.search(com.sushant.pageone.data.FtsQuery.of("परीक्षा")!!).isEmpty()) ix.searchLike("परीक्षा").size else 0)
+        assertEquals(1, hi)
         // OCR replaces a page's text in place and search follows
         val row = ix.rowOf("a", 13)!!
         ix.putPages(listOf(com.sushant.pageone.data.PageTextEntity(id = row, fingerprint = "a", page = 13, text = "Food chain", ocr = true)))
