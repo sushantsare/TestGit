@@ -156,6 +156,7 @@ fun AppRoot(vm: MainVm, activity: MainActivity) {
             vm.snackbar,
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = when { inHome && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < com.sushant.pageone.ui.screens.WIDE_DP -> 160.dp; inHome -> 96.dp; inTabs && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < com.sushant.pageone.ui.screens.WIDE_DP -> 76.dp; inReader -> 108.dp; else -> 16.dp }, start = 12.dp, end = 12.dp).testTag("snackbar"),
         ) { data -> SwipeableSnackbar(data) }
+        com.sushant.pageone.ui.edit.BatchPill(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 100.dp))
         if (locked) LockScreen(activity, onUnlocked = { vm.locked.value = false }, onClose = { activity.finish() })
     }
 }

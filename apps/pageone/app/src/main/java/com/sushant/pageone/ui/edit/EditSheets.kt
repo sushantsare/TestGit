@@ -275,7 +275,7 @@ private fun RedactSheet(vm: EditVm) {
             Text(if (vm.redactMode == 0) "Drag a box over anything on the page — words and pictures under it are removed and a black box marks the spot."
                 else "Drag across the words you want gone, then tap Remove selected words.",
                 style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp))
-            Buttons(if (vm.redactMode == 0) "Draw a box" else "Select words" to { vm.drawing = true; vm.sheet = EditSheet.NONE }, tags = listOf("redact_start"))
+            Buttons((if (vm.redactMode == 0) "Draw a box" else "Select words") to { vm.drawing = true; vm.sheet = EditSheet.NONE }, tags = listOf("redact_start"))
         }
         else -> {
             var term by remember { mutableStateOf("") }

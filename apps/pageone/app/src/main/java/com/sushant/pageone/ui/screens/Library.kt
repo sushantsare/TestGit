@@ -473,6 +473,8 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
     var confirmDelete by remember { mutableStateOf(false) }
     val selecting = selected.isNotEmpty()
     BackHandler(selecting) { selected = emptySet() }
+    var batchWm by remember { mutableStateOf<List<String>?>(null) }
+    batchWm?.let { paths -> com.sushant.pageone.ui.edit.BatchWatermarkSheet(vm, paths) { batchWm = null; selected = emptySet() } }
     val scope = rememberCoroutineScope()
 
     val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -490,6 +492,7 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
                 IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = {
                     items.filter { it.path in selected }.forEach { vm.toggleStarPath(it) }; selected = emptySet()
                 }) { Icon(Ic.StarOutlined, "Star") }
+                IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { batchWm = selected.toList() }, modifier = Modifier.testTag("watermark_selected")) { Icon(Ic.BrandingWatermark, "Watermark") }
                 IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { confirmDelete = true }, modifier = Modifier.testTag("delete_selected")) { Icon(Ic.Delete, "Delete") }
                 IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { selected = items.map { it.path }.toSet() }) { Icon(Ic.SelectAll, "Select all") }
             }
