@@ -54,8 +54,8 @@ fun SwipeAway(onSwiped: () -> Unit, shape: Shape, icon: ImageVector, label: Stri
         val dir = state.dismissDirection
         if (dir != SwipeToDismissBoxValue.Settled) {
             val armed = state.targetValue != SwipeToDismissBoxValue.Settled
-            val bg by animateColorAsState(if (armed) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest, label = "bg")
-            val fg by animateColorAsState(if (armed) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, label = "fg")
+            val bg by animateColorAsState(if (armed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, label = "bg")
+            val fg by animateColorAsState(if (armed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, label = "fg")
             val pop by animateFloatAsState(if (armed) 1.25f else 0.9f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium), label = "pop")
             Box(Modifier.fillMaxSize().clip(shape).background(bg).padding(horizontal = 24.dp),
                 contentAlignment = if (dir == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd) {
