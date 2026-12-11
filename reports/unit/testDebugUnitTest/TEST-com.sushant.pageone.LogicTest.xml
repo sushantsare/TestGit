@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.pageone.LogicTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-11T07:52:38.586Z" hostname="runnervm5g69j" time="0.064">
+  <properties/>
+  <testcase name="fileNames" classname="com.sushant.pageone.LogicTest" time="0.009"/>
+  <testcase name="dayGroups" classname="com.sushant.pageone.LogicTest" time="0.001"/>
+  <testcase name="percent" classname="com.sushant.pageone.LogicTest" time="0.002"/>
+  <testcase name="textMatching" classname="com.sushant.pageone.LogicTest" time="0.012"/>
+  <testcase name="folderNames" classname="com.sushant.pageone.LogicTest" time="0.004"/>
+  <testcase name="sizes" classname="com.sushant.pageone.LogicTest" time="0.01"/>
+  <testcase name="fingerprintSameBytesSame" classname="com.sushant.pageone.LogicTest" time="0.006"/>
+  <testcase name="sentences" classname="com.sushant.pageone.LogicTest" time="0.006"/>
+  <testcase name="pageRanges" classname="com.sushant.pageone.LogicTest" time="0.002"/>
+  <testcase name="duplicateKeepsOwnFolderCopy" classname="com.sushant.pageone.LogicTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

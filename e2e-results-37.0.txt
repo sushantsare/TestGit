@@ -1,0 +1,15 @@
+== PageOne e2e on Android 17 (API 37) ==
+Performing Streamed Install
+Success
+cold_start_ms=2902
+launch=PASSED
+permission_prompt_on_launch=NONE
+setup_guide=PASSED
+home_folders=1
+library_scan=FAILED
+open_from_other_app=FAILED (id=)
+password_pdf=FAILED (id=)
+release_scan_no_crash=PASSED
+release_ocr=PASSED (id=18)
+crashes=0
+no_internet=FAILED

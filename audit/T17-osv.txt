@@ -1,0 +1,26 @@
+Starting filesystem walk for root: /
+Scanned /home/runner/work/TestGit/TestGit/apps/pageone/app/gradle.lockfile file and found 171 packages
+End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 250.889µs elapsed, 250.959µs wall time
+
+Total 4 packages affected by 15 known vulnerabilities (2 Critical, 3 High, 10 Medium, 0 Low, 0 Unknown) from 1 ecosystem.
+15 vulnerabilities can be fixed.
+
++-------------------------------------+------+-----------+-----------------------------------+---------+---------------+---------------------+
+| OSV URL                             | CVSS | ECOSYSTEM | PACKAGE                           | VERSION | FIXED VERSION | SOURCE              |
++-------------------------------------+------+-----------+-----------------------------------+---------+---------------+---------------------+
+| https://osv.dev/GHSA-3cqm-mf7h-prrj | 7.5  | Maven     | com.squareup.okhttp3:okhttp       | 3.0.0   | 4.9.2         | app/gradle.lockfile |
+| https://osv.dev/GHSA-4hc2-jh7r-wrc3 | 5.9  | Maven     | com.squareup.okhttp3:okhttp       | 3.0.0   | 3.1.2         | app/gradle.lockfile |
+| https://osv.dev/GHSA-w33c-445m-f8w7 | 5.9  | Maven     | com.squareup.okio:okio            | 1.6.0   | 1.17.6        | app/gradle.lockfile |
+| https://osv.dev/GHSA-4cx2-fc23-5wg6 | 6.3  | Maven     | org.bouncycastle:bcpkix-jdk15to18 | 1.72    | 1.79          | app/gradle.lockfile |
+| https://osv.dev/GHSA-wg6q-6289-32hp | 6.3  | Maven     | org.bouncycastle:bcpkix-jdk15to18 | 1.72    | 1.84          | app/gradle.lockfile |
+| https://osv.dev/GHSA-4h8f-2wvx-gg5w | 5.9  | Maven     | org.bouncycastle:bcprov-jdk15to18 | 1.72    | 1.78          | app/gradle.lockfile |
+| https://osv.dev/GHSA-574f-3g2m-x479 | 9.3  | Maven     | org.bouncycastle:bcprov-jdk15to18 | 1.72    | 1.84          | app/gradle.lockfile |
+| https://osv.dev/GHSA-67mf-3cr5-8w23 | 6.3  | Maven     | org.bouncycastle:bcprov-jdk15to18 | 1.72    | 1.78          | app/gradle.lockfile |
+| https://osv.dev/GHSA-8xfc-gm6g-vgpv | 5.3  | Maven     | org.bouncycastle:bcprov-jdk15to18 | 1.72    | 1.78          | app/gradle.lockfile |
+| https://osv.dev/GHSA-9pwp-9qqc-pr26 | 9.3  | Maven     | org.bouncycastle:bcprov-jdk15to18 | 1.72    | 1.85          | app/gradle.lockfile |
+| https://osv.dev/GHSA-hr8g-6v94-x4m9 | 5.3  | Maven     | org.bouncycastle:bcprov-jdk15to18 | 1.72    | 1.74          | app/gradle.lockfile |
+| https://osv.dev/GHSA-p93r-85wp-75v3 | 8.9  | Maven     | org.bouncycastle:bcprov-jdk15to18 | 1.72    | 1.80.2        | app/gradle.lockfile |
+| https://osv.dev/GHSA-qp49-qgx5-5m26 | 8.7  | Maven     | org.bouncycastle:bcprov-jdk15to18 | 1.72    | 1.85          | app/gradle.lockfile |
+| https://osv.dev/GHSA-v435-xc8x-wvr9 | 5.9  | Maven     | org.bouncycastle:bcprov-jdk15to18 | 1.72    | 1.78          | app/gradle.lockfile |
+| https://osv.dev/GHSA-wjxj-5m7g-mg7q | 5.5  | Maven     | org.bouncycastle:bcprov-jdk15to18 | 1.72    | 1.73          | app/gradle.lockfile |
++-------------------------------------+------+-----------+-----------------------------------+---------+---------------+---------------------+

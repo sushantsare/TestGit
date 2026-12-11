@@ -1,0 +1,16 @@
+== PageOne e2e on Android 16 (API 36) ==
+Performing Streamed Install
+Success
+cold_start_ms=2290
+launch=PASSED
+permission_prompt_on_launch=NONE
+setup_guide=PASSED
+home_folders=5
+library_scan=PASSED
+open_from_other_app_ms=1516
+open_from_other_app=PASSED (id=19)
+password_pdf=PASSED (id=22)
+release_scan_no_crash=PASSED
+release_ocr=PASSED (id=24)
+crashes=0
+no_internet=FAILED
