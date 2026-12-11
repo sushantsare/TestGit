@@ -772,7 +772,19 @@ class WalkthroughTest {
             click("edit_done")
             if (!waitTag("edit_save_copy", 4_000, soft = true)) problem("Done did not ask how to save") else {
                 shot("edit_save_dialog"); click("edit_save_copy")
-                if (!waitText("Saved as", 30_000, soft = true)) problem("saving the edited PDF failed") else { Thread.sleep(1500); shot("edit_saved_reopened") }
+                if (!waitText("Saved as", 30_000, soft = true)) problem("saving the edited PDF failed") else {
+                    Thread.sleep(1500); shot("edit_saved_reopened")
+                    // the saved file: edited words there, the rest of the page untouched
+                    val f = java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "PageOne").listFiles()?.firstOrNull { it.name.contains("(edited)") }
+                    if (f == null) problem("edited copy not found") else runCatching {
+                        com.tom_roush.pdfbox.pdmodel.PDDocument.load(f).use { d ->
+                            val t = com.tom_roush.pdfbox.text.PDFTextStripper().apply { startPage = 1; endPage = 1 }.getText(d)
+                            log("edited page 1 text: ${t.replace("\n", " | ").take(400)}")
+                            if (!t.contains("These extra words")) problem("edited text missing from the saved PDF")
+                            if (!t.contains("5.3 Articles rule 3") || !t.contains("5.2 Articles rule 2")) problem("other text on the page was damaged by the edit")
+                        }
+                    }.onFailure { problem("could not read the edited copy: ${it.message}") }
+                }
             }
             poll(5_000) { !has("edit_screen") }
             toHome()
