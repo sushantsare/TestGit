@@ -243,11 +243,23 @@ class WalkthroughTest {
 
         // ---------- + tools menu
         click("tools_fab"); Thread.sleep(600); shot("home_tools_menu")
-        if ((0..4).any { !has("tool_$it") }) problem("+ menu items missing")
-        click("tool_1"); waitTag("org_pick"); shot("tool_organise"); back()
-        click("tools_fab"); click("tool_2"); waitTag("merge_go"); shot("tool_merge"); back()
-        click("tools_fab"); click("tool_3"); waitTag("split_pick"); shot("tool_split"); back()
-        click("tools_fab"); click("tool_4"); waitTag("compress_pick"); shot("tool_compress"); back()
+        if ((0..3).any { !has("tool_$it") }) problem("+ menu items missing")
+        click("tool_1"); waitTag("merge_go"); shot("tool_merge"); back()
+        click("tools_fab"); click("tool_2"); waitTag("split_pick"); shot("tool_split"); back()
+        click("tools_fab"); click("tool_3"); waitTag("compress_pick"); shot("tool_compress"); back()
+        // Scan to PDF: Google's scanner should open (or explain itself) — the app must not crash
+        run {
+            click("tools_fab"); click("tool_0"); Thread.sleep(6000)
+            val dev = UiDevice.getInstance(inst)
+            log("scan: foreground package = ${dev.currentPackageName}")
+            val out = java.io.ByteArrayOutputStream(); dev.dumpWindowHierarchy(out)
+            out.toString().lines().filter { "text=\"" in it && "text=\"\"" !in it }.take(12).forEach { log("scan ui: " + it.trim().take(140)) }
+            shot("scan_opened")
+            dev.pressBack(); Thread.sleep(1500); dev.pressBack(); Thread.sleep(1000)
+            val crash = app.crashFile().takeIf { it.exists() }?.readText().orEmpty()
+            if (crash.contains("Exception") || crash.contains("Error")) { log("scan crash log:\n" + crash.takeLast(3000)); problem("Scan to PDF crashed the app") }
+            toHome()
+        }
 
         // ---------- folder
         clickText("Lucent Books"); waitTag("folder_list"); shot("folder")

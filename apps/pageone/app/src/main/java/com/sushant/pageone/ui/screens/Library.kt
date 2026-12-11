@@ -365,7 +365,6 @@ fun BoxScope.ToolsFab(vm: MainVm, nav: NavHostController, compact: Boolean) {
     fun go(route: String) { if (route == Routes.SCAN) scan() else nav.navigate(route) }
     val items = listOf(
         Triple(Ic.DocumentScanner, "Scan to PDF", Routes.SCAN),
-        Triple(Ic.GridView, "Organise pages", Routes.organise()),
         Triple(Ic.MergeType, "Merge PDFs & images", Routes.merge()),
         Triple(Ic.ContentCut, "Split or extract pages", Routes.split()),
         Triple(Ic.Compress, "Compress PDF", Routes.compress()),
