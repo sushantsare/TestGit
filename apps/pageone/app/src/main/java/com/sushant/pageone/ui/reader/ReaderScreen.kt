@@ -74,6 +74,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
     val s by main.settings.collectAsState()
     val stars by main.lib.stars.collectAsState()
     val findAnchor = remember { com.sushant.pageone.ui.components.SearchAnchor() }
+    vm.editFromSelection = { vm.openEdit(nav) }
     vm.onBookmarkRemoved = { p -> val l = vm.bookmarkLabels[p]; main.message("Bookmark removed", "Undo") { vm.addBookmark(p, l) } }
     val history by remember(vm.fingerprint) { main.lib.findHistory(vm.fingerprint) }.collectAsState(emptyList())
     // live search: a moment after typing stops
@@ -342,6 +343,7 @@ private fun ReaderMenu(open: Boolean, close: () -> Unit, vm: ReaderVm, main: Mai
         item(Ic.VerticalSplit, "Side by side", "m_side") { vm.sheet = Sheet.SIDE }
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
         group("This PDF")
+        item(Ic.EditDocument, "Edit PDF", "m_edit_pdf", strong = true) { vm.openEdit(nav) }
         if (!isFile) {
             item(Ic.Download, "Save to phone", "m_save_phone", strong = true) { onSaveToPhone() }
             item(Ic.SaveToFolder, "Save to…", "m_save_to") { onSaveTo() }

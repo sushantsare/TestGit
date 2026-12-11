@@ -222,6 +222,15 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
     var autoSpeed by mutableStateOf(4)
     fun startAutoScroll() { autoScroll = true; autoPlaying = true; chrome = true; practice = false }
 
+    // ---------- Edit PDF
+    /** Set by the screen: selection → Edit opens Edit PDF on this page. */
+    var editFromSelection: (() -> Unit)? = null
+    fun openEdit(nav: androidx.navigation.NavHostController) {
+        if (hasUnsaved) { showSave = true; return }
+        com.sushant.pageone.ui.edit.EditSession.password = password
+        nav.navigate(com.sushant.pageone.ui.Routes.edit(ref, page))
+    }
+
     // ---------- translate / look up
     var translateText by mutableStateOf("")
     fun translateSelection() { translateText = selection?.text?.trim().orEmpty(); selection = null; if (translateText.isNotEmpty()) sheet = Sheet.TRANSLATE }

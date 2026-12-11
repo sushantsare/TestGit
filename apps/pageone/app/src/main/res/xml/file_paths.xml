@@ -2,5 +2,6 @@
 <paths>
     <cache-path name="shared" path="share/" />
     <files-path name="crash" path="crash/" />
+    <files-path name="edit" path="edit_assets/" />
     <external-path name="storage" path="." />
 </paths>

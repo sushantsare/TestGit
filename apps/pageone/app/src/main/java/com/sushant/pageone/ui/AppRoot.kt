@@ -50,6 +50,7 @@ object Routes {
     fun compress(uri: String? = null) = "compress?uri=${Uri.encode(uri ?: "")}"
     fun organise(uri: String? = null) = "organise?uri=${Uri.encode(uri ?: "")}"
     const val SCAN = "scan"
+    fun edit(ref: DocRef, page: Int) = "edit?uri=${Uri.encode(ref.uri)}&path=${Uri.encode(ref.path ?: "")}&name=${Uri.encode(ref.name)}&page=$page"
 }
 
 fun NavHostController.goTab(tab: Tab) {
@@ -118,6 +119,11 @@ fun AppRoot(vm: MainVm, activity: MainActivity) {
             }
             composable("split?uri={uri}", listOf(navArgument("uri") { type = NavType.StringType; defaultValue = "" })) {
                 SplitScreen(vm, nav, it.arguments?.getString("uri").orEmpty())
+            }
+            composable("edit?uri={uri}&path={path}&name={name}&page={page}", listOf("uri", "path", "name").map { k -> navArgument(k) { type = NavType.StringType; defaultValue = "" } } +
+                listOf(navArgument("page") { type = NavType.IntType; defaultValue = 0 })) {
+                val a = it.arguments
+                com.sushant.pageone.ui.edit.EditScreen(vm, nav, DocRef(a?.getString("uri").orEmpty(), a?.getString("path")?.takeIf { p -> p.isNotEmpty() }, a?.getString("name").orEmpty()), a?.getInt("page") ?: 0)
             }
             composable("organise?uri={uri}", listOf(navArgument("uri") { type = NavType.StringType; defaultValue = "" })) {
                 com.sushant.pageone.ui.screens.OrganiseScreen(vm, nav, it.arguments?.getString("uri").orEmpty())

@@ -408,4 +408,6 @@ object Ic {
     val VerticalAlignTopFilled: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_vertical_align_top_filled)
     val VerticalSplit: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_vertical_split)
     val VerticalSplitFilled: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_vertical_split_filled)
+    val EditDocument: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_edit_document)
+    val EditDocumentFilled: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_edit_document_filled)
 }

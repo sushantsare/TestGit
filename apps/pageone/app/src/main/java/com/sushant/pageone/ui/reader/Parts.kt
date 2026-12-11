@@ -259,6 +259,7 @@ fun SelectionPopup(vm: ReaderVm, modifier: Modifier) {
                         vm.speakFrom(s.page, s.text)
                         vm.selection = null
                     }, leadingIcon = { Icon(Ic.RecordVoiceOver, null) })
+                    DropdownMenuItem({ Text("Edit") }, { more = false; vm.selection = null; vm.editFromSelection?.invoke() }, leadingIcon = { Icon(Ic.Edit, null) }, modifier = Modifier.testTag("sel_edit"))
                     DropdownMenuItem({ Text("Translate") }, { more = false; vm.translateSelection() }, leadingIcon = { Icon(Ic.Translate, null) }, modifier = Modifier.testTag("sel_translate"))
                     DropdownMenuItem({ Text("Look up meaning") }, {
                         more = false; val t = vm.selection?.text.orEmpty(); vm.selection = null
