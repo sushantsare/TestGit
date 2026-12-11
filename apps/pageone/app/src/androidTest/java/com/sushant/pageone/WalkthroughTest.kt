@@ -381,11 +381,11 @@ class WalkthroughTest {
         clickTab("recent"); waitTag("recent_list"); shot("recent")
         // Recent: swipe a row away + Undo, twice
         repeat(2) { n ->
-            val before = compose.onAllNodesWithTag("pdf_row", useUnmergedTree = true).fetchSemanticsNodes().size
-            compose.onAllNodesWithTag("pdf_row", useUnmergedTree = true).onFirst().performTouchInput { swipeLeft(startX = width * 0.9f, endX = width * 0.05f, durationMillis = 400) }
+            val before = compose.onAllNodesWithTag("recent_swipe", useUnmergedTree = true).fetchSemanticsNodes().size
+            compose.onAllNodesWithTag("recent_swipe", useUnmergedTree = true).onFirst().performTouchInput { swipeLeft(startX = width * 0.9f, endX = width * 0.05f, durationMillis = 400) }
             if (!waitText("Removed from Recent", 4_000, soft = true)) problem("no 'Removed from Recent' message")
             clickText("Undo"); Thread.sleep(1500)
-            val after = compose.onAllNodesWithTag("pdf_row", useUnmergedTree = true).fetchSemanticsNodes().size
+            val after = compose.onAllNodesWithTag("recent_swipe", useUnmergedTree = true).fetchSemanticsNodes().size
             if (after != before) problem("Recent Undo #${n + 1}: $before rows before, $after after")
         }
         clickTab("starred"); waitTag("starred_list"); shot("starred")

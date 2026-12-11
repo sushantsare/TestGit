@@ -705,7 +705,7 @@ fun RecentScreen(vm: MainVm, nav: NavHostController) {
                         pos != null && r.pages > 0 && pos.page > 0 -> " · page ${pos.page + 1} of ${r.pages}"
                         else -> ""
                     }
-                    SwipeToRemove(onRemove = { vm.removeRecent(r) }, modifier = Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp), index = i, count = list.size) {
+                    SwipeToRemove(onRemove = { vm.removeRecent(r) }, modifier = Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp).testTag("recent_swipe"), index = i, count = list.size) {
                         RefRow(vm, r.fingerprint, r.name, r.uri, r.path, meta, prog, i, list.size, thumbs, starred = stars.any { it.fingerprint == r.fingerprint },
                             onStar = { vm.toggleStar(DocRef(r.uri, r.path, r.name), r.fingerprint, r.pages) },
                             onClick = { vm.viewModelScopeLaunch { nav.navigate(MainVm.readerRoute(vm.lib.resolve(r.fingerprint, r.name, r.uri, r.path))) } })
