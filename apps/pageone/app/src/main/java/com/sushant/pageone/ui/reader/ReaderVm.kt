@@ -222,6 +222,16 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
     var autoSpeed by mutableStateOf(4)
     fun startAutoScroll() { autoScroll = true; autoPlaying = true; chrome = true; practice = false }
 
+    // ---------- earlier versions (kept 30 days after saving over a PDF)
+    var versions by mutableStateOf<List<com.sushant.pageone.data.Backups.Version>?>(null)
+    fun restoreVersion(v: com.sushant.pageone.data.Backups.Version, done: (String) -> Unit) {
+        val d = doc ?: return
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) { runCatching { com.sushant.pageone.data.Backups.keep(a, java.io.File(v.original)); com.sushant.pageone.data.Backups.restore(v); lib.afterFileChanged(v.original) }.isSuccess }
+            if (ok) { val keep = page; d.close(); doc = null; open(password); restore = keep to zoom; done("Earlier version put back") } else done("Couldn’t put it back")
+        }
+    }
+
     // ---------- Edit PDF
     /** Set by the screen: selection → Edit opens Edit PDF on this page. */
     var editFromSelection: (() -> Unit)? = null

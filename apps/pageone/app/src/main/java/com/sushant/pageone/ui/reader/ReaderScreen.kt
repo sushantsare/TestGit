@@ -213,6 +213,20 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
         }
     }
 
+    vm.versions?.let { list ->
+        AlertDialog(onDismissRequest = { vm.versions = null }, icon = { Icon(Ic.History, null) }, title = { Text("Earlier versions") },
+            text = {
+                Column {
+                    Text("Kept for 30 days after you save over this PDF. Putting one back replaces the PDF as it is now.", style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(8.dp))
+                    list.forEachIndexed { i, v ->
+                        ListItem({ Text(java.text.SimpleDateFormat("d MMM yyyy, h:mm a", java.util.Locale.ENGLISH).format(java.util.Date(v.at))) },
+                            supportingContent = { Text(com.sushant.pageone.data.Format.size(v.file.length())) },
+                            trailingContent = { TextButton({ vm.versions = null; vm.restoreVersion(v) { main.message(it) } }, Modifier.testTag("version_restore_$i")) { Text("Put back") } })
+                    }
+                }
+            }, confirmButton = { TextButton({ vm.versions = null }) { Text("Close") } })
+    }
     vm.naming?.let { p -> BookmarkNameDialog(p, vm.bookmarkName(p), onSave = { n -> vm.nameBookmark(p, n); vm.naming = null; main.message(if (n.isBlank()) "Bookmark name removed" else "Bookmark named") }, onDismiss = { vm.naming = null }) }
     if (showSaveDialog) SaveToPhoneDialog(vm, folderPicked = saveDialog != null, onCancel = { showSaveDialog = false; saveDialog = null }) { name, withEdits ->
         showSaveDialog = false
@@ -370,6 +384,8 @@ private fun ReaderMenu(open: Boolean, close: () -> Unit, vm: ReaderVm, main: Mai
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
         group("File")
         if (isFile) item(Ic.Edit, "Rename", "m_rename") { onRename() }
+        val versions = remember(vm.ref.path, open) { vm.ref.path?.let { com.sushant.pageone.data.Backups.versionsOf(context, it) }.orEmpty() }
+        if (versions.isNotEmpty()) item(Ic.History, "Earlier versions", "m_versions") { vm.versions = versions }
         item(Ic.Info, "Details", "m_details") { onDetails() }
         if (isFile) item(Ic.Delete, "Delete", "m_delete") { onDelete() }
     }

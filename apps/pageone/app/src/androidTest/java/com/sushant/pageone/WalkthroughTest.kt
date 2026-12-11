@@ -691,6 +691,75 @@ class WalkthroughTest {
             repeat(3) { if (has("reader") || has("organise")) back() }
         }
 
+
+        // ---------- 2.0.0: Edit PDF, every tool
+        run {
+            openReaderFor("Lucent Gener"); waitPage(); chrome(true)
+            menu("m_edit_pdf")
+            if (!waitTag("edit_page_0", 15_000, soft = true)) { problem("Edit PDF did not open"); return@run }
+            Thread.sleep(3000)
+            if (has("rep_list")) { shot("edit_repeated_auto"); back(); Thread.sleep(500) }
+            shot("edit_mode")
+            fun tool(t: String) { if (has("format_strip")) click("fmt_done"); click(t); Thread.sleep(500) }
+            fun sheetBack() { if (has("edit_toolbar") && !has("rep_list")) Unit; back(); Thread.sleep(400) }
+            // edit a paragraph
+            compose.onNodeWithTag("edit_page_0").performTouchInput { click(Offset(width * 0.3f, height * 0.2f)) }
+            if (!waitTag("edit_text_field", 5_000, soft = true)) problem("tapping a paragraph did not open it for editing")
+            else {
+                shot("edit_text")
+                compose.onNodeWithTag("edit_text_field").performTextInput(" These extra words make the paragraph longer than before so it has to fit.")
+                Thread.sleep(800); shot("edit_text_longer")
+                if (has("fit_warning")) shot("edit_fit_warning")
+                click("fmt_bold"); click("fmt_bigger"); shot("edit_text_format")
+                click("fmt_done"); Thread.sleep(800); shot("edit_text_done")
+                if (has("edit_text_field")) problem("paragraph editor did not close")
+            }
+            tool("et_image"); shot("edit_images")
+            tool("et_add"); if (!waitTag("add_0", 4_000, soft = true)) problem("Add sheet did not open") else {
+                shot("edit_add"); click("add_0")
+                if (waitTag("tb_text", 4_000, soft = true)) { shot("edit_textbox_editor"); click("tb_done"); Thread.sleep(500); shot("edit_textbox_placed") } else problem("text box editor did not open")
+            }
+            click("et_add"); if (waitTag("add_2", 4_000, soft = true)) { click("add_2"); if (waitTag("shape_1", 4_000, soft = true)) { click("shape_1"); shot("edit_shape") }; sheetBack() }
+            click("et_add"); if (waitTag("add_3", 4_000, soft = true)) { click("add_3"); if (waitTag("stamp_3", 4_000, soft = true)) { shot("edit_stamps"); click("stamp_3"); Thread.sleep(400); shot("edit_stamp_placed") } }
+            click("et_add"); if (waitTag("add_5", 4_000, soft = true)) { click("add_5"); Thread.sleep(400)
+                compose.onNodeWithTag("edit_page_0").performTouchInput { swipe(Offset(width * 0.2f, height * 0.5f), Offset(width * 0.6f, height * 0.53f), 400) }
+                if (waitTag("link_url", 4_000, soft = true)) { shot("edit_link"); click("link_cancel") } else problem("link: drawing an area did not ask for the address")
+            }
+            tool("et_redact"); if (!waitTag("redact_mode_2", 4_000, soft = true)) problem("Redact sheet did not open") else {
+                shot("edit_redact"); click("redact_mode_2"); type("redact_find", "article")
+                if (!waitText("Found", 15_000, soft = true)) problem("find & remove found nothing") else shot("edit_find_remove")
+                sheetBack()
+            }
+            tool("et_more"); if (!waitTag("more_0", 4_000, soft = true)) problem("More tools did not open") else {
+                shot("edit_more"); click("more_0")
+                if (waitTag("wm_apply", 4_000, soft = true)) { Thread.sleep(800); shot("edit_watermark"); click("wm_apply"); Thread.sleep(800); shot("edit_watermarked") } else problem("watermark sheet did not open")
+            }
+            click("et_more"); if (waitTag("more_1", 4_000, soft = true)) { click("more_1")
+                if (waitTag("sign_pad", 4_000, soft = true)) {
+                    compose.onNodeWithTag("sign_pad").performTouchInput { swipe(Offset(width * 0.15f, height * 0.6f), Offset(width * 0.85f, height * 0.4f), 500) }
+                    shot("edit_sign"); click("sign_place"); Thread.sleep(400); shot("edit_signed")
+                } else problem("sign sheet did not open")
+            }
+            click("et_more"); if (waitTag("more_2", 4_000, soft = true)) { click("more_2"); if (waitTag("pn_apply", 4_000, soft = true)) { shot("edit_numbers"); click("pn_apply"); Thread.sleep(400) } }
+            click("et_more"); if (waitTag("more_3", 4_000, soft = true)) { click("more_3"); if (waitTag("pw_field", 4_000, soft = true)) { shot("edit_password"); sheetBack() } }
+            click("et_more"); if (waitTag("more_4", 4_000, soft = true)) { click("more_4"); Thread.sleep(1500); shot("edit_repeated"); sheetBack() }
+            click("et_more"); if (waitTag("more_5", 4_000, soft = true)) { click("more_5"); if (waitTag("clean_preview", 4_000, soft = true)) { Thread.sleep(1500); shot("edit_clean_scan") }; sheetBack() }
+            click("edit_done")
+            if (!waitTag("edit_save_copy", 4_000, soft = true)) problem("Done did not ask how to save") else {
+                shot("edit_save_dialog"); click("edit_save_copy")
+                if (!waitText("Saved as", 30_000, soft = true)) problem("saving the edited PDF failed") else { Thread.sleep(1500); shot("edit_saved_reopened") }
+            }
+            repeat(3) { if (has("reader") || has("edit_screen")) back() }
+            // many PDFs at once
+            clickTab("home"); Thread.sleep(600)
+            if (waitTag("folder_list", 3_000, soft = true) || true) {
+                runCatching {
+                    compose.onAllNodesWithTag("pdf_row", useUnmergedTree = true).onFirst().performTouchInput { longClick() }
+                    if (waitTag("watermark_selected", 3_000, soft = true)) { click("watermark_selected"); if (waitTag("wm_apply", 5_000, soft = true)) { Thread.sleep(1000); shot("batch_watermark") }; back(); back() }
+                }
+            }
+        }
+
         // ---------- app lock: coming back to PageOne brings up the unlock prompt by itself (no tap)
         val dev = UiDevice.getInstance(inst)
         dev.executeShellCommand("locksettings set-pin 1234")      // the emulator has no fingerprint; the phone PIN stands in
