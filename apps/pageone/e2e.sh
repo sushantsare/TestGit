@@ -26,6 +26,8 @@ adb push "$P/Lucent General English.pdf" "/sdcard/Download/Lucent Books/" >/dev/
 adb push "$P/STET 2025 Paper 2 English.pdf" "/sdcard/Download/Telegram/" >/dev/null 2>&1
 adb push "$P/Admit Card - Sushant Kumar.pdf" "/sdcard/Download/WhatsApp Documents/" >/dev/null 2>&1
 adb push "$P/SBI Statement Oct 2026.pdf" "/sdcard/Download/" >/dev/null 2>&1
+adb shell "mkdir -p '/sdcard/Download/Notes'" >/dev/null 2>&1
+adb push "$P/British Drama Notes (scan).pdf" "/sdcard/Download/Notes/" >/dev/null 2>&1
 adb shell content call --uri content://media/external/file --method scan_volume --arg external_primary >/dev/null 2>&1 \
   || adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download >/dev/null 2>&1
 sleep 5
@@ -88,6 +90,32 @@ if [ -n "$PID" ]; then
 fi
 echo "password_pdf=$PW (id=$PID)" >> $LOG
 
+# ---------- 2.0.1: Google's scanner and OCR in the release build (the shrunk APK Sushant installs)
+adb shell am force-stop $PKG; adb shell am start -W -n $ACT >/dev/null 2>&1; sleep 5
+SCAN=FAILED
+before=$(mycrash)
+if tapid tools_fab; then sleep 2; shot release_tools_menu
+  if tapid tool_0; then sleep 7; shot release_scan_opened
+    [ "$(mycrash)" = "$before" ] && SCAN=PASSED
+    adb shell input keyevent KEYCODE_BACK; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 2
+  fi
+fi
+echo "release_scan_no_crash=$SCAN" >> $LOG
+OCR=FAILED
+SID=$(idof "British Drama Notes (scan).pdf")
+if [ -n "$SID" ]; then
+  adb shell am force-stop $PKG
+  adb shell am start -W -a android.intent.action.VIEW -d "content://media/external/file/$SID" -t application/pdf -n $ACT >/dev/null 2>&1; sleep 5
+  hasid reader_find || { adb shell input tap 540 1200; sleep 1; }
+  if tapid reader_find; then sleep 2; adb shell input text drama; sleep 6
+    hasid scan_card && { shot release_scan_card; tapid scan_read; }
+    for i in $(seq 1 30); do hasid find_count && break; sleep 3; done
+    hasid find_count && { OCR=PASSED; shot release_ocr_found; }
+  fi
+fi
+[ "$(mycrash)" = "$before" ] || OCR=FAILED
+echo "release_ocr=$OCR (id=$SID)" >> $LOG
+
 # ---------- crashes, permissions, network
 CR=$(mycrash); echo "crashes=$CR" >> $LOG
 adb logcat -d | grep -A 30 "FATAL EXCEPTION" | head -80 >> $LOG
@@ -101,7 +129,7 @@ if [ "$MAIN" = "1" ]; then
   adb shell dumpsys gfxinfo $PKG > $A/gfxinfo.txt 2>/dev/null
 fi
 PASS=1
-for k in launch setup_guide library_scan open_from_other_app password_pdf no_internet; do grep -q "^$k=PASSED" $LOG || PASS=0; done
+for k in launch setup_guide library_scan open_from_other_app password_pdf no_internet release_scan_no_crash release_ocr; do grep -q "^$k=PASSED" $LOG || PASS=0; done
 [ "$CR" = "0" ] || PASS=0
 [ "$PASS" = "1" ] && echo PASSED > $OUT/E2E_$TAG || echo FAILED > $OUT/E2E_$TAG
 [ "$MAIN" = "1" ] && cp $OUT/E2E_$TAG $OUT/E2E

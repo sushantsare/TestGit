@@ -1,5 +1,8 @@
 # PageOne changelog
 
+## 11 Dec 2026 · 2.0.1
+Scan to PDF no longer crashes: the app was missing parts of Google's scanner (and could have been missing parts of OCR and translation too) because the build had thrown them away as unused. A back swipe while closing search no longer crashes the app. Organise pages moved off the + menu (it's still in the reader's ⋮ menu).
+
 ## 11 Dec 2026 · 2.0.0
 Search inside every PDF: Home search now finds words inside your PDFs as well as file names, with the page and a snippet; tap a page to open it there with the words highlighted. Scanned PDFs are read on the phone (Hindi and English) while charging, or straight away from "Read text", so you can search, select and listen to them too. Study tools: practice mode hides answers in solved papers until you tap them, My marks lists your highlights and notes (share or save as a PDF), Translate and Look up for selected text, and bookmarks can have names. Reading tools: two PDFs side by side, a reading ruler and auto-scroll. Organise pages (reorder, turn, copy, delete, add blank pages, pages from PDFs, photos or a scan) and Scan to PDF. Edit PDF: change text in place (it fits itself), move, resize, replace, crop or delete pictures, add text boxes, pictures, shapes, stamps, dates and links, remove things for good (box, selected words, or find & remove everywhere), find and remove watermarks and junk that repeat on every page, clean faint marks off scans, add your own watermark (to many PDFs at once too), sign, add page numbers, headers and footers, and lock with a password or remove one. Saving over a PDF keeps the old version for 30 days (Earlier versions in the menu).
 

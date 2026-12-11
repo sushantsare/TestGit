@@ -82,10 +82,13 @@ fun SearchReveal(
             shown = false; back = 0f
         }
     }
-    PredictiveBackHandler(enabled = open) { events ->
+    // Android keeps sending back-swipe progress for a moment after the finger lifts; the handler must stay
+    // switched on until then, or Android crashes ("input not added to any dispatcher") — 2.0.0 crash on a back swipe
+    var linger by remember { mutableStateOf(false) }
+    PredictiveBackHandler(enabled = open || linger) { events ->
         try {
-            events.collect { e -> back = e.progress; edge = e.swipeEdge }
-            onClose()
+            events.collect { e -> if (open) { back = e.progress; edge = e.swipeEdge } }
+            if (open) { linger = true; onClose(); scope.launch { kotlinx.coroutines.delay(600); linger = false } }
         } catch (c: CancellationException) {
             scope.launch { Animatable(back).animateTo(0f, spatial) { back = value } }
         }

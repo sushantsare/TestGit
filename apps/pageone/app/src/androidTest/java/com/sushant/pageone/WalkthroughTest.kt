@@ -59,8 +59,8 @@ class WalkthroughTest {
         poll(ms) { hasText(t) }.also { if (!it && !soft) problem("missing text $t") }
     /** Back to Home without ever leaving the app (relaunches it if a back press did). */
     private fun toHome() {
-        repeat(6) { if (has("tab_home")) return; back() }
-        if (!has("tab_home")) {
+        repeat(6) { if (runCatching { has("tab_home") }.getOrDefault(false)) return; back() }
+        if (!runCatching { has("tab_home") }.getOrDefault(false)) {
             log("relaunching PageOne")
             app.startActivity(app.packageManager.getLaunchIntentForPackage(app.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             poll(8_000) { has("tab_home") }
@@ -255,9 +255,12 @@ class WalkthroughTest {
             val out = java.io.ByteArrayOutputStream(); dev.dumpWindowHierarchy(out)
             out.toString().lines().filter { "text=\"" in it && "text=\"\"" !in it }.take(12).forEach { log("scan ui: " + it.trim().take(140)) }
             shot("scan_opened")
-            dev.pressBack(); Thread.sleep(1500); dev.pressBack(); Thread.sleep(1000)
+            dev.pressBack(); Thread.sleep(1500)
             val crash = app.crashFile().takeIf { it.exists() }?.readText().orEmpty()
             if (crash.contains("Exception") || crash.contains("Error")) { log("scan crash log:\n" + crash.takeLast(3000)); problem("Scan to PDF crashed the app") }
+            if (dev.currentPackageName != app.packageName) {
+                app.startActivity(app.packageManager.getLaunchIntentForPackage(app.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Thread.sleep(2500)
+            }
             toHome()
         }
 
