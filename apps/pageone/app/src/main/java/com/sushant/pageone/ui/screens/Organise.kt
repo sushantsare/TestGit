@@ -290,8 +290,11 @@ private fun OrgThumb(p: OrgPage, doc: PdfDoc?, selected: Boolean) {
     Box(Modifier.fillMaxWidth().aspectRatio(ratio.coerceIn(0.4f, 2.5f)).shadow(if (selected) 4.dp else 1.dp, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp))
         .background(Color.White).then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(10.dp)) else Modifier),
         contentAlignment = Alignment.Center) {
-        bmp?.let {
-            Image(it.asImageBitmap(), null, Modifier.fillMaxSize(if (turned) ratio.coerceAtMost(1f / ratio) else 1f).rotate(p.rot.toFloat()))
+        bmp?.let { b ->
+            // a turned page: draw the image at the page's own shape, then turn it to fill the tile
+            BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Image(b.asImageBitmap(), null, Modifier.requiredSize(if (turned) maxHeight else maxWidth, if (turned) maxWidth else maxHeight).rotate(p.rot.toFloat()))
+            }
         }
         if (p.src == null) Text("Blank", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
         if (selected) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
