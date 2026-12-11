@@ -246,14 +246,15 @@ class EditVm(app: Application, val ref: DocRef, private val password: String?, v
     private fun roomBelow(m: PageModel, b: Block): Float {
         val below = itemsBelow(m, b)
         val lowest = below.maxOfOrNull { it.second.bottom } ?: b.box.bottom
-        return (m.h - 36f - lowest).coerceAtLeast(0f)
+        return (m.h * 0.92f - 8f - lowest).coerceAtLeast(0f)
     }
 
     /** Paragraphs and pictures under [b] in the same column: (op indexes, box). */
     private fun itemsBelow(m: PageModel, b: Block): List<Pair<Set<Int>, RectF>> {
         fun overlapsX(r: RectF) = minOf(r.right, b.box.right) - maxOf(r.left, b.box.left) > minOf(r.width(), b.box.width()) * 0.2f
-        val blocks = m.blocks.filter { it.id != b.id && it.box.top >= b.box.bottom - 1f && overlapsX(it.box) && it.editable }.map { it.ops to it.box }
-        val imgs = m.images.filter { !it.inForm && it.box.top >= b.box.bottom - 1f && overlapsX(it.box) }.map { setOf(it.op) to it.box }
+        val footer = m.h * 0.92f          // page numbers and footers stay where they are
+        val blocks = m.blocks.filter { it.id != b.id && it.box.top >= b.box.bottom - 1f && it.box.top < footer && overlapsX(it.box) && it.editable }.map { it.ops to it.box }
+        val imgs = m.images.filter { !it.inForm && it.box.top >= b.box.bottom - 1f && it.box.top < footer && overlapsX(it.box) }.map { setOf(it.op) to it.box }
         return blocks + imgs
     }
 

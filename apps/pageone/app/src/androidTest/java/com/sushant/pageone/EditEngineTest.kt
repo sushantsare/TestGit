@@ -40,12 +40,27 @@ class EditEngineTest {
                 line("Key features of the drama", 72f, 650f, 14f, bold = true)
                 line("Click here -@freepdfhall", 200f, 40f, 10f)
                 line("${i + 1}", 290f, 25f, 9f)
+                // lines written with T* and ' (operators that run other operators inside them)
+                cs.beginText(); cs.setFont(PDType1Font.TIMES_ROMAN, 11f); cs.setLeading(14f); cs.newLineAtOffset(72f, 600f)
+                cs.showText("Marlowe wrote Faustus."); cs.newLine(); cs.showText("Kyd wrote the Spanish Tragedy."); cs.newLine(); cs.showText("Webster wrote the Duchess.")
+                cs.endText()
             }
         }
         return ByteArrayOutputStream().also { d.save(it); d.close() }.toByteArray()
     }
 
     private fun text(bytes: ByteArray, pw: String? = null): String = (if (pw != null) PDDocument.load(bytes, pw) else PDDocument.load(bytes)).use { PDFTextStripper().getText(it) }
+
+    @Test fun operatorsLineUpWithTheContentStream() {
+        PDDocument.load(sample()).use { d ->
+            val m = PageReader.read(d, 0)
+            val ranges = EditWriter.opRanges(PageReader.tokens(d.getPage(0)))
+            assertEquals(ranges.size, m.ops.size)
+            // every text op's glyphs are the text of that op
+            val kyd = m.ops.first { o -> o.glyphs.joinToString("") { it.ch }.startsWith("Kyd") }
+            assertEquals("Tj", kyd.name)
+        }
+    }
 
     @Test fun paragraphsAreFound() {
         PDDocument.load(sample()).use { d ->

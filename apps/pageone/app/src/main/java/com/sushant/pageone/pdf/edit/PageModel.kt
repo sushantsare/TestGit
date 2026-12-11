@@ -65,7 +65,10 @@ object PageReader {
         val reader = object : PDFTextStripper() {
             var depth = 0
             var current: OpInfo? = null
+            var calls = 0
             override fun processOperator(operator: Operator, operands: MutableList<COSBase>) {
+                // operators like ' T* TD " run other operators inside themselves: those are not ops of the page's own content
+                if (depth == 0 && calls > 0) { calls++; try { super.processOperator(operator, operands) } finally { calls-- }; return }
                 val name = operator.name
                 val info = OpInfo(if (depth == 0) ops.size else -1, name, depth > 0)
                 if (depth == 0) ops += info
@@ -91,10 +94,11 @@ object PageReader {
                 }
                 val prev = current
                 current = info
-                super.processOperator(operator, operands)
-                current = prev
+                if (depth == 0) calls++
+                try { super.processOperator(operator, operands) } finally { if (depth == 0) calls--; current = prev }
             }
-            override fun showForm(form: PDFormXObject) { depth++; try { super.showForm(form) } finally { depth-- } }
+            // a form's own content runs inside its Do: count its operators as "in a form", not as nested calls
+            override fun showForm(form: PDFormXObject) { depth++; val c = calls; calls = 0; try { super.showForm(form) } finally { depth--; calls = c } }
             override fun processTextPosition(text: TextPosition) {
                 val op = current ?: return
                 val h = text.heightDir.coerceAtLeast(text.fontSizeInPt * 0.6f)
