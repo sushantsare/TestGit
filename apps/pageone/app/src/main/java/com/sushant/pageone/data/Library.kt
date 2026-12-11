@@ -247,10 +247,22 @@ class Library(private val context: Context, private val db: PageOneDb, private v
         db.reading().savePosition(PositionEntity(fp, page, zoom, offset, System.currentTimeMillis()))
 
     fun bookmarks(fp: String) = db.reading().bookmarks(fp)
-    suspend fun toggleBookmark(fp: String, page: Int, existing: Boolean) {
+    suspend fun toggleBookmark(fp: String, page: Int, existing: Boolean, label: String? = null) {
         if (existing) db.reading().removeBookmark(fp, page)
-        else db.reading().addBookmark(BookmarkEntity(fp, page, "Page ${page + 1}", System.currentTimeMillis()))
+        else db.reading().addBookmark(BookmarkEntity(fp, page, label ?: "Page ${page + 1}", System.currentTimeMillis()))
     }
+    suspend fun nameBookmark(fp: String, page: Int, label: String) =
+        db.reading().addBookmark(BookmarkEntity(fp, page, label.trim().ifEmpty { "Page ${page + 1}" }, System.currentTimeMillis()))
+
+    // ---------- My marks and practice covers
+    fun marks(fp: String) = db.study().marks(fp)
+    suspend fun addMarks(m: List<MarkEntity>) { if (m.isNotEmpty()) db.study().addMarks(m) }
+    suspend fun removeMark(id: Long) = db.study().removeMark(id)
+    fun covers(fp: String) = db.study().covers(fp)
+    suspend fun addCover(c: CoverEntity) = db.study().addCover(c)
+    suspend fun removeCover(id: Long) = db.study().removeCover(id)
+    /** A saved-over PDF gets a new fingerprint: its marks and covers follow it. */
+    suspend fun moveStudy(from: String, to: String) { if (from.isNotEmpty() && from != to) { db.study().moveMarks(from, to); db.study().moveCovers(from, to) } }
 
     suspend fun addSearch(q: String) { if (q.isNotBlank()) db.reading().addSearch(SearchHistoryEntity(q.trim(), System.currentTimeMillis())) }
     suspend fun removeSearch(q: String) = db.reading().removeSearch(q)

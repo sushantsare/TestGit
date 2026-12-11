@@ -74,7 +74,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
     val s by main.settings.collectAsState()
     val stars by main.lib.stars.collectAsState()
     val findAnchor = remember { com.sushant.pageone.ui.components.SearchAnchor() }
-    vm.onBookmarkRemoved = { p -> main.message("Bookmark removed", "Undo") { vm.addBookmark(p) } }
+    vm.onBookmarkRemoved = { p -> val l = vm.bookmarkLabels[p]; main.message("Bookmark removed", "Undo") { vm.addBookmark(p, l) } }
     val history by remember(vm.fingerprint) { main.lib.findHistory(vm.fingerprint) }.collectAsState(emptyList())
     // live search: a moment after typing stops
     LaunchedEffect(vm.query, vm.mode) { if (vm.mode == Mode.FIND) { delay(300); vm.searchIfChanged() } }
@@ -195,6 +195,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
                 vm.speech.active -> ReadAloudCard(vm, bottomMod, onMessage = { main.message(it) }) { p ->
                     if (p in 0 until doc.pageCount) { vm.goTo?.invoke(p); vm.speakFrom(p) }
                 }
+                vm.mode == Mode.READ && vm.practice -> PracticeBar(vm, bottomMod)
                 vm.mode == Mode.READ -> AnimatedVisibility(vm.chrome, modifier = bottomMod,
                     enter = fadeIn(ms.defaultEffectsSpec()) + slideInVertically(ms.defaultSpatialSpec()) { it / 3 },
                     exit = fadeOut(ms.fastEffectsSpec()) + slideOutVertically(ms.fastSpatialSpec()) { it / 3 }) {
@@ -202,13 +203,15 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
                         onPages = { vm.sheet = Sheet.PAGES },
                         onNight = { main.update { it.copy(pageMode = if (it.pageMode == PageMode.NIGHT) PageMode.NORMAL else PageMode.NIGHT) } },
                         onBookmark = { val p = vm.page; val had = p in bookmarks; vm.toggleBookmark()
-                            if (had) main.message("Bookmark removed", "Undo") { vm.addBookmark(p) } else main.message("Page ${p + 1} bookmarked") },
+                            val label = vm.bookmarkLabels[p]
+                            if (had) main.message("Bookmark removed", "Undo") { vm.addBookmark(p, label) } else main.message("Page ${p + 1} bookmarked", "Name it") { vm.naming = p } },
                         onPen = { if (vm.rotation != 0) main.message("Turn pages upright to edit") else { vm.mode = Mode.ANNOTATE; vm.selection = null; vm.chrome = true } })
                 }
             }
         }
     }
 
+    vm.naming?.let { p -> BookmarkNameDialog(p, vm.bookmarkName(p), onSave = { n -> vm.nameBookmark(p, n); vm.naming = null; main.message(if (n.isBlank()) "Bookmark name removed" else "Bookmark named") }, onDismiss = { vm.naming = null }) }
     if (showSaveDialog) SaveToPhoneDialog(vm, folderPicked = saveDialog != null, onCancel = { showSaveDialog = false; saveDialog = null }) { name, withEdits ->
         showSaveDialog = false
         val target = saveDialog; saveDialog = null
@@ -223,6 +226,8 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
             when (vm.sheet) {
                 Sheet.PAGES, Sheet.CONTENTS, Sheet.BOOKMARKS -> PagesSheet(vm, doc, bookmarks) { p -> vm.sheet = Sheet.NONE; vm.goTo?.invoke(p) }
                 Sheet.OPTIONS -> OptionsSheet(vm, s, { main.update(it) }, doc)
+                Sheet.MARKS -> MarksSheet(vm) { p -> vm.sheet = Sheet.NONE; vm.goTo?.invoke(p) }
+                Sheet.TRANSLATE -> TranslateSheet(vm)
                 Sheet.RESULTS -> ResultsSheet(vm) { i -> vm.hitIndex = i; vm.sheet = Sheet.NONE; vm.saveFind() }
                 Sheet.NONE -> {}
             }
@@ -328,6 +333,8 @@ private fun ReaderMenu(open: Boolean, close: () -> Unit, vm: ReaderVm, main: Mai
         group("Reading")
         item(Ic.AutoStories, "Reading options", "m_options") { vm.sheet = Sheet.OPTIONS }
         item(Ic.RecordVoiceOver, "Read aloud", "m_read_aloud") { vm.speakFrom(vm.page) }
+        item(Ic.School, if (vm.practice) "End practice" else "Practice mode", "m_practice") { if (vm.practice) vm.endPractice() else vm.startPractice() }
+        item(Ic.Notes, "My marks", "m_marks") { vm.sheet = Sheet.MARKS }
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
         group("This PDF")
         if (!isFile) {

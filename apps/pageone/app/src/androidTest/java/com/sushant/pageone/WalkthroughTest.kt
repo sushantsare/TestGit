@@ -103,6 +103,7 @@ class WalkthroughTest {
             "Admit Card - Sushant Kumar.pdf" to "WhatsApp Documents",
             "SBI Statement Oct 2026.pdf" to "",
             "British Drama Notes (scan).pdf" to "Notes",
+            "TRE 3.0 English PYQ (with answers).pdf" to "Telegram",
         )
         val out = HashMap<String, Uri>()
         val r = app.contentResolver
@@ -576,6 +577,68 @@ class WalkthroughTest {
             }
             repeat(3) { if (has("find_field")) back() }
             back()
+        }
+
+
+        // ---------- 2.0.0: practice mode, named bookmarks, My marks, translate
+        run {
+            openReaderFor("TRE 3.0 Engl"); waitPage(); chrome(true)
+            menu("m_practice")
+            if (!waitTag("practice_bar", 6_000, soft = true)) problem("practice mode: no practice bar")
+            else {
+                if (!waitTag("cover", 10_000, soft = true)) problem("practice mode: answers were not hidden")
+                else {
+                    Thread.sleep(800)
+                    val n = compose.onAllNodesWithTag("cover", useUnmergedTree = true).fetchSemanticsNodes().size
+                    log("practice covers on screen: $n"); if (n < 4) problem("practice mode hid only $n answer lines on page 1")
+                    shot("practice_hidden")
+                    compose.onAllNodesWithTag("cover", useUnmergedTree = true).onFirst().performClick(); compose.waitForIdle()
+                    if (!waitTag("cover_shown", 3_000, soft = true)) problem("practice mode: tapping a hidden answer did not show it") else shot("practice_one_shown")
+                    click("practice_toggle_all"); shot("practice_all_shown"); click("practice_toggle_all")
+                    click("practice_cover"); shot("practice_cover_mode")
+                    page().performTouchInput { swipe(Offset(width * 0.2f, height * 0.6f), Offset(width * 0.8f, height * 0.68f), 400) }
+                    Thread.sleep(800); shot("practice_cover_added"); click("practice_cover")
+                }
+                click("practice_end"); Thread.sleep(500)
+                if (has("practice_bar")) problem("practice mode did not end")
+            }
+            // named bookmark
+            chrome(true); click("tb_bookmark")
+            if (!waitText("Name it", 4_000, soft = true)) problem("no 'Name it' after bookmarking")
+            else {
+                clickText("Name it")
+                if (!waitTag("bm_name_field", 4_000, soft = true)) problem("bookmark name dialog did not open")
+                else {
+                    shot("bookmark_name_dialog"); type("bm_name_field", "Synonyms"); click("bm_name_save"); Thread.sleep(600)
+                    chrome(true); click("tb_pages"); click("sheet_tab_2")
+                    if (!waitText("Synonyms", 4_000, soft = true)) problem("named bookmark not shown in Bookmarks") else shot("bookmarks_named")
+                    back()
+                }
+            }
+            // highlight something, then My marks lists it (not saved yet)
+            chrome(false)
+            page().performTouchInput { longClick(Offset(width * 0.3f, height * 0.09f)) }
+            if (waitTag("selection_popup", 5_000, soft = true)) {
+                click("sel_highlight")
+                if (waitTag("save_save", 4_000, soft = true)) { click("save_save"); Thread.sleep(2500); waitPage() }
+            }
+            chrome(true); menu("m_marks")
+            if (!waitTag("marks_list", 5_000, soft = true)) { if (has("marks_empty")) shot("my_marks_empty") else problem("My marks did not open") }
+            else { shot("my_marks"); if (!waitTag("mark_0", 2_000, soft = true)) problem("My marks: the saved highlight is not listed") }
+            back()
+            // translate a selection (needs the model download the first time; skipped if the emulator is offline)
+            chrome(false)
+            page().performTouchInput { longClick(Offset(width * 0.35f, height * 0.13f)) }
+            if (waitTag("selection_popup", 5_000, soft = true)) {
+                compose.onNodeWithContentDescription("More", useUnmergedTree = true).performClick(); compose.waitForIdle()
+                if (waitTag("sel_translate", 3_000, soft = true)) {
+                    click("sel_translate")
+                    if (!waitTag("tr_result", 6_000, soft = true)) problem("translate sheet did not open")
+                    else { Thread.sleep(20_000); shot("translate") }
+                    back()
+                } else problem("no Translate in the selection menu")
+            }
+            if (has("reader")) { back(); if (has("reader")) back() }
         }
 
         // ---------- app lock: coming back to PageOne brings up the unlock prompt by itself (no tap)

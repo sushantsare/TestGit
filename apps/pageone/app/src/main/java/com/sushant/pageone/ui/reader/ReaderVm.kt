@@ -24,7 +24,7 @@ sealed class Status {
 }
 
 enum class Mode { READ, FIND, ANNOTATE }
-enum class Sheet { NONE, PAGES, CONTENTS, BOOKMARKS, OPTIONS, RESULTS }
+enum class Sheet { NONE, PAGES, CONTENTS, BOOKMARKS, OPTIONS, RESULTS, MARKS, TRANSLATE }
 
 data class Hit(val page: Int, val rects: List<RectF>, val snippet: String)
 
@@ -129,6 +129,93 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
     fun stopReadingText() = ix.stopReading()
 
     private var startUsed = false
+
+    // ---------- named bookmarks
+    var bookmarkLabels by mutableStateOf<Map<Int, String>>(emptyMap())
+    fun bookmarkName(p: Int): String? = bookmarkLabels[p]?.takeIf { it != "Page ${p + 1}" && it.isNotBlank() }
+    var naming by mutableStateOf<Int?>(null)          // page whose bookmark is being named
+    fun nameBookmark(p: Int, label: String) { val fp = fingerprint.ifEmpty { return }; viewModelScope.launch { lib.nameBookmark(fp, p, label) } }
+
+    // ---------- My marks
+    private var studyJob: Job? = null
+    private var prevFp = ""
+    private var moveStudyOnOpen = false
+    var savedMarks by mutableStateOf<List<com.sushant.pageone.data.MarkEntity>>(emptyList())
+    private var pendingMarks: List<com.sushant.pageone.data.MarkEntity> = emptyList()
+    /** Saved marks plus the ones not saved yet (shown with "Not saved"). */
+    fun allMarks(): List<Pair<com.sushant.pageone.data.MarkEntity, Boolean>> =
+        savedMarks.map { it to true } + marksFrom(history.all).map { it to false }
+    private fun marksFrom(list: List<Annot>): List<com.sushant.pageone.data.MarkEntity> = list.mapNotNull { an ->
+        val now = System.currentTimeMillis()
+        when (an) {
+            is Annot.Mark -> com.sushant.pageone.data.MarkEntity(fingerprint = fingerprint, page = an.page, kind = if (an.underline) 1 else 0, color = an.color, text = an.text, createdAt = now)
+            is Annot.Note -> com.sushant.pageone.data.MarkEntity(fingerprint = fingerprint, page = an.page, kind = 2, color = 0xFFF7D952.toInt(), text = an.text, createdAt = now)
+            is Annot.Ink -> com.sushant.pageone.data.MarkEntity(fingerprint = fingerprint, page = an.page, kind = if (an.marker) 0 else 3, color = an.color, text = "", createdAt = now)
+        }
+    }
+    /** Called right before edits are written: keep a list of them for "My marks" (texts for highlighter strokes looked up now). */
+    private suspend fun stashMarks() {
+        val d = doc ?: return
+        pendingMarks = history.all.mapNotNull { an ->
+            val m = marksFrom(listOf(an)).firstOrNull() ?: return@mapNotNull null
+            if (an is Annot.Ink && an.marker && m.text.isEmpty()) {
+                val b = an.bounds()
+                m.copy(text = runCatching { d.select(an.page, PointF(b.left, b.centerY()), PointF(b.right, b.centerY()))?.text }.getOrNull().orEmpty())
+            } else m
+        }
+    }
+    /** "Save as PDF" in My marks: a simple, readable list in Download › PageOne. */
+    fun exportMarksPdf(done: () -> Unit) {
+        val name = ref.name.removeSuffix(".pdf")
+        val text = marksText(name)
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching {
+                Outputs.create(a, "$name - my marks", downloads = true) { out -> MarksPdf.write(text, out) }
+            } }
+            speechMessage = if (r.isSuccess) "Saved to Download › PageOne" else "Couldn’t save the list"
+            done()
+        }
+    }
+    fun removeMark(id: Long) { viewModelScope.launch { lib.removeMark(id) } }
+    fun marksText(name: String): String = buildString {
+        append("My marks · ").append(name).append("\n")
+        for ((m, _) in allMarks().sortedBy { it.first.page }) {
+            append("\nPage ").append(m.page + 1).append(" · ").append(listOf("Highlight", "Underline", "Note", "Drawing")[m.kind]).append("\n")
+            if (m.text.isNotBlank()) append(if (m.kind == 2) m.text else "“${m.text.trim()}”").append("\n")
+        }
+    }
+
+    // ---------- practice mode (hide answers in previous-year papers; tap to show)
+    var practice by mutableStateOf(false)
+    val autoCovers = androidx.compose.runtime.mutableStateMapOf<Int, List<com.sushant.pageone.pdf.Cover>>()
+    var manualCovers by mutableStateOf<List<com.sushant.pageone.data.CoverEntity>>(emptyList())
+    val revealed = androidx.compose.runtime.mutableStateListOf<String>()
+    var coverMode by mutableStateOf(false)
+    fun coversOn(page: Int): List<com.sushant.pageone.pdf.Cover> = (autoCovers[page] ?: emptyList()) +
+        manualCovers.filter { it.page == page }.map { com.sushant.pageone.pdf.Cover("m${it.id}", page, listOf(RectF(it.l, it.t, it.r, it.b)), it.id) }
+    fun hiddenCount() = autoCovers.values.sumOf { it.size } + manualCovers.size - revealed.size
+    fun ensureCovers(page: Int) {
+        val d = doc ?: return
+        if (autoCovers.containsKey(page)) return
+        autoCovers[page] = emptyList()
+        viewModelScope.launch(Dispatchers.IO) {
+            val lines = d.ocrLines(page).ifEmpty { PdfTools.lineBoxes(d.sourceFile, password, page) }
+            val c = com.sushant.pageone.pdf.Practice.covers(page, lines)
+            withContext(Dispatchers.Main) { autoCovers[page] = c }
+        }
+    }
+    fun toggleReveal(key: String) { if (key in revealed) revealed.remove(key) else revealed.add(key) }
+    fun showAllAnswers() { revealed.clear(); revealed.addAll(autoCovers.values.flatten().map { it.key } + manualCovers.map { "m${it.id}" }) }
+    fun hideAllAnswers() = revealed.clear()
+    fun startPractice() { practice = true; revealed.clear(); chrome = true; mode = Mode.READ; selection = null }
+    fun endPractice() { practice = false; coverMode = false; revealed.clear() }
+    fun addCover(page: Int, r: RectF) { val fp = fingerprint.ifEmpty { return }
+        viewModelScope.launch { lib.addCover(com.sushant.pageone.data.CoverEntity(fingerprint = fp, page = page, l = r.left, t = r.top, r = r.right, b = r.bottom)) } }
+    fun removeCover(id: Long) { viewModelScope.launch { lib.removeCover(id) } }
+
+    // ---------- translate / look up
+    var translateText by mutableStateOf("")
+    fun translateSelection() { translateText = selection?.text?.trim().orEmpty(); selection = null; if (translateText.isNotEmpty()) sheet = Sheet.TRANSLATE }
     init { open(null) }
 
     fun open(pw: String?) {
@@ -150,7 +237,16 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
                 lib.recordOpen(ref, d.fingerprint, d.pageCount)
                 if (ref.path == null) loadTitle()
                 bmJob?.cancel()
-                bmJob = launch { lib.bookmarks(d.fingerprint).collect { l -> _bookmarks.value = l.map { it.page } } }
+                bmJob = launch { lib.bookmarks(d.fingerprint).collect { l -> _bookmarks.value = l.map { it.page }; bookmarkLabels = l.associate { it.page to it.label } } }
+                if (pendingMarks.isNotEmpty()) { val pm = pendingMarks.map { it.copy(fingerprint = d.fingerprint) }; pendingMarks = emptyList(); lib.addMarks(pm) }
+                if (moveStudyOnOpen && prevFp.isNotEmpty() && prevFp != d.fingerprint) lib.moveStudy(prevFp, d.fingerprint)
+                moveStudyOnOpen = false
+                prevFp = d.fingerprint
+                studyJob?.cancel()
+                studyJob = launch {
+                    launch { lib.marks(d.fingerprint).collect { savedMarks = it } }
+                    launch { lib.covers(d.fingerprint).collect { manualCovers = it } }
+                }
                 d.ocrSource = { p -> ix.ocrLines(d.fingerprint, p) }
                 ix.indexOne(d.sourceFile, d.fingerprint, pw)
                 launch { ix.stateFlow(d.fingerprint).collect { indexState = it } }
@@ -185,7 +281,7 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
     fun removeBookmark(p: Int) { val fp = fingerprint.ifEmpty { return }; viewModelScope.launch { lib.toggleBookmark(fp, p, true) } }
     /** Set by the screen: shows "Bookmark removed · Undo" for removals made in the Bookmarks sheet. */
     var onBookmarkRemoved: ((Int) -> Unit)? = null
-    fun addBookmark(p: Int) { val fp = fingerprint.ifEmpty { return }; viewModelScope.launch { lib.toggleBookmark(fp, p, false) } }
+    fun addBookmark(p: Int, label: String? = null) { val fp = fingerprint.ifEmpty { return }; viewModelScope.launch { lib.toggleBookmark(fp, p, false, label) } }
 
     /** Start reading [page] aloud, from [fromText] when given (selection → "Read aloud from here"). */
     fun speakFrom(page: Int, fromText: String? = null) {
@@ -273,7 +369,7 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
 
     fun markSelection(underline: Boolean) {
         val s = selection ?: return
-        history.add(Annot.Mark(s.page, s.rects.map { RectF(it) }, if (underline) 0xFFB3261E.toInt() else color, underline))
+        history.add(Annot.Mark(s.page, s.rects.map { RectF(it) }, if (underline) 0xFFB3261E.toInt() else color, underline, s.text))
         annotVersion++
         selection = null
         showSave = true
@@ -296,6 +392,7 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
         val d = doc ?: return
         saving = true
         viewModelScope.launch {
+            stashMarks()
             val r = withContext(Dispatchers.IO) {
                 runCatching {
                     val annots = history.all.toList()
@@ -332,6 +429,7 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
                 showSave = false; mode = Mode.READ
                 a.local.count("save")
                 val keepPage = page
+                moveStudyOnOpen = newRef == ref
                 ref = newRef
                 d.close(); doc = null
                 open(password)
@@ -381,6 +479,7 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
         saving = true
         viewModelScope.launch {
             val edited = withEdits && hasUnsaved
+            if (edited) stashMarks()
             val write: (java.io.OutputStream) -> Unit = { out ->
                 if (edited) PdfTools.saveEdits(d.sourceFile, password, history.all.toList(), formValues.toMap(), formChecks.toMap(), out)
                 else d.sourceFile.inputStream().use { it.copyTo(out) }

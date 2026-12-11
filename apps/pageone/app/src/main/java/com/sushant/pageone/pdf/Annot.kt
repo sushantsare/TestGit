@@ -8,7 +8,7 @@ sealed class Annot {
     abstract val page: Int
     abstract fun bounds(): RectF
 
-    data class Mark(override val page: Int, val rects: List<RectF>, val color: Int, val underline: Boolean) : Annot() {
+    data class Mark(override val page: Int, val rects: List<RectF>, val color: Int, val underline: Boolean, val text: String = "") : Annot() {
         override fun bounds() = RectF(rects.minOf { it.left }, rects.minOf { it.top }, rects.maxOf { it.right }, rects.maxOf { it.bottom })
     }
 

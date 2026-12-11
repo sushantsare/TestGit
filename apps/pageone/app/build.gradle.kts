@@ -84,6 +84,8 @@ dependencies {
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     // 2.0.0: on-device OCR for scanned PDFs (bundled Hindi + English model, no download)
     implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+    // translate selected text English ↔ Hindi on the phone (model downloads once)
+    implementation("com.google.mlkit:translate:17.0.3")
     // read scanned PDFs in the background while charging
     implementation("androidx.work:work-runtime-ktx:2.10.1")
 

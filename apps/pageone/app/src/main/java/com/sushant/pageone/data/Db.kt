@@ -151,7 +151,7 @@ interface ReadingDao {
 
 @Database(
     entities = [PdfEntity::class, RecentEntity::class, StarEntity::class, PositionEntity::class, BookmarkEntity::class, SearchHistoryEntity::class, FindHistoryEntity::class,
-        PageTextEntity::class, PageFts::class, IndexStateEntity::class],
+        PageTextEntity::class, PageFts::class, IndexStateEntity::class, MarkEntity::class, CoverEntity::class],
     version = 3,
     exportSchema = true,
 )
@@ -159,6 +159,7 @@ abstract class PageOneDb : RoomDatabase() {
     abstract fun pdfs(): PdfDao
     abstract fun reading(): ReadingDao
     abstract fun index(): IndexDao
+    abstract fun study(): StudyDao
 
     companion object {
         fun create(context: Context): PageOneDb =
@@ -190,4 +191,8 @@ val MIGRATION_2_3_SQL = listOf(
     "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_page_fts_AFTER_UPDATE AFTER UPDATE ON `page_text` BEGIN INSERT INTO `page_fts`(`docid`, `text`) VALUES (NEW.`rowid`, NEW.`text`); END",
     "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_page_fts_AFTER_INSERT AFTER INSERT ON `page_text` BEGIN INSERT INTO `page_fts`(`docid`, `text`) VALUES (NEW.`rowid`, NEW.`text`); END",
     "CREATE TABLE IF NOT EXISTS `index_state` (`fingerprint` TEXT NOT NULL, `path` TEXT NOT NULL, `pages` INTEGER NOT NULL, `scanPages` TEXT NOT NULL, `ocrDone` INTEGER NOT NULL, `skipOcr` INTEGER NOT NULL, `indexedAt` INTEGER NOT NULL, PRIMARY KEY(`fingerprint`))",
+    "CREATE TABLE IF NOT EXISTS `marks` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `fingerprint` TEXT NOT NULL, `page` INTEGER NOT NULL, `kind` INTEGER NOT NULL, `color` INTEGER NOT NULL, `text` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)",
+    "CREATE INDEX IF NOT EXISTS `index_marks_fingerprint` ON `marks` (`fingerprint`)",
+    "CREATE TABLE IF NOT EXISTS `covers` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `fingerprint` TEXT NOT NULL, `page` INTEGER NOT NULL, `l` REAL NOT NULL, `t` REAL NOT NULL, `r` REAL NOT NULL, `b` REAL NOT NULL)",
+    "CREATE INDEX IF NOT EXISTS `index_covers_fingerprint` ON `covers` (`fingerprint`)",
 )

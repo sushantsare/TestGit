@@ -259,6 +259,11 @@ fun SelectionPopup(vm: ReaderVm, modifier: Modifier) {
                         vm.speakFrom(s.page, s.text)
                         vm.selection = null
                     }, leadingIcon = { Icon(Ic.RecordVoiceOver, null) })
+                    DropdownMenuItem({ Text("Translate") }, { more = false; vm.translateSelection() }, leadingIcon = { Icon(Ic.Translate, null) }, modifier = Modifier.testTag("sel_translate"))
+                    DropdownMenuItem({ Text("Look up meaning") }, {
+                        more = false; val t = vm.selection?.text.orEmpty(); vm.selection = null
+                        lookUp(context, t, inHindi = !Translate.isHindi(t))
+                    }, leadingIcon = { Icon(Ic.Search, null) }, modifier = Modifier.testTag("sel_lookup"))
                 }
             }
         }
@@ -425,10 +430,15 @@ fun PagesSheet(vm: ReaderVm, doc: PdfDoc, bookmarks: List<Int>, onGo: (Int) -> U
                 if (bookmarks.isEmpty()) Text("No bookmarks yet. Tap the bookmark button in the toolbar to save a page.", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(24.dp))
                 else LazyColumn(Modifier.heightIn(max = 520.dp).testTag("bookmark_list")) {
-                    items(bookmarks) { p ->
-                        Row(Modifier.fillMaxWidth().clickable { onGo(p) }.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    itemsIndexed(bookmarks) { i, p ->
+                        val name = vm.bookmarkName(p)
+                        Row(Modifier.fillMaxWidth().clickable { onGo(p) }.padding(start = 24.dp, end = 8.dp, top = 6.dp, bottom = 6.dp).heightIn(min = 52.dp).testTag("bm_row_$i"), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Ic.Bookmark, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(16.dp))
-                            Text("Page ${p + 1}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                            Column(Modifier.weight(1f)) {
+                                Text(name ?: "Page ${p + 1}", style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (name != null) Text("Page ${p + 1}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.naming = p }, modifier = Modifier.testTag("bm_rename_$i")) { Icon(Ic.Edit, "Name bookmark") }
                             IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.removeBookmark(p); vm.onBookmarkRemoved?.invoke(p) }) { Icon(Ic.Close, "Remove bookmark") }
                         }
                     }

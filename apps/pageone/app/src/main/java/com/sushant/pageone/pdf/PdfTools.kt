@@ -42,6 +42,30 @@ object PdfTools {
         if (password != null) PDDocument.load(file, password, MemoryUsageSetting.setupTempFileOnly())
         else PDDocument.load(file, MemoryUsageSetting.setupTempFileOnly())
 
+    /** Lines of text with their boxes (page points, top-left origin) — for practice mode on any Android version. */
+    fun lineBoxes(file: File, password: String?, page: Int): List<OcrLine> = runCatching {
+        load(file, password).use { d ->
+            val lines = ArrayList<OcrLine>()
+            val st = object : PDFTextStripper() {
+                val cur = StringBuilder(); var box: RectF? = null
+                override fun writeString(text: String, textPositions: MutableList<com.tom_roush.pdfbox.text.TextPosition>) {
+                    for (tp in textPositions) {
+                        val h = tp.heightDir.coerceAtLeast(tp.fontSizeInPt * 0.7f)
+                        val l = tp.xDirAdj; val b = tp.yDirAdj + h * 0.25f; val t = tp.yDirAdj - h * 1.1f; val r = l + tp.widthDirAdj
+                        val bx = box; if (bx == null) box = RectF(l, t, r, b) else bx.union(l, t, r, b)
+                    }
+                    cur.append(text)
+                }
+                override fun writeWordSeparator() { cur.append(' ') }
+                override fun writeLineSeparator() { flush() }
+                fun flush() { box?.let { if (cur.isNotBlank()) lines += OcrLine(RectF(it), cur.toString().trim()) }; cur.setLength(0); box = null }
+            }
+            st.sortByPosition = true; st.startPage = page + 1; st.endPage = page + 1
+            st.getText(d); st.flush()
+            lines
+        }
+    }.getOrDefault(emptyList())
+
     fun isEncrypted(file: File): Boolean = try { load(file, null).close(); false } catch (e: InvalidPasswordException) { true } catch (e: Exception) { false }
 
     fun decryptCopy(context: Context, src: File, password: String): File {

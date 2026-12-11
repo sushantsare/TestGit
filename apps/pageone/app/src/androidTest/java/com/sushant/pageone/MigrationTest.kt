@@ -40,6 +40,7 @@ class MigrationTest {
     } }
 
     private fun dropV3(db: SQLiteDatabase) {
+        db.execSQL("DROP TABLE IF EXISTS marks"); db.execSQL("DROP TABLE IF EXISTS covers")
         listOf("BEFORE_UPDATE", "BEFORE_DELETE", "AFTER_UPDATE", "AFTER_INSERT").forEach { db.execSQL("DROP TRIGGER IF EXISTS room_fts_content_sync_page_fts_$it") }
         db.execSQL("DROP TABLE IF EXISTS page_fts"); db.execSQL("DROP TABLE IF EXISTS page_text"); db.execSQL("DROP TABLE IF EXISTS index_state")
     }

@@ -161,7 +161,7 @@ fun PageView(
                                 onDragStart = { o -> start = geo.toPoint(o); pts.clear(); pts += geo.toPoint(o) },
                                 onDragEnd = {
                                     val s = start
-                                    if (s != null && (vm.tool == Tool.HIGHLIGHT || vm.tool == Tool.UNDERLINE) && doc.hasRichText) {
+                                    if (s != null && (vm.tool == Tool.HIGHLIGHT || vm.tool == Tool.UNDERLINE)) {
                                         val end = pts.last()
                                         scope.launch {
                                             val r = doc.select(index, s, end)
@@ -213,6 +213,7 @@ fun PageView(
             }
         }
         if (editable && pageFields.isNotEmpty()) FormLayer(vm, pageFields, geo)
+        if (editable && vm.practice && vm.mode == Mode.READ) PracticeLayer(vm, index, geo, bmp, widthPx)
         if (sel != null && editable) SelectionHandles(vm, sel, geo)
     }
 }
