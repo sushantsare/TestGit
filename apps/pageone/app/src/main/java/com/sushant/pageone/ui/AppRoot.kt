@@ -48,6 +48,8 @@ object Routes {
     fun merge(seed: String? = null) = "merge?seed=${Uri.encode(seed ?: "")}"
     fun split(uri: String? = null) = "split?uri=${Uri.encode(uri ?: "")}"
     fun compress(uri: String? = null) = "compress?uri=${Uri.encode(uri ?: "")}"
+    fun organise(uri: String? = null) = "organise?uri=${Uri.encode(uri ?: "")}"
+    const val SCAN = "scan"
 }
 
 fun NavHostController.goTab(tab: Tab) {
@@ -117,8 +119,17 @@ fun AppRoot(vm: MainVm, activity: MainActivity) {
             composable("split?uri={uri}", listOf(navArgument("uri") { type = NavType.StringType; defaultValue = "" })) {
                 SplitScreen(vm, nav, it.arguments?.getString("uri").orEmpty())
             }
+            composable("organise?uri={uri}", listOf(navArgument("uri") { type = NavType.StringType; defaultValue = "" })) {
+                com.sushant.pageone.ui.screens.OrganiseScreen(vm, nav, it.arguments?.getString("uri").orEmpty())
+            }
             composable("compress?uri={uri}", listOf(navArgument("uri") { type = NavType.StringType; defaultValue = "" })) {
                 CompressScreen(vm, nav, it.arguments?.getString("uri").orEmpty())
+            }
+            composable(com.sushant.pageone.ui.reader.SideRoute.PATTERN, listOf("ua", "pa", "na", "ub", "pb", "nb").map { k -> navArgument(k) { type = NavType.StringType; defaultValue = "" } } +
+                listOf("ga", "gb").map { k -> navArgument(k) { type = NavType.IntType; defaultValue = 0 } }) {
+                val a = it.arguments
+                fun ref(u: String, p: String, n: String) = DocRef(a?.getString(u).orEmpty(), a?.getString(p)?.takeIf { x -> x.isNotEmpty() }, a?.getString(n).orEmpty())
+                com.sushant.pageone.ui.reader.SideBySideScreen(nav, ref("ua", "pa", "na"), a?.getInt("ga") ?: 0, ref("ub", "pb", "nb"), a?.getInt("gb") ?: 0)
             }
             composable(
                 "reader?uri={uri}&path={path}&name={name}&page={page}&find={find}",

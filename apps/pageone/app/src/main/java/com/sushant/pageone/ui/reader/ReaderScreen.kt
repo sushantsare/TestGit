@@ -195,6 +195,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
                 vm.speech.active -> ReadAloudCard(vm, bottomMod, onMessage = { main.message(it) }) { p ->
                     if (p in 0 until doc.pageCount) { vm.goTo?.invoke(p); vm.speakFrom(p) }
                 }
+                vm.mode == Mode.READ && vm.autoScroll -> AutoScrollBar(vm, bottomMod)
                 vm.mode == Mode.READ && vm.practice -> PracticeBar(vm, bottomMod)
                 vm.mode == Mode.READ -> AnimatedVisibility(vm.chrome, modifier = bottomMod,
                     enter = fadeIn(ms.defaultEffectsSpec()) + slideInVertically(ms.defaultSpatialSpec()) { it / 3 },
@@ -228,6 +229,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
                 Sheet.OPTIONS -> OptionsSheet(vm, s, { main.update(it) }, doc)
                 Sheet.MARKS -> MarksSheet(vm) { p -> vm.sheet = Sheet.NONE; vm.goTo?.invoke(p) }
                 Sheet.TRANSLATE -> TranslateSheet(vm)
+                Sheet.SIDE -> SidePickSheet(vm, main, nav)
                 Sheet.RESULTS -> ResultsSheet(vm) { i -> vm.hitIndex = i; vm.sheet = Sheet.NONE; vm.saveFind() }
                 Sheet.NONE -> {}
             }
@@ -335,6 +337,9 @@ private fun ReaderMenu(open: Boolean, close: () -> Unit, vm: ReaderVm, main: Mai
         item(Ic.RecordVoiceOver, "Read aloud", "m_read_aloud") { vm.speakFrom(vm.page) }
         item(Ic.School, if (vm.practice) "End practice" else "Practice mode", "m_practice") { if (vm.practice) vm.endPractice() else vm.startPractice() }
         item(Ic.Notes, "My marks", "m_marks") { vm.sheet = Sheet.MARKS }
+        item(Ic.Straighten, if (vm.ruler) "Hide reading ruler" else "Reading ruler", "m_ruler") { vm.ruler = !vm.ruler }
+        item(Ic.KeyboardDoubleArrowDown, if (vm.autoScroll) "Stop auto-scroll" else "Auto-scroll", "m_autoscroll") { if (vm.autoScroll) { vm.autoScroll = false; vm.autoPlaying = false } else vm.startAutoScroll() }
+        item(Ic.VerticalSplit, "Side by side", "m_side") { vm.sheet = Sheet.SIDE }
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
         group("This PDF")
         if (!isFile) {
@@ -356,6 +361,7 @@ private fun ReaderMenu(open: Boolean, close: () -> Unit, vm: ReaderVm, main: Mai
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
         group("Tools")
         val seed = vm.ref.path ?: vm.ref.uri
+        item(Ic.GridView, "Organise pages", "m_organise") { nav.navigate(Routes.organise(if (isFile) seed else vm.ref.uri)) }
         item(Ic.MergeType, "Merge with PDFs & images…", "m_merge") { nav.navigate(Routes.merge(seed)) }
         item(Ic.ContentCut, "Split or extract pages", "m_split") { nav.navigate(Routes.split(if (isFile) seed else vm.ref.uri)) }
         item(Ic.Compress, "Compress", "m_compress") { nav.navigate(Routes.compress(if (isFile) seed else vm.ref.uri)) }
@@ -550,6 +556,8 @@ private fun BoxScope.Body(vm: ReaderVm, main: MainVm, doc: com.sushant.pageone.p
         }
     }
     if (!paged && !vm.reflow && doc.pageCount > 3) FastScroll(vm, doc.pageCount, list, perRow)
+    AutoScrollEffect(vm, list, pager, paged)
+    if (vm.ruler && !vm.reflow) ReadingRuler(vm)
 }
 
 /**

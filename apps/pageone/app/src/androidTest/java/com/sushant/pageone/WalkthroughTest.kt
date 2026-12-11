@@ -223,10 +223,11 @@ class WalkthroughTest {
 
         // ---------- + tools menu
         click("tools_fab"); Thread.sleep(600); shot("home_tools_menu")
-        if (!has("tool_0") || !has("tool_1") || !has("tool_2")) problem("+ menu items missing")
-        click("tool_0"); waitTag("merge_go"); shot("tool_merge"); back()
-        click("tools_fab"); click("tool_1"); waitTag("split_pick"); shot("tool_split"); back()
-        click("tools_fab"); click("tool_2"); waitTag("compress_pick"); shot("tool_compress"); back()
+        if ((0..4).any { !has("tool_$it") }) problem("+ menu items missing")
+        click("tool_1"); waitTag("org_pick"); shot("tool_organise"); back()
+        click("tools_fab"); click("tool_2"); waitTag("merge_go"); shot("tool_merge"); back()
+        click("tools_fab"); click("tool_3"); waitTag("split_pick"); shot("tool_split"); back()
+        click("tools_fab"); click("tool_4"); waitTag("compress_pick"); shot("tool_compress"); back()
 
         // ---------- folder
         clickText("Lucent Books"); waitTag("folder_list"); shot("folder")
@@ -639,6 +640,55 @@ class WalkthroughTest {
                 } else problem("no Translate in the selection menu")
             }
             if (has("reader")) { back(); if (has("reader")) back() }
+        }
+
+
+        // ---------- 2.0.0: reading ruler, auto-scroll, side by side, organise pages
+        run {
+            openReaderFor("Lucent Gener"); waitPage(); chrome(true)
+            menu("m_ruler")
+            if (!waitTag("ruler", 4_000, soft = true)) problem("reading ruler did not show") else {
+                shot("ruler")
+                compose.onNodeWithTag("ruler_handle", useUnmergedTree = true).performTouchInput { swipeDown(centerY, centerY + 300f, 400) }
+                click("ruler_taller"); shot("ruler_moved_taller"); click("ruler_close")
+                if (has("ruler")) problem("reading ruler did not close")
+            }
+            chrome(true); menu("m_autoscroll")
+            if (!waitTag("auto_bar", 4_000, soft = true)) problem("auto-scroll bar did not show") else {
+                val before = compose.onAllNodes(hasTestTag("page_0"), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.top
+                Thread.sleep(4000); shot("auto_scroll")
+                val after = compose.onAllNodes(hasTestTag("page_0"), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.top
+                log("auto-scroll: page 1 top $before → $after")
+                if (before != null && after != null && after >= before) problem("auto-scroll did not move the pages")
+                click("auto_play"); Thread.sleep(500); click("auto_close")
+            }
+            chrome(true); menu("m_side")
+            if (!waitTag("side_pick_0", 4_000, soft = true)) problem("side-by-side picker did not open") else {
+                shot("side_pick"); click("side_pick_0")
+                if (!waitTag("side_pane_1", 8_000, soft = true)) problem("side by side did not open") else {
+                    Thread.sleep(1500); shot("side_by_side")
+                    click("side_swap"); Thread.sleep(800); shot("side_swapped")
+                    compose.onNodeWithTag("side_divider", useUnmergedTree = true).performTouchInput { swipeDown(centerY, centerY + 200f, 300) }
+                    Thread.sleep(400); shot("side_resized")
+                    back()
+                }
+            }
+            chrome(true); menu("m_organise")
+            if (!waitTag("org_page_0", 8_000, soft = true)) problem("organise pages did not open") else {
+                shot("organise")
+                click("org_page_0"); click("org_rot_right"); shot("organise_turned")
+                click("org_duplicate"); click("org_page_0"); Thread.sleep(300)
+                compose.onNodeWithTag("org_page_1", useUnmergedTree = true).performTouchInput { longClick(); }
+                Thread.sleep(300)
+                compose.onNodeWithTag("org_grid").performTouchInput { down(Offset(width * 0.5f, height * 0.12f)); advanceEventTime(800); moveBy(Offset(-width * 0.3f, 0f)); moveBy(Offset(-width * 0.05f, 0f)); up() }
+                Thread.sleep(500); shot("organise_dragged")
+                click("org_add"); if (waitTag("org_add_blank", 3_000, soft = true)) { shot("organise_add_menu"); click("org_add_blank") }
+                click("org_save"); if (!waitTag("org_save_copy", 3_000, soft = true)) problem("organise: no save choice") else {
+                    shot("organise_save"); click("org_save_copy")
+                    if (!waitText("Saved as", 10_000, soft = true)) problem("organise: saving a copy failed")
+                }
+            }
+            repeat(3) { if (has("reader") || has("organise")) back() }
         }
 
         // ---------- app lock: coming back to PageOne brings up the unlock prompt by itself (no tap)

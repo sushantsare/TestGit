@@ -86,6 +86,8 @@ dependencies {
     implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
     // translate selected text English ↔ Hindi on the phone (model downloads once)
     implementation("com.google.mlkit:translate:17.0.3")
+    // Scan to PDF: Google's document scanner (runs in Play services, no camera permission)
+    implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
     // read scanned PDFs in the background while charging
     implementation("androidx.work:work-runtime-ktx:2.10.1")
 

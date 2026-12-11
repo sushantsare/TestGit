@@ -219,6 +219,30 @@ object PdfTools {
         }
     }
 
+    /** One page of the organiser: a page of [file] (turned by [rot]), or a blank page when [file] is null. */
+    data class PageSpec(val file: File?, val index: Int, val rot: Int = 0, val blankW: Float = 595f, val blankH: Float = 842f)
+
+    /** Build a new PDF from [specs] in order (reorder, rotate, delete, duplicate, blank pages, pages from other files). */
+    fun organise(src: File, password: String?, specs: List<PageSpec>, out: OutputStream) {
+        val docs = HashMap<String, PDDocument>()
+        fun docOf(f: File) = docs.getOrPut(f.path) { if (f.path == src.path) load(src, password) else PDDocument.load(f, MemoryUsageSetting.setupTempFileOnly()) }
+        try {
+            PDDocument(MemoryUsageSetting.setupTempFileOnly()).use { dest ->
+                for (s in specs) {
+                    if (s.file == null) { dest.addPage(PDPage(PDRectangle(s.blankW, s.blankH))); continue }
+                    val p = dest.importPage(docOf(s.file).getPage(s.index))
+                    p.rotation = ((p.rotation + s.rot) % 360 + 360) % 360
+                }
+                dest.save(out)
+            }
+        } finally { docs.values.forEach { runCatching { it.close() } } }
+    }
+
+    /** Photos → a private one-page-per-photo PDF (to insert in the organiser). */
+    fun imagesToPdf(context: Context, uris: List<Uri>, out: File) {
+        PDDocument(MemoryUsageSetting.setupTempFileOnly()).use { d -> uris.forEach { addImagePage(context, d, it) }; d.save(out) }
+    }
+
     private fun addImagePage(context: Context, dest: PDDocument, uri: Uri) {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }

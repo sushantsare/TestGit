@@ -52,7 +52,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private fun pdfInfo(context: Context, uri: Uri): Pair<Int, Long> = runCatching {
+internal fun pdfInfo(context: Context, uri: Uri): Pair<Int, Long> = runCatching {
     context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
         val size = pfd.statSize
         val pages = runCatching { PdfRenderer(pfd).use { it.pageCount } }.getOrDefault(0)
@@ -65,14 +65,14 @@ private fun sizeOf(context: Context, uri: Uri): Long = runCatching {
 }.getOrDefault(0L)
 
 /** Copy any picked document to a private file the PDF tools can read. */
-private fun localFile(context: Context, uri: Uri): File {
+internal fun localFile(context: Context, uri: Uri): File {
     if (uri.scheme == "file") return File(uri.path!!)
     val out = File(File(context.cacheDir, "tools").apply { mkdirs() }, "src_${uri.hashCode().toUInt()}.pdf")
     context.contentResolver.openInputStream(uri)?.use { i -> out.outputStream().use { i.copyTo(it) } }
     return out
 }
 
-private fun uriOf(seed: String): Uri? = seed.takeIf { it.isNotEmpty() }?.let { if (it.startsWith("/")) Uri.fromFile(File(it)) else Uri.parse(it) }
+internal fun uriOf(seed: String): Uri? = seed.takeIf { it.isNotEmpty() }?.let { if (it.startsWith("/")) Uri.fromFile(File(it)) else Uri.parse(it) }
 
 @Composable
 private fun ToolThumb(item: MergeItem) {
@@ -91,7 +91,7 @@ private fun ToolThumb(item: MergeItem) {
 }
 
 @Composable
-private fun ToolScaffold(title: String, subtitle: String?, nav: NavHostController, bottom: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun ToolScaffold(title: String, subtitle: String?, nav: NavHostController, bottom: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val bar = androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior()
     Column(Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection)) {
         SmallTopBar(title, subtitle, onBack = { nav.popBackStack() }, scroll = bar)
@@ -101,7 +101,7 @@ private fun ToolScaffold(title: String, subtitle: String?, nav: NavHostControlle
 }
 
 @Composable
-private fun BigButton(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, enabled: Boolean, tag: String, error: Boolean = false, onClick: () -> Unit) {
+internal fun BigButton(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, enabled: Boolean, tag: String, error: Boolean = false, onClick: () -> Unit) {
     Button(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().height(56.dp).testTag(tag),
         colors = if (error) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError) else ButtonDefaults.buttonColors()) {
         if (icon != null) { Icon(icon, null); Spacer(Modifier.width(8.dp)) }
@@ -110,7 +110,7 @@ private fun BigButton(text: String, icon: androidx.compose.ui.graphics.vector.Im
 }
 
 @Composable
-private fun WorkingDialog(title: String, done: Int, total: Int) {
+internal fun WorkingDialog(title: String, done: Int, total: Int) {
     AlertDialog(onDismissRequest = {}, confirmButton = {}, title = { Text(title) }, text = {
         Column {
             LinearWavyProgressIndicator(progress = { if (total == 0) 0f else done.toFloat() / total }, modifier = Modifier.fillMaxWidth().testTag("working"))
@@ -120,7 +120,7 @@ private fun WorkingDialog(title: String, done: Int, total: Int) {
     })
 }
 
-private fun afterCreate(vm: MainVm, nav: NavHostController, out: NewFile, what: String) {
+internal fun afterCreate(vm: MainVm, nav: NavHostController, out: NewFile, what: String) {
     out.path?.let { vm.lib.afterFileChanged(it) }
     val folder = if (out.path != null) "Documents/PageOne" else "Download/PageOne"
     vm.message("$what · saved to $folder", "Open") {

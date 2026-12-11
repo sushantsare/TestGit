@@ -358,7 +358,11 @@ fun ExpressiveSpinner(modifier: Modifier = Modifier) { LoadingIndicator(modifier
 fun BoxScope.ToolsFab(vm: MainVm, nav: NavHostController, compact: Boolean) {
     var open by rememberSaveable { mutableStateOf(false) }
     BackHandler(open) { open = false }
+    val scan = rememberScanToPdf(vm, nav)
+    fun go(route: String) { if (route == Routes.SCAN) scan() else nav.navigate(route) }
     val items = listOf(
+        Triple(Ic.DocumentScanner, "Scan to PDF", Routes.SCAN),
+        Triple(Ic.GridView, "Organise pages", Routes.organise()),
         Triple(Ic.MergeType, "Merge PDFs & images", Routes.merge()),
         Triple(Ic.ContentCut, "Split or extract pages", Routes.split()),
         Triple(Ic.Compress, "Compress PDF", Routes.compress()),
@@ -369,7 +373,7 @@ fun BoxScope.ToolsFab(vm: MainVm, nav: NavHostController, compact: Boolean) {
             androidx.compose.material3.FloatingActionButton(onClick = { open = true }, modifier = Modifier.testTag("tools_fab")) { Icon(Ic.Add, "Page tools") }
             DropdownMenu(open, { open = false }, shape = MaterialTheme.shapes.large) {
                 items.forEachIndexed { i, (icon, label, route) ->
-                    DropdownMenuItem({ Text(label) }, { open = false; nav.navigate(route) }, leadingIcon = { Icon(icon, null) }, modifier = Modifier.testTag("tool_$i"))
+                    DropdownMenuItem({ Text(label) }, { open = false; go(route) }, leadingIcon = { Icon(icon, null) }, modifier = Modifier.testTag("tool_$i"))
                 }
             }
         }
@@ -397,7 +401,7 @@ fun BoxScope.ToolsFab(vm: MainVm, nav: NavHostController, compact: Boolean) {
     ) {
         items.forEachIndexed { i, (icon, label, route) ->
             FloatingActionButtonMenuItem(
-                onClick = { open = false; nav.navigate(route) }, text = { Text(label) }, icon = { Icon(icon, null) },
+                onClick = { open = false; go(route) }, text = { Text(label) }, icon = { Icon(icon, null) },
                 modifier = Modifier.testTag("tool_$i"),
             )
         }

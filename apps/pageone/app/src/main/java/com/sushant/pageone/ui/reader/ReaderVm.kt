@@ -24,7 +24,7 @@ sealed class Status {
 }
 
 enum class Mode { READ, FIND, ANNOTATE }
-enum class Sheet { NONE, PAGES, CONTENTS, BOOKMARKS, OPTIONS, RESULTS, MARKS, TRANSLATE }
+enum class Sheet { NONE, PAGES, CONTENTS, BOOKMARKS, OPTIONS, RESULTS, MARKS, TRANSLATE, SIDE }
 
 data class Hit(val page: Int, val rects: List<RectF>, val snippet: String)
 
@@ -212,6 +212,15 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
     fun addCover(page: Int, r: RectF) { val fp = fingerprint.ifEmpty { return }
         viewModelScope.launch { lib.addCover(com.sushant.pageone.data.CoverEntity(fingerprint = fp, page = page, l = r.left, t = r.top, r = r.right, b = r.bottom)) } }
     fun removeCover(id: Long) { viewModelScope.launch { lib.removeCover(id) } }
+
+    // ---------- reading ruler and auto-scroll
+    var ruler by mutableStateOf(false)
+    var rulerY by mutableStateOf(0.42f)
+    var rulerHeight by mutableStateOf(72)
+    var autoScroll by mutableStateOf(false)
+    var autoPlaying by mutableStateOf(false)
+    var autoSpeed by mutableStateOf(4)
+    fun startAutoScroll() { autoScroll = true; autoPlaying = true; chrome = true; practice = false }
 
     // ---------- translate / look up
     var translateText by mutableStateOf("")
