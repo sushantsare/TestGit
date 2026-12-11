@@ -18,7 +18,8 @@ data class PageTextEntity(
     val lines: String = "",
 )
 
-@Fts4(contentEntity = PageTextEntity::class)
+/** Search index kept in step by [IndexDao.putPages] (no triggers, so updates from older versions behave the same). */
+@Fts4
 @Entity(tableName = "page_fts")
 data class PageFts(@PrimaryKey @ColumnInfo(name = "rowid") val rowid: Long, val text: String)
 
@@ -55,13 +56,29 @@ interface IndexDao {
     @Query("DELETE FROM index_state WHERE fingerprint = :fp")
     suspend fun dropState(fp: String)
 
-    @Upsert suspend fun putPages(p: List<PageTextEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertPage(p: PageTextEntity): Long
+    @Query("DELETE FROM page_text WHERE id = :id") suspend fun deleteRow(id: Long)
+    @Query("DELETE FROM page_fts WHERE rowid = :id") suspend fun ftsDelete(id: Long)
+    @Query("INSERT INTO page_fts(rowid, text) VALUES (:id, :text)") suspend fun ftsInsert(id: Long, text: String)
+
+    /** Add or replace page texts, keeping the search index in step. */
+    @Transaction
+    suspend fun putPages(list: List<PageTextEntity>) {
+        for (p in list) {
+            rowOf(p.fingerprint, p.page)?.let { old -> ftsDelete(old); deleteRow(old) }
+            val id = insertPage(p.copy(id = 0))
+            ftsInsert(id, p.text)
+        }
+    }
 
     @Query("SELECT id FROM page_text WHERE fingerprint = :fp AND page = :page")
     suspend fun rowOf(fp: String, page: Int): Long?
 
+    @Query("DELETE FROM page_fts WHERE rowid IN (SELECT id FROM page_text WHERE fingerprint = :fp)")
+    suspend fun dropFts(fp: String)
     @Query("DELETE FROM page_text WHERE fingerprint = :fp")
-    suspend fun dropPages(fp: String)
+    suspend fun dropPagesOnly(fp: String)
+    @Transaction suspend fun dropPages(fp: String) { dropFts(fp); dropPagesOnly(fp) }
 
     @Query("SELECT * FROM page_text WHERE fingerprint = :fp AND page = :page")
     suspend fun page(fp: String, page: Int): PageTextEntity?
@@ -82,7 +99,10 @@ interface IndexDao {
     suspend fun searchLike(w: String): List<PageTextEntity>
 
     @Query("DELETE FROM page_text")
-    suspend fun clearPages()
+    suspend fun clearPagesOnly()
+    @Query("DELETE FROM page_fts")
+    suspend fun clearFts()
+    @Transaction suspend fun clearPages() { clearFts(); clearPagesOnly() }
 
     @Query("DELETE FROM index_state")
     suspend fun clearStates()

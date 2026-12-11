@@ -45,7 +45,12 @@ class WalkthroughTest {
     /** Polls (works even while an endless progress animation keeps the screen from ever being idle). */
     private fun poll(ms: Long, check: () -> Boolean): Boolean {
         val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) { if (runCatching(check).getOrDefault(false)) return true; Thread.sleep(150) }
+        while (System.currentTimeMillis() < end) {
+            // waitUntil keeps the app's frames moving; if it gives up early (endless animation), keep polling
+            if (runCatching { compose.waitUntil(400) { runCatching(check).getOrDefault(false) } }.isSuccess) return true
+            if (runCatching(check).getOrDefault(false)) return true
+            Thread.sleep(100)
+        }
         return runCatching(check).getOrDefault(false)
     }
     private fun waitTag(tag: String, ms: Long = 10_000, soft: Boolean = false): Boolean =

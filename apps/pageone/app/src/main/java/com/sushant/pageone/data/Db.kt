@@ -185,11 +185,7 @@ val MIGRATION_2_3 = object : androidx.room.migration.Migration(2, 3) {
 val MIGRATION_2_3_SQL = listOf(
     "CREATE TABLE IF NOT EXISTS `page_text` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `fingerprint` TEXT NOT NULL, `page` INTEGER NOT NULL, `text` TEXT NOT NULL, `ocr` INTEGER NOT NULL, `lines` TEXT NOT NULL)",
     "CREATE UNIQUE INDEX IF NOT EXISTS `index_page_text_fingerprint_page` ON `page_text` (`fingerprint`, `page`)",
-    "CREATE VIRTUAL TABLE IF NOT EXISTS `page_fts` USING FTS4(`text` TEXT NOT NULL, content=`page_text`)",
-    "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_page_fts_BEFORE_UPDATE BEFORE UPDATE ON `page_text` BEGIN DELETE FROM `page_fts` WHERE `docid`=OLD.`rowid`; END",
-    "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_page_fts_BEFORE_DELETE BEFORE DELETE ON `page_text` BEGIN DELETE FROM `page_fts` WHERE `docid`=OLD.`rowid`; END",
-    "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_page_fts_AFTER_UPDATE AFTER UPDATE ON `page_text` BEGIN INSERT INTO `page_fts`(`docid`, `text`) VALUES (NEW.`rowid`, NEW.`text`); END",
-    "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_page_fts_AFTER_INSERT AFTER INSERT ON `page_text` BEGIN INSERT INTO `page_fts`(`docid`, `text`) VALUES (NEW.`rowid`, NEW.`text`); END",
+    "CREATE VIRTUAL TABLE IF NOT EXISTS `page_fts` USING FTS4(`text` TEXT NOT NULL)",
     "CREATE TABLE IF NOT EXISTS `index_state` (`fingerprint` TEXT NOT NULL, `path` TEXT NOT NULL, `pages` INTEGER NOT NULL, `scanPages` TEXT NOT NULL, `ocrDone` INTEGER NOT NULL, `skipOcr` INTEGER NOT NULL, `indexedAt` INTEGER NOT NULL, PRIMARY KEY(`fingerprint`))",
     "CREATE TABLE IF NOT EXISTS `marks` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `fingerprint` TEXT NOT NULL, `page` INTEGER NOT NULL, `kind` INTEGER NOT NULL, `color` INTEGER NOT NULL, `text` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)",
     "CREATE INDEX IF NOT EXISTS `index_marks_fingerprint` ON `marks` (`fingerprint`)",
