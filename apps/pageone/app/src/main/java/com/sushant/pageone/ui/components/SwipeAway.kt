@@ -28,6 +28,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.setValue
+
+private const val THRESHOLD = 0.35f
 
 /**
  * Gmail-style swipe to remove from a list (nothing is deleted).
@@ -41,19 +45,22 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun SwipeAway(onSwiped: () -> Unit, shape: Shape, icon: ImageVector, label: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val haptic = LocalHapticFeedback.current
-    val state = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.35f })
+    val state = rememberSwipeToDismissBoxState(positionalThreshold = { it * THRESHOLD })
+    var width by androidx.compose.runtime.mutableFloatStateOf(0f)
+    // "armed" = past the point of no return, measured from the real finger position (not the settle target)
+    val armedNow = { width > 0f && kotlin.math.abs(runCatching { state.requireOffset() }.getOrDefault(0f)) > width * THRESHOLD }
     LaunchedEffect(state) {
         var armed = false
-        snapshotFlow { state.dismissDirection != SwipeToDismissBoxValue.Settled && state.targetValue != SwipeToDismissBoxValue.Settled }.collect { now ->
+        snapshotFlow { armedNow() }.collect { now ->
             if (now != armed) haptic.performHapticFeedback(if (now) HapticFeedbackType.GestureThresholdActivate else HapticFeedbackType.SegmentTick)
             armed = now
         }
     }
     LaunchedEffect(state.currentValue) { if (state.currentValue != SwipeToDismissBoxValue.Settled) onSwiped() }
-    SwipeToDismissBox(state, modifier = modifier, backgroundContent = {
+    SwipeToDismissBox(state, modifier = modifier.onSizeChanged { width = it.width.toFloat() }, backgroundContent = {
         val dir = state.dismissDirection
         if (dir != SwipeToDismissBoxValue.Settled) {
-            val armed = state.targetValue != SwipeToDismissBoxValue.Settled
+            val armed = armedNow()
             val bg by animateColorAsState(if (armed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, label = "bg")
             val fg by animateColorAsState(if (armed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, label = "fg")
             val pop by animateFloatAsState(if (armed) 1.25f else 0.9f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium), label = "pop")
