@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -67,7 +68,7 @@ fun SidePickSheet(vm: ReaderVm, main: MainVm, nav: NavHostController) {
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 14.dp))
         val rows = buildList<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>> {
             add(Triple(Ic.FilterNone, "This PDF again · another page", { open(vm.ref, vm.page) }))
-            others.forEach { r -> add(Triple(Ic.PictureAsPdf, r.name.removeSuffix(".pdf"), { main.viewModelScopeLaunch { open(main.lib.resolve(r.fingerprint, r.name, r.uri, r.path)) } })) }
+            others.forEach { r -> add(Triple(Ic.PictureAsPdf, r.name.removeSuffix(".pdf"), { with(com.sushant.pageone.ui.screens.Launch) { main.launchIn { open(main.lib.resolve(r.fingerprint, r.name, r.uri, r.path)) } } })) }
             add(Triple(Ic.FolderOpen, "Choose a file…", { pick.launch(arrayOf("application/pdf")) }))
         }
         Column(Modifier.padding(horizontal = 12.dp)) {
@@ -136,6 +137,7 @@ fun SideBySideScreen(nav: NavHostController, a: DocRef, pageA: Int, b: DocRef, p
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Pane(vm: PaneVm, startPage: Int, modifier: Modifier, tag: String) {
     val doc = vm.doc

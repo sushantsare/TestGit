@@ -263,6 +263,9 @@ fun RefreshBox(vm: MainVm, modifier: Modifier = Modifier, content: @Composable B
     )
 }
 
+/** For other packages: run [block] in the app view model's scope. */
+object Launch { fun MainVm.launchIn(block: suspend () -> Unit) = viewModelScopeLaunch(block) }
+
 internal fun MainVm.viewModelScopeLaunch(block: suspend () -> Unit) {
     a.appScope.launch(kotlinx.coroutines.Dispatchers.Main) { block() }
 }
