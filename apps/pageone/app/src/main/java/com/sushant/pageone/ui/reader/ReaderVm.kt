@@ -146,6 +146,9 @@ class ReaderVm(app: Application, initial: DocRef) : AndroidViewModel(app) {
     }
 
     fun removeBookmark(p: Int) { val fp = fingerprint.ifEmpty { return }; viewModelScope.launch { lib.toggleBookmark(fp, p, true) } }
+    /** Set by the screen: shows "Bookmark removed · Undo" for removals made in the Bookmarks sheet. */
+    var onBookmarkRemoved: ((Int) -> Unit)? = null
+    fun addBookmark(p: Int) { val fp = fingerprint.ifEmpty { return }; viewModelScope.launch { lib.toggleBookmark(fp, p, false) } }
 
     /** Start reading [page] aloud, from [fromText] when given (selection → "Read aloud from here"). */
     fun speakFrom(page: Int, fromText: String? = null) {

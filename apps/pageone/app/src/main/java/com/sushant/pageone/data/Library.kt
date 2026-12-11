@@ -235,6 +235,7 @@ class Library(private val context: Context, private val db: PageOneDb, private v
         else db.reading().upsertStar(StarEntity(fp, ref.name, ref.uri, ref.path, pages, (stars.value.maxOfOrNull { it.sort } ?: 0) + 1))
     }
 
+    suspend fun restoreStar(s: StarEntity) = db.reading().upsertStar(s)
     suspend fun reorderStars(ordered: List<StarEntity>) = db.reading().upsertStars(ordered.mapIndexed { i, s -> s.copy(sort = i) })
 
     suspend fun position(fp: String) = db.reading().position(fp)

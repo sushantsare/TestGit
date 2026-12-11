@@ -155,6 +155,8 @@ private fun HomeList(vm: MainVm, nav: NavHostController, onFolder: (String) -> U
     val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var searching by rememberSaveable { mutableStateOf(false) }
     val searchAnchor = remember { SearchAnchor() }
+    // each time the Continue card is hidden it gets a new identity, so Undo brings back a fresh (not swiped-off) card
+    var continueEpoch by rememberSaveable { mutableIntStateOf(0) }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -176,10 +178,11 @@ private fun HomeList(vm: MainVm, nav: NavHostController, onFolder: (String) -> U
                 }
                 RefreshBox(vm, Modifier.weight(1f)) {
                     LazyColumn(Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection).testTag("home_list"), contentPadding = PaddingValues(bottom = 120.dp)) {
-                        if (showContinue && last != null) item(key = "continue") {
+                        if (showContinue && last != null) item(key = "continue_$continueEpoch") {
                             ContinueStrip(vm, last, lastPage, thumbs, Modifier.animateItem(),
                                 onResume = { vm.viewModelScopeLaunch { nav.navigate(MainVm.readerRoute(vm.lib.resolve(last.fingerprint, last.name, last.uri, last.path))) } },
                                 onHide = {
+                                    continueEpoch++
                                     val before = s.continueHiddenAt
                                     vm.update { it.copy(continueHiddenAt = System.currentTimeMillis()) }
                                     vm.message("Removed from Continue reading", "Undo") { vm.update { it.copy(continueHiddenAt = before) } }
@@ -270,17 +273,6 @@ private fun ContinueStrip(vm: MainVm, r: RecentEntity, page: Int, thumbs: Int, m
     val key = r.path ?: r.uri
     LaunchedEffect(key) { vm.lib.ensureThumb(DocRef(r.uri, r.path, r.name)) }
     val s by vm.settings.collectAsState()
-    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    // swipe either way to remove it (tick at the point of no return); a short swipe springs back
-    val state = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.4f })
-    LaunchedEffect(state) {
-        var past = false
-        snapshotFlow { state.targetValue != SwipeToDismissBoxValue.Settled }.collect { now ->
-            if (now && !past) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate)
-            past = now
-        }
-    }
-    LaunchedEffect(state.currentValue) { if (state.currentValue != SwipeToDismissBoxValue.Settled) onHide() }
     // one-time hint, the first time the card ever appears: a small sideways nudge
     val nudge = remember { androidx.compose.animation.core.Animatable(0f) }
     val reduced = com.sushant.pageone.ui.theme.rememberReducedMotion()
@@ -292,17 +284,8 @@ private fun ContinueStrip(vm: MainVm, r: RecentEntity, page: Int, thumbs: Int, m
             vm.update { it.copy(continueHintShown = true) }
         }
     }
-    SwipeToDismissBox(state, modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("continue_swipe"), backgroundContent = {
-        val dir = state.dismissDirection
-        if (dir != SwipeToDismissBoxValue.Settled)
-            Box(Modifier.fillMaxSize().clip(MaterialTheme.shapes.extraLarge).background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 24.dp),
-                contentAlignment = if (dir == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Ic.Delete, null, tint = MaterialTheme.colorScheme.onErrorContainer)
-                    Text("Remove", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onErrorContainer)
-                }
-            }
-    }) {
+    SwipeAway(onSwiped = onHide, shape = MaterialTheme.shapes.extraLarge, icon = Ic.VisibilityOff, label = "Remove from Continue reading",
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("continue_swipe")) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.fillMaxWidth().graphicsLayer { translationX = nudge.value }.testTag("continue_card")
                 .semantics { customActions = listOf(androidx.compose.ui.semantics.CustomAccessibilityAction("Remove from Continue reading") { onHide(); true }) }) {
@@ -712,7 +695,8 @@ fun RecentScreen(vm: MainVm, nav: NavHostController) {
                 val list = groups[day].orEmpty()
                 if (list.isEmpty()) continue
                 item(key = "h_$day") { SectionHeader(when (day) { Format.Day.TODAY -> "Today"; Format.Day.YESTERDAY -> "Yesterday"; else -> "Earlier" }, color = MaterialTheme.colorScheme.primary) }
-                itemsIndexed(list, key = { _, r -> r.fingerprint }) { i, r ->
+                // the restore count is part of the key: a row brought back by Undo is a new row, never a swiped-off one
+                itemsIndexed(list, key = { _, r -> "${r.fingerprint}_${vm.restoreEpoch}" }) { i, r ->
                     val pos = positions[r.fingerprint]
                     val prog = if (r.pages > 0 && pos != null) (pos.page + 1f) / r.pages else null
                     val finished = pos != null && r.pages > 0 && pos.page >= r.pages - 1
@@ -765,26 +749,8 @@ fun RefRow(
 
 /** Swipe from end to start to remove (red background with an icon); also works as a plain row. */
 @Composable
-fun SwipeToRemove(onRemove: () -> Unit, modifier: Modifier = Modifier, index: Int, count: Int, content: @Composable () -> Unit) {
-    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val state = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.4f })
-    LaunchedEffect(state) {
-        var past = false
-        snapshotFlow { state.targetValue != SwipeToDismissBoxValue.Settled }.collect { now ->
-            if (now && !past) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate)
-            past = now
-        }
-    }
-    LaunchedEffect(state.currentValue) { if (state.currentValue == SwipeToDismissBoxValue.EndToStart) { onRemove(); state.snapTo(SwipeToDismissBoxValue.Settled) } }
-    SwipeToDismissBox(state, enableDismissFromStartToEnd = false, modifier = modifier, backgroundContent = {
-        // the red layer exists only while the row is being swiped, so it never shows through the row
-        if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart)
-            Box(Modifier.fillMaxSize().clip(com.sushant.pageone.ui.theme.GroupShapes.of(index, count)).background(MaterialTheme.colorScheme.errorContainer)
-                .padding(end = 24.dp), contentAlignment = Alignment.CenterEnd) {
-                Icon(Ic.Delete, "Remove", tint = MaterialTheme.colorScheme.onErrorContainer)
-            }
-    }) { content() }
-}
+fun SwipeToRemove(onRemove: () -> Unit, modifier: Modifier = Modifier, index: Int, count: Int, content: @Composable () -> Unit) =
+    SwipeAway(onRemove, com.sushant.pageone.ui.theme.GroupShapes.of(index, count), Ic.VisibilityOff, "Remove from Recent", modifier, content)
 
 private fun Modifier.onWidth(f: (Int) -> Unit) = this.onSizeChanged { f(it.width) }
 

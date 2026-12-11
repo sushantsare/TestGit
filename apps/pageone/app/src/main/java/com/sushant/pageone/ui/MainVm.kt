@@ -1,5 +1,7 @@
 package com.sushant.pageone.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.app.Application
 import android.net.Uri
 import androidx.compose.material3.SnackbarDuration
@@ -55,17 +57,23 @@ class MainVm(app: Application) : AndroidViewModel(app) {
         return ((pos.page + 1f) / pages).coerceIn(0f, 1f)
     }
 
+    /** Bumped whenever Undo brings a swiped row back, so the list treats it as a new row. */
+    var restoreEpoch by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+
     fun removeRecent(r: RecentEntity) = viewModelScope.launch {
         lib.removeRecent(r.fingerprint)
-        message("Removed from Recent", "Undo") { viewModelScope.launch { lib.restoreRecent(r) } }
+        message("Removed from Recent", "Undo") { viewModelScope.launch { restoreEpoch++; lib.restoreRecent(r) } }
     }
 
     fun clearRecents() = viewModelScope.launch { lib.clearRecents(); message("Recent cleared") }
 
     fun toggleStar(ref: DocRef, fp: String, pages: Int) = viewModelScope.launch {
-        val wasStarred = lib.stars.value.any { it.fingerprint == fp }
+        val old = lib.stars.value.firstOrNull { it.fingerprint == fp }
         lib.toggleStar(ref, fp, pages)
-        message(if (wasStarred) "Removed from Starred" else "Starred")
+        // unstarring can be undone, and the PDF goes back to the same place in Starred
+        if (old != null) message("Removed from Starred", "Undo") { viewModelScope.launch { lib.restoreStar(old) } }
+        else message("Starred")
     }
 
     fun toggleStarPath(p: PdfEntity) = viewModelScope.launch {

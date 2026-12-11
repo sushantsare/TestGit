@@ -1,5 +1,8 @@
 # PageOne changelog
 
+## 11 Dec 2026 · 1.0.9
+Gmail-style swipe for the Continue reading card, Recent rows and the Merge list: the item follows your finger, a calm grey with an icon shows behind it, and at the point of no return you feel a tick, the background fills with colour and the icon pops (pull back and it reverses). Undo now always works: a swiped card or row brought back by Undo comes back for good (before, the Continue card could be removed again by itself). Removing a bookmark and unstarring a PDF can now be undone too. In Merge, swipe a file away instead of long-pressing it.
+
 ## 11 Dec 2026 · 1.0.8
 Search opening/closing: the growing panel now starts in the search button's own colour and blends into the page, so no dark spot shows at the button (it was most visible in dark and pure black mode). Reader scrollbar: the thumb and page pill now follow the real scroll position smoothly instead of jumping a page at a time, dragging it glides through the pages, and moving it no longer redraws the whole scrollbar every frame.
 

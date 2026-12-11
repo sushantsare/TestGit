@@ -302,7 +302,12 @@ class WalkthroughTest {
         page().performTouchInput { longClick(Offset(width * 0.3f, height * 0.12f)) }
         if (waitTag("selection_popup", 5_000, soft = true)) { shot("reader_selection"); click("sel_highlight") } else log("no text selection on this API")
         // pages / contents / bookmarks
-        click("tb_bookmark"); Thread.sleep(400); click("tb_pages"); waitTag("thumb_grid"); shot("sheet_pages")
+        click("tb_bookmark"); Thread.sleep(400)
+        // removing a bookmark can be undone
+        click("tb_bookmark"); if (!waitText("Bookmark removed", 4_000, soft = true)) problem("no 'Bookmark removed' message")
+        else { clickText("Undo"); Thread.sleep(800); chrome(true); click("tb_bookmark")
+            if (!waitText("Bookmark removed", 4_000, soft = true)) problem("Undo did not bring the bookmark back") else { clickText("Undo"); Thread.sleep(600) } }
+        chrome(true); click("tb_pages"); waitTag("thumb_grid"); shot("sheet_pages")
         click("sheet_tab_1"); waitTag("toc", soft = true); shot("sheet_contents")
         click("sheet_tab_2"); shot("sheet_bookmarks"); back()
         // reading options
@@ -339,7 +344,12 @@ class WalkthroughTest {
         if (has("m_save_phone")) problem("Save to phone shown for a PDF already on the phone")
         back()
         menu("m_details"); shot("details"); back()
-        click("reader_menu"); click("m_star")
+        click("reader_menu"); click("m_star"); Thread.sleep(600)
+        // unstarring can be undone
+        chrome(true); click("reader_menu"); click("m_star")
+        if (!waitText("Removed from Starred", 4_000, soft = true)) problem("no 'Removed from Starred' message")
+        else { clickText("Undo"); Thread.sleep(800); chrome(true); click("reader_menu"); waitTag("reader_menu_list")
+            if (!hasText("Remove star")) problem("Undo did not star the PDF again"); back() }
         back()
 
         // ---------- Continue reading strip: × hides it, Undo brings it back, a swipe clears the snackbar
@@ -347,7 +357,19 @@ class WalkthroughTest {
         if (waitTag("continue_card", 5_000, soft = true)) {
             shot("home_continue")
             if (has("continue_hide")) problem("× still on the Continue reading card")
-            compose.onNodeWithTag("continue_swipe").performTouchInput { swipeLeft(startX = width * 0.9f, endX = width * 0.05f, durationMillis = 400) }
+            // Gmail-style: mid-swipe, past the point of no return (background filled, icon popped)
+            compose.onNodeWithTag("continue_swipe").performTouchInput { down(Offset(width * 0.85f, height / 2f)); moveBy(Offset(-width * 0.25f, 0f)); moveBy(Offset(-width * 0.25f, 0f)) }
+            shot("home_continue_swiping")
+            compose.onNodeWithTag("continue_swipe").performTouchInput { moveBy(Offset(width * 0.45f, 0f)); up() }   // pulled back: springs back
+            Thread.sleep(800); if (!has("continue_card")) problem("a pulled-back swipe still removed the card")
+            // swipe away + Undo, twice: the card must come back and stay
+            repeat(2) { n ->
+                compose.onNodeWithTag("continue_swipe").performTouchInput { swipeLeft(startX = width * 0.9f, endX = width * 0.05f, durationMillis = 400) }
+                if (!waitText("Removed from Continue reading", 4_000, soft = true)) problem("no snackbar after hiding Continue reading")
+                clickText("Undo"); Thread.sleep(1500)
+                if (!has("continue_card")) problem("Undo #${n + 1} did not bring Continue reading back")
+            }
+            compose.onNodeWithTag("continue_swipe").performTouchInput { swipeRight(startX = width * 0.1f, endX = width * 0.95f, durationMillis = 400) }
             if (!waitText("Removed from Continue reading", 4_000, soft = true)) problem("no snackbar after hiding Continue reading")
             shot("home_continue_hidden")
             if (has("continue_card")) problem("Continue reading still showing after ×")
@@ -357,6 +379,15 @@ class WalkthroughTest {
 
         // ---------- Recent / Starred
         clickTab("recent"); waitTag("recent_list"); shot("recent")
+        // Recent: swipe a row away + Undo, twice
+        repeat(2) { n ->
+            val before = compose.onAllNodesWithTag("pdf_row", useUnmergedTree = true).fetchSemanticsNodes().size
+            compose.onAllNodesWithTag("pdf_row", useUnmergedTree = true).onFirst().performTouchInput { swipeLeft(startX = width * 0.9f, endX = width * 0.05f, durationMillis = 400) }
+            if (!waitText("Removed from Recent", 4_000, soft = true)) problem("no 'Removed from Recent' message")
+            clickText("Undo"); Thread.sleep(1500)
+            val after = compose.onAllNodesWithTag("pdf_row", useUnmergedTree = true).fetchSemanticsNodes().size
+            if (after != before) problem("Recent Undo #${n + 1}: $before rows before, $after after")
+        }
         clickTab("starred"); waitTag("starred_list"); shot("starred")
         clickTab("home")
 

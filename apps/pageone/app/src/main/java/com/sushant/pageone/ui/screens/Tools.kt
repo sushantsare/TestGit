@@ -135,6 +135,7 @@ fun MergeScreen(vm: MainVm, nav: NavHostController, seed: String) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var items by remember { mutableStateOf(listOf<MergeItem>()) }
+    var epoch by remember { mutableIntStateOf(0) }   // bumped on remove/undo so a restored row is a fresh row
     var name by rememberSaveable { mutableStateOf("") }
     var working by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var dragging by remember { mutableStateOf<Int?>(null) }
@@ -180,13 +181,16 @@ fun MergeScreen(vm: MainVm, nav: NavHostController, seed: String) {
         Text("Drag to set the order. Each image becomes one page.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
         LazyColumn(Modifier.weight(1f, fill = false).testTag("merge_list")) {
-            itemsIndexed(items, key = { i, it -> it.uri.toString() + i }) { i, it ->
+            itemsIndexed(items, key = { i, it -> "${it.uri}_${i}_$epoch" }) { i, it ->
                 val isDrag = dragging == i
                 Box(Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp).zIndex(if (isDrag) 1f else 0f).graphicsLayer { translationY = if (isDrag) dragY else 0f }) {
-                    GroupedRow(i, items.size, onClick = {}, minHeight = 72.dp, onLongClick = {
-                        val removed = it; items = items - it
-                        vm.message("Removed ${removed.name}", "Undo") { items = items.toMutableList().apply { add(minOf(i, size), removed) } }
-                    }) {
+                    // swipe a file out of the merge list (same Gmail-style swipe as Recent); Undo puts it back in place
+                    SwipeAway(onSwiped = {
+                        val removed = it; epoch++; items = items - it
+                        vm.message("Removed ${removed.name}", "Undo") { epoch++; items = items.toMutableList().apply { add(minOf(i, size), removed) } }
+                    }, shape = com.sushant.pageone.ui.theme.GroupShapes.of(i, items.size), icon = Ic.Close, label = "Remove from merge",
+                        modifier = Modifier.testTag("merge_item_$i")) {
+                    GroupedRow(i, items.size, onClick = {}, minHeight = 72.dp) {
                         ToolThumb(it)
                         RowTexts(it.name, (if (it.pages == 1) "1 page" else "${it.pages} pages") + " · " + Format.size(it.size), Modifier.weight(1f))
                         Text(if (it.isImage) "Image" else "PDF", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -198,6 +202,7 @@ fun MergeScreen(vm: MainVm, nav: NavHostController, seed: String) {
                                 else if (dragY < -rowPx * 0.6f && idx > 0) { items = items.toMutableList().apply { add(idx - 1, removeAt(idx)) }; dragging = idx - 1; dragY += rowPx }
                             }
                         }, contentAlignment = Alignment.Center) { Icon(Ic.DragIndicator, "Drag to reorder", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
                     }
                 }
             }

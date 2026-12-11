@@ -429,7 +429,7 @@ fun PagesSheet(vm: ReaderVm, doc: PdfDoc, bookmarks: List<Int>, onGo: (Int) -> U
                         Row(Modifier.fillMaxWidth().clickable { onGo(p) }.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Ic.Bookmark, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(16.dp))
                             Text("Page ${p + 1}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                            IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.removeBookmark(p) }) { Icon(Ic.Close, "Remove bookmark") }
+                            IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { vm.removeBookmark(p); vm.onBookmarkRemoved?.invoke(p) }) { Icon(Ic.Close, "Remove bookmark") }
                         }
                     }
                 }

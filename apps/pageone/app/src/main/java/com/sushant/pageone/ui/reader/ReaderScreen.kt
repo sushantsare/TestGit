@@ -74,6 +74,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
     val s by main.settings.collectAsState()
     val stars by main.lib.stars.collectAsState()
     val findAnchor = remember { com.sushant.pageone.ui.components.SearchAnchor() }
+    vm.onBookmarkRemoved = { p -> main.message("Bookmark removed", "Undo") { vm.addBookmark(p) } }
     val history by remember(vm.fingerprint) { main.lib.findHistory(vm.fingerprint) }.collectAsState(emptyList())
     // live search: a moment after typing stops
     LaunchedEffect(vm.query, vm.mode) { if (vm.mode == Mode.FIND) { delay(300); vm.searchIfChanged() } }
@@ -190,7 +191,8 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef) {
                     ReaderToolbar(Modifier, s.pageMode == PageMode.NIGHT, vm.page in bookmarks,
                         onPages = { vm.sheet = Sheet.PAGES },
                         onNight = { main.update { it.copy(pageMode = if (it.pageMode == PageMode.NIGHT) PageMode.NORMAL else PageMode.NIGHT) } },
-                        onBookmark = { val had = vm.page in bookmarks; vm.toggleBookmark(); main.message(if (had) "Bookmark removed" else "Page ${vm.page + 1} bookmarked") },
+                        onBookmark = { val p = vm.page; val had = p in bookmarks; vm.toggleBookmark()
+                            if (had) main.message("Bookmark removed", "Undo") { vm.addBookmark(p) } else main.message("Page ${p + 1} bookmarked") },
                         onPen = { if (vm.rotation != 0) main.message("Turn pages upright to edit") else { vm.mode = Mode.ANNOTATE; vm.selection = null; vm.chrome = true } })
                 }
             }
