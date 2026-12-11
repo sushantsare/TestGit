@@ -50,6 +50,18 @@ android {
     lint { abortOnError = false; xmlReport = true; htmlReport = true; checkReleaseBuilds = false; disable += listOf("OldTargetApi", "RestrictedApi") }
     packaging { resources.excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/DEPENDENCIES") }
     androidResources { noCompress += listOf("pdf") }
+    // 2.0.0: one APK per CPU type (OCR and translation bring native code for each); phones get the arm64 one, x86_64 is for the test emulator.
+    splits { abi { isEnable = true; reset(); include("arm64-v8a", "armeabi-v7a", "x86_64"); isUniversalApk = false } }
+}
+
+val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86_64" to 3)
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { out ->
+            val abi = out.filters.find { it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI }?.identifier
+            out.versionCode.set((out.versionCode.orNull ?: 1) * 10 + (abiCodes[abi] ?: 0))
+        }
+    }
 }
 
 ksp { arg("room.generateKotlin", "true"); arg("room.schemaLocation", "$projectDir/schemas") }
