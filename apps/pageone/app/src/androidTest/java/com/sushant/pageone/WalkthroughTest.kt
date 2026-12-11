@@ -705,6 +705,7 @@ class WalkthroughTest {
                 Thread.sleep(300)
                 compose.onNodeWithTag("org_grid").performTouchInput { down(Offset(width * 0.5f, height * 0.12f)); advanceEventTime(800); moveBy(Offset(-width * 0.3f, 0f)); moveBy(Offset(-width * 0.05f, 0f)); up() }
                 Thread.sleep(500); shot("organise_dragged")
+                if (has("org_rot_left")) { click("org_select_all"); if (has("org_rot_left")) click("org_select_all") }
                 click("org_add"); if (waitTag("org_add_blank", 3_000, soft = true)) { shot("organise_add_menu"); click("org_add_blank") }
                 click("org_save"); if (!waitTag("org_save_copy", 3_000, soft = true)) problem("organise: no save choice") else {
                     shot("organise_save"); click("org_save_copy")

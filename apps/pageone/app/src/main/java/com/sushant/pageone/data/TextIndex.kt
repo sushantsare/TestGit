@@ -109,11 +109,11 @@ interface IndexDao {
 }
 
 object FtsQuery {
-    /** "trophic lev" → "trophic* lev*" with every word quoted, so typing shows results live. */
+    /** "trophic lev" → "trophic*" "lev*" (each word quoted, prefix inside the quotes), so typing shows results live. */
     fun of(input: String): String? {
         val words = input.trim().split(Regex("[\\s\\p{Punct}&&[^'’]]+")).map { it.replace("\"", "") }.filter { it.isNotBlank() }
         if (words.isEmpty()) return null
-        return words.joinToString(" ") { "\"$it\"*" }
+        return words.joinToString(" ") { "\"$it*\"" }
     }
 
     /** Words of a query (as typed). */

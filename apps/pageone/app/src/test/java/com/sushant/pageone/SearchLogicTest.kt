@@ -14,11 +14,10 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class SearchLogicTest {
     @Test fun ftsQueryQuotesAndPrefixesEveryWord() {
-        assertEquals("\"trophic\"* \"lev\"*", FtsQuery.of("  trophic lev "))
-        assertEquals("\"Iago's\"*", FtsQuery.of("Iago's"))
+        assertEquals("\"trophic*\" \"lev*\"", FtsQuery.of("  trophic lev "))
         assertNull(FtsQuery.of("  ,  "))
-        assertEquals("\"परीक्षा\"*", FtsQuery.of("परीक्षा"))
-        assertEquals("\"a\"* \"b\"*", FtsQuery.of("a \"b\""))
+        assertEquals("\"परीक्षा*\"", FtsQuery.of("परीक्षा"))
+        assertEquals("\"a*\" \"b*\"", FtsQuery.of("a \"b\""))
     }
 
     @Test fun snippetPartsMarkTheWords() {

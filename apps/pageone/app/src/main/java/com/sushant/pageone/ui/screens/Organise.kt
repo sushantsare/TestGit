@@ -176,9 +176,11 @@ fun OrganiseScreen(vm: MainVm, nav: NavHostController, seed: String) {
                     "Saved as ${out.name}" to (if (out.path != null) DocRef.ofFile(out.path) else DocRef(out.uri.toString(), null, out.name))
                 }
             } }
+            withContext(Dispatchers.Main.immediate) {
             working = false
             r.onSuccess { (msg, ref) -> dirty = false; vm.a.local.count("organise"); nav.popBackStack(); vm.message(msg, "Open") { nav.navigate(MainVm.readerRoute(ref)) } }
                 .onFailure { vm.message("Couldn’t save: ${it.message ?: "unknown error"}") }
+            }
         }
     }
 
