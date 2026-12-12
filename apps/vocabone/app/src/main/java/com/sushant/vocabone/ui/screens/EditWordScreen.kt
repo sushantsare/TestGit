@@ -426,18 +426,20 @@ private fun TermEditor(terms: List<String>, rel: Relation, tag: String, text: St
     val removeLabel = stringResource(R.string.remove)
     ChipWrap {
         terms.forEach { t ->
+            // only the × removes a term (a stray tap on the chip itself does nothing); the × fills the chip height
             Row(
                 Modifier.heightIn(min = sp.inputChipHeight).clip(MaterialTheme.shapes.extraSmall).background(bg)
-                    .clickable(role = Role.Button) { onChange(terms - t) }
-                    .semantics { contentDescription = "$removeLabel $t" }
-                    .padding(start = sp.m - sp.xxs, end = sp.s - sp.xxs),
+                    .padding(start = sp.m - sp.xxs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(painterResource(if (rel == Relation.SYN) R.drawable.ic_drag_handle else R.drawable.ic_swap_horiz), null, tint = fg, modifier = Modifier.size(sp.chipIcon + sp.xxs))
                 Spacer(Modifier.width(sp.xs))
                 Text(t, color = fg, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
-                Spacer(Modifier.width(sp.xs))
-                Icon(painterResource(R.drawable.ic_close), null, tint = fg, modifier = Modifier.size(sp.chipIcon + sp.xxs))
+                Box(
+                    Modifier.size(sp.inputChipHeight).clickable(role = Role.Button, onClickLabel = removeLabel) { onChange(terms - t) }
+                        .semantics { contentDescription = "$removeLabel $t" }.testTag("remove_${tag}_$t"),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(painterResource(R.drawable.ic_close), null, tint = fg, modifier = Modifier.size(sp.chipIcon + sp.xxs)) }
             }
         }
         if (!adding) {

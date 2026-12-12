@@ -150,6 +150,7 @@ class WalkthroughTest {
         click("add_syn_0")
         compose.onNodeWithTag("input_syn_0").performTextInput("plentiful, ample")
         compose.onNodeWithTag("input_syn_0").performImeAction()
+        click("remove_syn_0_ample") // only the × removes a term
         click("add_ant_0")
         compose.onNodeWithTag("input_ant_0").performTextInput("scarce") // typed, not confirmed: Save must keep it
         settle()
@@ -161,6 +162,7 @@ class WalkthroughTest {
         runBlocking {
             val saved = app.repo.findByText("Abundant")?.let { app.repo.get(it.id) }
             if (saved?.antonyms?.none { it.equals("scarce", true) } != false) problem("unconfirmed antonym was dropped on save")
+            if (saved?.synonyms?.any { it.equals("ample", true) } != false) problem("the × did not remove a synonym")
             // a word saved offline stays "details pending" when it is edited again before the fetch
             val pid = app.repo.save(WordDraft(text = "Zzpending"), pending = true)
             app.repo.save(WordDraft(id = pid, text = "Zzpending"))
