@@ -103,6 +103,8 @@ data class QuizUi(
     val secondsLeft: Int = -1,
     val finished: Boolean = false,
     val negative: NegMark = NegMark.OFF,
+    /** Why there are no questions: the chosen list (mistakes / due) is empty, or too few usable words. */
+    val emptyReason: String = "",
     val startedAt: Long = System.currentTimeMillis(),
     val durationMs: Long = 0,
     val reviewing: Boolean = false,
@@ -129,9 +131,10 @@ class QuizVm(application: Application, private val saved: SavedStateHandle) : An
             val exam = mode == "exam"
             val qs = restored ?: run {
                 val all = app.repo.all()
+                // an empty mistakes / due list says so instead of quietly quizzing every word
                 val from = when (mode) { "mistakes" -> app.repo.mistakeWords();
                     "due" -> app.repo.due(500);
-                    else -> all }.ifEmpty { all }
+                    else -> all }
                 val prefs = s.quiz
                 QuizBuilder(all, synonymsAsQuestions = if (exam) true else prefs.synonymsAsQuestions, antonymTraps = if (exam) true else prefs.antonymTraps)
                     .questions(if (exam) s.exam.count else prefs.count, if (exam) s.exam.types else prefs.types, from, noRepeat = mode == "mistakes" || mode == "due")
@@ -141,6 +144,7 @@ class QuizVm(application: Application, private val saved: SavedStateHandle) : An
             perQuestionSec = if (exam && s.exam.timeMode == TimeMode.PER_QUESTION) s.exam.perQuestionSec else 0
             val total = if (exam && s.exam.timeMode == TimeMode.TOTAL) s.exam.totalMin * 60 else -1
             _ui.value = QuizUi(
+                emptyReason = if (qs.isEmpty() && (mode == "mistakes" || mode == "due")) mode else "",
                 loading = false, exam = exam, questions = qs, answers = answers, index = saved.get<Int>("index") ?: 0,
                 negative = if (exam) s.exam.mark else NegMark.OFF,
                 secondsLeft = saved.get<Int>("secondsLeft") ?: if (perQuestionSec > 0) perQuestionSec else total,
@@ -240,7 +244,7 @@ fun QuizScreen(@Suppress("UNUSED_PARAMETER") appVm: AppVm, vm: QuizVm = viewMode
         when {
             ui.loading -> Unit
 
-            ui.questions.isEmpty() -> NotEnough { nav.popBackStack() }
+            ui.questions.isEmpty() -> NotEnough(ui.emptyReason) { nav.popBackStack() }
 
             ui.finished && ui.reviewing -> Review(ui) { vm.review(false) }
 
@@ -268,10 +272,15 @@ fun QuizScreen(@Suppress("UNUSED_PARAMETER") appVm: AppVm, vm: QuizVm = viewMode
 }
 
 @Composable
-private fun NotEnough(onBack: () -> Unit) {
+private fun NotEnough(list: String, onBack: () -> Unit) {
     val sp = LocalSpacing.current
-    Column(Modifier.fillMaxSize().padding(sp.xl), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(stringResource(R.string.not_enough_for_quiz), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+    val msg = when (list) {
+        "mistakes" -> R.string.no_mistakes_to_practise
+        "due" -> R.string.nothing_due
+        else -> R.string.not_enough_for_quiz
+    }
+    Column(Modifier.fillMaxSize().padding(sp.xl).testTag("not_enough"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text(stringResource(msg), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Spacer(Modifier.height(sp.l))
         FilledTonalButton(onClick = onBack) { Text(stringResource(R.string.back)) }
     }
