@@ -182,7 +182,7 @@ fun SettingsScreen(vm: AppVm) {
                     ItemRow(stringResource(R.string.quiz_defaults), pluralStringResource(R.plurals.n_questions, s.quiz.count, s.quiz.count), trailing = { Icon(painterResource(R.drawable.ic_chevron_right), null) })
                 }
                 GroupedItem(GroupPos.MIDDLE, onClick = { nav.go("setup_quiz?exam=true") }, modifier = Modifier.testTag("exam_defaults")) {
-                    ItemRow(stringResource(R.string.exam_defaults), pluralStringResource(R.plurals.n_questions, s.exam.count, s.exam.count) + " · " + s.exam.negative.label, trailing = { Icon(painterResource(R.drawable.ic_chevron_right), null) })
+                    ItemRow(stringResource(R.string.exam_defaults), pluralStringResource(R.plurals.n_questions, s.exam.count, s.exam.count) + " · " + (if (s.exam.mark.off) stringResource(R.string.off) else s.exam.mark.label), trailing = { Icon(painterResource(R.drawable.ic_chevron_right), null) })
                 }
                 GroupedItem(GroupPos.LAST, onClick = {
                     haptics.tick()

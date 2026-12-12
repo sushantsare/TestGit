@@ -57,6 +57,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sushant.vocabone.App
 import com.sushant.vocabone.R
+import com.sushant.vocabone.data.NegMark
 import com.sushant.vocabone.data.Negative
 import com.sushant.vocabone.data.QType
 import com.sushant.vocabone.data.Question
@@ -101,7 +102,7 @@ data class QuizUi(
     val selection: Int = -1,
     val secondsLeft: Int = -1,
     val finished: Boolean = false,
-    val negative: Negative = Negative.OFF,
+    val negative: NegMark = NegMark.OFF,
     val startedAt: Long = System.currentTimeMillis(),
     val durationMs: Long = 0,
     val reviewing: Boolean = false,
@@ -141,7 +142,7 @@ class QuizVm(application: Application, private val saved: SavedStateHandle) : An
             val total = if (exam && s.exam.timeMode == TimeMode.TOTAL) s.exam.totalMin * 60 else -1
             _ui.value = QuizUi(
                 loading = false, exam = exam, questions = qs, answers = answers, index = saved.get<Int>("index") ?: 0,
-                negative = if (exam) s.exam.negative else Negative.OFF,
+                negative = if (exam) s.exam.mark else NegMark.OFF,
                 secondsLeft = saved.get<Int>("secondsLeft") ?: if (perQuestionSec > 0) perQuestionSec else total,
                 // a finished quiz stays finished after process death (no second result is saved)
                 finished = saved.get<Boolean>("finished") ?: false,
@@ -222,7 +223,7 @@ class QuizVm(application: Application, private val saved: SavedStateHandle) : An
         persist()
         viewModelScope.launch {
             app.repo.saveResult(QuizResult(exam = done.exam, total = done.questions.size, correct = done.correct, wrong = done.wrong, skipped = done.skipped,
-                netScoreX100 = done.negative.netX100(done.correct, done.wrong), negative = done.negative.name, durationMs = done.durationMs))
+                netScoreX100 = done.negative.netX100(done.correct, done.wrong), negative = done.negative.encode(), durationMs = done.durationMs))
         }
     }
 
@@ -394,7 +395,7 @@ private fun Result(ui: QuizUi, onReview: () -> Unit, onMistakes: () -> Unit, onD
             }
             val pct = if (ui.questions.isEmpty()) 0 else ui.correct * 100 / ui.questions.size
             Text(
-                if (ui.exam && ui.negative != Negative.OFF) stringResource(R.string.after_negative, ui.negative.label, mmss(ui.durationMs)) else stringResource(R.string.result_line, pct, mmss(ui.durationMs)),
+                if (ui.exam && !ui.negative.off) stringResource(R.string.after_negative, ui.negative.label, mmss(ui.durationMs)) else stringResource(R.string.result_line, pct, mmss(ui.durationMs)),
                 style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = sp.xs, bottom = sp.l),
             )
             if (ui.exam) {

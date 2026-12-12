@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sushant.vocabone.R
 import com.sushant.vocabone.data.MistakeRules
+import com.sushant.vocabone.data.NegMark
 import com.sushant.vocabone.data.Negative
 import com.sushant.vocabone.data.formatScoreX100
 import com.sushant.vocabone.ui.AppVm
@@ -117,10 +118,10 @@ fun ProgressScreen(vm: AppVm) {
                 Group {
                     p.results.forEachIndexed { i, r ->
                         GroupedItem(groupPos(i, p.results.size)) {
-                            val neg = runCatching { Negative.valueOf(r.negative) }.getOrDefault(Negative.OFF)
+                            val neg = NegMark.decode(r.negative)
                             ItemRow(
                                 if (r.exam) pluralStringResource(R.plurals.result_exam_title, r.total, r.total) else stringResource(R.string.result_quiz_title, r.total),
-                                df.format(Date(r.takenAt)) + if (r.exam && neg != Negative.OFF) " · ${neg.label}" else "",
+                                df.format(Date(r.takenAt)) + if (r.exam && !neg.off) " · ${neg.label}" else "",
                                 trailing = {
                                     Text(if (r.exam) formatScoreX100(r.netScoreX100) else "${r.correct}/${r.total}", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold))
                                 },

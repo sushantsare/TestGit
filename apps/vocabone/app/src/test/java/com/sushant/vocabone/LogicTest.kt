@@ -3,10 +3,12 @@ package com.sushant.vocabone
 import com.sushant.vocabone.data.ANT
 import com.sushant.vocabone.data.AutoFill
 import com.sushant.vocabone.data.BugReport
+import com.sushant.vocabone.data.ExamPrefs
 import com.sushant.vocabone.data.Meaning
 import com.sushant.vocabone.data.MeaningDraft
 import com.sushant.vocabone.data.MeaningWithTerms
 import com.sushant.vocabone.data.MistakeRules
+import com.sushant.vocabone.data.NegMark
 import com.sushant.vocabone.data.Negative
 import com.sushant.vocabone.data.QType
 import com.sushant.vocabone.data.QuizBuilder
@@ -93,6 +95,20 @@ class LogicTest {
         val q = QuizBuilder(words, Random(3)).questions(20, setOf(QType.SYNONYM), from = words.take(3), noRepeat = true)
         assertTrue(q.size <= 3)
         assertEquals(q.size, q.map { it.wordId }.distinct().size)
+    }
+
+    @Test
+    fun customNegativeMarking() {
+        assertEquals(NegMark(1, 2), NegMark.parse("1/2"))
+        assertNull(NegMark.parse("3/2"))
+        assertNull(NegMark.parse("0/4"))
+        assertNull(NegMark.parse("abc"))
+        assertEquals(NegMark(1, 4), NegMark.decode("QUARTER")) // results saved by the first build
+        assertEquals(NegMark(2, 5), NegMark.decode("2/5"))
+        assertEquals(800, NegMark(1, 2).netX100(correct = 10, wrong = 4))
+        val e = ExamPrefs(negative = Negative.CUSTOM, customNum = 1, customDen = 5)
+        assertEquals(NegMark(1, 5), e.mark)
+        assertEquals(NegMark(1, 3), ExamPrefs(negative = Negative.THIRD).mark)
     }
 
     @Test

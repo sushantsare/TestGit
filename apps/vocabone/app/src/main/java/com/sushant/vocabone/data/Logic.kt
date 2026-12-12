@@ -172,14 +172,40 @@ class QuizBuilder(
     }
 }
 
-/** Negative marking for exam mode. */
-enum class Negative(val label: String, val num: Int, val den: Int) {
-    OFF("Off", 0, 1),
-    QUARTER("−1/4", 1, 4),
-    THIRD("−1/3", 1, 3);
+/** Negative marking choices for exam mode; CUSTOM uses the fraction stored in ExamPrefs. */
+enum class Negative(val num: Int, val den: Int) {
+    OFF(0, 1),
+    QUARTER(1, 4),
+    THIRD(1, 3),
+    CUSTOM(1, 2);
 
-    /** Net score ×100 so it stays exact (38.5 → 3850). */
-    fun netX100(correct: Int, wrong: Int): Int = correct * 100 - (wrong * 100 * num + den / 2) / den // rounded to the nearest 0.01
+    fun netX100(correct: Int, wrong: Int): Int = NegMark(num, den).netX100(correct, wrong)
+}
+
+/** The marks cut per wrong answer, −num/den. Stored in results as "num/den". */
+data class NegMark(val num: Int, val den: Int) {
+    val off: Boolean get() = num == 0
+    val label: String get() = "−$num/$den"
+
+    /** Net score ×100 so it stays exact (38.5 → 3850), rounded to the nearest 0.01. */
+    fun netX100(correct: Int, wrong: Int): Int = correct * 100 - (wrong * 100 * num + den / 2) / den
+    fun encode(): String = "$num/$den"
+
+    companion object {
+        val OFF = NegMark(0, 1)
+
+        /** Reads "1/4", or the enum names saved by the first build (QUARTER, THIRD, OFF). */
+        fun decode(s: String): NegMark = runCatching { Negative.valueOf(s).let { NegMark(it.num, it.den) } }.getOrNull()
+            ?: parse(s) ?: OFF
+
+        /** "1/2" → NegMark(1, 2); null unless 0 < num ≤ den ≤ 99. */
+        fun parse(s: String): NegMark? {
+            val m = Regex("""^\s*(\d{1,2})\s*/\s*(\d{1,2})\s*$""").find(s) ?: return null
+            val n = m.groupValues[1].toInt()
+            val d = m.groupValues[2].toInt()
+            return if (n in 1..d && d >= 1) NegMark(n, d) else null
+        }
+    }
 }
 
 fun formatScoreX100(x: Int): String = if (x % 100 == 0) (x / 100).toString() else String.format(java.util.Locale.US, "%.2f", x / 100.0).trimEnd('0').trimEnd('.')

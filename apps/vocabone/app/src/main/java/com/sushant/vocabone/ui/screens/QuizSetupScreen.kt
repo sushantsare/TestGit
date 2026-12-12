@@ -37,6 +37,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sushant.vocabone.R
 import com.sushant.vocabone.data.ExamPrefs
+import com.sushant.vocabone.data.NegMark
 import com.sushant.vocabone.data.Negative
 import com.sushant.vocabone.data.QType
 import com.sushant.vocabone.data.QuizPrefs
@@ -110,8 +111,22 @@ fun QuizSetupScreen(vm: AppVm, exam: Boolean) {
                     }
                 }
                 Label(stringResource(R.string.negative_marking))
-                SegmentRow(Negative.entries.map { if (it == Negative.OFF) stringResource(R.string.off) else it.label }, ex.negative.ordinal, "negative") {
-                    e = ex.copy(negative = Negative.entries[it])
+                // Off · −1/4 · −1/3 · Custom (shows the custom fraction once set); Custom opens a fraction dialog
+                SegmentRow(
+                    Negative.entries.map {
+                        when (it) {
+                            Negative.OFF -> stringResource(R.string.off)
+                            Negative.CUSTOM -> if (ex.negative == Negative.CUSTOM) NegMark(ex.customNum, ex.customDen).label else stringResource(R.string.custom)
+                            else -> NegMark(it.num, it.den).label
+                        }
+                    },
+                    ex.negative.ordinal, "negative",
+                ) { i ->
+                    if (Negative.entries[i] == Negative.CUSTOM) {
+                        customFor = "neg"
+                    } else {
+                        e = ex.copy(negative = Negative.entries[i])
+                    }
                 }
             }
 
@@ -163,7 +178,13 @@ fun QuizSetupScreen(vm: AppVm, exam: Boolean) {
         }
     }
 
-    customFor?.let { what ->
+    if (customFor == "neg") {
+        FractionDialog(NegMark(ex.customNum, ex.customDen), onDismiss = { customFor = null }) { m ->
+            customFor = null
+            e = ex.copy(negative = Negative.CUSTOM, customNum = m.num, customDen = m.den)
+        }
+    }
+    customFor?.takeIf { it != "neg" }?.let { what ->
         val (title, range, start) = when (what) {
             "perq" -> Triple(stringResource(R.string.time_per_question), 5..300, ex.perQuestionSec)
             "total" -> Triple(stringResource(R.string.time_total), 1..240, ex.totalMin)
@@ -197,6 +218,27 @@ fun NumberDialog(title: String, range: IntRange, start: Int, onDismiss: () -> Un
             )
         },
         confirmButton = { TextButton(onClick = { if (ok) onOk(v!!) }, enabled = ok, modifier = Modifier.testTag("number_ok")) { Text(stringResource(R.string.done)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Custom negative marking: marks cut per wrong answer, typed as a fraction such as 1/2. */
+@Composable
+fun FractionDialog(start: NegMark, onDismiss: () -> Unit, onOk: (NegMark) -> Unit) {
+    var text by rememberSaveable { mutableStateOf(start.encode()) }
+    val m = NegMark.parse(text)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.custom_negative)) },
+        text = {
+            OutlinedTextField(
+                value = text, onValueChange = { t -> text = t.filter { it.isDigit() || it == '/' }.take(5) }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                supportingText = { Text(stringResource(R.string.custom_negative_hint)) },
+                isError = m == null, modifier = Modifier.fillMaxWidth().testTag("fraction_field"),
+            )
+        },
+        confirmButton = { TextButton(onClick = { m?.let(onOk) }, enabled = m != null, modifier = Modifier.testTag("fraction_ok")) { Text(stringResource(R.string.done)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
