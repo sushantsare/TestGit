@@ -205,6 +205,8 @@
     <string name="cd_day_done">revised</string>
     <string name="cd_day_missed">not revised</string>
     <string name="clear_list">Clear list</string>
+    <string name="clear_mistakes_title">Clear the mistakes list?</string>
+    <string name="clear_mistakes_body">Every word leaves the list. Your saved words and their revision dates stay as they are.</string>
     <string name="developed_by">Developed by</string>
     <string name="developer_name" translatable="false">Sushant Kumar</string>
     <string name="developer_email" translatable="false">sushant.sare@gmail.com</string>

@@ -279,6 +279,14 @@ class WalkthroughTest {
         // mistakes + progress
         open("mistakes")
         shot("mistakes")
+        if (has("mistakes_menu")) {
+            click("mistakes_menu")
+            click("clear_list")
+            if (!waitTag("confirm_clear")) problem("clearing mistakes did not ask first")
+            shot("mistakes_clear_confirm")
+            back()
+            if (!has("mistakes_list")) problem("mistakes cleared without confirming")
+        }
         open("progress")
         shot("progress")
 

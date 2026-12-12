@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -26,10 +27,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -162,15 +165,31 @@ fun MistakesScreen(vm: AppVm) {
     val sp = LocalSpacing.current
     val list by vm.mistakes.collectAsStateWithLifecycle()
     var menu by remember { mutableStateOf(false) }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
+    if (confirmClear) {
+        // clearing every mistake at once is a bulk action, so it asks first
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(R.string.clear_mistakes_title)) },
+            text = { Text(stringResource(R.string.clear_mistakes_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmClear = false
+                    vm.clearMistakes()
+                }, modifier = Modifier.testTag("confirm_clear")) { Text(stringResource(R.string.clear_list)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         VTopBar(stringResource(R.string.mistakes), onNav = { nav.popBackStack() }) {
             if (list.isNotEmpty()) {
                 Box {
-                    IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.more_options)) }
+                    IconButton(onClick = { menu = true }, modifier = Modifier.testTag("mistakes_menu")) { Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.more_options)) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.clear_list)) }, onClick = {
+                        DropdownMenuItem(modifier = Modifier.testTag("clear_list"), text = { Text(stringResource(R.string.clear_list)) }, onClick = {
                             menu = false
-                            vm.clearMistakes()
+                            confirmClear = true
                         })
                     }
                 }
