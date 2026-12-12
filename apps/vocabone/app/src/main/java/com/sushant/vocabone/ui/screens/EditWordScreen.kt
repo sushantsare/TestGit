@@ -42,7 +42,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -394,13 +393,12 @@ private fun TermEditor(terms: List<String>, rel: Relation, tag: String, onChange
 @Composable
 private fun SuggestionsSheet(s: Suggestions, onAdd: (List<SuggestedMeaning>) -> Unit, onDismiss: () -> Unit) {
     val sp = LocalSpacing.current
-    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     // top 3 synonyms + top 2 antonyms of each meaning preselected
     var keepMeaning by remember(s) { mutableStateOf(s.meanings.map { true }) }
     var keepSyn by remember(s) { mutableStateOf(s.meanings.map { m -> m.synonyms.take(3).toSet() }) }
     var keepAnt by remember(s) { mutableStateOf(s.meanings.map { m -> m.antonyms.take(2).toSet() }) }
     val count = s.meanings.indices.filter { keepMeaning[it] }.sumOf { keepSyn[it].size + keepAnt[it].size }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = sp.l).padding(bottom = sp.xl).navigationBarsPadding()) {
             Text(stringResource(R.string.suggestions_for, s.word), style = MaterialTheme.typography.titleLarge)
             Text(

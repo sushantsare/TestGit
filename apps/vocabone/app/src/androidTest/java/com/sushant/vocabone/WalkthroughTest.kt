@@ -13,6 +13,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
@@ -50,6 +52,10 @@ class WalkthroughTest {
         if (!waitTag(tag)) return
         runCatching { compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().also { n -> runCatching { n.performScrollTo() } }.performClick() }
             .onFailure { problem("click $tag: ${it.message?.take(60)}") }
+        compose.waitForIdle()
+    }
+    private fun scrollTo(tag: String) {
+        runCatching { compose.onNodeWithTag("words_list").performScrollToNode(hasTestTag(tag)) }.onFailure { problem("scroll to $tag") }
         compose.waitForIdle()
     }
     private fun settle() { compose.waitForIdle(); Thread.sleep(900); compose.waitForIdle() }
@@ -113,7 +119,7 @@ class WalkthroughTest {
 
         // word page → edit → back
         val fair = runBlocking { app.repo.findByText("Fair")!!.id }
-        open("home"); click("word_$fair"); settle(); waitTag("detail_word"); shot("word_page")
+        open("home"); scrollTo("word_$fair"); click("word_$fair"); settle(); waitTag("detail_word"); shot("word_page")
         click("edit_word"); settle(); shot("edit_existing"); back(); settle()
         back()
 
@@ -130,17 +136,20 @@ class WalkthroughTest {
         back()
         open("practice"); click("open_quiz"); settle(); shot("quiz_setup")
         click("count_0"); click("start"); settle(); waitTag("q_word"); shot("quiz_question")
-        repeat(10) {
+        var n = 0
+        while (!has("score") && n < 40) {
             if (has("check")) { click("option_0"); click("check") } else click("option_0")
-            settle(); if (it == 0) shot("quiz_feedback")
-            click("next"); settle()
+            settle(); if (n == 0) shot("quiz_feedback")
+            if (has("next")) click("next")
+            settle(); n++
         }
         waitTag("score"); shot("quiz_result")
         click("done"); settle()
         open("practice"); click("open_exam"); settle(); shot("exam_setup")
         click("count_0"); click("start"); settle(); waitTag("q_word"); shot("exam_question")
         click("option_1"); settle(); shot("exam_selected")
-        repeat(25) { if (has("next") && has("option_0")) { click("option_0"); click("next") }; compose.waitForIdle() }
+        var m = 0
+        while (!has("score") && m < 60) { if (has("option_0")) click("option_0"); if (has("next")) click("next"); compose.waitForIdle(); m++ }
         settle(); waitTag("score"); shot("exam_result")
         click("review"); settle(); shot("exam_review"); back(); click("done"); settle()
 
@@ -166,7 +175,7 @@ class WalkthroughTest {
         back(); back()
 
         // delete with Undo from the word page
-        open("home"); click("word_$fair"); settle(); click("word_menu"); click("delete_word"); Thread.sleep(300); shot("deleted_snackbar")
+        open("home"); scrollTo("word_$fair"); click("word_$fair"); settle(); click("word_menu"); click("delete_word"); Thread.sleep(300); shot("deleted_snackbar")
         runCatching { compose.onNodeWithText(app.getString(R.string.undo)).performClick() }.onFailure { problem("no Undo on the snackbar") }
         settle()
         if (runBlocking { app.repo.findByText("Fair") } == null) problem("Undo did not restore the word")

@@ -30,7 +30,9 @@ fun WordDraft.mergeSuggestions(picked: List<SuggestedMeaning>): WordDraft {
     if (picked.isEmpty()) return this
     val list = meanings.toMutableList()
     picked.forEachIndexed { i, s ->
-        val target = list.indexOfFirst { it.isBlank }.takeIf { it >= 0 } ?: list.indexOfFirst { normalize(it.pos) == normalize(s.pos) && s.pos.isNotBlank() && it.definition.isBlank() }
+        // fill a meaning that has no definition yet and no conflicting part of speech, else add a new one
+        val target = list.indexOfFirst { it.isBlank }.takeIf { it >= 0 }
+            ?: list.indexOfFirst { it.definition.isBlank() && (it.pos.isBlank() || normalize(it.pos) == normalize(s.pos)) }
         val m = if (target != null && target >= 0) list[target] else null
         val merged = (m ?: MeaningDraft()).let { d ->
             d.copy(
