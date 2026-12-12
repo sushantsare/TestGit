@@ -86,6 +86,20 @@ adb shell wm size 1280x800; adb shell wm density 240; sleep 3; adb exec-out scre
 adb shell wm size reset; adb shell wm density reset; sleep 2
 echo "T14 crashes=$(crashes) anrs=$(anrs)" >> $LOG
 
+# notifications blocked while the reminder is on → Settings shows a "Turn on" state (BP4 / PERM)
+dump() { adb exec-out uiautomator dump /dev/tty 2>/dev/null; }
+tap_tag() {
+  local b; b=$(dump | grep -oE "resource-id=\"$1\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | grep -oE "\[[0-9]+,[0-9]+\]" | tr -d '[]' | tr ',\n' '  ')
+  set -- $b; [ -n "$4" ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+}
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+start_debug --es route settings
+tap_tag reminder; sleep 2
+adb shell pm revoke $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1; sleep 1
+start_debug --es route settings
+adb exec-out screencap -p > $OUT/screens/e2e_reminder_blocked.png
+dump | grep -q 'resource-id="reminder_turn_on"' && echo "notif_blocked_state=PASSED" >> $LOG || echo "notif_blocked_state=FAILED" >> $LOG
+
 FAILS=$(grep -cE "=FAILED|crashes=[1-9]|anrs=[1-9]|app_leaks=[1-9]" $LOG)
 [ "$FAILS" = "0" ] && echo PASSED > $OUT/E2E || echo FAILED > $OUT/E2E
 adb logcat -d -t 3000 > $OUT/logcat-e2e.txt || true
