@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -47,7 +48,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.foundation.layout.offset
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -97,10 +97,13 @@ class FlashVm(application: Application, private val saved: SavedStateHandle) : A
     fun flip() { _ui.value = _ui.value.copy(flipped = !_ui.value.flipped) }
 
     fun answer(got: Boolean) {
-        val u = _ui.value; val w = u.current ?: return
+        val u = _ui.value
+        val w = u.current ?: return
         viewModelScope.launch { app.repo.recordAnswer(w.word.id, got, null, schedule = true) }
         _ui.value = u.copy(index = u.index + 1, flipped = false, got = u.got + if (got) 1 else 0, missed = u.missed + if (got) 0 else 1)
-        saved["index"] = _ui.value.index; saved["got"] = _ui.value.got; saved["missed"] = _ui.value.missed
+        saved["index"] = _ui.value.index
+        saved["got"] = _ui.value.got
+        saved["missed"] = _ui.value.missed
     }
 
     private companion object { const val SESSION_MAX = 200 }
@@ -116,7 +119,10 @@ fun FlashcardScreen(vm: FlashVm = viewModel()) {
     val reduced = rememberReducedMotion()
     val summary = if (ui.done) pluralStringResource(R.plurals.session_summary, ui.got + ui.missed, ui.got + ui.missed, ui.got) else ""
     if (ui.done) {
-        LaunchedEffect(Unit) { nav.popBackStack(); if (ui.cards.isNotEmpty()) snack.show(summary) }
+        LaunchedEffect(Unit) {
+            nav.popBackStack()
+            if (ui.cards.isNotEmpty()) snack.show(summary)
+        }
         return
     }
     val w = ui.current ?: return
@@ -134,17 +140,27 @@ fun FlashcardScreen(vm: FlashVm = viewModel()) {
         Box(
             Modifier.weight(1f).fillMaxWidth().padding(horizontal = sp.xl, vertical = sp.l)
                 .offset { IntOffset(drag.value.roundToInt(), 0) }
-                .graphicsLayer { rotationY = rot; cameraDistance = 12f * density; rotationZ = drag.value / 60f }
+                .graphicsLayer {
+                    rotationY = rot
+                    cameraDistance = 12f * density
+                    rotationZ = drag.value / 60f
+                }
                 .background(MaterialTheme.colorScheme.primaryContainer, FlashcardShape)
                 .clickable(role = Role.Button, onClickLabel = stringResource(R.string.tap_to_flip)) { vm.flip() }
                 .pointerInput(ui.index) {
                     detectHorizontalDragGestures(
                         onDragEnd = {
                             val v = drag.value
-                            if (abs(v) > threshold) { haptics.tick(); vm.answer(v > 0) } else scope.launch { drag.animateTo(0f, AppGestureSpecs.settle()) }
+                            if (abs(v) > threshold) { haptics.tick()
+                                vm.answer(v > 0) } else {
+                                scope.launch { drag.animateTo(0f, AppGestureSpecs.settle()) }
+                            }
                         },
                         onDragCancel = { scope.launch { drag.animateTo(0f, AppGestureSpecs.settle()) } },
-                    ) { ch, dx -> ch.consume(); scope.launch { drag.snapTo(drag.value + dx) } }
+                    ) { ch, dx ->
+                        ch.consume()
+                        scope.launch { drag.snapTo(drag.value + dx) }
+                    }
                 }
                 .testTag("flashcard"),
             contentAlignment = Alignment.Center,
@@ -172,13 +188,27 @@ fun FlashcardScreen(vm: FlashVm = viewModel()) {
         val sem = LocalSemanticColors.current
         Row(Modifier.fillMaxWidth().padding(horizontal = sp.xl), horizontalArrangement = Arrangement.spacedBy(sp.m - sp.xxs)) {
             Button(
-                onClick = { haptics.reject(); vm.answer(false) }, colors = ButtonDefaults.buttonColors(containerColor = sem.antContainer, contentColor = sem.onAntContainer),
+                onClick = {
+                    haptics.reject()
+                    vm.answer(false)
+                }, colors = ButtonDefaults.buttonColors(containerColor = sem.antContainer, contentColor = sem.onAntContainer),
                 modifier = Modifier.weight(1f).heightIn(min = sp.xxxl + sp.s).testTag("missed"),
-            ) { Icon(painterResource(R.drawable.ic_close), null); Spacer(Modifier.width(sp.s)); Text(stringResource(R.string.missed_it)) }
+            ) {
+                Icon(painterResource(R.drawable.ic_close), null)
+                Spacer(Modifier.width(sp.s))
+                Text(stringResource(R.string.missed_it))
+            }
             Button(
-                onClick = { haptics.confirm(); vm.answer(true) }, colors = ButtonDefaults.buttonColors(containerColor = sem.synContainer, contentColor = sem.onSynContainer),
+                onClick = {
+                    haptics.confirm()
+                    vm.answer(true)
+                }, colors = ButtonDefaults.buttonColors(containerColor = sem.synContainer, contentColor = sem.onSynContainer),
                 modifier = Modifier.weight(1f).heightIn(min = sp.xxxl + sp.s).testTag("got"),
-            ) { Icon(painterResource(R.drawable.ic_check), null); Spacer(Modifier.width(sp.s)); Text(stringResource(R.string.got_it)) }
+            ) {
+                Icon(painterResource(R.drawable.ic_check), null)
+                Spacer(Modifier.width(sp.s))
+                Text(stringResource(R.string.got_it))
+            }
         }
         val nextDays = Srs.next(w.word.intervalDays, true)
         Text(
@@ -188,4 +218,3 @@ fun FlashcardScreen(vm: FlashVm = viewModel()) {
         )
     }
 }
-

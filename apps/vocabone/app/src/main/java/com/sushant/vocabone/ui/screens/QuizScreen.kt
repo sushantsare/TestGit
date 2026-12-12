@@ -126,7 +126,9 @@ class QuizVm(application: Application, private val saved: SavedStateHandle) : An
             val exam = mode == "exam"
             val qs = restored ?: run {
                 val all = app.repo.all()
-                val from = when (mode) { "mistakes" -> app.repo.mistakeWords(); "due" -> app.repo.due(500); else -> all }.ifEmpty { all }
+                val from = when (mode) { "mistakes" -> app.repo.mistakeWords();
+                    "due" -> app.repo.due(500);
+                    else -> all }.ifEmpty { all }
                 val prefs = s.quiz
                 QuizBuilder(all, synonymsAsQuestions = if (exam) true else prefs.synonymsAsQuestions, antonymTraps = if (exam) true else prefs.antonymTraps)
                     .questions(if (exam) s.exam.count else prefs.count, if (exam) s.exam.types else prefs.types, from)
@@ -144,7 +146,10 @@ class QuizVm(application: Application, private val saved: SavedStateHandle) : An
         }
     }
 
-    private fun persist() { val u = _ui.value; saved["answers"] = json.encodeToString(ListSerializer(Int.serializer()), u.answers); saved["index"] = u.index; saved["secondsLeft"] = u.secondsLeft }
+    private fun persist() { val u = _ui.value
+        saved["answers"] = json.encodeToString(ListSerializer(Int.serializer()), u.answers)
+        saved["index"] = u.index
+        saved["secondsLeft"] = u.secondsLeft }
 
     private fun tick() = viewModelScope.launch {
         while (true) {
@@ -162,16 +167,20 @@ class QuizVm(application: Application, private val saved: SavedStateHandle) : An
 
     /** Practice: tapping an option answers it at once (except odd-one-out, which uses Check). Exam: selects. */
     fun choose(i: Int, haptic: (Boolean) -> Unit) {
-        val u = _ui.value; val q = u.current ?: return
+        val u = _ui.value
+        val q = u.current ?: return
         if (u.checked) return
-        if (u.exam || q.type == QType.ODD) { _ui.value = u.copy(selection = i); return }
+        if (u.exam || q.type == QType.ODD) { _ui.value = u.copy(selection = i)
+            return }
         answer(i, haptic)
     }
 
-    fun check(haptic: (Boolean) -> Unit) { val u = _ui.value; if (u.selection >= 0) answer(u.selection, haptic) }
+    fun check(haptic: (Boolean) -> Unit) { val u = _ui.value
+        if (u.selection >= 0) answer(u.selection, haptic) }
 
     private fun answer(i: Int, haptic: (Boolean) -> Unit) {
-        val u = _ui.value; val q = u.current ?: return
+        val u = _ui.value
+        val q = u.current ?: return
         val ok = i == q.answer
         haptic(ok)
         _ui.value = u.copy(answers = u.answers.toMutableList().also { it[u.index] = i }, checked = true, selection = i)
@@ -189,7 +198,9 @@ class QuizVm(application: Application, private val saved: SavedStateHandle) : An
             answers = answers.toMutableList().also { it[u.index] = pick }
             if (pick >= 0) viewModelScope.launch { app.repo.recordAnswer(q.wordId, pick == q.answer, if (pick == q.answer) null else q.options[pick], schedule = false) }
         }
-        if (u.index >= u.questions.lastIndex) { _ui.value = u.copy(answers = answers); finish(); return }
+        if (u.index >= u.questions.lastIndex) { _ui.value = u.copy(answers = answers)
+            finish()
+            return }
         _ui.value = u.copy(answers = answers, index = u.index + 1, checked = false, selection = -1, secondsLeft = if (perQuestionSec > 0) perQuestionSec else u.secondsLeft)
         persist()
     }
@@ -218,9 +229,16 @@ fun QuizScreen(@Suppress("UNUSED_PARAMETER") appVm: AppVm, vm: QuizVm = viewMode
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         when {
             ui.loading -> Unit
+
             ui.questions.isEmpty() -> NotEnough { nav.popBackStack() }
+
             ui.finished && ui.reviewing -> Review(ui) { vm.review(false) }
-            ui.finished -> Result(ui, onReview = { vm.review(true) }, onMistakes = { nav.popBackStack(); nav.go("mistakes") }, onDone = { nav.popBackStack() })
+
+            ui.finished -> Result(ui, onReview = { vm.review(true) }, onMistakes = {
+                nav.popBackStack()
+                nav.go("mistakes")
+            }, onDone = { nav.popBackStack() })
+
             else -> QuestionView(ui, vm, onClose = { askLeave = true })
         }
     }
@@ -228,7 +246,12 @@ fun QuizScreen(@Suppress("UNUSED_PARAMETER") appVm: AppVm, vm: QuizVm = viewMode
         AlertDialog(
             onDismissRequest = { askLeave = false },
             title = { Text(stringResource(R.string.leave_quiz_title)) },
-            confirmButton = { TextButton(onClick = { askLeave = false; nav.popBackStack() }, modifier = Modifier.testTag("leave")) { Text(stringResource(R.string.leave)) } },
+            confirmButton = {
+                TextButton(onClick = {
+                    askLeave = false
+                    nav.popBackStack()
+                }, modifier = Modifier.testTag("leave")) { Text(stringResource(R.string.leave)) }
+            },
             dismissButton = { TextButton(onClick = { askLeave = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
@@ -256,7 +279,8 @@ private fun QuestionView(ui: QuizUi, vm: QuizVm, onClose: () -> Unit) {
             IconButton(onClick = onClose, modifier = Modifier.testTag("back")) { Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close)) }
             Text("${ui.index + 1} / ${ui.questions.size}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             if (ui.exam && ui.secondsLeft >= 0) {
-                val m = ui.secondsLeft / 60; val s = ui.secondsLeft % 60
+                val m = ui.secondsLeft / 60
+                val s = ui.secondsLeft % 60
                 Row(
                     Modifier.background(MaterialTheme.colorScheme.errorContainer, CircleShape).padding(horizontal = sp.m, vertical = sp.s - sp.xxs)
                         .semantics { contentDescription = "$m:${"%02d".format(s)}" }.testTag("timer"),
@@ -266,12 +290,17 @@ private fun QuestionView(ui: QuizUi, vm: QuizVm, onClose: () -> Unit) {
                     Spacer(Modifier.width(sp.xs))
                     Text("$m:${"%02d".format(s)}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onErrorContainer)
                 }
-            } else Spacer(Modifier.size(sp.xxxl))
+            } else {
+                Spacer(Modifier.size(sp.xxxl))
+            }
         }
         LinearProgressIndicator(progress = { (ui.index + 1f) / ui.questions.size }, modifier = Modifier.fillMaxWidth().padding(horizontal = sp.l + sp.xs).height(sp.progressHeight))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = sp.l)) {
             Text(
-                stringResource(when (q.type) { QType.SYNONYM -> R.string.q_choose_synonym; QType.ANTONYM -> R.string.q_choose_antonym; QType.REVERSE -> R.string.q_reverse; QType.ODD -> R.string.q_odd }).uppercase(),
+                stringResource(when (q.type) { QType.SYNONYM -> R.string.q_choose_synonym;
+                    QType.ANTONYM -> R.string.q_choose_antonym;
+                    QType.REVERSE -> R.string.q_reverse;
+                    QType.ODD -> R.string.q_odd }).uppercase(),
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = sp.xs, top = sp.xl),
             )
             Text(if (q.type == QType.ODD) stringResource(R.string.q_odd_prompt) else q.prompt, style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(start = sp.xs, top = sp.xs).testTag("q_word"))
@@ -298,8 +327,11 @@ private fun QuestionView(ui: QuizUi, vm: QuizVm, onClose: () -> Unit) {
                             }
                             Spacer(Modifier.width(sp.l - sp.xxs))
                             Text(o, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(vertical = sp.m))
-                            if (ui.checked && isAns) Icon(painterResource(R.drawable.ic_check_circle), stringResource(R.string.correct))
-                            else if (ui.checked && picked) Icon(painterResource(R.drawable.ic_cancel), stringResource(R.string.wrong))
+                            if (ui.checked && isAns) {
+                                Icon(painterResource(R.drawable.ic_check_circle), stringResource(R.string.correct))
+                            } else if (ui.checked && picked) {
+                                Icon(painterResource(R.drawable.ic_cancel), stringResource(R.string.wrong))
+                            }
                         }
                     }
                 }
@@ -324,15 +356,19 @@ private fun QuestionView(ui: QuizUi, vm: QuizVm, onClose: () -> Unit) {
                     FilledTonalButton(onClick = { vm.next(skip = true) }, modifier = Modifier.weight(1f).heightIn(min = sp.xxxl + sp.s).testTag("skip")) { Text(stringResource(R.string.skip)) }
                     Button(onClick = { vm.next() }, enabled = ui.selection >= 0, modifier = Modifier.weight(1f).heightIn(min = sp.xxxl + sp.s).testTag("next")) { Text(stringResource(R.string.next)) }
                 }
+
                 !ui.checked && q.type == QType.ODD -> Button(onClick = { vm.check(hap) }, enabled = ui.selection >= 0, modifier = Modifier.fillMaxWidth().heightIn(min = sp.xxxl + sp.s).testTag("check")) { Text(stringResource(R.string.check)) }
+
                 ui.checked -> Button(onClick = { vm.next() }, modifier = Modifier.fillMaxWidth().heightIn(min = sp.xxxl + sp.s).testTag("next")) { Text(stringResource(R.string.next)) }
+
                 else -> Spacer(Modifier.height(sp.xxxl + sp.s))
             }
         }
     }
 }
 
-private fun mmss(ms: Long): String { val s = ms / 1000; return "${s / 60} min ${s % 60} s" }
+private fun mmss(ms: Long): String { val s = ms / 1000
+    return "${s / 60} min ${s % 60} s" }
 
 @Composable
 private fun Result(ui: QuizUi, onReview: () -> Unit, onMistakes: () -> Unit, onDone: () -> Unit) {
@@ -373,8 +409,11 @@ private fun Result(ui: QuizUi, onReview: () -> Unit, onMistakes: () -> Unit, onD
             Spacer(Modifier.height(sp.l))
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = sp.l, vertical = sp.m), horizontalArrangement = Arrangement.spacedBy(sp.m - sp.xxs)) {
-            if (ui.exam) FilledTonalButton(onClick = onReview, modifier = Modifier.weight(1f).heightIn(min = sp.xxxl + sp.s).testTag("review")) { Text(stringResource(R.string.review)) }
-            else FilledTonalButton(onClick = onMistakes, modifier = Modifier.weight(1f).heightIn(min = sp.xxxl + sp.s).testTag("to_mistakes")) { Text(stringResource(R.string.mistakes)) }
+            if (ui.exam) {
+                FilledTonalButton(onClick = onReview, modifier = Modifier.weight(1f).heightIn(min = sp.xxxl + sp.s).testTag("review")) { Text(stringResource(R.string.review)) }
+            } else {
+                FilledTonalButton(onClick = onMistakes, modifier = Modifier.weight(1f).heightIn(min = sp.xxxl + sp.s).testTag("to_mistakes")) { Text(stringResource(R.string.mistakes)) }
+            }
             Button(onClick = onDone, modifier = Modifier.weight(1f).heightIn(min = sp.xxxl + sp.s).testTag("done")) { Text(stringResource(R.string.done)) }
         }
     }
@@ -384,10 +423,21 @@ private fun Result(ui: QuizUi, onReview: () -> Unit, onMistakes: () -> Unit, onD
 private fun ReviewList(ui: QuizUi, limit: Int = Int.MAX_VALUE) {
     val sem = LocalSemanticColors.current
     // wrong answers first, then skipped, then right
-    val order = ui.questions.indices.sortedBy { i -> val a = ui.answers.getOrNull(i) ?: -1; if (a >= 0 && a != ui.questions[i].answer) 0 else if (a < 0) 1 else 2 }.take(limit)
+    val order = ui.questions.indices.sortedBy { i ->
+        val a = ui.answers.getOrNull(i) ?: -1
+        if (a >= 0 && a != ui.questions[i].answer) {
+            0
+        } else if (a < 0) {
+            1
+        } else {
+            2
+        }
+    }.take(limit)
     Group {
         order.forEachIndexed { n, i ->
-            val q = ui.questions[i]; val a = ui.answers.getOrNull(i) ?: -1; val ok = a == q.answer
+            val q = ui.questions[i]
+            val a = ui.answers.getOrNull(i) ?: -1
+            val ok = a == q.answer
             GroupedItem(groupPos(n, order.size)) {
                 ItemRow(
                     "${q.prompt} → ${stringResource(typeLabel(q.type)).lowercase()}",
@@ -410,4 +460,3 @@ private fun Review(ui: QuizUi, onBack: () -> Unit) {
         }
     }
 }
-

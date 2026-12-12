@@ -137,7 +137,10 @@ fun SwitchRow(icon: ImageVector, title: String, subtitle: String?, checked: Bool
     val haptics = rememberHaptics()
     Row(
         Modifier.fillMaxWidth().heightIn(min = Dimens.touchTarget)
-            .clickable(enabled = enabled, role = Role.Switch) { haptics.tick(); onChange(!checked) }
+            .clickable(enabled = enabled, role = Role.Switch) {
+                haptics.tick()
+                onChange(!checked)
+            }
             .padding(horizontal = sp.l, vertical = sp.m).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -180,7 +183,10 @@ fun SegmentRow(options: List<String>, selected: Int, tagPrefix: String, modifier
         options.forEachIndexed { i, label ->
             SegmentedButton(
                 selected = i == selected,
-                onClick = { if (i != selected) { haptics.tick(); onSelect(i) } },
+                onClick = {
+                    if (i != selected) { haptics.tick()
+                        onSelect(i) }
+                },
                 shape = SegmentedButtonDefaults.itemShape(i, options.size),
                 icon = {},
                 label = { FitText(label) },

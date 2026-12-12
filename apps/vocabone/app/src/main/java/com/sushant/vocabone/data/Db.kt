@@ -31,7 +31,7 @@ data class Word(
     val pendingAutofill: Boolean = false,
     // spaced revision (one schedule per word)
     val intervalDays: Int = 0,
-    val dueDay: Long = 0,          // epoch day; 0 = new (due now)
+    val dueDay: Long = 0, // epoch day; 0 = new (due now)
     val correctTotal: Int = 0,
     val lapses: Int = 0,
 )

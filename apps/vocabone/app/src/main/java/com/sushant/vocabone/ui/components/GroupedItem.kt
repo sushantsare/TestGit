@@ -28,7 +28,10 @@ fun GroupedItem(
     selected: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = when (pos) { GroupPos.FIRST -> GroupShapes.first; GroupPos.MIDDLE -> GroupShapes.middle; GroupPos.LAST -> GroupShapes.last; GroupPos.SINGLE -> GroupShapes.single }
+    val shape = when (pos) { GroupPos.FIRST -> GroupShapes.first;
+        GroupPos.MIDDLE -> GroupShapes.middle;
+        GroupPos.LAST -> GroupShapes.last;
+        GroupPos.SINGLE -> GroupShapes.single }
     val sp = LocalSpacing.current
     val color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer
     Column(
@@ -39,4 +42,7 @@ fun GroupedItem(
     )
 }
 
-fun groupPos(index: Int, size: Int) = when { size == 1 -> GroupPos.SINGLE; index == 0 -> GroupPos.FIRST; index == size - 1 -> GroupPos.LAST; else -> GroupPos.MIDDLE }
+fun groupPos(index: Int, size: Int) = when { size == 1 -> GroupPos.SINGLE;
+    index == 0 -> GroupPos.FIRST;
+    index == size - 1 -> GroupPos.LAST;
+    else -> GroupPos.MIDDLE }

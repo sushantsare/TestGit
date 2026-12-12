@@ -113,7 +113,8 @@ private fun Intro(onDone: () -> Unit) {
     val title = remember { Animatable(0f) }
     val out = remember { Animatable(1f) }
     LaunchedEffect(Unit) {
-        if (reduced) { onDone(); return@LaunchedEffect }
+        if (reduced) { onDone()
+            return@LaunchedEffect }
         pop.animateTo(1f, AppMotion.introPop())
         title.animateTo(1f, AppMotion.introDraw())
         delay(AppMotion.INTRO_HOLD_MS)
@@ -143,10 +144,14 @@ private fun Guide(vm: AppVm) {
     var step by rememberSaveable { mutableIntStateOf(1) }
     var forward by remember { mutableStateOf(true) }
     var notifDenied by rememberSaveable { mutableStateOf(false) }
-    fun go(to: Int) { forward = to > step; step = to.coerceIn(1, STEPS) }
+    fun go(to: Int) { forward = to > step
+        step = to.coerceIn(1, STEPS) }
     val finish: () -> Unit = { vm.finishSetup() }
     val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) vm.setReminder(true) else { notifDenied = true; vm.setReminder(false) }
+        if (ok) {
+            vm.setReminder(true)
+        } else { notifDenied = true
+            vm.setReminder(false) }
     }
     BackHandler(step > 1) { go(step - 1) }
     val nextLabel = stringResource(if (step == STEPS) R.string.done else R.string.next)
@@ -165,6 +170,7 @@ private fun Guide(vm: AppVm) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = sp.xl).widthIn(max = Dimens.formMaxWidth)) {
                 when (st) {
                     1 -> Page(R.string.guide_1_title, R.string.guide_1_body) { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { AppBadge() } }
+
                     2 -> Page(R.string.guide_2_title, R.string.guide_2_body) {
                         Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
                             Row(Modifier.padding(sp.l), verticalAlignment = Alignment.CenterVertically) {
@@ -183,6 +189,7 @@ private fun Guide(vm: AppVm) {
                             RelationChip(stringResource(R.string.sample_ant_1), Relation.ANT, large = true)
                         }
                     }
+
                     3 -> Page(R.string.guide_3_title, R.string.guide_3_body) {
                         Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
                             Row(Modifier.padding(horizontal = sp.l, vertical = sp.m), horizontalArrangement = Arrangement.spacedBy(sp.l)) {
@@ -192,6 +199,7 @@ private fun Guide(vm: AppVm) {
                             }
                         }
                     }
+
                     4 -> Page(R.string.guide_4_title, R.string.guide_4_body) {
                         Group {
                             GroupedItem(GroupPos.FIRST) { ItemRow(stringResource(R.string.revise_now), lead = { LeadIcon(R.drawable.ic_style) }) }
@@ -199,9 +207,11 @@ private fun Guide(vm: AppVm) {
                             GroupedItem(GroupPos.LAST) { ItemRow(stringResource(R.string.exam_mode), lead = { LeadIcon(R.drawable.ic_timer) }) }
                         }
                     }
+
                     5 -> Page(R.string.guide_5_title, R.string.guide_5_body) {
                         SegmentRow(GUIDE_GOALS.map { it.toString() }, GUIDE_GOALS.indexOf(s.dailyGoal).takeIf { it >= 0 } ?: 1, "setup_goal") { vm.setGoal(GUIDE_GOALS[it]) }
                     }
+
                     6 -> Page(R.string.setup_look_title, R.string.setup_look_body) {
                         SegmentRow(
                             listOf(stringResource(R.string.theme_system), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)),
@@ -213,6 +223,7 @@ private fun Guide(vm: AppVm) {
                             ItemRow(stringResource(R.string.pure_black), stringResource(if (dark) R.string.pure_black_sub else R.string.pure_black_sub_off), trailing = { Switch(s.pureBlack && dark, null, enabled = dark) })
                         }
                     }
+
                     else -> Page(R.string.guide_6_title, R.string.guide_6_body) {
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(timeLabel(s.reminderMinutes), style = MaterialTheme.typography.displayMedium)

@@ -32,6 +32,7 @@ object Srs {
 /** Mistakes list: a word leaves after 3 right answers in a row (his pick). */
 object MistakeRules {
     const val TO_CLEAR = 3
+
     /** Returns the new streak, or null when the word should leave the list. */
     fun afterCorrect(streak: Int): Int? = (streak + 1).takeIf { it < TO_CLEAR }
 }
@@ -41,7 +42,8 @@ object Streak {
     fun days(revisedDays: Set<Long>, today: Long): Int {
         var d = if (today in revisedDays) today else today - 1
         var n = 0
-        while (d in revisedDays) { n++; d-- }
+        while (d in revisedDays) { n++
+            d-- }
         return n
     }
 }
@@ -93,7 +95,8 @@ class QuizBuilder(
     }
 
     fun build(w: WordFull, type: QType): Question? {
-        val syn = w.synonyms; val ant = w.antonyms
+        val syn = w.synonyms
+        val ant = w.antonyms
         val hint = listOf(w.firstPos, w.firstDefinition).filter { it.isNotBlank() }.joinToString(" · ")
         val own = (syn + ant + w.word.text).map { normalize(it) }.toSet()
         // traps (the opposite list) may appear as wrong options; everything else of the word stays out
@@ -101,8 +104,11 @@ class QuizBuilder(
         val antSide = (ant + w.word.text).map { normalize(it) }.toSet()
         return when (type) {
             QType.SYNONYM -> if (syn.isEmpty()) null else mcq(type, w, w.word.text, hint, syn.random(random), if (antonymTraps) synSide else own, if (antonymTraps) ant else emptyList())
+
             QType.ANTONYM -> if (ant.isEmpty()) null else mcq(type, w, w.word.text, hint, ant.random(random), if (antonymTraps) antSide else own, if (antonymTraps) syn else emptyList())
+
             QType.REVERSE -> if (syn.isEmpty()) null else mcq(type, w, syn.random(random), "", w.word.text, if (antonymTraps) synSide else own, if (antonymTraps) ant else emptyList())
+
             QType.ODD -> {
                 if (syn.size < 3 || ant.isEmpty()) return null
                 val odd = ant.random(random)
@@ -141,7 +147,9 @@ class QuizBuilder(
 
 /** Negative marking for exam mode. */
 enum class Negative(val label: String, val num: Int, val den: Int) {
-    OFF("Off", 0, 1), QUARTER("−1/4", 1, 4), THIRD("−1/3", 1, 3);
+    OFF("Off", 0, 1),
+    QUARTER("−1/4", 1, 4),
+    THIRD("−1/3", 1, 3);
 
     /** Net score ×100 so it stays exact (38.5 → 3850). */
     fun netX100(correct: Int, wrong: Int): Int = correct * 100 - wrong * 100 * num / den

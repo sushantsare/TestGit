@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
 
 object Reminders {
-    const val CHANNEL = "daily_revision"   // channel id never changes (users' notification choices hang on it)
+    const val CHANNEL = "daily_revision" // channel id never changes (users' notification choices hang on it)
     private const val WORK = "daily_reminder"
     private const val NOTIF_ID = 1001
 
@@ -46,7 +46,8 @@ object Reminders {
 
     fun schedule(c: Context, on: Boolean, minutesOfDay: Int) {
         val wm = WorkManager.getInstance(c)
-        if (!on) { wm.cancelUniqueWork(WORK); return }
+        if (!on) { wm.cancelUniqueWork(WORK)
+            return }
         val req = OneTimeWorkRequestBuilder<ReminderWorker>()
             .setInitialDelay(delayMinutes(LocalDateTime.now(), minutesOfDay), TimeUnit.MINUTES).build()
         wm.enqueueUniqueWork(WORK, ExistingWorkPolicy.REPLACE, req)
@@ -68,7 +69,9 @@ object Reminders {
             .build()
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return
+        ) {
+            return
+        }
         try {
             NotificationManagerCompat.from(c).notify(NOTIF_ID, n)
         } catch (_: SecurityException) {

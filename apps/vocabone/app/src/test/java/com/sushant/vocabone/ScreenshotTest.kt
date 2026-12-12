@@ -15,10 +15,10 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.sushant.vocabone.data.Meaning
 import com.sushant.vocabone.data.MeaningWithTerms
 import com.sushant.vocabone.data.RelationTerm
+import com.sushant.vocabone.data.ThemeMode
 import com.sushant.vocabone.data.Word
 import com.sushant.vocabone.data.WordFull
 import com.sushant.vocabone.data.normalize
-import com.sushant.vocabone.data.ThemeMode
 import com.sushant.vocabone.ui.components.SegmentRow
 import com.sushant.vocabone.ui.screens.WordsContent
 import com.sushant.vocabone.ui.theme.AppTheme

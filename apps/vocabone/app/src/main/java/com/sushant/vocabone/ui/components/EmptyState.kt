@@ -44,7 +44,8 @@ fun EmptyState(
         verticalArrangement = Arrangement.Top,
     ) {
         Spacer(Modifier.fillMaxHeight(0.18f))
-        if (illustration != null && type != EmptyType.NO_RESULTS) { illustration(); Spacer(Modifier.height(sp.xl)) }
+        if (illustration != null && type != EmptyType.NO_RESULTS) { illustration()
+            Spacer(Modifier.height(sp.xl)) }
         if (icon != null && type != EmptyType.NO_RESULTS) {
             Icon(
                 icon, contentDescription = null,

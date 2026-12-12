@@ -124,19 +124,29 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
     suspend fun setDynamic(on: Boolean) { context.settingsStore.edit { it[K.dynamic] = on } }
     suspend fun setGoal(n: Int) { context.settingsStore.edit { it[K.goal] = n.coerceIn(1, 500) } }
     suspend fun setReminder(on: Boolean, minutes: Int? = null) {
-        context.settingsStore.edit { p -> p[K.reminderOn] = on; if (minutes != null) p[K.reminderMin] = minutes.coerceIn(0, 24 * 60 - 1) }
+        context.settingsStore.edit { p ->
+            p[K.reminderOn] = on
+            if (minutes != null) p[K.reminderMin] = minutes.coerceIn(0, 24 * 60 - 1)
+        }
     }
     suspend fun setAutofill(on: Boolean) { context.settingsStore.edit { it[K.autofill] = on } }
     suspend fun setQuiz(q: QuizPrefs) {
         context.settingsStore.edit { p ->
-            p[K.qCount] = q.count; p[K.qTypes] = q.types.encode(); p[K.qFrom] = q.from.name
-            p[K.qSyn] = q.synonymsAsQuestions; p[K.qTraps] = q.antonymTraps
+            p[K.qCount] = q.count
+            p[K.qTypes] = q.types.encode()
+            p[K.qFrom] = q.from.name
+            p[K.qSyn] = q.synonymsAsQuestions
+            p[K.qTraps] = q.antonymTraps
         }
     }
     suspend fun setExam(e: ExamPrefs) {
         context.settingsStore.edit { p ->
-            p[K.eCount] = e.count; p[K.eTime] = e.timeMode.name; p[K.ePerQ] = e.perQuestionSec
-            p[K.eTotal] = e.totalMin; p[K.eNeg] = e.negative.name; p[K.eTypes] = e.types.encode()
+            p[K.eCount] = e.count
+            p[K.eTime] = e.timeMode.name
+            p[K.ePerQ] = e.perQuestionSec
+            p[K.eTotal] = e.totalMin
+            p[K.eNeg] = e.negative.name
+            p[K.eTypes] = e.types.encode()
         }
     }
 }

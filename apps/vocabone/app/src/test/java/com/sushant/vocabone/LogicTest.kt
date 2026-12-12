@@ -9,7 +9,6 @@ import com.sushant.vocabone.data.MeaningWithTerms
 import com.sushant.vocabone.data.MistakeRules
 import com.sushant.vocabone.data.Negative
 import com.sushant.vocabone.data.QType
-import com.sushant.vocabone.data.displayForm
 import com.sushant.vocabone.data.QuizBuilder
 import com.sushant.vocabone.data.RelationTerm
 import com.sushant.vocabone.data.Reminders
@@ -20,6 +19,7 @@ import com.sushant.vocabone.data.SuggestedMeaning
 import com.sushant.vocabone.data.Word
 import com.sushant.vocabone.data.WordDraft
 import com.sushant.vocabone.data.WordFull
+import com.sushant.vocabone.data.displayForm
 import com.sushant.vocabone.data.formatScoreX100
 import com.sushant.vocabone.data.mergeSuggestions
 import com.sushant.vocabone.data.normalize
@@ -68,7 +68,8 @@ class LogicTest {
         assertEquals(60, Srs.next(30, true))
         assertEquals(60, Srs.next(60, true))
         val w = Srs.apply(Word(text = "a", norm = "a"), correct = true, today = 100)
-        assertEquals(103, w.dueDay); assertEquals(1, w.correctTotal)
+        assertEquals(103, w.dueDay)
+        assertEquals(1, w.correctTotal)
     }
 
     @Test fun mistakeLeavesAfterThreeInARow() {
@@ -79,7 +80,7 @@ class LogicTest {
 
     @Test fun streakCountsBackFromTodayOrYesterday() {
         assertEquals(3, Streak.days(setOf(10, 9, 8, 5), 10))
-        assertEquals(3, Streak.days(setOf(9, 8, 7), 10))   // today not done yet: streak still alive
+        assertEquals(3, Streak.days(setOf(9, 8, 7), 10)) // today not done yet: streak still alive
         assertEquals(0, Streak.days(setOf(5), 10))
     }
 
@@ -114,7 +115,7 @@ class LogicTest {
 
     @Test fun oddOneOutNeedsThreeSynonymsAndAnAntonym() {
         val b = QuizBuilder(words, Random(1))
-        assertNull(b.build(words[4], QType.ODD))       // Brevity: 1 synonym
+        assertNull(b.build(words[4], QType.ODD)) // Brevity: 1 synonym
         val q = b.build(words[0], QType.ODD)!!
         assertEquals(1, q.options.count { o -> words[0].antonyms.any { normalize(it) == normalize(o) } })
     }
@@ -144,7 +145,8 @@ class LogicTest {
         assertEquals(1, m.meanings.size)
         assertEquals(listOf("ample", "copious"), m.meanings[0].synonyms)
         val blank = WordDraft(text = "x").mergeSuggestions(listOf(SuggestedMeaning("noun", "a"), SuggestedMeaning("verb", "b")))
-        assertEquals(2, blank.meanings.size); assertEquals("noun", blank.meanings[0].pos)
+        assertEquals(2, blank.meanings.size)
+        assertEquals("noun", blank.meanings[0].pos)
     }
 
     @Test fun reminderDelay() {
@@ -154,7 +156,9 @@ class LogicTest {
     }
 
     @Test fun letterSections() {
-        assertEquals('A', letterOf("abundant")); assertEquals('#', letterOf("4th")); assertEquals('#', letterOf("  "))
+        assertEquals('A', letterOf("abundant"))
+        assertEquals('#', letterOf("4th"))
+        assertEquals('#', letterOf("  "))
         val s = sections(words + word("7-up", emptyList(), emptyList()))
         assertEquals(listOf('A', 'B', 'C', '#'), s.map { it.letter })
         assertEquals(listOf("Candid", "Cordial"), s.first { it.letter == 'C' }.words.map { it.word.text })

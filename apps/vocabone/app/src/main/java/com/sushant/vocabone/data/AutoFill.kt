@@ -46,7 +46,10 @@ sealed interface FillResult {
  *  - Datamuse (WordNet): extra synonyms (rel_syn) and antonyms (rel_ant), merged into the first meanings.
  */
 object AutoFill {
-    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
     private const val TIMEOUT_MS = 8_000
     const val MAX_TERMS = 12
     const val MAX_MEANINGS = 4
@@ -59,7 +62,9 @@ object AutoFill {
                 val dict = async { runCatching { get("https://api.dictionaryapi.dev/api/v2/entries/en/" + enc(w)) }.getOrNull() }
                 val syn = async { runCatching { get("https://api.datamuse.com/words?max=20&rel_syn=" + enc(w)) }.getOrNull() }
                 val ant = async { runCatching { get("https://api.datamuse.com/words?max=12&rel_ant=" + enc(w)) }.getOrNull() }
-                val d = dict.await(); val s = syn.await(); val a = ant.await()
+                val d = dict.await()
+                val s = syn.await()
+                val a = ant.await()
                 if (d == null && s == null && a == null) return@coroutineScope FillResult.Offline
                 val merged = merge(w, parseDictionary(d?.takeIf { it.code == 200 }?.body), parseDatamuse(s?.body), parseDatamuse(a?.body))
                 if (merged.isEmpty) FillResult.NotFound else FillResult.Found(merged)
@@ -78,7 +83,8 @@ object AutoFill {
     private fun get(url: String): Resp {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
-            c.connectTimeout = TIMEOUT_MS; c.readTimeout = TIMEOUT_MS
+            c.connectTimeout = TIMEOUT_MS
+            c.readTimeout = TIMEOUT_MS
             c.setRequestProperty("Accept", "application/json")
             val code = c.responseCode
             val body = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()

@@ -80,7 +80,8 @@ fun AboutScreen() {
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.heightIn(min = Dimens.touchTarget).clickable {
                     taps++
-                    if (taps >= DIAG_TAPS) { taps = 0; nav.go("diagnostics") }
+                    if (taps >= DIAG_TAPS) { taps = 0
+                        nav.go("diagnostics") }
                 }.padding(sp.m).testTag("about_version"),
             )
             Text(

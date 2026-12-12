@@ -34,9 +34,9 @@ import com.sushant.vocabone.R
 import com.sushant.vocabone.data.QType
 import com.sushant.vocabone.ui.AppVm
 import com.sushant.vocabone.ui.LocalNav
+import com.sushant.vocabone.ui.components.Group
 import com.sushant.vocabone.ui.components.GroupPos
 import com.sushant.vocabone.ui.components.GroupedItem
-import com.sushant.vocabone.ui.components.Group
 import com.sushant.vocabone.ui.components.ItemRow
 import com.sushant.vocabone.ui.components.LeadIcon
 import com.sushant.vocabone.ui.components.TabTitle
@@ -64,7 +64,9 @@ fun PracticeScreen(vm: AppVm) {
                     Text(stringResource(R.string.due_today), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(sp.l))
                     Button(onClick = { nav.go("flash") }, modifier = Modifier.testTag("revise_now")) {
-                        Icon(painterResource(R.drawable.ic_play_arrow_filled), null); Spacer(Modifier.width(sp.s)); Text(stringResource(R.string.revise_now))
+                        Icon(painterResource(R.drawable.ic_play_arrow_filled), null)
+                        Spacer(Modifier.width(sp.s))
+                        Text(stringResource(R.string.revise_now))
                     }
                 } else {
                     Text(stringResource(if (p.words == 0) R.string.no_words_to_revise else R.string.nothing_due), style = MaterialTheme.typography.titleMedium)
@@ -106,4 +108,7 @@ fun StreakLine(streak: Int, today: Int, goal: Int) {
     }
 }
 
-fun typeLabel(t: QType) = when (t) { QType.SYNONYM -> R.string.type_synonym; QType.ANTONYM -> R.string.type_antonym; QType.REVERSE -> R.string.type_reverse; QType.ODD -> R.string.type_odd }
+fun typeLabel(t: QType) = when (t) { QType.SYNONYM -> R.string.type_synonym;
+    QType.ANTONYM -> R.string.type_antonym;
+    QType.REVERSE -> R.string.type_reverse;
+    QType.ODD -> R.string.type_odd }

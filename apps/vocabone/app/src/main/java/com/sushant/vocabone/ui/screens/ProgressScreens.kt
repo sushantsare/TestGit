@@ -146,8 +146,11 @@ private fun Week(days: List<Boolean>) {
                 contentAlignment = Alignment.Center,
             ) {
                 // never colour alone: done days also carry a tick
-                if (on) Icon(painterResource(R.drawable.ic_check), null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(sp.l))
-                else Text(name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                if (on) {
+                    Icon(painterResource(R.drawable.ic_check), null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(sp.l))
+                } else {
+                    Text(name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                }
             }
         }
     }
@@ -161,10 +164,15 @@ fun MistakesScreen(vm: AppVm) {
     var menu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         VTopBar(stringResource(R.string.mistakes), onNav = { nav.popBackStack() }) {
-            if (list.isNotEmpty()) Box {
-                IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.more_options)) }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.clear_list)) }, onClick = { menu = false; vm.clearMistakes() })
+            if (list.isNotEmpty()) {
+                Box {
+                    IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.more_options)) }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.clear_list)) }, onClick = {
+                            menu = false
+                            vm.clearMistakes()
+                        })
+                    }
                 }
             }
         }

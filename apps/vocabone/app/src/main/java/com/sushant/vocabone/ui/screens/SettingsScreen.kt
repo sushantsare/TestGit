@@ -101,10 +101,20 @@ fun SettingsScreen(vm: AppVm) {
             Group {
                 rows.forEachIndexed { i, r ->
                     val pos = com.sushant.vocabone.ui.components.groupPos(i, rows.size)
-                    if (r == "black") GroupedItem(pos, onClick = { haptics.tick(); vm.setPureBlack(!s.pureBlack) }, modifier = Modifier.testTag("pure_black")) {
-                        ItemRow(stringResource(R.string.pure_black), stringResource(R.string.pure_black_sub), trailing = { Switch(s.pureBlack, null) })
-                    } else GroupedItem(pos, onClick = { haptics.tick(); vm.setDynamic(!s.dynamicColor) }, modifier = Modifier.testTag("dynamic_color")) {
-                        ItemRow(stringResource(R.string.wallpaper_colours), trailing = { Switch(s.dynamicColor, null) })
+                    if (r == "black") {
+                        GroupedItem(pos, onClick = {
+                            haptics.tick()
+                            vm.setPureBlack(!s.pureBlack)
+                        }, modifier = Modifier.testTag("pure_black")) {
+                            ItemRow(stringResource(R.string.pure_black), stringResource(R.string.pure_black_sub), trailing = { Switch(s.pureBlack, null) })
+                        }
+                    } else {
+                        GroupedItem(pos, onClick = {
+                            haptics.tick()
+                            vm.setDynamic(!s.dynamicColor)
+                        }, modifier = Modifier.testTag("dynamic_color")) {
+                            ItemRow(stringResource(R.string.wallpaper_colours), trailing = { Switch(s.dynamicColor, null) })
+                        }
                     }
                 }
             }
@@ -116,8 +126,11 @@ fun SettingsScreen(vm: AppVm) {
                 }
                 GroupedItem(GroupPos.MIDDLE, onClick = {
                     haptics.tick()
-                    if (!s.reminderOn && Build.VERSION.SDK_INT >= 33 && !Reminders.canNotify(ctx)) askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    else vm.setReminder(!s.reminderOn)
+                    if (!s.reminderOn && Build.VERSION.SDK_INT >= 33 && !Reminders.canNotify(ctx)) {
+                        askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        vm.setReminder(!s.reminderOn)
+                    }
                 }, modifier = Modifier.testTag("reminder")) {
                     ItemRow(stringResource(R.string.reminder), stringResource(R.string.reminder_sub, timeLabel(s.reminderMinutes)), trailing = { Switch(s.reminderOn, null) })
                 }
@@ -134,7 +147,10 @@ fun SettingsScreen(vm: AppVm) {
                 GroupedItem(GroupPos.MIDDLE, onClick = { nav.go("setup_quiz?exam=true") }, modifier = Modifier.testTag("exam_defaults")) {
                     ItemRow(stringResource(R.string.exam_defaults), pluralStringResource(R.plurals.n_questions, s.exam.count, s.exam.count) + " · " + s.exam.negative.label, trailing = { Icon(painterResource(R.drawable.ic_chevron_right), null) })
                 }
-                GroupedItem(GroupPos.LAST, onClick = { haptics.tick(); vm.setAutofill(!s.autofill) }, modifier = Modifier.testTag("autofill_setting")) {
+                GroupedItem(GroupPos.LAST, onClick = {
+                    haptics.tick()
+                    vm.setAutofill(!s.autofill)
+                }, modifier = Modifier.testTag("autofill_setting")) {
                     ItemRow(stringResource(R.string.auto_fill), stringResource(R.string.autofill_setting_sub), trailing = { Switch(s.autofill, null) })
                 }
             }
@@ -163,7 +179,12 @@ fun SettingsScreen(vm: AppVm) {
             onDismissRequest = { goalDialog = false },
             title = { Text(stringResource(R.string.daily_goal)) },
             text = { SegmentRow(GOALS.map { it.toString() }, pick, "goal") { pick = it } },
-            confirmButton = { TextButton(onClick = { vm.setGoal(GOALS[pick]); goalDialog = false }, modifier = Modifier.testTag("goal_ok")) { Text(stringResource(R.string.done)) } },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.setGoal(GOALS[pick])
+                    goalDialog = false
+                }, modifier = Modifier.testTag("goal_ok")) { Text(stringResource(R.string.done)) }
+            },
             dismissButton = { TextButton(onClick = { goalDialog = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
@@ -173,7 +194,12 @@ fun SettingsScreen(vm: AppVm) {
             onDismissRequest = { timeDialog = false },
             title = { Text(stringResource(R.string.reminder_time)) },
             text = { TimePicker(st) },
-            confirmButton = { TextButton(onClick = { timeDialog = false; vm.setReminder(s.reminderOn, st.hour * 60 + st.minute) }, modifier = Modifier.testTag("time_ok")) { Text(stringResource(R.string.done)) } },
+            confirmButton = {
+                TextButton(onClick = {
+                    timeDialog = false
+                    vm.setReminder(s.reminderOn, st.hour * 60 + st.minute)
+                }, modifier = Modifier.testTag("time_ok")) { Text(stringResource(R.string.done)) }
+            },
             dismissButton = { TextButton(onClick = { timeDialog = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
@@ -183,12 +209,18 @@ fun SettingsScreen(vm: AppVm) {
             title = { Text(stringResource(R.string.import_title)) },
             text = { Text(stringResource(R.string.import_body)) },
             confirmButton = {
-                TextButton(onClick = { importUri = null; vm.import(android.net.Uri.parse(u), replace = false) { n -> snack.show(if (n < 0) badFile else importedTmpl.replace("0", n.toString())) } }, modifier = Modifier.testTag("import_merge")) {
+                TextButton(onClick = {
+                    importUri = null
+                    vm.import(android.net.Uri.parse(u), replace = false) { n -> snack.show(if (n < 0) badFile else importedTmpl.replace("0", n.toString())) }
+                }, modifier = Modifier.testTag("import_merge")) {
                     Text(stringResource(R.string.import_merge))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { importUri = null; vm.import(android.net.Uri.parse(u), replace = true) { n -> snack.show(if (n < 0) badFile else importedTmpl.replace("0", n.toString())) } }) {
+                TextButton(onClick = {
+                    importUri = null
+                    vm.import(android.net.Uri.parse(u), replace = true) { n -> snack.show(if (n < 0) badFile else importedTmpl.replace("0", n.toString())) }
+                }) {
                     Text(stringResource(R.string.import_replace))
                 }
             },

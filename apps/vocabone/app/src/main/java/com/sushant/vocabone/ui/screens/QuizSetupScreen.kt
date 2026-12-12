@@ -69,7 +69,8 @@ fun QuizSetupScreen(vm: AppVm, exam: Boolean) {
     var e by remember { mutableStateOf<ExamPrefs?>(null) }
     if (q == null) q = s.quiz
     if (e == null) e = s.exam
-    val quiz = q!!; val ex = e!!
+    val quiz = q!!
+    val ex = e!!
     var customFor by rememberSaveable { mutableStateOf<String?>(null) }
     val haptics = rememberHaptics()
 
@@ -99,8 +100,11 @@ fun QuizSetupScreen(vm: AppVm, exam: Boolean) {
                         val total = if (ex.timeMode == TimeMode.PER_QUESTION) (ex.perQuestionSec * ex.count + 59) / 60 else ex.totalMin
                         ItemRow(
                             stringResource(if (ex.timeMode == TimeMode.PER_QUESTION) R.string.time_per_question else R.string.time_total),
-                            if (ex.timeMode == TimeMode.PER_QUESTION) stringResource(R.string.seconds_each_total, ex.perQuestionSec, total)
-                            else pluralStringResource(R.plurals.minutes, ex.totalMin, ex.totalMin),
+                            if (ex.timeMode == TimeMode.PER_QUESTION) {
+                                stringResource(R.string.seconds_each_total, ex.perQuestionSec, total)
+                            } else {
+                                pluralStringResource(R.plurals.minutes, ex.totalMin, ex.totalMin)
+                            },
                             trailing = { Icon(painterResource(R.drawable.ic_edit), null) },
                         )
                     }
@@ -117,7 +121,8 @@ fun QuizSetupScreen(vm: AppVm, exam: Boolean) {
                 QType.entries.forEach { t ->
                     PlainFilterChip(stringResource(typeLabel(t)), t in types, "type_${t.name}") {
                         val next = if (t in types) types - t else types + t
-                        if (next.isNotEmpty()) { haptics.tick(); if (exam) { e = ex.copy(types = next) } else { q = quiz.copy(types = next) } }
+                        if (next.isNotEmpty()) { haptics.tick()
+                            if (exam) { e = ex.copy(types = next) } else { q = quiz.copy(types = next) } }
                     }
                 }
             }
@@ -144,8 +149,17 @@ fun QuizSetupScreen(vm: AppVm, exam: Boolean) {
             if (exam) stringResource(R.string.start_exam) else stringResource(R.string.start_n_questions, quiz.count),
             icon = if (exam) R.drawable.ic_timer_filled else R.drawable.ic_play_arrow_filled, tag = "start",
         ) {
-            if (exam) { vm.setExam(ex); nav.popBackStack(); nav.go("quiz?mode=exam") }
-            else { vm.setQuiz(quiz); nav.popBackStack(); nav.go("quiz?mode=" + if (quiz.from == WordsFrom.MISTAKES) "mistakes" else if (quiz.from == WordsFrom.DUE) "due" else "quick") }
+            if (exam) { vm.setExam(ex)
+                nav.popBackStack()
+                nav.go("quiz?mode=exam") } else { vm.setQuiz(quiz)
+                nav.popBackStack()
+                nav.go("quiz?mode=" + if (quiz.from == WordsFrom.MISTAKES) {
+                    "mistakes"
+                } else if (quiz.from == WordsFrom.DUE) {
+                    "due"
+                } else {
+                    "quick"
+                }) }
         }
     }
 

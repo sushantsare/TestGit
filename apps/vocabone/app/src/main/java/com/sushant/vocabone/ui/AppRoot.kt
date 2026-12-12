@@ -19,29 +19,29 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
-import androidx.compose.runtime.key
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -246,13 +246,25 @@ private fun Graph(nav: NavHostController, vm: AppVm, start: String) {
         page("word/{id}", listOf(navArgument("id") { type = NavType.LongType })) { e -> WordDetailScreen(e.arguments?.getLong("id") ?: 0L) }
         page(
             "edit?id={id}&word={word}",
-            listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L }, navArgument("word") { type = NavType.StringType; defaultValue = "" }),
+            listOf(navArgument("id") {
+                type = NavType.LongType
+                defaultValue = 0L
+            }, navArgument("word") {
+                type = NavType.StringType
+                defaultValue = ""
+            }),
         ) { EditWordScreen(vm) }
         page("practice") { PracticeScreen(vm) }
-        page("setup_quiz?exam={exam}", listOf(navArgument("exam") { type = NavType.BoolType; defaultValue = false })) { e ->
+        page("setup_quiz?exam={exam}", listOf(navArgument("exam") {
+            type = NavType.BoolType
+            defaultValue = false
+        })) { e ->
             QuizSetupScreen(vm, exam = e.arguments?.getBoolean("exam") ?: false)
         }
-        page("quiz?mode={mode}", listOf(navArgument("mode") { type = NavType.StringType; defaultValue = "quick" })) { QuizScreen(vm) }
+        page("quiz?mode={mode}", listOf(navArgument("mode") {
+            type = NavType.StringType
+            defaultValue = "quick"
+        })) { QuizScreen(vm) }
         page("flash") { FlashcardScreen() }
         page("mistakes") { MistakesScreen(vm) }
         page("progress") { ProgressScreen(vm) }

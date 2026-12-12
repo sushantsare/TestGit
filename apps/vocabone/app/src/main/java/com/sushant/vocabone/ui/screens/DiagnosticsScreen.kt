@@ -118,7 +118,11 @@ fun DiagnosticsScreen(vm: AppVm) {
                     Text(stringResource(R.string.diag_export))
                 }
                 Spacer(Modifier.width(sp.s))
-                OutlinedButton(onClick = { Diagnostics.clear(ctx); refresh++; snack.show(cleared) }, modifier = Modifier.testTag("diag_clear")) {
+                OutlinedButton(onClick = {
+                    Diagnostics.clear(ctx)
+                    refresh++
+                    snack.show(cleared)
+                }, modifier = Modifier.testTag("diag_clear")) {
                     Text(stringResource(R.string.diag_clear))
                 }
             }

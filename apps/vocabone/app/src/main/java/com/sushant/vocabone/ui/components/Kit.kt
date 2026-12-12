@@ -91,11 +91,14 @@ fun FitRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Layout(content, modifier) { measurables, c ->
         val g = gap.roundToPx()
         val ps = measurables.map { it.measure(c.copy(minWidth = 0)) }
-        var x = 0; var h = 0
+        var x = 0
+        var h = 0
         val shown = mutableListOf<Pair<androidx.compose.ui.layout.Placeable, Int>>()
         for (p in ps) {
             if (x + p.width > c.maxWidth) break
-            shown += p to x; x += p.width + g; h = maxOf(h, p.height)
+            shown += p to x
+            x += p.width + g
+            h = maxOf(h, p.height)
         }
         layout(c.maxWidth, h) { shown.forEach { (p, px) -> p.placeRelative(px, 0) } }
     }
@@ -132,8 +135,16 @@ fun WordRowContent(w: WordFull) {
 }
 
 fun posShort(pos: String): String = when (pos.lowercase()) {
-    "noun" -> "n."; "verb" -> "v."; "adjective" -> "adj."; "adverb" -> "adv."; "preposition" -> "prep."
-    "conjunction" -> "conj."; "pronoun" -> "pron."; "interjection" -> "interj."; "phrase" -> "phr."; else -> pos
+    "noun" -> "n.";
+    "verb" -> "v.";
+    "adjective" -> "adj.";
+    "adverb" -> "adv.";
+    "preposition" -> "prep."
+    "conjunction" -> "conj.";
+    "pronoun" -> "pron.";
+    "interjection" -> "interj.";
+    "phrase" -> "phr.";
+    else -> pos
 }
 
 /** Wrapping chip list for the word page and editor. */
@@ -161,7 +172,8 @@ fun BottomCta(text: String, icon: Int? = null, tag: String, enabled: Boolean = t
     val sp = LocalSpacing.current
     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = sp.l, vertical = sp.m)) {
         Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = sp.xxxl + sp.s).testTag(tag)) {
-            if (icon != null) { Icon(painterResource(icon), null); Spacer(Modifier.width(sp.s)) }
+            if (icon != null) { Icon(painterResource(icon), null)
+                Spacer(Modifier.width(sp.s)) }
             Text(text, style = MaterialTheme.typography.labelLarge)
         }
     }
@@ -187,12 +199,14 @@ fun LeadIcon(icon: Int) {
 fun ItemRow(title: String, subtitle: String? = null, lead: (@Composable () -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
     val sp = LocalSpacing.current
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = sp.listRowMin - sp.xl)) {
-        if (lead != null) { lead(); Spacer(Modifier.width(sp.l - sp.xxs)) }
+        if (lead != null) { lead()
+            Spacer(Modifier.width(sp.l - sp.xxs)) }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (trailing != null) { Spacer(Modifier.width(sp.m)); trailing() }
+        if (trailing != null) { Spacer(Modifier.width(sp.m))
+            trailing() }
     }
 }
 

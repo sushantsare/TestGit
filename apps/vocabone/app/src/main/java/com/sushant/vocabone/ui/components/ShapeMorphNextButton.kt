@@ -101,7 +101,10 @@ fun ShapeMorphNextButton(step: Int, steps: Int, label: String, onClick: () -> Un
             .clip(MorphShape(morph, progress.value))
             .background(MaterialTheme.colorScheme.primary)
             .clickable(onClick = onClick)
-            .semantics { role = Role.Button; contentDescription = label }
+            .semantics {
+                role = Role.Button
+                contentDescription = label
+            }
             .testTag("setup_next"),
         contentAlignment = Alignment.Center,
     ) {

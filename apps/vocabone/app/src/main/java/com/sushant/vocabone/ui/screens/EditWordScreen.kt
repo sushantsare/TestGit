@@ -124,7 +124,10 @@ class EditVm(application: Application, private val saved: SavedStateHandle) : An
     init {
         viewModelScope.launch {
             if (editId != 0L && saved.get<String>("draft") == null) {
-                app.repo.get(editId)?.let { w -> set(w.toDraft()); original = w.toDraft() }
+                app.repo.get(editId)?.let { w ->
+                    set(w.toDraft())
+                    original = w.toDraft()
+                }
                 // suggestions fetched in the background for a word saved offline
                 app.repo.pendingFor(editId)?.let { _suggestions.value = it }
             }
@@ -135,8 +138,10 @@ class EditVm(application: Application, private val saved: SavedStateHandle) : An
 
     val dirty get() = _draft.value != original
 
-    fun set(d: WordDraft) { _draft.value = d; saved["draft"] = json.encodeToString(WordDraft.serializer(), d) }
-    fun setText(t: String) { set(_draft.value.copy(text = t)); viewModelScope.launch { checkDuplicate() } }
+    fun set(d: WordDraft) { _draft.value = d
+        saved["draft"] = json.encodeToString(WordDraft.serializer(), d) }
+    fun setText(t: String) { set(_draft.value.copy(text = t))
+        viewModelScope.launch { checkDuplicate() } }
     fun setMeaning(i: Int, m: MeaningDraft) = set(_draft.value.copy(meanings = _draft.value.meanings.toMutableList().also { it[i] = m }))
     fun addMeaning() = set(_draft.value.copy(meanings = _draft.value.meanings + MeaningDraft()))
     fun removeMeaning(i: Int) = set(_draft.value.copy(meanings = _draft.value.meanings.toMutableList().also { it.removeAt(i) }.ifEmpty { listOf(MeaningDraft()) }))
@@ -204,7 +209,10 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
     fun doSave() {
         tried = true
         if (d.text.isBlank() || dup != null) return
-        vm.save { id -> if (id > 0) { nav.popBackStack(); snack.show(savedMsg) } }
+        vm.save { id ->
+            if (id > 0) { nav.popBackStack()
+                snack.show(savedMsg) }
+        }
     }
 
     // opened from another app's text selection with a word: start auto-fill right away
@@ -240,16 +248,26 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
                     if (settings.autofill) {
                         Button(
                             onClick = {
-                                if (d.text.isBlank()) { tried = true; return@Button }
+                                if (d.text.isBlank()) { tried = true
+                                    return@Button }
                                 vm.autoFill { r ->
                                     when (r) {
                                         FillResult.Offline -> {
                                             // save now with "Details pending"; suggestions arrive later for review
-                                            if (dup == null) vm.save(pending = true) { id -> if (id > 0) { nav.popBackStack(); snack.show(offlineMsg) } }
-                                            else snack.show(offlineMsg)
+                                            if (dup == null) {
+                                                vm.save(pending = true) { id ->
+                                                    if (id > 0) { nav.popBackStack()
+                                                        snack.show(offlineMsg) }
+                                                }
+                                            } else {
+                                                snack.show(offlineMsg)
+                                            }
                                         }
+
                                         FillResult.NotFound -> snack.show(noneMsg)
+
                                         FillResult.Error -> snack.show(errMsg, retry) { vm.autoFill { } }
+
                                         is FillResult.Found -> Unit
                                     }
                                 }
@@ -266,16 +284,22 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
             }
             when {
                 tried && d.text.isBlank() -> Text(stringResource(R.string.word_required), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = sp.l, top = sp.xs))
+
                 dup != null -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = sp.l, top = sp.xxs)) {
                     Text(stringResource(R.string.already_saved, d.text.trim()), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { nav.popBackStack(); nav.go("word/$dup") }, modifier = Modifier.testTag("open_duplicate")) { Text(stringResource(R.string.open)) }
+                    TextButton(onClick = {
+                        nav.popBackStack()
+                        nav.go("word/$dup")
+                    }, modifier = Modifier.testTag("open_duplicate")) { Text(stringResource(R.string.open)) }
                 }
             }
             d.meanings.forEachIndexed { i, m ->
                 MeaningCard(m, canDelete = d.meanings.size > 1, index = i, onChange = { vm.setMeaning(i, it) }, onDelete = { vm.removeMeaning(i) })
             }
             TextButton(onClick = { vm.addMeaning() }, modifier = Modifier.padding(top = sp.s).testTag("add_meaning")) {
-                Icon(painterResource(R.drawable.ic_add), null); Spacer(Modifier.width(sp.s)); Text(stringResource(R.string.add_meaning))
+                Icon(painterResource(R.drawable.ic_add), null)
+                Spacer(Modifier.width(sp.s))
+                Text(stringResource(R.string.add_meaning))
             }
             Spacer(Modifier.height(sp.xxl))
         }
@@ -288,7 +312,12 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
         AlertDialog(
             onDismissRequest = { askDiscard = false },
             title = { Text(stringResource(R.string.discard_title)) },
-            confirmButton = { TextButton(onClick = { askDiscard = false; nav.popBackStack() }, modifier = Modifier.testTag("discard")) { Text(stringResource(R.string.discard)) } },
+            confirmButton = {
+                TextButton(onClick = {
+                    askDiscard = false
+                    nav.popBackStack()
+                }, modifier = Modifier.testTag("discard")) { Text(stringResource(R.string.discard)) }
+            },
             dismissButton = { TextButton(onClick = { askDiscard = false }) { Text(stringResource(R.string.keep_editing)) } },
         )
     }
@@ -312,7 +341,12 @@ private fun MeaningCard(m: MeaningDraft, canDelete: Boolean, index: Int, onChang
                         }
                     }
                     DropdownMenu(expanded = posMenu, onDismissRequest = { posMenu = false }) {
-                        POS_LIST.forEach { p -> DropdownMenuItem(text = { Text(p) }, onClick = { posMenu = false; onChange(m.copy(pos = p)) }) }
+                        POS_LIST.forEach { p ->
+                            DropdownMenuItem(text = { Text(p) }, onClick = {
+                                posMenu = false
+                                onChange(m.copy(pos = p))
+                            })
+                        }
                     }
                 }
                 Spacer(Modifier.weight(1f))
@@ -378,7 +412,8 @@ private fun TermEditor(terms: List<String>, rel: Relation, tag: String, onChange
         fun commit() {
             val parts = text.split(',').map { it.trim() }.filter { it.isNotEmpty() }
             if (parts.isNotEmpty()) onChange((terms + parts).distinctBy(::normalize))
-            text = ""; adding = false
+            text = ""
+            adding = false
         }
         OutlinedTextField(
             value = text, onValueChange = { text = it }, singleLine = true,
@@ -448,7 +483,10 @@ private fun PickChip(text: String, rel: Relation, on: Boolean, onToggle: () -> U
         onClick = onToggle, shape = MaterialTheme.shapes.extraSmall,
         color = if (on) bg else Color.Transparent,
         border = BorderStroke(sp.xxs / 2, if (on) Color.Transparent else MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.heightIn(min = sp.inputChipHeight).semantics { selected = on; role = Role.Checkbox },
+        modifier = Modifier.heightIn(min = sp.inputChipHeight).semantics {
+            selected = on
+            role = Role.Checkbox
+        },
     ) {
         Box(Modifier.padding(horizontal = sp.m), contentAlignment = Alignment.Center) {
             Text(text, color = if (on) fg else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))

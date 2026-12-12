@@ -66,9 +66,13 @@ class WordVm(application: Application, saved: SavedStateHandle) : AndroidViewMod
     private val app = application as App
     val id: Long = saved.get<Long>("id") ?: 0L
     val word: StateFlow<WordFull?> = app.repo.observe(id).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     /** Saved words by normalized text → id, so chips that are themselves saved words can open them. */
     suspend fun idOf(term: String): Long? = app.repo.findByText(term)?.id
-    fun delete(w: WordFull, done: () -> Unit) = viewModelScope.launch { app.repo.delete(w.word.id); done() }
+    fun delete(w: WordFull, done: () -> Unit) = viewModelScope.launch {
+        app.repo.delete(w.word.id)
+        done()
+    }
     fun restore(w: WordFull) = app.appScope.launch { app.repo.restore(w) }
 }
 
@@ -95,7 +99,10 @@ fun WordDetailScreen(id: Long, vm: WordVm = viewModel(key = "word_$id")) {
                             leadingIcon = { Icon(painterResource(R.drawable.ic_delete), null) },
                             onClick = {
                                 menu = false
-                                vm.delete(word) { nav.popBackStack(); snack.show(deleted, undo) { vm.restore(word) } }
+                                vm.delete(word) {
+                                    nav.popBackStack()
+                                    snack.show(deleted, undo) { vm.restore(word) }
+                                }
                             },
                             modifier = Modifier.testTag("delete_word"),
                         )
@@ -131,8 +138,10 @@ fun WordDetailContent(w: WordFull, onOpenTerm: (String) -> Unit) {
                     if (m.meaning.example.isNotBlank()) {
                         Text("“${m.meaning.example}”", style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = sp.s - sp.xxs))
                     }
-                    if (m.synonyms.isNotEmpty()) { Caption(stringResource(R.string.synonyms)); ChipWrap { m.synonyms.forEach { RelationChip(it, Relation.SYN, large = true) } } }
-                    if (m.antonyms.isNotEmpty()) { Caption(stringResource(R.string.antonyms)); ChipWrap { m.antonyms.forEach { RelationChip(it, Relation.ANT, large = true) } } }
+                    if (m.synonyms.isNotEmpty()) { Caption(stringResource(R.string.synonyms))
+                        ChipWrap { m.synonyms.forEach { RelationChip(it, Relation.SYN, large = true) } } }
+                    if (m.antonyms.isNotEmpty()) { Caption(stringResource(R.string.antonyms))
+                        ChipWrap { m.antonyms.forEach { RelationChip(it, Relation.ANT, large = true) } } }
                 }
             }
         }

@@ -144,6 +144,7 @@ fun WordsContent(
             }
             when {
                 words == null -> Spacer(Modifier.weight(1f))
+
                 words.isEmpty() -> Box(Modifier.weight(1f)) {
                     EmptyState(
                         EmptyType.FIRST_TIME, stringResource(R.string.empty_words_title), stringResource(R.string.empty_words_body),
@@ -156,6 +157,7 @@ fun WordsContent(
                         actionLabel = stringResource(R.string.add_word), onAction = onAdd,
                     )
                 }
+
                 else -> Box(Modifier.weight(1f)) {
                     val showAz = words.size >= AZ_MIN_WORDS
                     LazyColumn(
@@ -208,8 +210,14 @@ private fun SearchPill(onSearch: () -> Unit, onMenu: (String) -> Unit) {
             Box {
                 IconButton(onClick = { menu = true }, modifier = Modifier.testTag("words_menu")) { Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.more_options)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.mistakes_list)) }, onClick = { menu = false; onMenu("mistakes") })
-                    DropdownMenuItem(text = { Text(stringResource(R.string.backup)) }, onClick = { menu = false; onMenu("settings") })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.mistakes_list)) }, onClick = {
+                        menu = false
+                        onMenu("mistakes")
+                    })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.backup)) }, onClick = {
+                        menu = false
+                        onMenu("settings")
+                    })
                 }
             }
         }
@@ -246,7 +254,8 @@ private fun AzScroller(state: LazyListState, headerIndex: Map<Char, Int>, modifi
         val i = (y / height * letters.length).toInt().coerceIn(0, letters.lastIndex)
         val l = letters[i]
         val target = headerIndex[l] ?: headerIndex.entries.firstOrNull { it.key >= l }?.value ?: return
-        if (active != l) { active = l; haptics.tick() }
+        if (active != l) { active = l
+            haptics.tick() }
         scope.launch { state.scrollToItem(target) }
     }
     val label = stringResource(R.string.search_hint)
@@ -272,4 +281,3 @@ private fun AzScroller(state: LazyListState, headerIndex: Map<Char, Int>, modifi
         }
     }
 }
-

@@ -25,7 +25,11 @@ class AccessibilityTest {
 
     @Test fun everyScreenPassesAtf() {
         assumeTrue("ATF in Compose needs API 34+", Build.VERSION.SDK_INT >= 34)
-        runBlocking { app.settings.setSetupDone(true); app.db.clearAllTables(); SampleWords.seed(app, 10) }
+        runBlocking {
+            app.settings.setSetupDone(true)
+            app.db.clearAllTables()
+            SampleWords.seed(app, 10)
+        }
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         compose.waitForIdle()
         compose.enableAccessibilityChecks()
@@ -33,7 +37,9 @@ class AccessibilityTest {
             runBlocking { app.settings.setTheme(theme) }
             routes.forEach { r ->
                 scenario.onActivity { a -> a.startActivity(Intent(a, MainActivity::class.java).putExtra(MainActivity.EXTRA_ROUTE, r).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
-                compose.waitForIdle(); Thread.sleep(600); compose.waitForIdle()
+                compose.waitForIdle()
+                Thread.sleep(600)
+                compose.waitForIdle()
                 compose.onRoot().tryPerformAccessibilityChecks()
             }
         }

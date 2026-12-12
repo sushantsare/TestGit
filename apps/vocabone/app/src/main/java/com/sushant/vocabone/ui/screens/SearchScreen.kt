@@ -94,7 +94,8 @@ class SearchVm(application: Application, private val saved: SavedStateHandle) : 
 
     suspend fun run(q: String, scopeIdx: Int) {
         val n = normalize(q)
-        if (n.isEmpty()) { _hits.value = null; return }
+        if (n.isEmpty()) { _hits.value = null
+            return }
         val sc = Repo.Scope.entries[scopeIdx]
         _hits.value = app.repo.search(n, sc).map { w ->
             val direct = w.word.norm.contains(n) && sc == Repo.Scope.ALL
@@ -111,7 +112,8 @@ class SearchVm(application: Application, private val saved: SavedStateHandle) : 
 
     /** Saved only on the search key or when a result is opened (max 5). */
     fun saveRecent(q: String) = viewModelScope.launch {
-        val t = q.trim(); if (t.isEmpty()) return@launch
+        val t = q.trim()
+        if (t.isEmpty()) return@launch
         app.settingsStore.edit { p ->
             val list = (listOf(t) + (p[recentKey]?.split('\n').orEmpty())).filter { it.isNotBlank() }.distinctBy { normalize(it) }.take(5)
             p[recentKey] = list.joinToString("\n")
@@ -133,7 +135,10 @@ fun SearchScreen(vm: SearchVm = viewModel()) {
     val recents by vm.recents.collectAsStateWithLifecycle()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    LaunchedEffect(q, scope) { delay(AppEffects.SEARCH_DEBOUNCE_MS); vm.run(q, scope) }
+    LaunchedEffect(q, scope) {
+        delay(AppEffects.SEARCH_DEBOUNCE_MS)
+        vm.run(q, scope)
+    }
     BackHandler { nav.popBackStack() }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().imePadding()) {
         Surface(
@@ -192,7 +197,10 @@ fun SearchScreen(vm: SearchVm = viewModel()) {
             } else {
                 item { Label(pluralStringResource(R.plurals.match_count, list.size, list.size)) }
                 itemsIndexed(list, key = { _, h -> h.word.word.id }) { i, h ->
-                    GroupedItem(groupPos(i, list.size), onClick = { vm.saveRecent(q); nav.go("word/${h.word.word.id}") }) {
+                    GroupedItem(groupPos(i, list.size), onClick = {
+                        vm.saveRecent(q)
+                        nav.go("word/${h.word.word.id}")
+                    }) {
                         WordRowContent(h.word)
                         if (h.via != null) {
                             val tmpl = stringResource(if (h.viaAntonym) R.string.match_antonym else R.string.match_synonym, "\u0000")
@@ -213,4 +221,3 @@ fun SearchScreen(vm: SearchVm = viewModel()) {
         }
     }
 }
-

@@ -41,8 +41,12 @@ fun AppTheme(mode: ThemeMode = ThemeMode.SYSTEM, pureBlack: Boolean = false, dyn
     val scheme = if (black) base.toAmoled() else base
     CompositionLocalProvider(
         LocalSpacing provides Spacing(),
-        LocalAppColors provides when { black -> BlackAppColors; dark -> DarkAppColors; else -> LightAppColors },
-        LocalSemanticColors provides when { black -> AmoledSemantic; dark -> DarkSemantic; else -> LightSemantic },
+        LocalAppColors provides when { black -> BlackAppColors;
+            dark -> DarkAppColors;
+            else -> LightAppColors },
+        LocalSemanticColors provides when { black -> AmoledSemantic;
+            dark -> DarkSemantic;
+            else -> LightSemantic },
         LocalIsAmoled provides black,
     ) {
         MaterialExpressiveTheme(

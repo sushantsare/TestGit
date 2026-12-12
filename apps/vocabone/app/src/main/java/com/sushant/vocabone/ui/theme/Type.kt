@@ -24,7 +24,7 @@ val FlexEmphasis = FontFamily(flex(800, 115f), flex(700, 108f))
 private val base = Typography()
 
 val AppTypography = Typography(
-    displayLarge = base.displayLarge.copy(fontFamily = FlexEmphasis, fontWeight = FontWeight.ExtraBold),   // quiz/exam score 56sp
+    displayLarge = base.displayLarge.copy(fontFamily = FlexEmphasis, fontWeight = FontWeight.ExtraBold), // quiz/exam score 56sp
     displayMedium = base.displayMedium.copy(fontFamily = FlexEmphasis, fontWeight = FontWeight.ExtraBold),
     displaySmall = TextStyle(fontFamily = FlexEmphasis, fontWeight = FontWeight.ExtraBold, fontSize = 34.sp, lineHeight = 40.sp), // question word, word page title
     headlineLarge = TextStyle(fontFamily = FlexEmphasis, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.4).sp), // tab titles
@@ -34,7 +34,7 @@ val AppTypography = Typography(
     titleMedium = TextStyle(fontFamily = FlexEmphasis, fontWeight = FontWeight.Bold, fontSize = 16.5.sp, lineHeight = 22.sp), // list row word
     titleSmall = base.titleSmall.copy(fontFamily = FlexText, fontWeight = FontWeight.SemiBold),
     bodyLarge = TextStyle(fontFamily = FlexText, fontSize = 16.sp, lineHeight = 23.sp),
-    bodyMedium = TextStyle(fontFamily = FlexText, fontSize = 13.5.sp, lineHeight = 19.sp),            // row meaning
+    bodyMedium = TextStyle(fontFamily = FlexText, fontSize = 13.5.sp, lineHeight = 19.sp), // row meaning
     bodySmall = base.bodySmall.copy(fontFamily = FlexText),
     labelLarge = TextStyle(fontFamily = FlexText, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp),
     labelMedium = TextStyle(fontFamily = FlexText, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp), // chips, nav labels

@@ -60,7 +60,10 @@ fun today(): Long = LocalDate.now().toEpochDay()
 class Repo(private val db: AppDb) {
     private val words = db.words()
     private val study = db.study()
-    private val json = Json { ignoreUnknownKeys = true; prettyPrint = false }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        prettyPrint = false
+    }
 
     fun observeAll(): Flow<List<WordFull>> = words.observeAll()
     fun observe(id: Long): Flow<WordFull?> = words.observe(id)
@@ -116,7 +119,15 @@ class Repo(private val db: AppDb) {
         if (ids.isEmpty()) return emptyList()
         val list = words.byIds(ids)
         // the word itself first, then prefix matches, then the rest A–Z
-        return list.sortedWith(compareBy({ if (it.word.norm == n) 0 else if (it.word.norm.startsWith(n)) 1 else 2 }, { it.word.norm }))
+        return list.sortedWith(compareBy({
+            if (it.word.norm == n) {
+                0
+            } else if (it.word.norm.startsWith(n)) {
+                1
+            } else {
+                2
+            }
+        }, { it.word.norm }))
     }
 
     suspend fun all() = words.allFull()
@@ -168,7 +179,8 @@ class Repo(private val db: AppDb) {
         val b = runCatching { json.decodeFromString(Backup.serializer(), text) }.getOrNull() ?: return -1
         if (b.app != "VocabOne") return -1
         return db.withTransaction {
-            if (replace) { words.deleteAll(); study.clearMistakes() }
+            if (replace) { words.deleteAll()
+                study.clearMistakes() }
             var n = 0
             b.words.forEach { bw ->
                 val existing = words.byNorm(normalize(bw.text))

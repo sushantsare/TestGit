@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
@@ -13,9 +14,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
-import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -45,7 +45,9 @@ class WalkthroughTest {
 
     private fun log(m: String) = Log.i("Walk", m)
     private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun problem(what: String) { problems += what; log("PROBLEM $what"); shot("PROBLEM_" + what.replace(Regex("[^A-Za-z0-9_]"), "_").take(40)) }
+    private fun problem(what: String) { problems += what
+        log("PROBLEM $what")
+        shot("PROBLEM_" + what.replace(Regex("[^A-Za-z0-9_]"), "_").take(40)) }
     private fun waitTag(tag: String, ms: Long = 8_000): Boolean =
         runCatching { compose.waitUntil(ms) { has(tag) } }.isSuccess.also { if (!it) problem("missing $tag") }
     private fun click(tag: String) {
@@ -59,14 +61,25 @@ class WalkthroughTest {
         runCatching { compose.onNodeWithTag("words_list").performScrollToNode(hasTestTag(tag)) }.onFailure { problem("scroll to $tag") }
         compose.waitForIdle()
     }
-    private fun settle() { compose.waitForIdle(); Thread.sleep(900); compose.waitForIdle() }
+    private fun settle() { compose.waitForIdle()
+        Thread.sleep(900)
+        compose.waitForIdle() }
+
     /** A slow emulator can show "<system app> isn't responding"; tap Wait so it doesn't eat our input. */
     private fun dismissSystemDialogs() {
         val d = androidx.test.uiautomator.UiDevice.getInstance(inst)
-        repeat(2) { d.findObject(androidx.test.uiautomator.By.text("Wait"))?.let { w -> w.click(); d.waitForIdle() } }
+        repeat(2) {
+            d.findObject(androidx.test.uiautomator.By.text("Wait"))?.let { w ->
+                w.click()
+                d.waitForIdle()
+            }
+        }
     }
-    private fun back() { dismissSystemDialogs(); inst.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK); settle() }
-    private fun shell(cmd: String) { inst.uiAutomation.executeShellCommand(cmd).close(); Thread.sleep(600) }
+    private fun back() { dismissSystemDialogs()
+        inst.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        settle() }
+    private fun shell(cmd: String) { inst.uiAutomation.executeShellCommand(cmd).close()
+        Thread.sleep(600) }
 
     private var shots = 0
     private fun shot(name: String) {
@@ -94,94 +107,222 @@ class WalkthroughTest {
 
     @Test fun walkEveryScreen() {
         // fresh install state: setup not done, light theme, no words
-        runBlocking { app.settings.setSetupDone(false); app.settings.setTheme(ThemeMode.LIGHT); app.settings.setPureBlack(false); app.db.clearAllTables() }
+        runBlocking {
+            app.settings.setSetupDone(false)
+            app.settings.setTheme(ThemeMode.LIGHT)
+            app.settings.setPureBlack(false)
+            app.db.clearAllTables()
+        }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         if (has("intro")) shot("intro")
-        waitTag("step_count", 10_000); shot("setup_1_welcome")
+        waitTag("step_count", 10_000)
+        shot("setup_1_welcome")
         for (i in 2..7) {
-            click("setup_next"); settle(); shot("setup_${i}")
-            if (i == 6) { click("setup_theme_2"); settle(); shot("setup_6_dark"); click("setup_black"); settle(); shot("setup_6_black"); click("setup_theme_1"); settle() }
+            click("setup_next")
+            settle()
+            shot("setup_$i")
+            if (i == 6) { click("setup_theme_2")
+                settle()
+                shot("setup_6_dark")
+                click("setup_black")
+                settle()
+                shot("setup_6_black")
+                click("setup_theme_1")
+                settle() }
         }
-        click("setup_next"); settle()
+        click("setup_next")
+        settle()
 
         // Words empty → add first word from the empty state (no network on CI: type everything by hand)
-        waitTag("empty_first_time"); shot("words_empty")
-        click("empty_action"); settle(); shot("edit_empty")
-        click("save"); settle(); shot("edit_error") // Save with no word shows the error, saves nothing
+        waitTag("empty_first_time")
+        shot("words_empty")
+        click("empty_action")
+        settle()
+        shot("edit_empty")
+        click("save")
+        settle()
+        shot("edit_error") // Save with no word shows the error, saves nothing
         compose.onNodeWithTag("field_word").performTextInput("Abundant")
         compose.onNodeWithTag("field_meaning_0").performTextInput("More than enough")
-        click("add_syn_0"); compose.onNodeWithTag("input_syn_0").performTextInput("plentiful, ample"); compose.onNodeWithTag("input_syn_0").performImeAction()
-        settle(); shot("edit_filled")
-        click("save"); settle()
-        waitTag("words_list"); shot("words_one")
+        click("add_syn_0")
+        compose.onNodeWithTag("input_syn_0").performTextInput("plentiful, ample")
+        compose.onNodeWithTag("input_syn_0").performImeAction()
+        settle()
+        shot("edit_filled")
+        click("save")
+        settle()
+        waitTag("words_list")
+        shot("words_one")
 
         // seed realistic words for the rest of the walk
         runBlocking { SampleWords.base.drop(1).forEach { app.repo.save(it) } }
-        settle(); shot("words_list")
+        settle()
+        shot("words_list")
         // duplicate check
-        click("fab_add"); settle(); compose.onNodeWithTag("field_word").performTextInput("abundant"); settle(); shot("edit_duplicate")
+        click("fab_add")
+        settle()
+        compose.onNodeWithTag("field_word").performTextInput("abundant")
+        settle()
+        shot("edit_duplicate")
         if (!has("open_duplicate")) problem("no duplicate warning")
-        back(); if (has("discard")) click("discard"); settle()
+        back()
+        if (has("discard")) click("discard")
+        settle()
 
         // word page → edit → back
         val fair = runBlocking { app.repo.findByText("Fair")!!.id }
-        open("home"); scrollTo("word_$fair"); click("word_$fair"); settle(); waitTag("detail_word"); shot("word_page")
-        click("edit_word"); settle(); shot("edit_existing"); back(); settle()
+        open("home")
+        scrollTo("word_$fair")
+        click("word_$fair")
+        settle()
+        waitTag("detail_word")
+        shot("word_page")
+        click("edit_word")
+        settle()
+        shot("edit_existing")
+        back()
+        settle()
         back()
 
         // search by a synonym
-        click("search_bar"); settle(); compose.onNodeWithTag("search_field").performTextInput("plenty"); Thread.sleep(500); settle(); shot("search_synonym")
-        click("search_scope_2"); settle(); shot("search_antonyms")
-        back(); settle(); if (has("search_field")) { back(); settle() } // first back only hides the keyboard
+        click("search_bar")
+        settle()
+        compose.onNodeWithTag("search_field").performTextInput("plenty")
+        Thread.sleep(500)
+        settle()
+        shot("search_synonym")
+        click("search_scope_2")
+        settle()
+        shot("search_antonyms")
+        back()
+        settle()
+        if (has("search_field")) { back()
+            settle() } // first back only hides the keyboard
 
         // practice: flashcards, quick quiz, exam
-        click("tab_practice"); settle(); shot("practice")
-        click("revise_now"); settle(); waitTag("flashcard"); shot("flashcard_front")
-        click("flashcard"); settle(); shot("flashcard_back")
-        click("got"); settle(); click("missed"); settle(); shot("flashcard_next")
+        click("tab_practice")
+        settle()
+        shot("practice")
+        click("revise_now")
+        settle()
+        waitTag("flashcard")
+        shot("flashcard_front")
+        click("flashcard")
+        settle()
+        shot("flashcard_back")
+        click("got")
+        settle()
+        click("missed")
+        settle()
+        shot("flashcard_next")
         back()
-        open("practice"); click("open_quiz"); settle(); shot("quiz_setup")
-        click("count_0"); click("start"); settle(); waitTag("q_word"); shot("quiz_question")
+        open("practice")
+        click("open_quiz")
+        settle()
+        shot("quiz_setup")
+        click("count_0")
+        click("start")
+        settle()
+        waitTag("q_word")
+        shot("quiz_question")
         var n = 0
         while (!has("score") && n < 40) {
-            if (has("check")) { click("option_0"); click("check") } else click("option_0")
-            settle(); if (n == 0) shot("quiz_feedback")
+            if (has("check")) { click("option_0")
+                click("check") } else {
+                click("option_0")
+            }
+            settle()
+            if (n == 0) shot("quiz_feedback")
             if (has("next")) click("next")
-            settle(); n++
+            settle()
+            n++
         }
-        waitTag("score"); shot("quiz_result")
-        click("done"); settle()
-        open("practice"); click("open_exam"); settle(); shot("exam_setup")
-        click("count_0"); click("start"); settle(); waitTag("q_word"); shot("exam_question")
-        click("option_1"); settle(); shot("exam_selected")
+        waitTag("score")
+        shot("quiz_result")
+        click("done")
+        settle()
+        open("practice")
+        click("open_exam")
+        settle()
+        shot("exam_setup")
+        click("count_0")
+        click("start")
+        settle()
+        waitTag("q_word")
+        shot("exam_question")
+        click("option_1")
+        settle()
+        shot("exam_selected")
         var m = 0
-        while (!has("score") && m < 60) { if (has("option_0")) click("option_0"); if (has("next")) click("next"); compose.waitForIdle(); m++ }
-        settle(); waitTag("score"); shot("exam_result")
-        click("review"); settle(); shot("exam_review"); back(); click("done"); settle()
+        while (!has("score") && m < 60) { if (has("option_0")) click("option_0")
+            if (has("next")) click("next")
+            compose.waitForIdle()
+            m++ }
+        settle()
+        waitTag("score")
+        shot("exam_result")
+        click("review")
+        settle()
+        shot("exam_review")
+        back()
+        click("done")
+        settle()
 
         // mistakes + progress
-        open("mistakes"); shot("mistakes")
-        open("progress"); shot("progress")
+        open("mistakes")
+        shot("mistakes")
+        open("progress")
+        shot("progress")
 
         // settings in light, dark, pure black
-        click("tab_settings"); settle(); shot("settings_light")
-        click("theme_2"); settle(); shot("settings_dark")
-        click("pure_black"); settle(); shot("settings_black")
-        click("tab_home"); settle(); shot("words_black")
-        click("tab_practice"); settle(); shot("practice_black")
-        click("tab_progress"); settle(); shot("progress_black")
-        click("tab_settings"); settle(); click("pure_black"); click("theme_1"); settle()
-        click("daily_goal"); settle(); shot("goal_dialog"); click("goal_ok"); settle()
+        click("tab_settings")
+        settle()
+        shot("settings_light")
+        click("theme_2")
+        settle()
+        shot("settings_dark")
+        click("pure_black")
+        settle()
+        shot("settings_black")
+        click("tab_home")
+        settle()
+        shot("words_black")
+        click("tab_practice")
+        settle()
+        shot("practice_black")
+        click("tab_progress")
+        settle()
+        shot("progress_black")
+        click("tab_settings")
+        settle()
+        click("pure_black")
+        click("theme_1")
+        settle()
+        click("daily_goal")
+        settle()
+        shot("goal_dialog")
+        click("goal_ok")
+        settle()
 
         // about → 5 taps on the version → hidden diagnostics
-        click("open_about"); settle(); shot("about")
+        click("open_about")
+        settle()
+        shot("about")
         repeat(5) { click("about_version") }
         settle()
         if (waitTag("diag_export")) shot("diagnostics")
-        back(); back()
+        back()
+        back()
 
         // delete with Undo from the word page
-        open("home"); scrollTo("word_$fair"); click("word_$fair"); settle(); click("word_menu"); click("delete_word"); Thread.sleep(300); shot("deleted_snackbar")
+        open("home")
+        scrollTo("word_$fair")
+        click("word_$fair")
+        settle()
+        click("word_menu")
+        click("delete_word")
+        Thread.sleep(300)
+        shot("deleted_snackbar")
         runCatching { compose.onNodeWithText(app.getString(R.string.undo)).performClick() }.onFailure { problem("no Undo on the snackbar") }
         settle()
         if (runBlocking { app.repo.findByText("Fair") } == null) problem("Undo did not restore the word")
@@ -189,13 +330,23 @@ class WalkthroughTest {
         // large fonts: every tab at 1.4 and 2.0, and the VIS8 selected/unselected shots of the longest label
         listOf("1.4", "2.0").forEach { f ->
             shell("settings put system font_scale $f")
-            scenario.recreate(); settle()
-            listOf("home", "practice", "progress", "settings", "about").forEach { r -> open(r); shot("font${f}_$r") }
-            open("settings"); click("theme_0"); settle(); shot("font${f}_segment_longest_selected")
-            click("theme_1"); settle(); shot("font${f}_segment_longest_unselected")
+            scenario.recreate()
+            settle()
+            listOf("home", "practice", "progress", "settings", "about").forEach { r ->
+                open(r)
+                shot("font${f}_$r")
+            }
+            open("settings")
+            click("theme_0")
+            settle()
+            shot("font${f}_segment_longest_selected")
+            click("theme_1")
+            settle()
+            shot("font${f}_segment_longest_unselected")
         }
         shell("settings put system font_scale 1.0")
-        open("about"); shot("about_deeplink")
+        open("about")
+        shot("about_deeplink")
         assertTrue("Walkthrough problems:\n" + problems.joinToString("\n"), problems.isEmpty())
     }
 }
