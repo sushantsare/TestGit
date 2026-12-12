@@ -56,7 +56,7 @@ object Dimens {
     val illustrationFirst: Dp = 180.dp
     val illustrationCleared: Dp = 96.dp
     val bodyMaxWidth: Dp = 280.dp
-    val contentMaxWidth: Dp = 840.dp
+    val contentMaxWidth: Dp = 600.dp // DESIGN_SPEC: pages centred at max 600 dp on wide windows
     val formMaxWidth: Dp = 640.dp
     val railMinWidth: Int = 600
     val railMinHeight: Int = 480
