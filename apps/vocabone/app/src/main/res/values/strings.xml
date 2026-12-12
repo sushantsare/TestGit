@@ -178,6 +178,9 @@
     <string name="guide_6_title">Daily reminder</string>
     <string name="guide_6_body">Get one reminder when words are due. Skipped on days you already met your goal.</string>
     <string name="allow_notifications">Allow notifications</string>
+    <string name="open_settings">Open settings</string>
+    <string name="turn_on">Turn on</string>
+    <string name="reminder_blocked">Notifications are off for VocabOne, so the reminder can\'t show</string>
     <string name="notifications_off">Reminders are off. You can turn them on later in Settings.</string>
     <!-- Text selection + notifications -->
     <string name="process_text_label">Add to VocabOne</string>

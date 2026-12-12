@@ -26,6 +26,7 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -77,9 +78,36 @@ fun SettingsScreen(vm: AppVm) {
     val exported = stringResource(R.string.export_done, 0)
     val badFile = stringResource(R.string.import_bad)
     val notifOff = stringResource(R.string.notifications_off)
-    val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) vm.setReminder(true) else snack.show(notifOff)
+    val openSettingsLabel = stringResource(R.string.open_settings)
+    val activity = ctx as? android.app.Activity
+    fun openNotificationSettings() {
+        runCatching {
+            ctx.startActivity(
+                android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName),
+            )
+        }
     }
+    // re-checked every time the screen resumes (the user may have changed it in system settings)
+    var canNotify by remember { mutableStateOf(Reminders.canNotify(ctx)) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        canNotify = Reminders.canNotify(ctx)
+        onPauseOrDispose { }
+    }
+    val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        canNotify = Reminders.canNotify(ctx)
+        if (ok) {
+            vm.setReminder(true)
+        } else if (Build.VERSION.SDK_INT >= 33 && activity != null &&
+            !activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+        ) {
+            // denied for good: the system won't ask again, so offer the settings page instead
+            snack.show(notifOff, openSettingsLabel) { openNotificationSettings() }
+        } else {
+            snack.show(notifOff)
+        }
+    }
+    val reminderBlocked = s.reminderOn && !canNotify
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) vm.export(uri) { n -> snack.show(if (n < 0) badFile else exported.replace("0", n.toString())) }
     }
@@ -126,13 +154,23 @@ fun SettingsScreen(vm: AppVm) {
                 }
                 GroupedItem(GroupPos.MIDDLE, onClick = {
                     haptics.tick()
-                    if (!s.reminderOn && Build.VERSION.SDK_INT >= 33 && !Reminders.canNotify(ctx)) {
+                    if (reminderBlocked) {
+                        openNotificationSettings()
+                    } else if (!s.reminderOn && Build.VERSION.SDK_INT >= 33 && !Reminders.canNotify(ctx)) {
                         askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
                     } else {
                         vm.setReminder(!s.reminderOn)
                     }
                 }, modifier = Modifier.testTag("reminder")) {
-                    ItemRow(stringResource(R.string.reminder), stringResource(R.string.reminder_sub, timeLabel(s.reminderMinutes)), trailing = { Switch(s.reminderOn, null) })
+                    if (reminderBlocked) {
+                        // reminder is on but notifications were turned off in system settings
+                        ItemRow(
+                            stringResource(R.string.reminder), stringResource(R.string.reminder_blocked),
+                            trailing = { Text(stringResource(R.string.turn_on), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("reminder_turn_on")) },
+                        )
+                    } else {
+                        ItemRow(stringResource(R.string.reminder), stringResource(R.string.reminder_sub, timeLabel(s.reminderMinutes)), trailing = { Switch(s.reminderOn, null) })
+                    }
                 }
                 GroupedItem(GroupPos.LAST, onClick = { timeDialog = true }, modifier = Modifier.testTag("reminder_time")) {
                     ItemRow(stringResource(R.string.reminder_time), timeLabel(s.reminderMinutes), trailing = { Icon(painterResource(R.drawable.ic_chevron_right), null) })

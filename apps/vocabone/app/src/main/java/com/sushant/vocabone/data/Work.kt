@@ -53,8 +53,11 @@ object Reminders {
         wm.enqueueUniqueWork(WORK, ExistingWorkPolicy.REPLACE, req)
     }
 
-    fun canNotify(c: Context) = Build.VERSION.SDK_INT < 33 ||
-        ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    /** Permission granted (Android 13+) and notifications not switched off for the app in system settings. */
+    fun canNotify(c: Context) = (
+        Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        ) && NotificationManagerCompat.from(c).areNotificationsEnabled()
 
     fun post(c: Context, due: Int) {
         if (!canNotify(c)) return
