@@ -151,14 +151,18 @@ class QuizBuilder(
         return mcq(type, w, asked, "", right, own, if (antonymTraps) w.antonyms else emptyList())
     }
 
-    fun questions(count: Int, types: Set<QType>, from: List<WordFull> = words): List<Question> {
+    /** [noRepeat]: each word is asked at most once (mistakes / due practice), so the set can be shorter than [count]. */
+    fun questions(count: Int, types: Set<QType>, from: List<WordFull> = words, noRepeat: Boolean = false): List<Question> {
         if (types.isEmpty() || from.isEmpty()) return emptyList()
         val out = mutableListOf<Question>()
         var guard = 0
         val order = from.shuffled(random).toMutableList()
         while (out.size < count && guard < count * 20) {
             guard++
-            if (order.isEmpty()) order += from.shuffled(random)
+            if (order.isEmpty()) {
+                if (noRepeat) break
+                order += from.shuffled(random)
+            }
             val w = order.removeAt(0)
             val t = types.random(random)
             val q = if (synonymsAsQuestions && t == QType.SYNONYM && random.nextInt(4) == 0) fromSynonym(w, t) ?: build(w, t) else build(w, t)

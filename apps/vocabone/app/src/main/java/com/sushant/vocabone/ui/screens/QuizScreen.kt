@@ -131,7 +131,7 @@ class QuizVm(application: Application, private val saved: SavedStateHandle) : An
                     else -> all }.ifEmpty { all }
                 val prefs = s.quiz
                 QuizBuilder(all, synonymsAsQuestions = if (exam) true else prefs.synonymsAsQuestions, antonymTraps = if (exam) true else prefs.antonymTraps)
-                    .questions(if (exam) s.exam.count else prefs.count, if (exam) s.exam.types else prefs.types, from)
+                    .questions(if (exam) s.exam.count else prefs.count, if (exam) s.exam.types else prefs.types, from, noRepeat = mode == "mistakes" || mode == "due")
             }
             saved["questions"] = json.encodeToString(ListSerializer(Question.serializer()), qs)
             val answers = saved.get<String>("answers")?.let { runCatching { json.decodeFromString(ListSerializer(Int.serializer()), it) }.getOrNull() } ?: List(qs.size) { -1 }

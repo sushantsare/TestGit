@@ -88,6 +88,14 @@ class LogicTest {
     }
 
     @Test
+    fun mistakesPracticeAsksEachWordOnce() {
+        val words = (1..8).map { word("W$it", listOf("s${it}a", "s${it}b"), listOf("a$it")) }
+        val q = QuizBuilder(words, Random(3)).questions(20, setOf(QType.SYNONYM), from = words.take(3), noRepeat = true)
+        assertTrue(q.size <= 3)
+        assertEquals(q.size, q.map { it.wordId }.distinct().size)
+    }
+
+    @Test
     fun optionsShareOneLetterCase() {
         assertEquals("Plentiful", displayForm(" plentiful"))
         assertEquals("Ambiguous", displayForm("Ambiguous"))
