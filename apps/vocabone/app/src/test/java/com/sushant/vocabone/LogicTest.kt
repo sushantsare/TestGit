@@ -2,6 +2,7 @@ package com.sushant.vocabone
 
 import com.sushant.vocabone.data.ANT
 import com.sushant.vocabone.data.AutoFill
+import com.sushant.vocabone.data.Backup
 import com.sushant.vocabone.data.BugReport
 import com.sushant.vocabone.data.ExamPrefs
 import com.sushant.vocabone.data.Meaning
@@ -23,6 +24,7 @@ import com.sushant.vocabone.data.WordDraft
 import com.sushant.vocabone.data.WordFull
 import com.sushant.vocabone.data.displayForm
 import com.sushant.vocabone.data.formatScoreX100
+import com.sushant.vocabone.data.mergeMeaning
 import com.sushant.vocabone.data.mergeSuggestions
 import com.sushant.vocabone.data.normalize
 import com.sushant.vocabone.ui.screens.letterOf
@@ -109,6 +111,20 @@ class LogicTest {
         val e = ExamPrefs(negative = Negative.CUSTOM, customNum = 1, customDen = 5)
         assertEquals(NegMark(1, 5), e.mark)
         assertEquals(NegMark(1, 3), ExamPrefs(negative = Negative.THIRD).mark)
+    }
+
+    @Test
+    fun backupVersion1StillReadsAndMergeUnitesTerms() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val v1 = """{"app":"VocabOne","version":1,"exportedAt":1,"words":[{"text":"Fair","createdAt":1,"intervalDays":0,"dueDay":0,"correctTotal":0,"lapses":0,"meanings":[]}]}"""
+        val b = json.decodeFromString(Backup.serializer(), v1)
+        assertEquals(1, b.words.size)
+        assertTrue(b.mistakes.isEmpty() && b.results.isEmpty())
+        val cur = listOf(MeaningDraft("adjective", "Just", "", listOf("impartial"), listOf("biased")))
+        val merged = cur.mergeMeaning(MeaningDraft("", "just", "", listOf("equitable", "Impartial"), emptyList()))
+        assertEquals(1, merged.size)
+        assertEquals(listOf("impartial", "equitable"), merged[0].synonyms)
+        assertEquals(2, cur.mergeMeaning(MeaningDraft("adjective", "Light in colour")).size)
     }
 
     @Test

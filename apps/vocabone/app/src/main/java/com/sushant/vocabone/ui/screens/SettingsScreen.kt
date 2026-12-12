@@ -197,6 +197,19 @@ fun SettingsScreen(vm: AppVm) {
                 GroupedItem(GroupPos.FIRST, onClick = { exportLauncher.launch("vocabone-backup-${LocalDate.now()}.json") }, modifier = Modifier.testTag("export")) {
                     ItemRow(stringResource(R.string.export_words), stringResource(R.string.export_sub))
                 }
+                // what the backup file includes: words always, the rest by switch (his choice)
+                GroupedItem(GroupPos.MIDDLE, onClick = {
+                    haptics.tick()
+                    vm.setBackupParts(!s.backupMistakes, s.backupHistory)
+                }, modifier = Modifier.testTag("backup_mistakes")) {
+                    ItemRow(stringResource(R.string.backup_include_mistakes), stringResource(R.string.backup_include_mistakes_sub), trailing = { Switch(s.backupMistakes, null) })
+                }
+                GroupedItem(GroupPos.MIDDLE, onClick = {
+                    haptics.tick()
+                    vm.setBackupParts(s.backupMistakes, !s.backupHistory)
+                }, modifier = Modifier.testTag("backup_history")) {
+                    ItemRow(stringResource(R.string.backup_include_history), stringResource(R.string.backup_include_history_sub), trailing = { Switch(s.backupHistory, null) })
+                }
                 GroupedItem(GroupPos.LAST, onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, modifier = Modifier.testTag("import")) {
                     ItemRow(stringResource(R.string.import_words), stringResource(R.string.import_sub))
                 }

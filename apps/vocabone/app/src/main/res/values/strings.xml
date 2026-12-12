@@ -241,6 +241,10 @@
     <string name="diag_share_title">Send bug report</string>
     <string name="diag_clear">Clear log</string>
     <string name="diag_cleared">Crash log cleared</string>
+    <string name="backup_include_mistakes">Include mistakes list</string>
+    <string name="backup_include_mistakes_sub">Words you got wrong and their progress</string>
+    <string name="backup_include_history">Include test history</string>
+    <string name="backup_include_history_sub">Quick quiz and exam scores</string>
     <string name="export_failed">Couldn\'t save the backup. Try another folder.</string>
     <string name="import_bad">That file isn\'t a VocabOne backup</string>
     <string name="licences_body">Built with Jetpack Compose, Material 3, AndroidX (Room, DataStore, Navigation, Lifecycle, WorkManager) and Kotlin coroutines and serialization, all under the Apache License 2.0. Roboto Flex font and Material Symbols under the SIL Open Font License 1.1 and Apache License 2.0. Word suggestions from the Free Dictionary API (Wiktionary, CC BY-SA) and Datamuse (WordNet).</string>

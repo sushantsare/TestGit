@@ -53,7 +53,43 @@ data class BackupWord(
 )
 
 @Serializable
-data class Backup(val app: String = "VocabOne", val version: Int = 1, val exportedAt: Long, val words: List<BackupWord>, val log: List<Pair<Long, Int>> = emptyList())
+data class BackupMistake(val word: String, val wrongAnswer: String, val correctStreak: Int, val addedAt: Long)
+
+@Serializable
+data class BackupResult(
+    val exam: Boolean, val total: Int, val correct: Int, val wrong: Int, val skipped: Int,
+    val netScoreX100: Int, val negative: String, val durationMs: Long, val takenAt: Long,
+)
+
+/**
+ * Backup file. Version 2 adds the optional mistakes list and test history (his Settings → Backup switches);
+ * version 1 files (words + daily log only) still import, because the new lists default to empty.
+ */
+@Serializable
+data class Backup(
+    val app: String = "VocabOne",
+    val version: Int = 2,
+    val exportedAt: Long,
+    val words: List<BackupWord>,
+    val log: List<Pair<Long, Int>> = emptyList(),
+    val mistakes: List<BackupMistake> = emptyList(),
+    val results: List<BackupResult> = emptyList(),
+)
+
+/** Merges a backup meaning into a word's meanings: same definition (or both blank) → union of terms, else added. */
+fun List<MeaningDraft>.mergeMeaning(m: MeaningDraft): List<MeaningDraft> {
+    val i = indexOfFirst { normalize(it.definition) == normalize(m.definition) && (it.pos.isBlank() || m.pos.isBlank() || normalize(it.pos) == normalize(m.pos)) }
+    if (i < 0) return filterNot { it.isBlank } + m
+    val cur = this[i]
+    return toMutableList().also {
+        it[i] = cur.copy(
+            pos = cur.pos.ifBlank { m.pos },
+            example = cur.example.ifBlank { m.example },
+            synonyms = (cur.synonyms + m.synonyms).distinctBy(::normalize),
+            antonyms = (cur.antonyms + m.antonyms).distinctBy(::normalize),
+        )
+    }
+}
 
 fun today(): Long = LocalDate.now().toEpochDay()
 
@@ -164,12 +200,20 @@ class Repo(private val db: AppDb) {
     }
 
     // ---- backup
-    suspend fun exportJson(): Pair<String, Int> {
+
+    /** Words always; the mistakes list and test history only when their switches are on. */
+    suspend fun exportJson(withMistakes: Boolean = true, withHistory: Boolean = true): Pair<String, Int> {
         val list = words.allFull()
         val b = Backup(
             exportedAt = System.currentTimeMillis(),
             words = list.map { BackupWord(it.word.text, it.word.createdAt, it.word.intervalDays, it.word.dueDay, it.word.correctTotal, it.word.lapses, it.toDraft().meanings.filterNot { m -> m.isBlank }) },
             log = study.recentLogs().map { it.day to it.revised },
+            mistakes = if (withMistakes) study.allMistakeRows().map { BackupMistake(it.text, it.mistake.wrongAnswer, it.mistake.correctStreak, it.mistake.addedAt) } else emptyList(),
+            results = if (withHistory) {
+                study.allResults().map { BackupResult(it.exam, it.total, it.correct, it.wrong, it.skipped, it.netScoreX100, it.negative, it.durationMs, it.takenAt) }
+            } else {
+                emptyList()
+            },
         )
         return json.encodeToString(Backup.serializer(), b) to list.size
     }
@@ -184,11 +228,29 @@ class Repo(private val db: AppDb) {
             var n = 0
             b.words.forEach { bw ->
                 val existing = words.byNorm(normalize(bw.text))
-                if (existing != null && !replace) return@forEach
+                if (existing != null && !replace) {
+                    // merge: keep the saved word and add the backup's meanings, synonyms and antonyms to it
+                    val cur = words.get(existing.id) ?: return@forEach
+                    val merged = bw.meanings.fold(cur.toDraft().meanings) { acc, m -> acc.mergeMeaning(m) }
+                    if (merged != cur.toDraft().meanings) {
+                        save(cur.toDraft().copy(meanings = merged))
+                        n++
+                    }
+                    return@forEach
+                }
                 val id = save(WordDraft(text = bw.text, meanings = bw.meanings.ifEmpty { listOf(MeaningDraft()) }))
                 if (id > 0) {
                     words.get(id)?.word?.let { words.updateWord(it.copy(createdAt = bw.createdAt, intervalDays = bw.intervalDays, dueDay = bw.dueDay, correctTotal = bw.correctTotal, lapses = bw.lapses)) }
                     n++
+                }
+            }
+            b.mistakes.forEach { bm ->
+                val w = words.byNorm(normalize(bm.word)) ?: return@forEach
+                if (study.mistake(w.id) == null) study.upsertMistake(Mistake(w.id, bm.wrongAnswer, bm.correctStreak, bm.addedAt))
+            }
+            b.results.forEach { r ->
+                if (study.resultsAt(r.takenAt) == 0) {
+                    study.insertResult(QuizResult(exam = r.exam, total = r.total, correct = r.correct, wrong = r.wrong, skipped = r.skipped, netScoreX100 = r.netScoreX100, negative = r.negative, durationMs = r.durationMs, takenAt = r.takenAt))
                 }
             }
             b.log.forEach { (d, r) -> if (study.log(d) == null) study.upsertLog(DailyLog(d, r)) }

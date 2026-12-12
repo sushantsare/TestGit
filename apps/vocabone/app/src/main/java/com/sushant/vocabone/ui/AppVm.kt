@@ -77,6 +77,7 @@ class AppVm(application: Application) : AndroidViewModel(application) {
     fun setDynamic(on: Boolean) = viewModelScope.launch { app.settings.setDynamic(on) }
     fun setGoal(n: Int) = viewModelScope.launch { app.settings.setGoal(n) }
     fun setAutofill(on: Boolean) = viewModelScope.launch { app.settings.setAutofill(on) }
+    fun setBackupParts(mistakes: Boolean, history: Boolean) = viewModelScope.launch { app.settings.setBackupParts(mistakes, history) }
     fun setQuiz(q: QuizPrefs) = viewModelScope.launch { app.settings.setQuiz(q) }
     fun setExam(e: ExamPrefs) = viewModelScope.launch { app.settings.setExam(e) }
     fun finishSetup() = viewModelScope.launch { app.settings.setSetupDone(true) }
@@ -97,7 +98,8 @@ class AppVm(application: Application) : AndroidViewModel(application) {
     fun clearMistakes() = viewModelScope.launch { repo.clearMistakes() }
 
     fun export(uri: Uri, done: (Int) -> Unit) = viewModelScope.launch {
-        val (text, n) = repo.exportJson()
+        val s = settings.value
+        val (text, n) = repo.exportJson(withMistakes = s.backupMistakes, withHistory = s.backupHistory)
         val ok = withContext(Dispatchers.IO) {
             runCatching { app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } != null }.getOrDefault(false)
         }

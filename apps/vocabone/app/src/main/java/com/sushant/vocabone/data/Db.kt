@@ -220,6 +220,15 @@ interface StudyDao {
     @Query("SELECT * FROM mistakes WHERE wordId = :id")
     suspend fun mistake(id: Long): Mistake?
 
+    @Query("SELECT m.*, w.text AS text FROM mistakes m JOIN words w ON w.id = m.wordId")
+    suspend fun allMistakeRows(): List<MistakeRow>
+
+    @Query("SELECT * FROM results ORDER BY takenAt")
+    suspend fun allResults(): List<QuizResult>
+
+    @Query("SELECT COUNT(*) FROM results WHERE takenAt = :at")
+    suspend fun resultsAt(at: Long): Int
+
     @Query("SELECT wordId FROM mistakes")
     suspend fun mistakeIds(): List<Long>
 
