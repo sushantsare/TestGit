@@ -15,4 +15,5 @@ Dials: expression 5 · motion 4 · density 5
 - Dependency wiring: template's manual Application container (proven) instead of Hilt (spec said Hilt; the shared catalog has no Hilt yet).
 - Search uses LIKE over normalized columns (fast for thousands of words) instead of FTS4.
 - Setup guide has 7 pages: the 6 approved pages + the mandatory "Your look" page (theme + Pure black) before the reminder page.
-| WAKE_LOCK, ACCESS_NETWORK_STATE, RECEIVE_BOOT_COMPLETED, FOREGROUND_SERVICE | Added by WorkManager (reminder and offline auto-fill jobs) | Never asked (normal permissions) | — |
+| WAKE_LOCK, ACCESS_NETWORK_STATE, RECEIVE_BOOT_COMPLETED | Added by WorkManager (reminder and offline auto-fill jobs) | Never asked (normal permissions) | — |
+| FOREGROUND_SERVICE | Removed (WorkManager adds it; the app never runs a foreground service) | — | — |
