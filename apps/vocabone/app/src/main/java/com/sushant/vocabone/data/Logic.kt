@@ -80,6 +80,29 @@ class QuizBuilder(
 ) {
     private val pool: List<String> = words.flatMap { listOf(it.word.text) + it.synonyms + it.antonyms }.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { normalize(it) }
 
+    // every saved relation, across all words, so a "wrong" option can never also be a right answer
+    // (two saved words can share a synonym, e.g. Fair and Just both list "impartial")
+    private val relSyn: Map<String, Set<String>> = buildMap<String, MutableSet<String>> {
+        words.forEach { w ->
+            val group = (w.synonyms + w.word.text).map { normalize(it) }.filter { it.isNotEmpty() }.toSet()
+            group.forEach { getOrPut(it) { mutableSetOf() } += group }
+        }
+    }
+    private val relAnt: Map<String, Set<String>> = buildMap<String, MutableSet<String>> {
+        words.forEach { w ->
+            val group = (w.synonyms + w.word.text).map { normalize(it) }.filter { it.isNotEmpty() }.toSet()
+            val ants = w.antonyms.map { normalize(it) }.filter { it.isNotEmpty() }.toSet()
+            group.forEach { getOrPut(it) { mutableSetOf() } += ants }
+            ants.forEach { getOrPut(it) { mutableSetOf() } += group }
+        }
+    }
+
+    private fun alsoRight(type: QType, prompt: String): Set<String> = when (type) {
+        QType.ANTONYM -> relAnt[normalize(prompt)].orEmpty()
+        QType.SYNONYM, QType.REVERSE -> relSyn[normalize(prompt)].orEmpty()
+        QType.ODD -> emptySet()
+    }
+
     private fun distractors(exclude: Set<String>, n: Int, prefer: List<String> = emptyList()): List<String> {
         val out = mutableListOf<String>()
         prefer.filter { normalize(it) !in exclude }.shuffled(random).forEach { if (out.size < n && out.none { o -> normalize(o) == normalize(it) }) out += it }
@@ -88,7 +111,7 @@ class QuizBuilder(
     }
 
     private fun mcq(type: QType, w: WordFull, prompt: String, hint: String, right: String, exclude: Set<String>, traps: List<String>): Question? {
-        val wrong = distractors(exclude + normalize(right), 3, traps)
+        val wrong = distractors(exclude + normalize(right) + alsoRight(type, prompt), 3, traps)
         if (wrong.size < 3) return null
         val opts = (wrong + right).shuffled(random)
         return Question(type, w.word.id, prompt, hint, opts.map(::displayForm), opts.indexOf(right))

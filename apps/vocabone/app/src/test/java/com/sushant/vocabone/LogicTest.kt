@@ -52,6 +52,36 @@ class LogicTest {
     )
 
     @Test
+    fun sharedSynonymNeverGivesTwoRightAnswers() {
+        val words = listOf(
+            word("Fair", listOf("impartial", "just"), listOf("biased")),
+            word("Neutral", listOf("impartial", "unbiased"), listOf("partisan")),
+            word("Happy", listOf("glad"), listOf("sad")),
+            word("Brave", listOf("bold"), listOf("timid")),
+            word("Calm", listOf("serene"), listOf("agitated")),
+            word("Quick", listOf("rapid"), listOf("slow")),
+        )
+        repeat(200) { seed ->
+            val b = QuizBuilder(words, Random(seed), synonymsAsQuestions = true)
+            b.questions(10, setOf(QType.REVERSE, QType.SYNONYM)).forEach { q ->
+                val n = q.options.map { normalize(it) }
+                if (q.type == QType.REVERSE && normalize(q.prompt) == "impartial") {
+                    assertEquals(1, n.count { it == "fair" || it == "neutral" })
+                }
+                if (q.type == QType.SYNONYM && normalize(q.prompt) == "impartial") {
+                    assertEquals(1, n.count { it in setOf("fair", "neutral", "just", "unbiased") })
+                }
+            }
+        }
+    }
+
+    @Test
+    fun negativeThirdRoundsToNearest() {
+        assertEquals(-67, Negative.THIRD.netX100(0, 2))
+        assertEquals(-33, Negative.THIRD.netX100(0, 1))
+    }
+
+    @Test
     fun optionsShareOneLetterCase() {
         assertEquals("Plentiful", displayForm(" plentiful"))
         assertEquals("Ambiguous", displayForm("Ambiguous"))
