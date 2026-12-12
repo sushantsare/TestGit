@@ -123,7 +123,7 @@ fun ProgressScreen(vm: AppVm) {
                                 if (r.exam) pluralStringResource(R.plurals.result_exam_title, r.total, r.total) else stringResource(R.string.result_quiz_title, r.total),
                                 df.format(Date(r.takenAt)) + if (r.exam && !neg.off) " · ${neg.label}" else "",
                                 trailing = {
-                                    Text(if (r.exam) formatScoreX100(r.netScoreX100) else "${r.correct}/${r.total}", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold))
+                                    Text(if (r.exam) "${formatScoreX100(r.netScoreX100)}/${r.total}" else "${r.correct}/${r.total}", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold))
                                 },
                             )
                         }

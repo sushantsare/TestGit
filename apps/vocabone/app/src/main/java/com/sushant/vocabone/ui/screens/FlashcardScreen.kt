@@ -65,6 +65,7 @@ import com.sushant.vocabone.ui.components.RelationChip
 import com.sushant.vocabone.ui.components.rememberHaptics
 import com.sushant.vocabone.ui.theme.AppEffects
 import com.sushant.vocabone.ui.theme.AppGestureSpecs
+import com.sushant.vocabone.ui.theme.Dimens
 import com.sushant.vocabone.ui.theme.FlashcardShape
 import com.sushant.vocabone.ui.theme.LocalSemanticColors
 import com.sushant.vocabone.ui.theme.LocalSpacing
@@ -174,7 +175,16 @@ fun FlashcardScreen(vm: FlashVm = viewModel()) {
                 if (w.firstPos.isNotBlank()) Text(w.firstPos, style = MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic), color = MaterialTheme.colorScheme.onPrimaryContainer)
                 if (back) {
                     Spacer(Modifier.height(sp.xl))
-                    if (w.firstDefinition.isNotBlank()) Text(w.firstDefinition, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimaryContainer, textAlign = TextAlign.Center)
+                    // every meaning of the word (numbered when there is more than one), as in the mockup
+                    val defs = w.sorted.map { it.meaning }.filter { it.definition.isNotBlank() }
+                    defs.forEachIndexed { i, m ->
+                        val prefix = if (defs.size > 1) "${i + 1}. " else ""
+                        val pos = if (defs.size > 1 && m.pos.isNotBlank()) " (${m.pos})" else ""
+                        Text(
+                            prefix + m.definition + pos, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            textAlign = TextAlign.Center, modifier = Modifier.padding(top = if (i == 0) Dimens.zero else sp.s),
+                        )
+                    }
                     Spacer(Modifier.height(sp.l))
                     ChipWrap {
                         w.synonyms.take(4).forEach { RelationChip(it, Relation.SYN, large = true) }

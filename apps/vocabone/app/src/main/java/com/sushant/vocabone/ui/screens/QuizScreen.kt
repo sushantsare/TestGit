@@ -402,7 +402,9 @@ private fun Result(ui: QuizUi, onReview: () -> Unit, onMistakes: () -> Unit, onD
                 style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = sp.xs, bottom = sp.l),
             )
             if (ui.exam) {
-                StatTiles(listOf(ui.correct.toString() to stringResource(R.string.correct), ui.wrong.toString() to stringResource(R.string.wrong), ui.skipped.toString() to stringResource(R.string.skipped)),
+                // Wrong tile also shows the marks cut, e.g. "6 (−1.5)"
+                val cut = if (ui.negative.off || ui.wrong == 0) "" else " (−" + formatScoreX100(ui.correct * 100 - ui.negative.netX100(ui.correct, ui.wrong)) + ")"
+                StatTiles(listOf(ui.correct.toString() to stringResource(R.string.correct), ui.wrong.toString() + cut to stringResource(R.string.wrong), ui.skipped.toString() to stringResource(R.string.skipped)),
                     listOf(sem.onSynContainer, sem.onAntContainer, null))
                 Label(stringResource(R.string.by_type))
                 val byType = QType.entries.mapNotNull { t ->
