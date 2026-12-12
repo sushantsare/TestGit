@@ -54,6 +54,7 @@ import com.sushant.vocabone.ui.LocalNav
 import com.sushant.vocabone.ui.components.BottomCta
 import com.sushant.vocabone.ui.components.EmptyState
 import com.sushant.vocabone.ui.components.EmptyType
+import com.sushant.vocabone.ui.components.FitText
 import com.sushant.vocabone.ui.components.Group
 import com.sushant.vocabone.ui.components.GroupPos
 import com.sushant.vocabone.ui.components.GroupedItem
@@ -87,7 +88,8 @@ fun ProgressScreen(vm: AppVm) {
                 Box(Modifier.size(sp.ringSize), contentAlignment = Alignment.Center) {
                     val f = if (p.goal <= 0) 0f else (p.revisedToday.toFloat() / p.goal).coerceIn(0f, 1f)
                     CircularProgressIndicator(progress = { f }, modifier = Modifier.size(sp.ringSize), strokeWidth = sp.ringStroke, trackColor = MaterialTheme.colorScheme.surfaceContainerHighest)
-                    Text("${p.revisedToday}/${p.goal}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("goal_ring"))
+                    // shrinks inside the ring at large font sizes instead of spilling over it
+                    FitText("${p.revisedToday}/${p.goal}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(sp.ringStroke + sp.xxs).testTag("goal_ring"))
                 }
                 Spacer(Modifier.width(sp.l))
                 Column(Modifier.weight(1f)) {

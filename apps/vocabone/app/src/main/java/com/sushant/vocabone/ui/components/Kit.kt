@@ -223,8 +223,9 @@ fun StatTiles(items: List<Pair<String, String>>, colors: List<androidx.compose.u
             }
             Surface(shape = shape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.weight(1f)) {
                 Column(Modifier.padding(vertical = sp.m + sp.xxs, horizontal = sp.s), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(v, style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold), color = colors.getOrNull(i) ?: MaterialTheme.colorScheme.onSurface)
-                    Text(l, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // three tiles share one row: number and label shrink to fit (FitText) instead of being cut off
+                    FitText(v, style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold), color = colors.getOrNull(i) ?: MaterialTheme.colorScheme.onSurface)
+                    FitText(l, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
