@@ -136,7 +136,7 @@ fun WordsScreen(vm: AppVm) {
             content()
         } else {
             Row(Modifier.fillMaxSize()) {
-                Box(Modifier.width(Dimens.listPaneWidth).fillMaxHeight()) { content() }
+                Box(Modifier.width(LocalSpacing.current.listPaneWidth).fillMaxHeight()) { content() }
                 VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Box(Modifier.weight(1f).fillMaxHeight().testTag("detail_pane")) {
                     val id = selected
