@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -147,6 +148,7 @@ class WalkthroughTest {
         click("save")
         settle()
         shot("edit_error") // Save with no word shows the error, saves nothing
+        runCatching { compose.onNodeWithTag("field_word").assertIsFocused() }.onFailure { problem("blank save did not focus the word field") }
         compose.onNodeWithTag("field_word").performTextInput("Abundant")
         compose.onNodeWithTag("field_meaning_0").performTextInput("More than enough")
         click("add_syn_0")

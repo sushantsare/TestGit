@@ -52,6 +52,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -247,6 +249,8 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
     val errMsg = stringResource(R.string.autofill_error)
     val retry = stringResource(R.string.retry)
 
+    val wordFocus = remember { FocusRequester() }
+
     fun leave() {
         if (vm.dirty) { askDiscard = true } else { nav.popBackStack() }
     }
@@ -254,7 +258,12 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
 
     fun doSave() {
         tried = true
-        if (d.text.isBlank() || dup != null) return
+        if (d.text.isBlank()) {
+            // nothing saved: move focus to the empty word field (its error is announced)
+            runCatching { wordFocus.requestFocus() }
+            return
+        }
+        if (dup != null) return
         vm.save { id ->
             if (id > 0) { nav.popBackStack()
                 snack.show(savedMsg) }
@@ -289,7 +298,7 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
                             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                         ),
                         isError = tried && d.text.isBlank(),
-                        modifier = Modifier.weight(1f).testTag("field_word"),
+                        modifier = Modifier.weight(1f).focusRequester(wordFocus).testTag("field_word"),
                     )
                     if (settings.autofill) {
                         Button(
