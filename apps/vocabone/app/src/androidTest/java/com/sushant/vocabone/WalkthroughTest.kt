@@ -49,6 +49,7 @@ class WalkthroughTest {
     private fun waitTag(tag: String, ms: Long = 8_000): Boolean =
         runCatching { compose.waitUntil(ms) { has(tag) } }.isSuccess.also { if (!it) problem("missing $tag") }
     private fun click(tag: String) {
+        dismissSystemDialogs()
         if (!waitTag(tag)) return
         runCatching { compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().also { n -> runCatching { n.performScrollTo() } }.performClick() }
             .onFailure { problem("click $tag: ${it.message?.take(60)}") }
@@ -59,7 +60,12 @@ class WalkthroughTest {
         compose.waitForIdle()
     }
     private fun settle() { compose.waitForIdle(); Thread.sleep(900); compose.waitForIdle() }
-    private fun back() { inst.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK); settle() }
+    /** A slow emulator can show "<system app> isn't responding"; tap Wait so it doesn't eat our input. */
+    private fun dismissSystemDialogs() {
+        val d = androidx.test.uiautomator.UiDevice.getInstance(inst)
+        repeat(2) { d.findObject(androidx.test.uiautomator.By.text("Wait"))?.let { w -> w.click(); d.waitForIdle() } }
+    }
+    private fun back() { dismissSystemDialogs(); inst.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK); settle() }
     private fun shell(cmd: String) { inst.uiAutomation.executeShellCommand(cmd).close(); Thread.sleep(600) }
 
     private var shots = 0

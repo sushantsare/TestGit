@@ -31,7 +31,11 @@ adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 start_debug --ei seed 40
 
 # T3 crash crawl
+# keep the monkey inside the app: a pulled-down notification shade takes window focus and the
+# relaunch that follows reports a false "no focused window" ANR against the app
+adb shell cmd statusbar disable-for-setup true >/dev/null 2>&1
 adb shell monkey -p $PKG -s 42 --throttle 80 --pct-syskeys 0 -v 5000 > $A/T3-monkey.txt 2>&1
+adb shell cmd statusbar disable-for-setup false >/dev/null 2>&1
 echo "T3 crashes=$(crashes) anrs=$(anrs)" | tee -a $LOG > $A/T3.txt
 # T4 StrictMode / T5 leaks (debug build logs them)
 # only this app's violations: blocks whose stack mentions the app's own package
