@@ -1,0 +1,12 @@
+Starting filesystem walk for root: /
+Scanned /home/runner/work/TestGit/TestGit/apps/saveo/app/gradle.lockfile file and found 136 packages
+End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 268.314µs elapsed, 268.384µs wall time
+
+Total 1 package affected by 1 known vulnerability (0 Critical, 1 High, 0 Medium, 0 Low, 0 Unknown) from 1 ecosystem.
+1 vulnerability can be fixed.
+
++-------------------------------------+------+-----------+------------------------+----------------+----------------+---------------------+
+| OSV URL                             | CVSS | ECOSYSTEM | PACKAGE                | VERSION        | FIXED VERSION  | SOURCE              |
++-------------------------------------+------+-----------+------------------------+----------------+----------------+---------------------+
+| https://osv.dev/GHSA-xxph-c9ww-hj94 | 8.2  | Maven     | com.google.guava:guava | 33.0.0-android | 33.7.2-android | app/gradle.lockfile |
++-------------------------------------+------+-----------+------------------------+----------------+----------------+---------------------+
