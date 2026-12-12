@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +70,10 @@ class WordVm(application: Application, saved: SavedStateHandle) : AndroidViewMod
     val id: Long = saved.get<Long>("id") ?: 0L
     val word: StateFlow<WordFull?> = app.repo.observe(id).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Auto-fill suggestions fetched in the background for a word saved offline. */
+    val suggestionsReady: StateFlow<Boolean> = app.repo.observePending(id).map { it != null }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     /** Synonyms/antonyms that are themselves saved words (normalized text → id), so their chips can open them. */
     val linked: StateFlow<Map<String, Long>> = word.map { w ->
         if (w == null) {
@@ -89,6 +94,7 @@ fun WordDetailScreen(id: Long, vm: WordVm = viewModel(key = "word_$id")) {
     val nav = LocalNav.current
     val w by vm.word.collectAsStateWithLifecycle()
     val linked by vm.linked.collectAsStateWithLifecycle()
+    val ready by vm.suggestionsReady.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         val word = w
         var menu by remember { mutableStateOf(false) }
@@ -117,6 +123,17 @@ fun WordDetailScreen(id: Long, vm: WordVm = viewModel(key = "word_$id")) {
                         )
                     }
                 }
+            }
+        }
+        if (word != null && ready) {
+            // the editor opens the suggestions sheet for review straight away
+            FilledTonalButton(
+                onClick = { nav.go("edit?id=${word.word.id}&word=") },
+                modifier = Modifier.padding(horizontal = LocalSpacing.current.l).testTag("suggestions_ready"),
+            ) {
+                Icon(painterResource(R.drawable.ic_auto_awesome), null)
+                Spacer(Modifier.width(LocalSpacing.current.s))
+                Text(stringResource(R.string.suggestions_ready))
             }
         }
         if (word != null) WordDetailContent(word, linked, onOpenWord = { nav.go("word/$it") })

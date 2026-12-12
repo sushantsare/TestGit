@@ -208,7 +208,12 @@ class EditVm(application: Application, private val saved: SavedStateHandle) : An
         _suggestions.value = null
         if (editId != 0L) viewModelScope.launch { app.repo.clearPending(editId) }
     }
-    fun dismissSuggestions() { _suggestions.value = null }
+
+    /** Closing the sheet without adding counts as reviewed: the word is no longer "Details pending". */
+    fun dismissSuggestions() {
+        _suggestions.value = null
+        if (editId != 0L) viewModelScope.launch { app.repo.clearPending(editId) }
+    }
 
     /** Saves; [pending] marks a word saved offline for background auto-fill. */
     fun save(pending: Boolean = false, done: (Long) -> Unit) = viewModelScope.launch {

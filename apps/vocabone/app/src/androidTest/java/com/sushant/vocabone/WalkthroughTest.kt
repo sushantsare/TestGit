@@ -23,6 +23,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sushant.vocabone.data.MeaningDraft
+import com.sushant.vocabone.data.SuggestedMeaning
+import com.sushant.vocabone.data.Suggestions
 import com.sushant.vocabone.data.ThemeMode
 import com.sushant.vocabone.data.WordDraft
 import kotlinx.coroutines.runBlocking
@@ -167,8 +169,25 @@ class WalkthroughTest {
             val pid = app.repo.save(WordDraft(text = "Zzpending"), pending = true)
             app.repo.save(WordDraft(id = pid, text = "Zzpending"))
             if (app.repo.get(pid)?.word?.pendingAutofill != true) problem("editing a pending word cleared its pending auto-fill")
-            app.repo.delete(pid)
+            app.repo.storeSuggestions(pid, Suggestions("Zzpending", listOf(SuggestedMeaning("noun", "A test meaning"))))
         }
+        // background suggestions show a review button on the word page, and closing the sheet clears "pending"
+        val pendingId = runBlocking { app.repo.findByText("Zzpending")!!.id }
+        open("home")
+        scrollTo("word_$pendingId")
+        click("word_$pendingId")
+        if (!waitTag("suggestions_ready")) problem("suggestions-ready button missing on the word page")
+        shot("word_suggestions_ready")
+        click("suggestions_ready")
+        settle()
+        shot("edit_suggestions_sheet")
+        back() // closes the sheet without adding
+        settle()
+        if (runBlocking { app.repo.get(pendingId)?.word?.pendingAutofill } == true) problem("closing the suggestions sheet left the word pending")
+        back() // leaves the editor
+        if (has("discard")) click("discard")
+        settle()
+        runBlocking { app.repo.delete(pendingId) }
 
         // seed realistic words for the rest of the walk
         runBlocking { SampleWords.base.drop(1).forEach { app.repo.save(it) } }
