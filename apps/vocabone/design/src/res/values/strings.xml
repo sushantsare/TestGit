@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VocabOne</string>
+    <!-- Navigation -->
+    <string name="nav_words">Words</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_progress">Progress</string>
+    <string name="nav_settings">Settings</string>
+    <!-- Words -->
+    <string name="search_hint">Search words, synonyms…</string>
+    <plurals name="word_count"><item quantity="one">%1$s word · A to Z</item><item quantity="other">%1$s words · A to Z</item></plurals>
+    <plurals name="letter_count"><item quantity="one">%d word</item><item quantity="other">%d words</item></plurals>
+    <string name="add_word">Add word</string>
+    <string name="details_pending">Details pending</string>
+    <string name="empty_words_title">Add your first word</string>
+    <string name="empty_words_body">Type a word and tap Auto-fill to get its meaning, synonyms and antonyms.</string>
+    <string name="no_words_yet">No words yet</string>
+    <string name="search_no_match">No match for “%1$s”</string>
+    <string name="search_add_it">Add “%1$s”</string>
+    <string name="filter_all">All</string>
+    <string name="filter_synonyms">Synonyms</string>
+    <string name="filter_antonyms">Antonyms</string>
+    <string name="match_synonym">Synonym match: %1$s</string>
+    <string name="match_antonym">Antonym match: %1$s</string>
+    <string name="recent_searches">Recent searches</string>
+    <plurals name="match_count"><item quantity="one">%d match</item><item quantity="other">%d matches</item></plurals>
+    <string name="cd_synonym">Synonym: %1$s</string>
+    <string name="cd_antonym">Antonym: %1$s</string>
+    <!-- Word page / editor -->
+    <plurals name="meaning_count"><item quantity="one">%d meaning</item><item quantity="other">%d meanings</item></plurals>
+    <string name="added_on">added %1$s</string>
+    <string name="synonyms">Synonyms</string>
+    <string name="antonyms">Antonyms</string>
+    <string name="next_revision">Next revision in %1$s · answered right %2$d times</string>
+    <string name="edit_word">Edit word</string>
+    <string name="delete_word">Delete word</string>
+    <string name="word_deleted">“%1$s” deleted</string>
+    <string name="undo">Undo</string>
+    <string name="save">Save</string>
+    <string name="auto_fill">Auto-fill</string>
+    <string name="word_field">Word</string>
+    <string name="definition">Meaning</string>
+    <string name="example">Example sentence</string>
+    <string name="part_of_speech">Part of speech</string>
+    <string name="add_chip">Add</string>
+    <string name="add_meaning">Add another meaning</string>
+    <string name="already_saved">“%1$s” is already saved</string>
+    <string name="open">Open</string>
+    <string name="word_saved">Word saved</string>
+    <string name="discard_title">Discard changes?</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="pos_noun">noun</string><string name="pos_verb">verb</string><string name="pos_adjective">adjective</string>
+    <string name="pos_adverb">adverb</string><string name="pos_preposition">preposition</string><string name="pos_conjunction">conjunction</string>
+    <string name="pos_pronoun">pronoun</string><string name="pos_interjection">interjection</string><string name="pos_phrase">phrase</string>
+    <!-- Auto-fill -->
+    <string name="suggestions_for">Suggestions for “%1$s”</string>
+    <string name="suggestions_hint">Tap to keep or remove · %1$s</string>
+    <string name="add_selected">Add %1$d selected</string>
+    <string name="cancel">Cancel</string>
+    <string name="autofill_offline">Saved. Details will be fetched when you\'re online.</string>
+    <string name="autofill_none">No suggestions found. You can type them yourself.</string>
+    <string name="autofill_error">Couldn\'t get suggestions. Check your connection and try again.</string>
+    <string name="retry">Try again</string>
+    <string name="suggestions_ready">Suggestions ready · review</string>
+    <!-- Practice -->
+    <string name="streak_line">%1$d-day streak · %2$d / %3$d today</string>
+    <string name="due_today">words due for revision today</string>
+    <string name="revise_now">Revise now</string>
+    <string name="nothing_due">Nothing due today. Nice work.</string>
+    <string name="quick_quiz">Quick quiz</string>
+    <string name="practise_mistakes">Practise mistakes</string>
+    <plurals name="mistakes_to_fix"><item quantity="one">%d word to fix</item><item quantity="other">%d words to fix</item></plurals>
+    <string name="exam_mode">Exam mode</string>
+    <string name="exam_mode_sub">Timed test with negative marking</string>
+    <string name="need_four_words">Add at least 4 words to start quizzes</string>
+    <string name="questions">Questions</string>
+    <string name="question_types">Question types</string>
+    <string name="type_synonym">Synonym</string><string name="type_antonym">Antonym</string>
+    <string name="type_reverse">Reverse</string><string name="type_odd">Odd one out</string>
+    <string name="words_from">Words from</string>
+    <string name="from_all">All words</string><string name="from_due">Due</string><string name="from_mistakes">Mistakes</string>
+    <string name="custom">Custom</string>
+    <string name="opt_syn_questions">Ask synonyms as questions too</string>
+    <string name="opt_syn_questions_sub">Saved synonyms can also be the question word</string>
+    <string name="opt_ant_traps">Use antonyms as trap options</string>
+    <string name="opt_ant_traps_sub">Like real exam papers</string>
+    <string name="start_n_questions">Start %1$d questions</string>
+    <string name="q_choose_synonym">Choose the synonym</string>
+    <string name="q_choose_antonym">Choose the antonym</string>
+    <string name="q_reverse">Which word means…</string>
+    <string name="q_odd">Odd one out</string>
+    <string name="q_odd_prompt">Which word doesn\'t belong?</string>
+    <string name="q_odd_hint">Three are synonyms, one is an antonym</string>
+    <string name="next">Next</string><string name="check">Check</string><string name="skip">Skip</string><string name="done">Done</string>
+    <string name="correct">Correct</string>
+    <string name="not_quite">Not quite</string>
+    <string name="leave_quiz_title">Leave this quiz?</string>
+    <string name="leave">Leave</string>
+    <string name="result_line">%1$d%% correct · %2$s</string>
+    <string name="to_mistakes">To mistakes</string>
+    <string name="wrong">Wrong</string>
+    <string name="review">Review</string>
+    <string name="mistakes">Mistakes</string>
+    <string name="missed_it">Missed it</string>
+    <string name="got_it">Got it</string>
+    <string name="tap_to_flip">Tap card to flip</string>
+    <string name="card_schedule_hint">Got it → next in %1$s · Missed → tomorrow</string>
+    <string name="time_limit">Time limit</string>
+    <string name="per_question">Per question</string><string name="total">Total</string><string name="none">None</string>
+    <string name="negative_marking">Negative marking</string>
+    <string name="off">Off</string>
+    <string name="start_exam">Start exam</string>
+    <string name="exam_result">Exam result</string>
+    <string name="quiz_result">Quiz result</string>
+    <string name="after_negative">After %1$s negative marking · %2$s</string>
+    <string name="skipped">Skipped</string>
+    <string name="by_type">By question type</string>
+    <!-- Progress -->
+    <plurals name="streak_days"><item quantity="one">%d-day streak</item><item quantity="other">%d-day streak</item></plurals>
+    <plurals name="to_goal"><item quantity="one">%d more word to reach today\'s goal</item><item quantity="other">%d more words to reach today\'s goal</item></plurals>
+    <string name="goal_met">Today\'s goal met</string>
+    <string name="stat_words">Words</string><string name="stat_mastered">Mastered</string><string name="stat_due">Due today</string>
+    <string name="needs_work">Needs work</string>
+    <string name="mistakes_list">Mistakes list</string>
+    <string name="mistakes_rule">A word leaves this list after 3 right answers in a row</string>
+    <string name="recent_tests">Recent tests</string>
+    <string name="no_tests_yet">Your quiz and exam results will show here.</string>
+    <string name="practise_n_mistakes">Practise %1$d mistakes</string>
+    <string name="you_chose">You chose: %1$s</string>
+    <!-- Settings -->
+    <string name="appearance">Appearance</string>
+    <string name="theme_system">System</string><string name="theme_light">Light</string><string name="theme_dark">Dark</string>
+    <string name="pure_black">Pure black</string>
+    <string name="pure_black_sub">Darker dark mode for OLED screens</string>
+    <string name="wallpaper_colours">Use wallpaper colours</string>
+    <string name="goal_reminder">Daily goal &amp; reminder</string>
+    <string name="daily_goal">Daily goal</string>
+    <plurals name="goal_value"><item quantity="one">%d word a day</item><item quantity="other">%d words a day</item></plurals>
+    <string name="reminder">Reminder</string>
+    <string name="reminder_sub">%1$s · skipped if goal is met</string>
+    <string name="practice">Practice</string>
+    <string name="quiz_defaults">Quiz defaults</string>
+    <string name="exam_defaults">Exam defaults</string>
+    <string name="autofill_setting_sub">Fetch meaning, synonyms and antonyms</string>
+    <string name="backup">Backup</string>
+    <string name="export_words">Export words</string>
+    <string name="export_sub">Save all words and progress to a file</string>
+    <string name="import_words">Import words</string>
+    <string name="import_sub">Merge or replace from a backup file</string>
+    <string name="import_merge">Merge</string><string name="import_replace">Replace all</string>
+    <string name="import_title">Import backup</string>
+    <string name="import_body">Merge adds new words and keeps yours. Replace deletes your current words first.</string>
+    <string name="export_done">Exported %1$d words</string>
+    <string name="import_done">Imported %1$d words</string>
+    <string name="about">About</string>
+    <string name="about_vocabone">About VocabOne</string>
+    <string name="version">Version %1$s</string>
+    <string name="about_body">Save words with their meanings, synonyms and antonyms, and revise them on a smart schedule.</string>
+    <string name="developer">Developer</string>
+    <string name="dev_name">Sushant Kumar</string>
+    <string name="dev_email">sushant.sare@gmail.com</string>
+    <string name="word_data">Word data</string>
+    <string name="sources">Auto-fill sources</string>
+    <string name="sources_sub">Free Dictionary API (Wiktionary) · Datamuse (WordNet)</string>
+    <string name="licences">Open-source licences</string>
+    <!-- Setup guide -->
+    <string name="guide_1_title">Welcome to VocabOne</string>
+    <string name="guide_1_body">Your own word notebook for meanings, synonyms and antonyms, with smart revision.</string>
+    <string name="guide_2_title">Add a word in seconds</string>
+    <string name="guide_2_body">Type a word and tap Auto-fill. Tick the synonyms and antonyms you want to keep.</string>
+    <string name="guide_3_title">Add from any app</string>
+    <string name="guide_3_body">Long-press a word in Chrome, a PDF or Telegram and pick “Add to VocabOne”.</string>
+    <string name="guide_4_title">Practise your way</string>
+    <string name="guide_4_body">Flashcards for due words, quick quizzes, a mistakes list and timed exams with negative marking.</string>
+    <string name="guide_5_title">Set a daily goal</string>
+    <string name="guide_5_body">How many words do you want to revise each day?</string>
+    <string name="guide_6_title">Daily reminder</string>
+    <string name="guide_6_body">Get one reminder when words are due. Skipped on days you already met your goal.</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="notifications_off">Reminders are off. You can turn them on later in Settings.</string>
+    <!-- Text selection + notifications -->
+    <string name="process_text_label">Add to VocabOne</string>
+    <string name="channel_reminders">Daily revision reminder</string>
+    <plurals name="reminder_title"><item quantity="one">%d word due today</item><item quantity="other">%d words due today</item></plurals>
+    <string name="reminder_body">A few minutes now keeps your streak going.</string>
+    <!-- Generic -->
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="more_options">More options</string>
+    <string name="clear">Clear</string>
+    <string name="remove">Remove</string>
+</resources>
