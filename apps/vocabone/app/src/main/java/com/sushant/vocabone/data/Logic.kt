@@ -175,7 +175,7 @@ enum class Negative(val label: String, val num: Int, val den: Int) {
     THIRD("−1/3", 1, 3);
 
     /** Net score ×100 so it stays exact (38.5 → 3850). */
-    fun netX100(correct: Int, wrong: Int): Int = correct * 100 - wrong * 100 * num / den
+    fun netX100(correct: Int, wrong: Int): Int = correct * 100 - (wrong * 100 * num + den / 2) / den // rounded to the nearest 0.01
 }
 
 fun formatScoreX100(x: Int): String = if (x % 100 == 0) (x / 100).toString() else String.format(java.util.Locale.US, "%.2f", x / 100.0).trimEnd('0').trimEnd('.')
