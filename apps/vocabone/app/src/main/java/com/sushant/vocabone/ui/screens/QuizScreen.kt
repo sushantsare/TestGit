@@ -44,7 +44,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -339,7 +341,8 @@ private fun QuestionView(ui: QuizUi, vm: QuizVm, onClose: () -> Unit) {
             if (ui.checked && !ui.exam) {
                 val ok = ui.answers.getOrNull(ui.index) == q.answer
                 Surface(shape = OptionShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(top = sp.l)) {
-                    Column(Modifier.padding(sp.l)) {
+                    // announced by TalkBack as soon as it appears
+                    Column(Modifier.padding(sp.l).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
                         Text(stringResource(if (ok) R.string.correct else R.string.not_quite), style = MaterialTheme.typography.titleSmall, color = if (ok) sem.onSynContainer else sem.onAntContainer)
                         Text(
                             stringResource(R.string.answer_line, q.options[q.answer]), style = MaterialTheme.typography.bodyMedium,

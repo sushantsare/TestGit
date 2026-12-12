@@ -56,8 +56,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -322,10 +324,16 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
                 }
             }
             when {
-                tried && d.text.isBlank() -> Text(stringResource(R.string.word_required), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = sp.l, top = sp.xs))
+                tried && d.text.isBlank() -> Text(
+                    stringResource(R.string.word_required), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(start = sp.l, top = sp.xs).semantics { liveRegion = LiveRegionMode.Polite },
+                )
 
                 dup != null -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = sp.l, top = sp.xxs)) {
-                    Text(stringResource(R.string.already_saved, d.text.trim()), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text(
+                        stringResource(R.string.already_saved, d.text.trim()), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                    )
                     TextButton(onClick = {
                         nav.popBackStack()
                         nav.go("word/$dup")
