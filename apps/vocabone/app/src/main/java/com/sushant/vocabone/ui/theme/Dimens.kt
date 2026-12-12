@@ -41,6 +41,7 @@ object Dimens {
     val zero: Dp = 0.dp
     val border: Dp = 1.dp
     val bottomBarLift: Dp = 168.dp // bottom bar + extended FAB + gap
+    val railFabLift: Dp = 96.dp // tablet (rail) layout: extended FAB + its margin + gap, no bottom bar
     val morphButton: Dp = 48.dp
     val morphButtonHeight: Dp = 60.dp
     val introShape: Dp = 88.dp

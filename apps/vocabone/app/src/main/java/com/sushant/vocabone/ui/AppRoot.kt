@@ -201,7 +201,7 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
                 snackbarHost = {
                     SnackbarHost(
                         host,
-                        Modifier.navigationBarsPadding().padding(bottom = if (onTab && !rail) Dimens.bottomBarLift else Dimens.zero),
+                        Modifier.navigationBarsPadding().padding(bottom = if (!onTab) Dimens.zero else if (rail) Dimens.railFabLift else Dimens.bottomBarLift),
                     ) { data ->
                         // every snackbar can be swiped away left or right (his rule); swiping never runs its action
                         key(data) {
