@@ -96,6 +96,8 @@ import com.sushant.vocabone.ui.theme.LocalSpacing
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 enum class FillState { IDLE, LOADING }
@@ -111,7 +113,42 @@ class EditVm(application: Application, private val saved: SavedStateHandle) : An
 
     private val _draft = MutableStateFlow(saved.get<String>("draft")?.let { runCatching { json.decodeFromString(WordDraft.serializer(), it) }.getOrNull() } ?: WordDraft(text = prefill))
     val draft: StateFlow<WordDraft> = _draft
-    private var original: WordDraft = _draft.value
+
+    // the starting point for "Discard changes?" survives process death too
+    private var original: WordDraft = saved.get<String>("original")?.let { runCatching { json.decodeFromString(WordDraft.serializer(), it) }.getOrNull() } ?: _draft.value
+        set(v) {
+            field = v
+            saved["original"] = json.encodeToString(WordDraft.serializer(), v)
+        }
+
+    /** Text typed in a synonym/antonym "+ Add" field but not confirmed yet, by field tag (syn_0, ant_1…). */
+    private val _typing = MutableStateFlow<Map<String, String>>(
+        saved.get<String>("typing")?.let { runCatching { json.decodeFromString<Map<String, String>>(it) }.getOrNull() }.orEmpty(),
+    )
+    val typing: StateFlow<Map<String, String>> = _typing
+    fun setTyping(tag: String, text: String) {
+        _typing.value = _typing.value + (tag to text)
+        saved["typing"] = json.encodeToString(_typing.value)
+    }
+
+    /** Adds every unconfirmed term to its meaning, so Save never drops what was typed. */
+    private fun flushTyping() {
+        val t = _typing.value.filterValues { it.isNotBlank() }
+        if (t.isEmpty()) return
+        fun parts(tag: String) = t[tag].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        set(
+            _draft.value.copy(
+                meanings = _draft.value.meanings.mapIndexed { i, m ->
+                    m.copy(
+                        synonyms = (m.synonyms + parts("syn_$i")).distinctBy(::normalize),
+                        antonyms = (m.antonyms + parts("ant_$i")).distinctBy(::normalize),
+                    )
+                },
+            ),
+        )
+        _typing.value = emptyMap()
+        saved["typing"] = json.encodeToString(_typing.value)
+    }
     private val _fill = MutableStateFlow(FillState.IDLE)
     val fill: StateFlow<FillState> = _fill
     private val _suggestions = MutableStateFlow<Suggestions?>(null)
@@ -136,7 +173,7 @@ class EditVm(application: Application, private val saved: SavedStateHandle) : An
         }
     }
 
-    val dirty get() = _draft.value != original
+    val dirty get() = _draft.value != original || _typing.value.values.any { it.isNotBlank() }
 
     fun set(d: WordDraft) { _draft.value = d
         saved["draft"] = json.encodeToString(WordDraft.serializer(), d) }
@@ -173,6 +210,7 @@ class EditVm(application: Application, private val saved: SavedStateHandle) : An
 
     /** Saves; [pending] marks a word saved offline for background auto-fill. */
     fun save(pending: Boolean = false, done: (Long) -> Unit) = viewModelScope.launch {
+        flushTyping()
         val id = app.repo.save(_draft.value, pending)
         if (id > 0) {
             original = _draft.value
@@ -193,6 +231,7 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
     val sug by vm.suggestions.collectAsStateWithLifecycle()
     val dup by vm.duplicateId.collectAsStateWithLifecycle()
     val settings by appVm.settings.collectAsStateWithLifecycle()
+    val typing by vm.typing.collectAsStateWithLifecycle()
     var askDiscard by rememberSaveable { mutableStateOf(false) }
     var tried by rememberSaveable { mutableStateOf(false) }
     val savedMsg = stringResource(R.string.word_saved)
@@ -294,7 +333,7 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
                 }
             }
             d.meanings.forEachIndexed { i, m ->
-                MeaningCard(m, canDelete = d.meanings.size > 1, index = i, onChange = { vm.setMeaning(i, it) }, onDelete = { vm.removeMeaning(i) })
+                MeaningCard(m, canDelete = d.meanings.size > 1, index = i, typing = typing, onTyping = vm::setTyping, onChange = { vm.setMeaning(i, it) }, onDelete = { vm.removeMeaning(i) })
             }
             TextButton(onClick = { vm.addMeaning() }, modifier = Modifier.padding(top = sp.s).testTag("add_meaning")) {
                 Icon(painterResource(R.drawable.ic_add), null)
@@ -324,7 +363,15 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
 }
 
 @Composable
-private fun MeaningCard(m: MeaningDraft, canDelete: Boolean, index: Int, onChange: (MeaningDraft) -> Unit, onDelete: () -> Unit) {
+private fun MeaningCard(
+    m: MeaningDraft,
+    canDelete: Boolean,
+    index: Int,
+    typing: Map<String, String>,
+    onTyping: (String, String) -> Unit,
+    onChange: (MeaningDraft) -> Unit,
+    onDelete: () -> Unit,
+) {
     val sp = LocalSpacing.current
     var posMenu by remember { mutableStateOf(false) }
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(top = sp.m)) {
@@ -362,20 +409,19 @@ private fun MeaningCard(m: MeaningDraft, canDelete: Boolean, index: Int, onChang
                 modifier = Modifier.fillMaxWidth().padding(top = sp.s).testTag("field_example_$index"),
             )
             Caption(stringResource(R.string.synonyms))
-            TermEditor(m.synonyms, Relation.SYN, "syn_$index") { onChange(m.copy(synonyms = it)) }
+            TermEditor(m.synonyms, Relation.SYN, "syn_$index", typing["syn_$index"].orEmpty(), { onTyping("syn_$index", it) }) { onChange(m.copy(synonyms = it)) }
             Caption(stringResource(R.string.antonyms))
-            TermEditor(m.antonyms, Relation.ANT, "ant_$index") { onChange(m.copy(antonyms = it)) }
+            TermEditor(m.antonyms, Relation.ANT, "ant_$index", typing["ant_$index"].orEmpty(), { onTyping("ant_$index", it) }) { onChange(m.copy(antonyms = it)) }
         }
     }
 }
 
 /** Input chips with × to remove, plus a dashed "+ Add" chip that opens an inline field (IME Done adds). */
 @Composable
-private fun TermEditor(terms: List<String>, rel: Relation, tag: String, onChange: (List<String>) -> Unit) {
+private fun TermEditor(terms: List<String>, rel: Relation, tag: String, text: String, onText: (String) -> Unit, onChange: (List<String>) -> Unit) {
     val sp = LocalSpacing.current
     val sem = LocalSemanticColors.current
-    var adding by rememberSaveable(tag) { mutableStateOf(false) }
-    var text by rememberSaveable(tag + "_t") { mutableStateOf("") }
+    var adding by rememberSaveable(tag) { mutableStateOf(text.isNotEmpty()) }
     val (bg, fg) = if (rel == Relation.SYN) sem.synContainer to sem.onSynContainer else sem.antContainer to sem.onAntContainer
     val removeLabel = stringResource(R.string.remove)
     ChipWrap {
@@ -412,11 +458,11 @@ private fun TermEditor(terms: List<String>, rel: Relation, tag: String, onChange
         fun commit() {
             val parts = text.split(',').map { it.trim() }.filter { it.isNotEmpty() }
             if (parts.isNotEmpty()) onChange((terms + parts).distinctBy(::normalize))
-            text = ""
+            onText("")
             adding = false
         }
         OutlinedTextField(
-            value = text, onValueChange = { text = it }, singleLine = true,
+            value = text, onValueChange = onText, singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { commit() }),
             trailingIcon = { IconButton(onClick = { commit() }) { Icon(painterResource(R.drawable.ic_check), stringResource(R.string.add_chip)) } },
             modifier = Modifier.fillMaxWidth().padding(top = sp.s).testTag("input_$tag"),

@@ -148,12 +148,18 @@ class WalkthroughTest {
         click("add_syn_0")
         compose.onNodeWithTag("input_syn_0").performTextInput("plentiful, ample")
         compose.onNodeWithTag("input_syn_0").performImeAction()
+        click("add_ant_0")
+        compose.onNodeWithTag("input_ant_0").performTextInput("scarce") // typed, not confirmed: Save must keep it
         settle()
         shot("edit_filled")
         click("save")
         settle()
         waitTag("words_list")
         shot("words_one")
+        runBlocking {
+            val saved = app.repo.findByText("Abundant")?.let { app.repo.get(it.id) }
+            if (saved?.antonyms?.none { it.equals("scarce", true) } != false) problem("unconfirmed antonym was dropped on save")
+        }
 
         // seed realistic words for the rest of the walk
         runBlocking { SampleWords.base.drop(1).forEach { app.repo.save(it) } }
