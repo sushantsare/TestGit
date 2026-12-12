@@ -121,7 +121,8 @@ fun WordDetailScreen(id: Long, vm: WordVm = viewModel(key = "word_$id"), onBack:
                             leadingIcon = { Icon(painterResource(R.drawable.ic_delete), null) },
                             onClick = {
                                 menu = false
-                                // the snackbar is shown first: this page (and its ViewModel) closes as soon as the word is gone
+                                // leave the page first, then offer Undo, then delete (in the app scope, so it outlives this page)
+                                goBack()
                                 snack.show(deleted, undo) { vm.restore(word) }
                                 vm.delete(word) { }
                             },
