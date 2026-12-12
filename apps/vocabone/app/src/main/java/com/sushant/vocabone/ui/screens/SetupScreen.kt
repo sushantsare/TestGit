@@ -248,7 +248,8 @@ private fun Guide(vm: AppVm) {
             }
         }
         Row(Modifier.fillMaxWidth().padding(sp.l), verticalAlignment = Alignment.CenterVertically) {
-            Row(horizontalArrangement = Arrangement.spacedBy(sp.s - sp.xxs), modifier = Modifier.padding(start = sp.s).testTag("step_count").semantics { contentDescription = "$step / $STEPS" }) {
+            val stepLabel = stringResource(R.string.step_of, step, STEPS)
+            Row(horizontalArrangement = Arrangement.spacedBy(sp.s - sp.xxs), modifier = Modifier.padding(start = sp.s).testTag("step_count").semantics { contentDescription = stepLabel }) {
                 repeat(STEPS) { i -> Box(Modifier.height(sp.pageDot).width(if (i + 1 == step) sp.pillActive else sp.pageDot).background(if (i + 1 == step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape)) }
             }
             Spacer(Modifier.weight(1f))

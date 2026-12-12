@@ -378,8 +378,11 @@ private fun QuestionView(ui: QuizUi, vm: QuizVm, onClose: () -> Unit) {
     }
 }
 
-private fun mmss(ms: Long): String { val s = ms / 1000
-    return "${s / 60} min ${s % 60} s" }
+@Composable
+private fun mmss(ms: Long): String {
+    val s = ms / 1000
+    return stringResource(R.string.duration_min_s, s / 60, s % 60)
+}
 
 @Composable
 private fun Result(ui: QuizUi, onReview: () -> Unit, onMistakes: () -> Unit, onDone: () -> Unit) {
