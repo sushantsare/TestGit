@@ -112,7 +112,8 @@ val tabs = listOf(
 private val TAB_ROUTES = tabs.map { it.route }.toSet()
 
 /** Routes another app or a notification may open (the launcher activity is exported). */
-val SAFE_ROUTE = Regex("^(home|practice|progress|settings|about|diagnostics|mistakes|search|flash|edit\\?id=0&word=[^&]{0,240})$")
+// Diagnostics stays hidden: other apps can't open it through the launch extra (debug test builds only)
+val SAFE_ROUTE = Regex("^(home|practice|progress|settings|about|mistakes|search|flash|edit\\?id=0&word=[^&]{0,240})$")
 
 fun NavHostController.go(route: String) = navigate(route) { launchSingleTop = !route.contains('/') && !route.contains('?') }
 
@@ -170,7 +171,7 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
         val r = pendingRoute ?: return@LaunchedEffect
         if (back == null) return@LaunchedEffect
         onRouteConsumed()
-        if (!s.setupDone || !SAFE_ROUTE.matches(r)) return@LaunchedEffect
+        if (!s.setupDone || !(SAFE_ROUTE.matches(r) || (BuildConfig.DEBUG && r == "diagnostics"))) return@LaunchedEffect
         if (r in TAB_ROUTES) nav.root(r) else nav.go(r)
     }
 

@@ -82,6 +82,12 @@ class LogicTest {
     }
 
     @Test
+    fun hiddenDiagnosticsIsNotALaunchRoute() {
+        assertFalse(com.sushant.vocabone.ui.SAFE_ROUTE.matches("diagnostics"))
+        assertTrue(com.sushant.vocabone.ui.SAFE_ROUTE.matches("practice"))
+    }
+
+    @Test
     fun optionsShareOneLetterCase() {
         assertEquals("Plentiful", displayForm(" plentiful"))
         assertEquals("Ambiguous", displayForm("Ambiguous"))
