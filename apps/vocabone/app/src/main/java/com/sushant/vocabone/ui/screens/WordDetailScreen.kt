@@ -83,7 +83,7 @@ class WordVm(application: Application, saved: SavedStateHandle) : AndroidViewMod
             (w.synonyms + w.antonyms).mapNotNull { t -> app.repo.findByText(t)?.id?.takeIf { it != id }?.let { normalize(t) to it } }.toMap()
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-    fun delete(w: WordFull, done: () -> Unit) = viewModelScope.launch {
+    fun delete(w: WordFull, done: () -> Unit) = app.appScope.launch {
         app.repo.delete(w.word.id)
         done()
     }
@@ -121,10 +121,9 @@ fun WordDetailScreen(id: Long, vm: WordVm = viewModel(key = "word_$id"), onBack:
                             leadingIcon = { Icon(painterResource(R.drawable.ic_delete), null) },
                             onClick = {
                                 menu = false
-                                vm.delete(word) {
-                                    // the page leaves by itself once the word is gone (see above)
-                                    snack.show(deleted, undo) { vm.restore(word) }
-                                }
+                                // the snackbar is shown first: this page (and its ViewModel) closes as soon as the word is gone
+                                snack.show(deleted, undo) { vm.restore(word) }
+                                vm.delete(word) { }
                             },
                             modifier = Modifier.testTag("delete_word"),
                         )
