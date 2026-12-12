@@ -260,7 +260,7 @@
     <string name="no_mistakes_body">Words you get wrong in quizzes show up here until you get them right 3 times in a row.</string>
     <string name="no_words_to_revise">Add words to start revising.</string>
     <string name="no_mistakes_to_practise">No mistakes to practise right now. Words you get wrong will show up here.</string>
-    <string name="nothing_due">Nothing is due for revision today.</string>
+    <string name="nothing_due_quiz">Nothing is due for revision today.</string>
     <string name="not_enough_for_quiz">Not enough words with synonyms or antonyms for this quiz yet. Add a few more words first.</string>
     <string name="options">Options</string>
     <string name="pure_black_sub_off">Available in dark mode</string>

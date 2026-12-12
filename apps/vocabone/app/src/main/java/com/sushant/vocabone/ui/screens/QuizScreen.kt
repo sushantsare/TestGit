@@ -276,7 +276,7 @@ private fun NotEnough(list: String, onBack: () -> Unit) {
     val sp = LocalSpacing.current
     val msg = when (list) {
         "mistakes" -> R.string.no_mistakes_to_practise
-        "due" -> R.string.nothing_due
+        "due" -> R.string.nothing_due_quiz
         else -> R.string.not_enough_for_quiz
     }
     Column(Modifier.fillMaxSize().padding(sp.xl).testTag("not_enough"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
