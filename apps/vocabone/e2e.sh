@@ -86,12 +86,29 @@ adb shell wm size 1280x800; adb shell wm density 240; sleep 3; adb exec-out scre
 adb shell wm size reset; adb shell wm density reset; sleep 2
 echo "T14 crashes=$(crashes) anrs=$(anrs)" >> $LOG
 
-# notifications blocked while the reminder is on → Settings shows a "Turn on" state (BP4 / PERM)
 dump() { adb exec-out uiautomator dump /dev/tty 2>/dev/null; }
 tap_tag() {
   local b; b=$(dump | grep -oE "resource-id=\"$1\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | grep -oE "\[[0-9]+,[0-9]+\]" | tr -d '[]' | tr ',\n' '  ')
   set -- $b; [ -n "$4" ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
 }
+# T9b process death in the middle of a form: the typed meaning must come back
+adb shell "am start -W -n $ACT --ez skipSetup true --es route 'edit?id=0&word=Zzform'" >/dev/null 2>&1; sleep 3
+tap_tag field_meaning_0; sleep 1; adb shell input text keptmeaning; sleep 1
+adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell am kill $PKG; sleep 1
+adb shell am start -W -n $ACT >/dev/null 2>&1; sleep 3
+adb exec-out screencap -p > $OUT/screens/T9_form_after_process_death.png
+dump | grep -q 'keptmeaning' && echo "T9 form_restored=PASSED" >> $LOG || echo "T9 form_restored=FAILED" >> $LOG
+adb shell input keyevent KEYCODE_BACK; sleep 1; tap_tag discard; sleep 1
+# T10b auto-fill while offline: the word is saved with "details will be fetched" (no hang, no crash)
+adb shell "am start -W -n $ACT --ez skipSetup true --es route 'edit?id=0&word=Zzoffline'" >/dev/null 2>&1; sleep 3
+adb shell svc wifi disable; adb shell svc data disable; sleep 2
+tap_tag autofill; sleep 2
+adb exec-out screencap -p > $OUT/screens/T10_autofill_offline.png
+dump | grep -q "fetched when you" && echo "T10 offline_autofill=PASSED" >> $LOG || echo "T10 offline_autofill=FAILED" >> $LOG
+adb shell svc wifi enable; adb shell svc data enable
+echo "T10b crashes=$(crashes)" >> $LOG
+
+# notifications blocked while the reminder is on → Settings shows a "Turn on" state (BP4 / PERM)
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 start_debug --es route settings
 tap_tag reminder; sleep 2
