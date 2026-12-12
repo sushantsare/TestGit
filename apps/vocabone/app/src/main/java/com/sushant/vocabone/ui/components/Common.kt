@@ -43,7 +43,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonColors
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -184,8 +184,9 @@ fun NavRow(icon: ImageVector, title: String, subtitle: String? = null, tag: Stri
 fun SegmentRow(options: List<String>, selected: Int, tagPrefix: String, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
     val haptics = rememberHaptics()
     val cs = MaterialTheme.colorScheme
-    val colors = ToggleButtonDefaults.toggleButtonColors(
+    val colors = ToggleButtonColors(
         containerColor = cs.surfaceContainerHigh, contentColor = cs.onSurfaceVariant,
+        disabledContainerColor = cs.onSurface.copy(alpha = 0.10f), disabledContentColor = cs.onSurface.copy(alpha = 0.38f),
         checkedContainerColor = cs.primary, checkedContentColor = cs.onPrimary,
     )
     // G2.3 connected button group (segmented buttons are deprecated in M3 Expressive). Equal widths,
