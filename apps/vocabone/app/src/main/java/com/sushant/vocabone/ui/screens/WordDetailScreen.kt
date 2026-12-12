@@ -69,7 +69,7 @@ class WordVm(application: Application, saved: SavedStateHandle) : AndroidViewMod
     /** Saved words by normalized text → id, so chips that are themselves saved words can open them. */
     suspend fun idOf(term: String): Long? = app.repo.findByText(term)?.id
     fun delete(w: WordFull, done: () -> Unit) = viewModelScope.launch { app.repo.delete(w.word.id); done() }
-    fun restore(w: WordFull) = (application as App).appScope.launch { app.repo.restore(w) }
+    fun restore(w: WordFull) = app.appScope.launch { app.repo.restore(w) }
 }
 
 @Composable

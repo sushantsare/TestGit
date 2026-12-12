@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import com.sushant.vocabone.ui.theme.AppEffects
-import com.sushant.vocabone.ui.theme.Dimens
 import com.sushant.vocabone.ui.theme.LocalSpacing
 import com.sushant.vocabone.ui.theme.rememberReducedMotion
 
@@ -97,7 +96,7 @@ fun ShapeMorphNextButton(step: Int, steps: Int, label: String, onClick: () -> Un
     }
     val turn by animateFloatAsState(if (reduced) 0f else step * 360f, AppEffects.morph(), label = "turn")
     Box(
-        modifier.size(Dimens.nextShape)
+        modifier.size(LocalSpacing.current.nextShape)
             .rotate(turn)
             .clip(MorphShape(morph, progress.value))
             .background(MaterialTheme.colorScheme.primary)
