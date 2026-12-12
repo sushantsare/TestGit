@@ -2,6 +2,7 @@
 
 package com.sushant.vocabone.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -33,13 +34,16 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,7 +62,14 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.core.os.bundleOf
+import androidx.lifecycle.DEFAULT_ARGS_KEY
+import androidx.lifecycle.HasDefaultViewModelProviderFactory
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.MutableCreationExtras
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sushant.vocabone.R
 import com.sushant.vocabone.data.WordFull
 import com.sushant.vocabone.ui.AppVm
@@ -72,6 +83,7 @@ import com.sushant.vocabone.ui.components.groupPos
 import com.sushant.vocabone.ui.components.polygonShape
 import com.sushant.vocabone.ui.components.rememberHaptics
 import com.sushant.vocabone.ui.go
+import com.sushant.vocabone.ui.theme.Dimens
 import com.sushant.vocabone.ui.theme.LocalSpacing
 import java.text.NumberFormat
 import java.util.Locale
@@ -96,15 +108,51 @@ fun WordsScreen(vm: AppVm) {
     val list = words
     val deleted = stringResource(R.string.word_deleted, "%s")
     val undo = stringResource(R.string.undo)
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    // expanded windows (≥ 840 dp): list-detail, the list pane beside the selected word's page (DESIGN_SPEC)
+    val expanded = LocalConfiguration.current.screenWidthDp >= Dimens.expandedWidth
+    var selected by rememberSaveable { mutableStateOf<Long?>(null) }
+    if (expanded && selected != null) BackHandler { selected = null }
+    val content: @Composable () -> Unit = {
         WordsContent(
             words = list,
             onSearch = { nav.go("search") },
-            onOpen = { nav.go("word/${it.word.id}") },
+            onOpen = {
+                if (expanded) {
+                    selected = it.word.id
+                } else {
+                    nav.go("word/${it.word.id}")
+                }
+            },
             onAdd = { nav.go("edit?id=0&word=") },
-            onDelete = { w -> vm.delete(w) { gone -> snack.show(deleted.replace("%s", gone.word.text), undo) { vm.restore(gone) } } },
+            onDelete = { w ->
+                if (selected == w.word.id) selected = null
+                vm.delete(w) { gone -> snack.show(deleted.replace("%s", gone.word.text), undo) { vm.restore(gone) } }
+            },
             onMenu = { nav.go(it) },
         )
+    }
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        if (!expanded) {
+            content()
+        } else {
+            Row(Modifier.fillMaxSize()) {
+                Box(Modifier.width(Dimens.listPaneWidth).fillMaxHeight()) { content() }
+                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Box(Modifier.weight(1f).fillMaxHeight().testTag("detail_pane")) {
+                    val id = selected
+                    if (id == null) {
+                        EmptyState(EmptyType.CLEARED, stringResource(R.string.pick_a_word_title), stringResource(R.string.pick_a_word_body), icon = null)
+                    } else {
+                        key(id) {
+                            val owner = checkNotNull(LocalViewModelStoreOwner.current)
+                            val base = (owner as? HasDefaultViewModelProviderFactory)?.defaultViewModelCreationExtras ?: CreationExtras.Empty
+                            val extras = MutableCreationExtras(base).apply { set(DEFAULT_ARGS_KEY, bundleOf("id" to id)) }
+                            WordDetailScreen(id, viewModel(key = "pane_word_$id", extras = extras), onBack = { selected = null })
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

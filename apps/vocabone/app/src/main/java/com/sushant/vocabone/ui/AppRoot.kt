@@ -306,7 +306,8 @@ private fun NavGraphBuilder.page(
         } else {
             Box(
                 Modifier.fillMaxHeight().navigationBarsPadding()
-                    .then(if (wide) Modifier.widthIn(max = Dimens.contentMaxWidth) else Modifier.fillMaxWidth()),
+                    // Words uses the full width on expanded windows for its list-detail layout
+                    .then(if (wide && me != "home") Modifier.widthIn(max = Dimens.contentMaxWidth) else Modifier.fillMaxWidth()),
             ) { content(entry) }
         }
     }

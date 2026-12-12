@@ -90,8 +90,10 @@ class WordVm(application: Application, saved: SavedStateHandle) : AndroidViewMod
 }
 
 @Composable
-fun WordDetailScreen(id: Long, vm: WordVm = viewModel(key = "word_$id")) {
+fun WordDetailScreen(id: Long, vm: WordVm = viewModel(key = "word_$id"), onBack: (() -> Unit)? = null) {
     val nav = LocalNav.current
+    // in the tablet list-detail pane, "back" clears the selection instead of leaving the Words tab
+    val goBack: () -> Unit = onBack ?: { nav.popBackStack() }
     val w by vm.word.collectAsStateWithLifecycle()
     val linked by vm.linked.collectAsStateWithLifecycle()
     val ready by vm.suggestionsReady.collectAsStateWithLifecycle()
@@ -101,7 +103,7 @@ fun WordDetailScreen(id: Long, vm: WordVm = viewModel(key = "word_$id")) {
         val snack = LocalSnack.current
         val deleted = stringResource(R.string.word_deleted, word?.word?.text.orEmpty())
         val undo = stringResource(R.string.undo)
-        VTopBar("", onNav = { nav.popBackStack() }) {
+        VTopBar("", onNav = goBack) {
             if (word != null) {
                 IconButton(onClick = { nav.go("edit?id=${word.word.id}&word=") }, modifier = Modifier.testTag("edit_word")) {
                     Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit_word))
@@ -115,7 +117,7 @@ fun WordDetailScreen(id: Long, vm: WordVm = viewModel(key = "word_$id")) {
                             onClick = {
                                 menu = false
                                 vm.delete(word) {
-                                    nav.popBackStack()
+                                    goBack()
                                     snack.show(deleted, undo) { vm.restore(word) }
                                 }
                             },
