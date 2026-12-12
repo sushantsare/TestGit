@@ -198,6 +198,8 @@
     <string name="custom_negative_hint">Marks cut per wrong answer, for example 1/2</string>
     <string name="step_of">Step %1$d of %2$d</string>
     <string name="duration_min_s">%1$d min %2$d s</string>
+    <string name="reminder_style">Reminder sound and style</string>
+    <string name="reminder_style_sub">Sound, vibration and pop-up, in phone settings</string>
     <string name="open_settings">Open settings</string>
     <string name="turn_on">Turn on</string>
     <string name="reminder_blocked">Notifications are off for VocabOne, so the reminder can\'t show</string>

@@ -171,8 +171,21 @@ fun SettingsScreen(vm: AppVm) {
                         ItemRow(stringResource(R.string.reminder), stringResource(R.string.reminder_sub, timeLabel(s.reminderMinutes)), trailing = { Switch(s.reminderOn, null) })
                     }
                 }
-                GroupedItem(GroupPos.LAST, onClick = { timeDialog = true }, modifier = Modifier.testTag("reminder_time")) {
+                GroupedItem(GroupPos.MIDDLE, onClick = { timeDialog = true }, modifier = Modifier.testTag("reminder_time")) {
                     ItemRow(stringResource(R.string.reminder_time), timeLabel(s.reminderMinutes), trailing = { Icon(painterResource(R.drawable.ic_chevron_right), null) })
+                }
+                // the system page for this one notification channel (sound, vibration, pop-up)
+                GroupedItem(GroupPos.LAST, onClick = {
+                    Reminders.createChannel(ctx)
+                    runCatching {
+                        ctx.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+                                .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, Reminders.CHANNEL),
+                        )
+                    }
+                }, modifier = Modifier.testTag("reminder_channel")) {
+                    ItemRow(stringResource(R.string.reminder_style), stringResource(R.string.reminder_style_sub))
                 }
             }
 
