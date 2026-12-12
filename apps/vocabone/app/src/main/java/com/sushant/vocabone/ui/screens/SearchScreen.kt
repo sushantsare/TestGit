@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.coroutines.FlowPreview::class)
+
 package com.sushant.vocabone.ui.screens
 
 import android.app.Application
@@ -72,6 +74,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -89,10 +94,18 @@ class SearchVm(application: Application, private val saved: SavedStateHandle) : 
         .map { p -> p[recentKey]?.split('\n')?.filter { it.isNotBlank() }.orEmpty() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    init {
+        // debounced in the ViewModel so a typed query always ends in results or "No match", even if the
+        // screen recomposes or the keyboard hides while the search is running
+        viewModelScope.launch {
+            combine(query, scope) { q, sc -> q to sc }.debounce(AppEffects.SEARCH_DEBOUNCE_MS).collectLatest { (q, sc) -> run(q, sc) }
+        }
+    }
+
     fun setQuery(q: String) { saved["q"] = q }
     fun setScope(i: Int) { saved["scope"] = i }
 
-    suspend fun run(q: String, scopeIdx: Int) {
+    private suspend fun run(q: String, scopeIdx: Int) {
         val n = normalize(q)
         if (n.isEmpty()) { _hits.value = null
             return }
@@ -135,10 +148,6 @@ fun SearchScreen(vm: SearchVm = viewModel()) {
     val recents by vm.recents.collectAsStateWithLifecycle()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    LaunchedEffect(q, scope) {
-        delay(AppEffects.SEARCH_DEBOUNCE_MS)
-        vm.run(q, scope)
-    }
     BackHandler { nav.popBackStack() }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().imePadding()) {
         Surface(
@@ -197,7 +206,7 @@ fun SearchScreen(vm: SearchVm = viewModel()) {
             } else {
                 item { Label(pluralStringResource(R.plurals.match_count, list.size, list.size)) }
                 itemsIndexed(list, key = { _, h -> h.word.word.id }) { i, h ->
-                    GroupedItem(groupPos(i, list.size), onClick = {
+                    GroupedItem(groupPos(i, list.size), modifier = Modifier.testTag("search_result_$i"), onClick = {
                         vm.saveRecent(q)
                         nav.go("word/${h.word.word.id}")
                     }) {

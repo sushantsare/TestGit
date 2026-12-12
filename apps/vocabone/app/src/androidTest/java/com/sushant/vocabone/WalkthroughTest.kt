@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -187,13 +188,20 @@ class WalkthroughTest {
         // search by a synonym
         click("search_bar")
         settle()
-        compose.onNodeWithTag("search_field").performTextInput("plenty")
-        Thread.sleep(500)
+        compose.onNodeWithTag("search_field").performTextInput("plenti") // matches the synonym "plentiful"
+        if (!waitTag("search_result_0")) problem("search found nothing for a saved synonym")
         settle()
         shot("search_synonym")
         click("search_scope_2")
+        if (!waitTag("search_add")) problem("no-match state missing for antonym search")
         settle()
         shot("search_antonyms")
+        click("search_scope_0")
+        compose.onNodeWithTag("search_field").performTextClearance()
+        compose.onNodeWithTag("search_field").performTextInput("zxqv")
+        if (!waitTag("search_add")) problem("no-match state missing")
+        settle()
+        shot("search_no_match")
         back()
         settle()
         if (has("search_field")) { back()
