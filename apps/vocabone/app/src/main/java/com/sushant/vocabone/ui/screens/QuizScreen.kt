@@ -143,15 +143,22 @@ class QuizVm(application: Application, private val saved: SavedStateHandle) : An
                 loading = false, exam = exam, questions = qs, answers = answers, index = saved.get<Int>("index") ?: 0,
                 negative = if (exam) s.exam.negative else Negative.OFF,
                 secondsLeft = saved.get<Int>("secondsLeft") ?: if (perQuestionSec > 0) perQuestionSec else total,
+                // a finished quiz stays finished after process death (no second result is saved)
+                finished = saved.get<Boolean>("finished") ?: false,
+                startedAt = saved.get<Long>("startedAt") ?: System.currentTimeMillis(),
+                durationMs = saved.get<Long>("durationMs") ?: 0L,
             )
-            if (exam && (perQuestionSec > 0 || total > 0)) tick()
+            saved["startedAt"] = _ui.value.startedAt
+            if (exam && (perQuestionSec > 0 || total > 0) && !_ui.value.finished) tick()
         }
     }
 
     private fun persist() { val u = _ui.value
         saved["answers"] = json.encodeToString(ListSerializer(Int.serializer()), u.answers)
         saved["index"] = u.index
-        saved["secondsLeft"] = u.secondsLeft }
+        saved["secondsLeft"] = u.secondsLeft
+        saved["finished"] = u.finished
+        saved["durationMs"] = u.durationMs }
 
     private fun tick() = viewModelScope.launch {
         while (true) {
