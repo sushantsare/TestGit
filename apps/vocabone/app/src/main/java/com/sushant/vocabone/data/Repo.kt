@@ -89,7 +89,7 @@ class Repo(private val db: AppDb) {
             words.insertWord(Word(text = d.text.trim(), norm = norm, pendingAutofill = pending))
         } else {
             val old = words.get(d.id)?.word ?: return@withTransaction -1L
-            words.updateWord(old.copy(text = d.text.trim(), norm = norm, updatedAt = System.currentTimeMillis(), pendingAutofill = pending && old.pendingAutofill))
+            words.updateWord(old.copy(text = d.text.trim(), norm = norm, updatedAt = System.currentTimeMillis(), pendingAutofill = pending || old.pendingAutofill)) // stays pending until suggestions arrive or are applied
             words.deleteMeanings(d.id)
             d.id
         }

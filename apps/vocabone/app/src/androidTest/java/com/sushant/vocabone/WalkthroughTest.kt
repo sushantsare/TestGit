@@ -161,6 +161,11 @@ class WalkthroughTest {
         runBlocking {
             val saved = app.repo.findByText("Abundant")?.let { app.repo.get(it.id) }
             if (saved?.antonyms?.none { it.equals("scarce", true) } != false) problem("unconfirmed antonym was dropped on save")
+            // a word saved offline stays "details pending" when it is edited again before the fetch
+            val pid = app.repo.save(WordDraft(text = "Zzpending"), pending = true)
+            app.repo.save(WordDraft(id = pid, text = "Zzpending"))
+            if (app.repo.get(pid)?.word?.pendingAutofill != true) problem("editing a pending word cleared its pending auto-fill")
+            app.repo.delete(pid)
         }
 
         // seed realistic words for the rest of the walk
