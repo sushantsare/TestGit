@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -58,6 +59,27 @@ import com.sushant.vocabone.ui.components.rememberHaptics
 import com.sushant.vocabone.ui.go
 import com.sushant.vocabone.ui.theme.LocalSpacing
 
+private fun Set<QType>.names() = joinToString(",") { it.name }
+private fun String.qtypes() = split(',').mapNotNull { n -> QType.entries.firstOrNull { it.name == n } }.toSet()
+
+private val QuizPrefsSaver = listSaver<QuizPrefs?, Any>(
+    save = { p -> if (p == null) emptyList() else listOf(p.count, p.types.names(), p.from.name, p.synonymsAsQuestions, p.antonymTraps) },
+    restore = { l -> if (l.isEmpty()) null else QuizPrefs(l[0] as Int, (l[1] as String).qtypes(), WordsFrom.valueOf(l[2] as String), l[3] as Boolean, l[4] as Boolean) },
+)
+
+private val ExamPrefsSaver = listSaver<ExamPrefs?, Any>(
+    save = { p ->
+        if (p == null) emptyList() else listOf(p.count, p.timeMode.name, p.perQuestionSec, p.totalMin, p.negative.name, p.types.names(), p.customNum, p.customDen)
+    },
+    restore = { l ->
+        if (l.isEmpty()) return@listSaver null
+        ExamPrefs(
+            l[0] as Int, TimeMode.valueOf(l[1] as String), l[2] as Int, l[3] as Int, Negative.valueOf(l[4] as String),
+            (l[5] as String).qtypes(), l[6] as Int, l[7] as Int,
+        )
+    },
+)
+
 private val QUIZ_COUNTS = listOf(10, 20, 30)
 private val EXAM_COUNTS = listOf(25, 50)
 
@@ -66,8 +88,9 @@ fun QuizSetupScreen(vm: AppVm, exam: Boolean) {
     val nav = LocalNav.current
     val sp = LocalSpacing.current
     val s by vm.settings.collectAsStateWithLifecycle()
-    var q by remember { mutableStateOf<QuizPrefs?>(null) }
-    var e by remember { mutableStateOf<ExamPrefs?>(null) }
+    // unsaved choices survive rotation and process death
+    var q by rememberSaveable(stateSaver = QuizPrefsSaver) { mutableStateOf<QuizPrefs?>(null) }
+    var e by rememberSaveable(stateSaver = ExamPrefsSaver) { mutableStateOf<ExamPrefs?>(null) }
     if (q == null) q = s.quiz
     if (e == null) e = s.exam
     val quiz = q!!
