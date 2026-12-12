@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -31,17 +32,18 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -57,6 +59,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import com.sushant.vocabone.R
 import com.sushant.vocabone.ui.theme.AppMotion
@@ -177,58 +180,41 @@ fun NavRow(icon: ImageVector, title: String, subtitle: String? = null, tag: Stri
  * the label keeps equal left/right space in both states (selected-state symmetry rule). Labels use FitText.
  */
 @Composable
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 fun SegmentRow(options: List<String>, selected: Int, tagPrefix: String, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
     val haptics = rememberHaptics()
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        options.forEachIndexed { i, label ->
-            SegmentedButton(
-                selected = i == selected,
-                onClick = {
-                    if (i != selected) { haptics.tick()
-                        onSelect(i) }
-                },
-                shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                icon = {},
-                label = { FitText(label) },
-                modifier = Modifier.testTag("${tagPrefix}_$i"),
-            )
-        }
-    }
-}
-
-/** Setup guide's next button: circle → rounded square → leaf, a quarter turn every step, a tick on the last. */
-@Composable
-fun MorphButton(step: Int, last: Boolean, label: String, onClick: () -> Unit) {
-    val c = LocalAppColors.current
-    val shape = step % 3
-    val round = Dimens.morphButtonHeight / 2
-    val tl by animateDpAsState(if (shape == 1) LocalSpacing.current.l else round, AppMotion.morph(), label = "tl")
-    val tr by animateDpAsState(if (shape == 2) {
-        LocalSpacing.current.xs
-    } else if (shape == 1) {
-        LocalSpacing.current.l
-    } else {
-        round
-    }, AppMotion.morph(), label = "tr")
-    val turn by animateFloatAsState(step * 90f, AppMotion.turn(), label = "turn")
-    val sp = LocalSpacing.current
+    val cs = MaterialTheme.colorScheme
+    val colors = ToggleButtonDefaults.toggleButtonColors(
+        containerColor = cs.surfaceContainerHigh, contentColor = cs.onSurfaceVariant,
+        checkedContainerColor = cs.primary, checkedContentColor = cs.onPrimary,
+    )
+    // G2.3 connected button group (segmented buttons are deprecated in M3 Expressive). Equal widths,
+    // no checkmark: selecting changes colour only, so every label keeps equal space on both sides.
     Row(
-        Modifier.heightIn(min = Dimens.morphButtonHeight).clip(RoundedCornerShape(round)).background(MaterialTheme.colorScheme.primary)
-            .clickable(onClick = onClick).padding(start = sp.l + sp.xs, end = sp.xs + sp.xxs).testTag("setup_next"),
+        modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
     ) {
-        Text(label, color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-        Spacer(Modifier.width(sp.m))
-        Box(
-            Modifier.size(Dimens.morphButton).rotate(if (last) 0f else turn)
-                .clip(RoundedCornerShape(topStart = tl, topEnd = tr, bottomEnd = tl, bottomStart = tr)).background(c.accent),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                if (last) Icons.Outlined.Check else Icons.AutoMirrored.Outlined.ArrowForward, null,
-                tint = c.onAccent, modifier = Modifier.rotate(if (last) 0f else -turn),
-            )
+        options.forEachIndexed { i, label ->
+            val shapes = when (i) {
+                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+            }
+            ToggleButton(
+                checked = i == selected,
+                onCheckedChange = {
+                    if (i != selected) {
+                        haptics.tick()
+                        onSelect(i)
+                    }
+                },
+                shapes = shapes,
+                colors = colors,
+                contentPadding = PaddingValues(horizontal = LocalSpacing.current.m),
+                modifier = Modifier.weight(1f).heightIn(min = Dimens.touchTarget)
+                    .semantics { role = Role.RadioButton }.testTag("${tagPrefix}_$i"),
+            ) { FitText(label) }
         }
     }
 }
