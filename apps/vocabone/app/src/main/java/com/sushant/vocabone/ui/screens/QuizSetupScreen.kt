@@ -255,8 +255,9 @@ fun FractionDialog(start: NegMark, onDismiss: () -> Unit, onOk: (NegMark) -> Uni
         title = { Text(stringResource(R.string.custom_negative)) },
         text = {
             OutlinedTextField(
+                // Ascii keyboard: the number pad has no "/" key on most phones
                 value = text, onValueChange = { t -> text = t.filter { it.isDigit() || it == '/' }.take(5) }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                 supportingText = { Text(stringResource(R.string.custom_negative_hint)) },
                 isError = m == null, modifier = Modifier.fillMaxWidth().testTag("fraction_field"),
             )

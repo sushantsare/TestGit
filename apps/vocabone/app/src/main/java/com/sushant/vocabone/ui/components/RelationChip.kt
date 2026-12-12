@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,7 +37,8 @@ fun RelationChip(text: String, relation: Relation, large: Boolean = false, modif
     val (bg, fg) = if (relation == Relation.SYN) sem.synContainer to sem.onSynContainer else sem.antContainer to sem.onAntContainer
     val label = stringResource(if (relation == Relation.SYN) R.string.cd_synonym else R.string.cd_antonym, text)
     // a chip that is itself a saved word opens it (chevron shown); a plain chip is display-only
-    val open = if (onOpen != null) Modifier.minimumInteractiveComponentSize() else Modifier
+    // same height as the other chips so a row stays aligned (an openable chip used to sit lower)
+    val open = Modifier
     Row(
         modifier.then(open).height(if (large) sp.inputChipHeight else sp.chipHeight).clip(MaterialTheme.shapes.extraSmall).background(bg)
             .then(if (onOpen != null) Modifier.clickable(role = Role.Button, onClick = onOpen).testTag("chip_open_" + text.trim().lowercase()) else Modifier)
