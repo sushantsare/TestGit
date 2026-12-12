@@ -1,0 +1,8 @@
+W1 app/src/main/java/com/sushant/vocabone/ui/screens/QuizScreen.kt:267  review wording: "leave"
+W1 app/src/main/res/values/strings.xml:0  review wording in "leave_quiz_title": "Leave this quiz?"
+W1 app/src/main/res/values/strings.xml:0  review wording in "leave": "Leave"
+W1 app/src/main/res/values/strings.xml:0  review wording in "mistakes_rule": "A word leaves this list after 3 right answers in a row"
+W1 app/src/main/res/values/strings.xml:0  review wording in "clear_mistakes_body": "Every word leaves the list. Your saved words and their revision dates "
+W1 app/src/main/res/values/strings.xml:0  review wording in "mistakes_rule_short": "leave after 3 right in a row"
+
+check_design_tokens: 0 error(s), 6 warning(s) to review

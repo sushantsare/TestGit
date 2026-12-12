@@ -1,0 +1,90 @@
+12-12 14:47:59.787  2527  2527 I AndroidJUnitRunner: newApplication com.sushant.vocabone.App
+12-12 14:48:02.451  2527  2527 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-12 14:48:02.451  2527  2527 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-12 14:48:02.956  2527  3009 D AndroidJUnitRunner: onStart is called.
+12-12 14:48:05.536  2527  3009 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-12 14:48:05.536  2527  3009 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-12 14:48:05.536  2527  3009 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-12 14:48:05.536  2527  3009 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-12 14:48:05.536  2527  3009 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-12 14:48:05.536  2527  3009 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-12 14:48:05.536  2527  3009 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~iuXqRfih3gumcdetIjIq2w==/com.sushant.vocabone.test-zzW-qEyzkix3PMB0uriKGA==/base.apk", zip file "/data/app/~~BkF3AXNDwCvwrs2rQ8Xxzw==/com.sushant.vocabone-afluObk6b6-47ctmlLkJeg==/base.apk"],nativeLibraryDirectories=[/data/app/~~iuXqRfih3gumcdetIjIq2w==/com.sushant.vocabone.test-zzW-qEyzkix3PMB0uriKGA==/lib/x86_64, /data/app/~~BkF3AXNDwCvwrs2rQ8Xxzw==/com.sushant.vocabone-afluObk6b6-47ctmlLkJeg==/lib/x86_64, /data/app/~~iuXqRfih3gumcdetIjIq2w==/com.sushant.vocabone.test-zzW-qEyzkix3PMB0uriKGA==/base.apk!/lib/x86_64, /data/app/~~BkF3AXNDwCvwrs2rQ8Xxzw==/com.sushant.vocabone-afluObk6b6-47ctmlLkJeg==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-12 14:48:05.537  2527  3009 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-12 14:48:05.537  2527  3009 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-12 14:48:06.146  2527  3009 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-12 14:48:06.146  2527  3009 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-12 14:48:07.059  2527  3009 I TestRunner: run started: 3 tests
+12-12 14:48:07.068  2527  3009 I TestRunner: started: everyScreenPassesAtf(com.sushant.vocabone.AccessibilityTest)
+12-12 14:48:45.704  2527  3009 I TestRunner: finished: everyScreenPassesAtf(com.sushant.vocabone.AccessibilityTest)
+12-12 14:48:46.466  2527  3009 I TestRunner: started: currentSchemaOpens(com.sushant.vocabone.MigrationTest)
+12-12 14:48:46.983  2527  3009 I TestRunner: finished: currentSchemaOpens(com.sushant.vocabone.MigrationTest)
+12-12 14:48:47.048  2527  3009 I TestRunner: started: walkEveryScreen(com.sushant.vocabone.WalkthroughTest)
+12-12 14:48:49.528  2527  3009 I Walk    : shot setup_1_welcome
+12-12 14:48:52.360  2527  3009 I Walk    : shot setup_2
+12-12 14:48:54.535  2527  3009 I Walk    : shot setup_3
+12-12 14:48:56.666  2527  3009 I Walk    : shot setup_4
+12-12 14:48:58.601  2527  3009 I Walk    : shot setup_5
+12-12 14:49:00.582  2527  3009 I Walk    : shot setup_6
+12-12 14:49:03.928  2527  3009 I Walk    : shot setup_6_dark
+12-12 14:49:06.972  2527  3009 I Walk    : shot setup_6_black
+12-12 14:49:11.192  2527  3009 I Walk    : shot setup_7
+12-12 14:49:13.693  2527  3009 I Walk    : shot words_empty
+12-12 14:49:16.036  2527  3009 I Walk    : shot edit_empty
+12-12 14:49:18.125  2527  3009 I Walk    : shot edit_error
+12-12 14:49:25.492  2527  3009 I Walk    : shot edit_filled
+12-12 14:49:28.201  2527  3009 I Walk    : shot words_one
+12-12 14:49:30.085  2527  3009 I Walk    : shot word_suggestions_ready
+12-12 14:49:32.356  2527  3009 I Walk    : shot edit_suggestions_sheet
+12-12 14:49:42.382  2527  3009 I Walk    : shot suggestions_picked
+12-12 14:49:54.716  2527  3009 I Walk    : shot autofill_live_sheet
+12-12 14:50:01.798  2527  3009 I Walk    : shot words_list
+12-12 14:50:04.993  2527  3009 I Walk    : shot edit_duplicate
+12-12 14:50:10.868  2527  3009 I Walk    : shot word_page
+12-12 14:50:15.987  2527  3009 I Walk    : shot edit_existing
+12-12 14:50:22.050  2527  3009 I Walk    : shot search_synonym
+12-12 14:50:24.458  2527  3009 I Walk    : shot search_antonyms
+12-12 14:50:26.775  2527  3009 I Walk    : shot search_no_match
+12-12 14:50:33.139  2527  3009 I Walk    : shot practice
+12-12 14:50:34.962  2527  3009 I Walk    : shot flashcard_front
+12-12 14:50:37.484  2527  3009 I Walk    : shot flashcard_back
+12-12 14:50:40.266  2527  3009 I Walk    : shot flashcard_next
+12-12 14:50:44.089  2527  3009 I Walk    : shot quiz_setup
+12-12 14:50:45.980  2527  3009 I Walk    : shot quiz_question
+12-12 14:50:47.684  2527  3009 I Walk    : shot quiz_feedback
+12-12 14:51:10.558  2527  3009 I Walk    : shot quiz_result
+12-12 14:51:14.443  2527  3009 I Walk    : shot exam_setup
+12-12 14:51:16.280  2527  3009 I Walk    : shot exam_custom_negative
+12-12 14:51:20.501  2527  3009 I Walk    : shot exam_question
+12-12 14:51:22.181  2527  3009 I Walk    : shot exam_selected
+12-12 14:51:35.068  2527  3009 I Walk    : shot exam_result
+12-12 14:51:36.726  2527  3009 I Walk    : shot exam_review
+12-12 14:51:40.474  2527  3009 I Walk    : shot mistakes
+12-12 14:51:42.759  2527  3009 I Walk    : shot mistakes_clear_confirm
+12-12 14:51:45.988  2527  3009 I Walk    : shot progress
+12-12 14:51:47.679  2527  3009 I Walk    : shot settings_light
+12-12 14:51:49.490  2527  3009 I Walk    : shot settings_dark
+12-12 14:51:51.216  2527  3009 I Walk    : shot settings_black
+12-12 14:51:52.958  2527  3009 I Walk    : shot words_black
+12-12 14:51:54.966  2527  3009 I Walk    : shot practice_black
+12-12 14:51:56.633  2527  3009 I Walk    : shot progress_black
+12-12 14:52:01.039  2527  3009 I Walk    : shot goal_dialog
+12-12 14:52:04.458  2527  3009 I Walk    : shot about
+12-12 14:52:06.844  2527  3009 I Walk    : shot diagnostics
+12-12 14:52:13.614  2527  3009 I Walk    : shot deleted_snackbar
+12-12 14:52:18.384  2527  3009 I Walk    : shot font1.4_home
+12-12 14:52:19.931  2527  3009 I Walk    : shot font1.4_practice
+12-12 14:52:21.487  2527  3009 I Walk    : shot font1.4_progress
+12-12 14:52:23.064  2527  3009 I Walk    : shot font1.4_settings
+12-12 14:52:24.707  2527  3009 I Walk    : shot font1.4_about
+12-12 14:52:28.059  2527  3009 I Walk    : shot font1.4_segment_longest_selected
+12-12 14:52:29.772  2527  3009 I Walk    : shot font1.4_segment_longest_unselected
+12-12 14:52:33.231  2527  3009 I Walk    : shot font2.0_home
+12-12 14:52:34.780  2527  3009 I Walk    : shot font2.0_practice
+12-12 14:52:36.347  2527  3009 I Walk    : shot font2.0_progress
+12-12 14:52:37.903  2527  3009 I Walk    : shot font2.0_settings
+12-12 14:52:39.473  2527  3009 I Walk    : shot font2.0_about
+12-12 14:52:42.854  2527  3009 I Walk    : shot font2.0_segment_longest_selected
+12-12 14:52:44.966  2527  3009 I Walk    : shot font2.0_segment_longest_unselected
+12-12 14:52:47.191  2527  3009 I Walk    : shot about_deeplink
+12-12 14:52:47.797  2527  3009 I TestRunner: finished: walkEveryScreen(com.sushant.vocabone.WalkthroughTest)
+12-12 14:52:48.129  2527  3009 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.vocabone.LogicTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-12T14:45:15.689Z" hostname="runnervm5g69j" time="0.294">
+  <properties/>
+  <testcase name="sharedSynonymNeverGivesTwoRightAnswers" classname="com.sushant.vocabone.LogicTest" time="0.175"/>
+  <testcase name="hiddenDiagnosticsIsNotALaunchRoute" classname="com.sushant.vocabone.LogicTest" time="0.008"/>
+  <testcase name="bugReportHasEverythingClaudeNeeds" classname="com.sushant.vocabone.LogicTest" time="0.025"/>
+  <testcase name="reminderDelay" classname="com.sushant.vocabone.LogicTest" time="0.002"/>
+  <testcase name="backupVersion1StillReadsAndMergeUnitesTerms" classname="com.sushant.vocabone.LogicTest" time="0.023"/>
+  <testcase name="streakCountsBackFromTodayOrYesterday" classname="com.sushant.vocabone.LogicTest" time="0.002"/>
+  <testcase name="letterSections" classname="com.sushant.vocabone.LogicTest" time="0.005"/>
+  <testcase name="negativeMarkingIsExact" classname="com.sushant.vocabone.LogicTest" time="0.003"/>
+  <testcase name="mistakesPracticeAsksEachWordOnce" classname="com.sushant.vocabone.LogicTest" time="0.005"/>
+  <testcase name="srsSchedule" classname="com.sushant.vocabone.LogicTest" time="0.001"/>
+  <testcase name="customNegativeMarking" classname="com.sushant.vocabone.LogicTest" time="0.005"/>
+  <testcase name="negativeThirdRoundsToNearest" classname="com.sushant.vocabone.LogicTest" time="0.001"/>
+  <testcase name="optionsShareOneLetterCase" classname="com.sushant.vocabone.LogicTest" time="0.0"/>
+  <testcase name="mistakeLeavesAfterThreeInARow" classname="com.sushant.vocabone.LogicTest" time="0.001"/>
+  <testcase name="suggestionsFillTheBlankMeaningWithoutDuplicates" classname="com.sushant.vocabone.LogicTest" time="0.006"/>
+  <testcase name="normalizeTrimsAndLowers" classname="com.sushant.vocabone.LogicTest" time="0.0"/>
+  <testcase name="oddOneOutNeedsThreeSynonymsAndAnAntonym" classname="com.sushant.vocabone.LogicTest" time="0.002"/>
+  <testcase name="dictionaryParsingAndMerge" classname="com.sushant.vocabone.LogicTest" time="0.015"/>
+  <testcase name="quizQuestionsHaveFourDistinctOptionsAndTheRightAnswer" classname="com.sushant.vocabone.LogicTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

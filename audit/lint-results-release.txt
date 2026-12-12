@@ -1,0 +1,456 @@
+/home/runner/work/TestGit/TestGit/apps/vocabone/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 9.9.2 is available: 9.9.4 [AndroidGradlePluginVersion]
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.2-bin.zip
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/MainActivity.kt:35: Warning: You should not lock orientation of your activities, so that you can support a good user experience for any device or orientation [SourceLockedOrientationActivity]
+        if (resources.configuration.smallestScreenWidthDp < 600) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SourceLockedOrientationActivity":
+   The Activity should not be locked to a portrait orientation so that users
+   can take advantage of the multi-window environments and larger
+   landscape-first screens that Android runs on such as ChromeOS, tablets, and
+   foldables. To fix the issue, consider calling setRequestedOrientation with
+   the ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR or
+   ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED options or removing the call
+   all together.
+
+   https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#restricted_app_orientation
+
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/AppRoot.kt:144: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    return c.screenWidthDp >= Dimens.railMinWidth && c.screenHeightDp >= Dimens.railMinHeight
+                                                     ~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/AppRoot.kt:144: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    return c.screenWidthDp >= Dimens.railMinWidth && c.screenHeightDp >= Dimens.railMinHeight
+           ~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/AppRoot.kt:299: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    val wide = LocalConfiguration.current.screenWidthDp >= Dimens.expandedWidth
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/DiagnosticsScreen.kt:77: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+                        "${Build.MANUFACTURER} ${Build.MODEL} · ${conf.screenWidthDp}×${conf.screenHeightDp} dp · font ×$fontScale",
+                                                                                        ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/DiagnosticsScreen.kt:77: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+                        "${Build.MANUFACTURER} ${Build.MODEL} · ${conf.screenWidthDp}×${conf.screenHeightDp} dp · font ×$fontScale",
+                                                                  ~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/DiagnosticsScreen.kt:103: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+                                    fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,
+                                                                                                    ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/DiagnosticsScreen.kt:103: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+                                    fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,
+                                                                     ~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/WordsScreen.kt:112: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    val expanded = LocalConfiguration.current.screenWidthDp >= Dimens.expandedWidth
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/WordsScreen.kt:285: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    val small = LocalConfiguration.current.screenHeightDp < 640
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ConfigurationScreenWidthHeight":
+   Configuration.screenWidthDp and Configuration.screenHeightDp have different
+   insets behaviour depending on target SDK version, and are rounded to the
+   nearest Dp. This means that using these values in composition to size a
+   layout can result in issues, as these values do not accurately represent
+   the actual available window size. Instead it is recommended to use
+   WindowInfo.containerSize which accurately represents the window size.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/PracticeScreen.kt:82: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+            val res = LocalContext.current.resources
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/SettingsScreen.kt:112: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+        if (uri != null) vm.export(uri) { n -> snack.show(if (n < 0) exportFailed else ctx.resources.getQuantityString(R.plurals.export_done, n, n)) }
+                                                                                       ~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/SettingsScreen.kt:277: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+                    vm.import(android.net.Uri.parse(u), replace = false) { n -> snack.show(if (n < 0) badFile else ctx.resources.getQuantityString(R.plurals.import_done, n, n)) }
+                                                                                                                   ~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/SettingsScreen.kt:285: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+                    vm.import(android.net.Uri.parse(u), replace = true) { n -> snack.show(if (n < 0) badFile else ctx.resources.getQuantityString(R.plurals.import_done, n, n)) }
+                                                                                                                  ~~~~~~~~~~~~~
+
+   Explanation for issues of type "LocalContextResourcesRead":
+   Changes to the Configuration object will not cause
+   LocalContext.current.resources reads to be invalidated, so calls to APIs
+   such as Resources.getString() will not be updated when the Configuration
+   changes. Instead, use LocalResources.current to retrieve the Resources -
+   this will invalidate callers when the Configuration changes, to ensure that
+   these calls reflect the latest values.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/components/EmptyState.kt:38: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier,
+    ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/components/RelationChip.kt:34: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+fun RelationChip(text: String, relation: Relation, large: Boolean = false, modifier: Modifier = Modifier, onOpen: (() -> Unit)? = null) {
+                                                                           ~~~~~~~~
+
+   Explanation for issues of type "ModifierParameter":
+   The first (or only) Modifier parameter in a Composable function should
+   follow the following rules:
+   - Be named modifier
+   - Have a type of Modifier
+   - Either have no default value, or have a default value of Modifier
+   - If optional, be the first optional parameter in the parameter list
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:63: Warning: Formatting %d followed by words ("selected"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="add_selected">Add %1$d selected</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:71: Warning: Formatting %d followed by words ("today"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="streak_line">%1$d-day streak · %2$d / %3$d today</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:230: Warning: Formatting %d followed by words ("due"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="card_count">%1$d / %2$d due</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:267: Warning: Formatting %d followed by words ("and"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="range_hint">Between %1$d and %2$d</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:282: Warning: Formatting %d followed by words ("seconds"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="seconds_each_total">%1$d seconds each · %2$d min total</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "PluralsCandidate":
+   This lint check looks for potential errors in internationalization where
+   you have translated a message which involves a quantity and it looks like
+   other parts of the string may need grammatical changes.
+
+   For example, rather than something like this:
+     <string name="try_again">Try again in %d seconds.</string>
+   you should be using a plural:
+      <plurals name="try_again">
+           <item quantity="one">Try again in %d second</item>
+           <item quantity="other">Try again in %d seconds</item>
+       </plurals>
+   This will ensure that in other languages the right set of translations are
+   provided for the different quantity classes.
+
+   (This check depends on some heuristics, so it may not accurately determine
+   whether a string really should be a quantity. You can use tools:ignore to
+   filter out false positives.
+
+   https://developer.android.com/guide/topics/resources/string-resource.html#Plurals
+
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/data/Work.kt:35: Warning: Unnecessary; SDK_INT is never < 26 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT < 26) return
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_launcher_foreground.xml:3: Warning: Very long vector path (4693 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector. [VectorPath]
+  <path android:fillColor="#FFFFFFFF" android:pathData="M54.00 22.65  L54.55 22.68  L55.09 22.79  L55.63 22.95  L56.16 23.17  L56.67 23.44  L57.18 23.75  L57.67 24.08  L58.16 24.43  L58.63 24.78  L59.09 25.12  L59.55 25.44  L60.01 25.72  L60.47 25.97  L60.94 26.17  L61.42 26.33  L61.91 26.43  L62.41 26.49  L62.93 26.51  L63.47 26.49  L64.03 26.44  L64.60 26.38  L65.19 26.32  L65.78 26.25  L66.37 26.21  L66.96 26.20  L67.55 26.22  L68.12 26.30  L68.66 26.42  L69.18 26.61  L69.67 26.85  L70.13 27.15  L70.55 27.51  L70.93 27.92  L71.28 28.38  L71.59 28.87  L71.88 29.39  L72.14 29.93  L72.38 30.47  L72.62 31.01  L72.85 31.54  L73.09 32.04  L73.34 32.52  L73.62 32.96  L73.92 33.37  L74.26 33.74  L74.63 34.08  L75.04 34.38  L75.48 34.66  L75.96 34.91  L76.46 35.15  L76.99 35.38  L77.53 35.62  L78.07 35.86  L78.61 36.12  L79.13 36.41  L79.62 36.72  L80.08 37.07  L80.49 37.45  L80.85 37.87  L81.15 38.33  L81.39 38.82  L81.58 39.34  L81.70 39.88  L81.78 40.45  L81.80 41.04  L81.79 41.63  L81.75 42.22  L81.68 42.81  L81.62 43.40  L81.56 43.97  L81.51 44.53  L81.49 45.07  L81.51 45.59  L81.57 46.09  L81.67 46.58  L81.83 47.06  L82.03 47.53  L82.28 47.99  L82.56 48.45  L82.88 48.91  L83.22 49.37  L83.57 49.84  L83.92 50.33  L84.25 50.82  L84.56 51.33  L84.83 51.84  L85.05 52.37  L85.21 52.91  L85.32 53.45  L85.35 54.00  L85.32 54.55  L85.21 55.09  L85.05 55.63  L84.83 56.16  L84.56 56.67  L84.25 57.18  L83.92 57.67  L83.57 58.16  L83.22 58.63  L82.88 59.09  L82.56 59.55  L82.28 60.01  L82.03 60.47  L81.83 60.94  L81.67 61.42  L81.57 61.91  L81.51 62.41  L81.49 62.93  L81.51 63.47  L81.56 64.03  L81.62 64.60  L81.68 65.19  L81.75 65.78  L81.79 66.37  L81.80 66.96  L81.78 67.55  L81.70 68.12  L81.58 68.66  L81.39 69.18  L81.15 69.67  L80.85 70.13  L80.49 70.55  L80.08 70.93  L79.62 71.28  L79.13 71.59  L78.61 71.88  L78.07 72.14  L77.53 72.38  L76.99 72.62  L76.46 72.85  L75.96 73.09  L75.48 73.34  L75.04 73.62  L74.63 73.92  L74.26 74.26  L73.92 74.63  L73.62 75.04  L73.34 75.48  L73.09 75.96  L72.85 76.46  L72.62 76.99  L72.38 77.53  L72.14 78.07  L71.88 78.61  L71.59 79.13  L71.28 79.62  L70.93 80.08  L70.55 80.49  L70.13 80.85  L69.67 81.15  L69.18 81.39  L68.66 81.58  L68.12 81.70  L67.55 81.78  L66.96 81.80  L66.37 81.79  L65.78 81.75  L65.19 81.68  L64.60 81.62  L64.03 81.56  L63.47 81.51  L62.93 81.49  L62.41 81.51  L61.91 81.57  L61.42 81.67  L60.94 81.83  L60.47 82.03  L60.01 82.28  L59.55 82.56  L59.09 82.88  L58.63 83.22  L58.16 83.57  L57.67 83.92  L57.18 84.25  L56.67 84.56  L56.16 84.83  L55.63 85.05  L55.09 85.21  L54.55 85.32  L54.00 85.35  L53.45 85.32  L52.91 85.21  L52.37 85.05  L51.84 84.83  L51.33 84.56  L50.82 84.25  L50.33 83.92  L49.84 83.57  L49.37 83.22  L48.91 82.88  L48.45 82.56  L47.99 82.28  L47.53 82.03  L47.06 81.83  L46.58 81.67  L46.09 81.57  L45.59 81.51  L45.07 81.49  L44.53 81.51  L43.97 81.56  L43.40 81.62  L42.81 81.68  L42.22 81.75  L41.63 81.79  L41.04 81.80  L40.45 81.78  L39.88 81.70  L39.34 81.58  L38.82 81.39  L38.32 81.15  L37.87 80.85  L37.45 80.49  L37.07 80.08  L36.72 79.62  L36.41 79.13  L36.12 78.61  L35.86 78.07  L35.62 77.53  L35.38 76.99  L35.15 76.46  L34.91 75.96  L34.66 75.48  L34.38 75.04  L34.08 74.63  L33.74 74.26  L33.37 73.92  L32.96 73.62  L32.52 73.34  L32.04 73.09  L31.54 72.85  L31.01 72.62  L30.47 72.38  L29.93 72.14  L29.39 71.88  L28.87 71.59  L28.38 71.28  L27.92 70.93  L27.51 70.55  L27.15 70.13  L26.85 69.68  L26.61 69.18  L26.42 68.66  L26.30 68.12  L26.22 67.55  L26.20 66.96  L26.21 66.37  L26.25 65.78  L26.32 65.19  L26.38 64.60  L26.44 64.03  L26.49 63.47  L26.51 62.93  L26.49 62.41  L26.43 61.91  L26.33 61.42  L26.17 60.94  L25.97 60.47  L25.72 60.01  L25.44 59.55  L25.12 59.09  L24.78 58.63  L24.43 58.16  L24.08 57.67  L23.75 57.18  L23.44 56.67  L23.17 56.16  L22.95 55.63  L22.79 55.09  L22.68 54.55  L22.65 54.00  L22.68 53.45  L22.79 52.91  L22.95 52.37  L23.17 51.84  L23.44 51.33  L23.75 50.82  L24.08 50.33  L24.43 49.84  L24.78 49.37  L25.12 48.91  L25.44 48.45  L25.72 47.99  L25.97 47.53  L26.17 47.06  L26.33 46.58  L26.43 46.09  L26.49 45.59  L26.51 45.07  L26.49 44.53  L26.44 43.97  L26.38 43.40  L26.32 42.81  L26.25 42.22  L26.21 41.63  L26.20 41.04  L26.22 40.45  L26.30 39.88  L26.42 39.34  L26.61 38.82  L26.85 38.32  L27.15 37.87  L27.51 37.45  L27.92 37.07  L28.38 36.72  L28.87 36.41  L29.39 36.12  L29.93 35.86  L30.47 35.62  L31.01 35.38  L31.54 35.15  L32.04 34.91  L32.52 34.66  L32.96 34.38  L33.37 34.08  L33.74 33.74  L34.08 33.37  L34.38 32.96  L34.66 32.52  L34.91 32.04  L35.15 31.54  L35.38 31.01  L35.62 30.47  L35.86 29.93  L36.12 29.39  L36.41 28.87  L36.72 28.38  L37.07 27.92  L37.45 27.51  L37.87 27.15  L38.32 26.85  L38.82 26.61  L39.34 26.42  L39.88 26.30  L40.45 26.22  L41.04 26.20  L41.63 26.21  L42.22 26.25  L42.81 26.32  L43.40 26.38  L43.97 26.44  L44.53 26.49  L45.07 26.51  L45.59 26.49  L46.09 26.43  L46.58 26.33  L47.06 26.17  L47.53 25.97  L47.99 25.72  L48.45 25.44  L48.91 25.12  L49.37 24.78  L49.84 24.43  L50.33 24.08  L50.82 23.75  L51.33 23.44  L51.84 23.17  L52.37 22.95  L52.91 22.79  L53.45 22.68  L54.00 22.65Z"/>
+                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_splash.xml:3: Warning: Very long vector path (4693 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector. [VectorPath]
+  <path android:fillColor="#FFFFFFFF" android:pathData="M54.00 22.65  L54.55 22.68  L55.09 22.79  L55.63 22.95  L56.16 23.17  L56.67 23.44  L57.18 23.75  L57.67 24.08  L58.16 24.43  L58.63 24.78  L59.09 25.12  L59.55 25.44  L60.01 25.72  L60.47 25.97  L60.94 26.17  L61.42 26.33  L61.91 26.43  L62.41 26.49  L62.93 26.51  L63.47 26.49  L64.03 26.44  L64.60 26.38  L65.19 26.32  L65.78 26.25  L66.37 26.21  L66.96 26.20  L67.55 26.22  L68.12 26.30  L68.66 26.42  L69.18 26.61  L69.67 26.85  L70.13 27.15  L70.55 27.51  L70.93 27.92  L71.28 28.38  L71.59 28.87  L71.88 29.39  L72.14 29.93  L72.38 30.47  L72.62 31.01  L72.85 31.54  L73.09 32.04  L73.34 32.52  L73.62 32.96  L73.92 33.37  L74.26 33.74  L74.63 34.08  L75.04 34.38  L75.48 34.66  L75.96 34.91  L76.46 35.15  L76.99 35.38  L77.53 35.62  L78.07 35.86  L78.61 36.12  L79.13 36.41  L79.62 36.72  L80.08 37.07  L80.49 37.45  L80.85 37.87  L81.15 38.33  L81.39 38.82  L81.58 39.34  L81.70 39.88  L81.78 40.45  L81.80 41.04  L81.79 41.63  L81.75 42.22  L81.68 42.81  L81.62 43.40  L81.56 43.97  L81.51 44.53  L81.49 45.07  L81.51 45.59  L81.57 46.09  L81.67 46.58  L81.83 47.06  L82.03 47.53  L82.28 47.99  L82.56 48.45  L82.88 48.91  L83.22 49.37  L83.57 49.84  L83.92 50.33  L84.25 50.82  L84.56 51.33  L84.83 51.84  L85.05 52.37  L85.21 52.91  L85.32 53.45  L85.35 54.00  L85.32 54.55  L85.21 55.09  L85.05 55.63  L84.83 56.16  L84.56 56.67  L84.25 57.18  L83.92 57.67  L83.57 58.16  L83.22 58.63  L82.88 59.09  L82.56 59.55  L82.28 60.01  L82.03 60.47  L81.83 60.94  L81.67 61.42  L81.57 61.91  L81.51 62.41  L81.49 62.93  L81.51 63.47  L81.56 64.03  L81.62 64.60  L81.68 65.19  L81.75 65.78  L81.79 66.37  L81.80 66.96  L81.78 67.55  L81.70 68.12  L81.58 68.66  L81.39 69.18  L81.15 69.67  L80.85 70.13  L80.49 70.55  L80.08 70.93  L79.62 71.28  L79.13 71.59  L78.61 71.88  L78.07 72.14  L77.53 72.38  L76.99 72.62  L76.46 72.85  L75.96 73.09  L75.48 73.34  L75.04 73.62  L74.63 73.92  L74.26 74.26  L73.92 74.63  L73.62 75.04  L73.34 75.48  L73.09 75.96  L72.85 76.46  L72.62 76.99  L72.38 77.53  L72.14 78.07  L71.88 78.61  L71.59 79.13  L71.28 79.62  L70.93 80.08  L70.55 80.49  L70.13 80.85  L69.67 81.15  L69.18 81.39  L68.66 81.58  L68.12 81.70  L67.55 81.78  L66.96 81.80  L66.37 81.79  L65.78 81.75  L65.19 81.68  L64.60 81.62  L64.03 81.56  L63.47 81.51  L62.93 81.49  L62.41 81.51  L61.91 81.57  L61.42 81.67  L60.94 81.83  L60.47 82.03  L60.01 82.28  L59.55 82.56  L59.09 82.88  L58.63 83.22  L58.16 83.57  L57.67 83.92  L57.18 84.25  L56.67 84.56  L56.16 84.83  L55.63 85.05  L55.09 85.21  L54.55 85.32  L54.00 85.35  L53.45 85.32  L52.91 85.21  L52.37 85.05  L51.84 84.83  L51.33 84.56  L50.82 84.25  L50.33 83.92  L49.84 83.57  L49.37 83.22  L48.91 82.88  L48.45 82.56  L47.99 82.28  L47.53 82.03  L47.06 81.83  L46.58 81.67  L46.09 81.57  L45.59 81.51  L45.07 81.49  L44.53 81.51  L43.97 81.56  L43.40 81.62  L42.81 81.68  L42.22 81.75  L41.63 81.79  L41.04 81.80  L40.45 81.78  L39.88 81.70  L39.34 81.58  L38.82 81.39  L38.32 81.15  L37.87 80.85  L37.45 80.49  L37.07 80.08  L36.72 79.62  L36.41 79.13  L36.12 78.61  L35.86 78.07  L35.62 77.53  L35.38 76.99  L35.15 76.46  L34.91 75.96  L34.66 75.48  L34.38 75.04  L34.08 74.63  L33.74 74.26  L33.37 73.92  L32.96 73.62  L32.52 73.34  L32.04 73.09  L31.54 72.85  L31.01 72.62  L30.47 72.38  L29.93 72.14  L29.39 71.88  L28.87 71.59  L28.38 71.28  L27.92 70.93  L27.51 70.55  L27.15 70.13  L26.85 69.68  L26.61 69.18  L26.42 68.66  L26.30 68.12  L26.22 67.55  L26.20 66.96  L26.21 66.37  L26.25 65.78  L26.32 65.19  L26.38 64.60  L26.44 64.03  L26.49 63.47  L26.51 62.93  L26.49 62.41  L26.43 61.91  L26.33 61.42  L26.17 60.94  L25.97 60.47  L25.72 60.01  L25.44 59.55  L25.12 59.09  L24.78 58.63  L24.43 58.16  L24.08 57.67  L23.75 57.18  L23.44 56.67  L23.17 56.16  L22.95 55.63  L22.79 55.09  L22.68 54.55  L22.65 54.00  L22.68 53.45  L22.79 52.91  L22.95 52.37  L23.17 51.84  L23.44 51.33  L23.75 50.82  L24.08 50.33  L24.43 49.84  L24.78 49.37  L25.12 48.91  L25.44 48.45  L25.72 47.99  L25.97 47.53  L26.17 47.06  L26.33 46.58  L26.43 46.09  L26.49 45.59  L26.51 45.07  L26.49 44.53  L26.44 43.97  L26.38 43.40  L26.32 42.81  L26.25 42.22  L26.21 41.63  L26.20 41.04  L26.22 40.45  L26.30 39.88  L26.42 39.34  L26.61 38.82  L26.85 38.32  L27.15 37.87  L27.51 37.45  L27.92 37.07  L28.38 36.72  L28.87 36.41  L29.39 36.12  L29.93 35.86  L30.47 35.62  L31.01 35.38  L31.54 35.15  L32.04 34.91  L32.52 34.66  L32.96 34.38  L33.37 34.08  L33.74 33.74  L34.08 33.37  L34.38 32.96  L34.66 32.52  L34.91 32.04  L35.15 31.54  L35.38 31.01  L35.62 30.47  L35.86 29.93  L36.12 29.39  L36.41 28.87  L36.72 28.38  L37.07 27.92  L37.45 27.51  L37.87 27.15  L38.32 26.85  L38.82 26.61  L39.34 26.42  L39.88 26.30  L40.45 26.22  L41.04 26.20  L41.63 26.21  L42.22 26.25  L42.81 26.32  L43.40 26.38  L43.97 26.44  L44.53 26.49  L45.07 26.51  L45.59 26.49  L46.09 26.43  L46.58 26.33  L47.06 26.17  L47.53 25.97  L47.99 25.72  L48.45 25.44  L48.91 25.12  L49.37 24.78  L49.84 24.43  L50.33 24.08  L50.82 23.75  L51.33 23.44  L51.84 23.17  L52.37 22.95  L52.91 22.79  L53.45 22.68  L54.00 22.65Z"/>
+                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "VectorPath":
+   Using long vector paths is bad for performance. There are several ways to
+   make the pathData shorter:
+   * Using less precision
+   * Removing some minor details
+   * Using the Android Studio vector conversion tool
+   * Rasterizing the image (converting to PNG)
+
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/components/FitText.kt:37: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var size by remember(text, startSp, fontScale) { mutableStateOf(startSp) }
+                                                     ~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/SettingsScreen.kt:240: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+        var pick by rememberSaveable { mutableStateOf(GOALS.indexOf(s.dailyGoal).takeIf { it >= 0 } ?: 1) }
+                                       ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AutoboxingStateCreation":
+   Calling mutableStateOf<T>() when T is either backed by a primitive type on
+   the JVM or is a value class results in a state implementation that requires
+   all state values to be boxed. This usually causes an additional allocation
+   for each state write, and adds some additional work to auto-unbox values
+   when reading the value of the state. Instead, prefer to use a specialized
+   primitive state implementation for Int, Long, Float, and Double when the
+   state does not need to track null values and does not override the default
+   SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(),
+   mutableFloatStateOf(), and mutableDoubleStateOf() for more information.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/colors.xml:4: Warning: The resource R.color.launcher_bg appears to be unused [UnusedResources]
+    <color name="launcher_bg">#1C6A65</color>
+           ~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_add_filled.xml:1: Warning: The resource R.drawable.ic_add_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_arrow_back_filled.xml:1: Warning: The resource R.drawable.ic_arrow_back_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_arrow_drop_down_filled.xml:1: Warning: The resource R.drawable.ic_arrow_drop_down_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_auto_awesome_filled.xml:1: Warning: The resource R.drawable.ic_auto_awesome_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_bolt_filled.xml:1: Warning: The resource R.drawable.ic_bolt_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_book_5.xml:1: Warning: The resource R.drawable.ic_book_5 appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_cancel_filled.xml:1: Warning: The resource R.drawable.ic_cancel_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_check_circle_filled.xml:1: Warning: The resource R.drawable.ic_check_circle_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_check_filled.xml:1: Warning: The resource R.drawable.ic_check_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_chevron_right_filled.xml:1: Warning: The resource R.drawable.ic_chevron_right_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_close_filled.xml:1: Warning: The resource R.drawable.ic_close_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_delete_filled.xml:1: Warning: The resource R.drawable.ic_delete_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_drag_handle_filled.xml:1: Warning: The resource R.drawable.ic_drag_handle_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_edit_filled.xml:1: Warning: The resource R.drawable.ic_edit_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_event_repeat_filled.xml:1: Warning: The resource R.drawable.ic_event_repeat_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_flag.xml:1: Warning: The resource R.drawable.ic_flag appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_flag_filled.xml:1: Warning: The resource R.drawable.ic_flag_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_history_filled.xml:1: Warning: The resource R.drawable.ic_history_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_local_fire_department.xml:1: Warning: The resource R.drawable.ic_local_fire_department appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_mail.xml:1: Warning: The resource R.drawable.ic_mail appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_mail_filled.xml:1: Warning: The resource R.drawable.ic_mail_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_more_vert_filled.xml:1: Warning: The resource R.drawable.ic_more_vert_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_notifications_filled.xml:1: Warning: The resource R.drawable.ic_notifications_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_open_in_full.xml:1: Warning: The resource R.drawable.ic_open_in_full appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_open_in_full_filled.xml:1: Warning: The resource R.drawable.ic_open_in_full_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_person.xml:1: Warning: The resource R.drawable.ic_person appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_person_filled.xml:1: Warning: The resource R.drawable.ic_person_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_play_arrow.xml:1: Warning: The resource R.drawable.ic_play_arrow appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_replay_filled.xml:1: Warning: The resource R.drawable.ic_replay_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_search_filled.xml:1: Warning: The resource R.drawable.ic_search_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_style_filled.xml:1: Warning: The resource R.drawable.ic_style_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_swap_horiz_filled.xml:1: Warning: The resource R.drawable.ic_swap_horiz_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_touch_app.xml:1: Warning: The resource R.drawable.ic_touch_app appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/drawable/ic_touch_app_filled.xml:1: Warning: The resource R.drawable.ic_touch_app_filled appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:17: Warning: The resource R.string.no_words_yet appears to be unused [UnusedResources]
+    <string name="no_words_yet">No words yet</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:57: Warning: The resource R.string.pos_adjective appears to be unused [UnusedResources]
+    <string name="pos_noun">noun</string><string name="pos_verb">verb</string><string name="pos_adjective">adjective</string>
+                                                                                      ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:57: Warning: The resource R.string.pos_noun appears to be unused [UnusedResources]
+    <string name="pos_noun">noun</string><string name="pos_verb">verb</string><string name="pos_adjective">adjective</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:57: Warning: The resource R.string.pos_verb appears to be unused [UnusedResources]
+    <string name="pos_noun">noun</string><string name="pos_verb">verb</string><string name="pos_adjective">adjective</string>
+                                                 ~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:58: Warning: The resource R.string.pos_adverb appears to be unused [UnusedResources]
+    <string name="pos_adverb">adverb</string><string name="pos_preposition">preposition</string><string name="pos_conjunction">conjunction</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:58: Warning: The resource R.string.pos_conjunction appears to be unused [UnusedResources]
+    <string name="pos_adverb">adverb</string><string name="pos_preposition">preposition</string><string name="pos_conjunction">conjunction</string>
+                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:58: Warning: The resource R.string.pos_preposition appears to be unused [UnusedResources]
+    <string name="pos_adverb">adverb</string><string name="pos_preposition">preposition</string><string name="pos_conjunction">conjunction</string>
+                                                     ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:59: Warning: The resource R.string.pos_interjection appears to be unused [UnusedResources]
+    <string name="pos_pronoun">pronoun</string><string name="pos_interjection">interjection</string><string name="pos_phrase">phrase</string>
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:59: Warning: The resource R.string.pos_phrase appears to be unused [UnusedResources]
+    <string name="pos_pronoun">pronoun</string><string name="pos_interjection">interjection</string><string name="pos_phrase">phrase</string>
+                                                                                                            ~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:59: Warning: The resource R.string.pos_pronoun appears to be unused [UnusedResources]
+    <string name="pos_pronoun">pronoun</string><string name="pos_interjection">interjection</string><string name="pos_phrase">phrase</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:176: Warning: The resource R.string.developer appears to be unused [UnusedResources]
+    <string name="developer">Developer</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:177: Warning: The resource R.string.dev_name appears to be unused [UnusedResources]
+    <string name="dev_name">Sushant Kumar</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:178: Warning: The resource R.string.dev_email appears to be unused [UnusedResources]
+    <string name="dev_email">sushant.sare@gmail.com</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:179: Warning: The resource R.string.word_data appears to be unused [UnusedResources]
+    <string name="word_data">Word data</string>
+            ~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests=true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests=true.
+
+   Available options:
+
+   **skip-libraries** (default is true):
+   Whether the unused resource check should skip reporting unused resources in libraries.
+
+   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
+
+   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UnusedResources">
+           <option name="skip-libraries" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/res/values/strings.xml:198: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="custom_negative_hint">Marks cut per wrong answer, for example 1/2</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "TypographyFractions":
+   You can replace certain strings, such as 1/2, and 1/4, with dedicated
+   characters for these, such as ½ (&#189;) and ¼ (&#188;). This can help make
+   the text more readable.
+
+   https://en.wikipedia.org/wiki/Number_Forms
+
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/AboutScreen.kt:96: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                        ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email")))
+                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/SettingsScreen.kt:277: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                    vm.import(android.net.Uri.parse(u), replace = false) { n -> snack.show(if (n < 0) badFile else ctx.resources.getQuantityString(R.plurals.import_done, n, n)) }
+                              ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/vocabone/app/src/main/java/com/sushant/vocabone/ui/screens/SettingsScreen.kt:285: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                    vm.import(android.net.Uri.parse(u), replace = true) { n -> snack.show(if (n < 0) badFile else ctx.resources.getQuantityString(R.plurals.import_done, n, n)) }
+                              ~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+0 errors, 79 warnings, 2 hints
