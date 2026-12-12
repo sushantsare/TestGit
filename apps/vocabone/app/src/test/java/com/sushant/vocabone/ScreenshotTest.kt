@@ -55,7 +55,7 @@ class ScreenshotTest {
         w(6, "Brevity", "", "", emptyList(), emptyList(), pending = true),
     )
 
-    @Composable private fun Words(list: List<WordFull>) = WordsContent(list, {}, {}, {}, {}, {})
+    @Composable private fun Words(list: List<WordFull>) = WordsContent(list, {}, {}, {}, {})
 
     private fun shot(name: String, mode: ThemeMode, black: Boolean = false, fontScale: Float = 1f, content: @Composable () -> Unit) {
         compose.setContent {

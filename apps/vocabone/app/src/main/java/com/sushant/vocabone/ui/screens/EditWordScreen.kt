@@ -36,12 +36,14 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +57,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -238,6 +242,8 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
     val d by vm.draft.collectAsStateWithLifecycle()
     val fill by vm.fill.collectAsStateWithLifecycle()
     val sug by vm.suggestions.collectAsStateWithLifecycle()
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
     val dup by vm.duplicateId.collectAsStateWithLifecycle()
     val settings by appVm.settings.collectAsStateWithLifecycle()
     val typing by vm.typing.collectAsStateWithLifecycle()
@@ -305,6 +311,9 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
                             onClick = {
                                 if (d.text.isBlank()) { tried = true
                                     return@Button }
+                                // close the keyboard first: a panel opening while it moves gets out-of-place tap areas
+                                focusManager.clearFocus()
+                                keyboard?.hide()
                                 vm.autoFill { r ->
                                     when (r) {
                                         FillResult.Offline -> {
@@ -367,7 +376,14 @@ fun EditWordScreen(appVm: AppVm, vm: EditVm = viewModel()) {
     }
 
     val s = sug
-    if (s != null) SuggestionsSheet(s, onAdd = { vm.applySuggestions(it) }, onDismiss = { vm.dismissSuggestions() })
+    if (s != null) {
+        // also when the panel opens by itself (suggestions fetched in the background)
+        LaunchedEffect(s) {
+            focusManager.clearFocus()
+            keyboard?.hide()
+        }
+        SuggestionsSheet(s, onAdd = { vm.applySuggestions(it) }, onDismiss = { vm.dismissSuggestions() })
+    }
 
     if (askDiscard) {
         AlertDialog(
@@ -503,7 +519,8 @@ private fun SuggestionsSheet(s: Suggestions, onAdd: (List<SuggestedMeaning>) -> 
     var keepSyn by remember(s) { mutableStateOf(s.meanings.map { m -> m.synonyms.take(3).toSet() }) }
     var keepAnt by remember(s) { mutableStateOf(s.meanings.map { m -> m.antonyms.take(2).toSet() }) }
     val count = s.meanings.indices.filter { keepMeaning[it] }.sumOf { keepSyn[it].size + keepAnt[it].size }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // opens fully at once (no half-open state with the button pushed below the screen)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = sp.l).padding(bottom = sp.xl).navigationBarsPadding()) {
             Text(stringResource(R.string.suggestions_for, s.word), style = MaterialTheme.typography.titleLarge)
             Text(
@@ -523,11 +540,11 @@ private fun SuggestionsSheet(s: Suggestions, onAdd: (List<SuggestedMeaning>) -> 
                 if (keepMeaning[i]) {
                     if (m.synonyms.isNotEmpty()) {
                         Caption(stringResource(R.string.synonyms))
-                        ChipWrap { m.synonyms.forEach { t -> PickChip(t, Relation.SYN, t in keepSyn[i]) { keepSyn = keepSyn.toMutableList().also { l -> l[i] = if (t in l[i]) l[i] - t else l[i] + t } } } }
+                        ChipWrap { m.synonyms.forEachIndexed { j, t -> PickChip(t, Relation.SYN, t in keepSyn[i], "pick_syn_${i}_$j") { keepSyn = keepSyn.toMutableList().also { l -> l[i] = if (t in l[i]) l[i] - t else l[i] + t } } } }
                     }
                     if (m.antonyms.isNotEmpty()) {
                         Caption(stringResource(R.string.antonyms))
-                        ChipWrap { m.antonyms.forEach { t -> PickChip(t, Relation.ANT, t in keepAnt[i]) { keepAnt = keepAnt.toMutableList().also { l -> l[i] = if (t in l[i]) l[i] - t else l[i] + t } } } }
+                        ChipWrap { m.antonyms.forEachIndexed { j, t -> PickChip(t, Relation.ANT, t in keepAnt[i], "pick_ant_${i}_$j") { keepAnt = keepAnt.toMutableList().also { l -> l[i] = if (t in l[i]) l[i] - t else l[i] + t } } } }
                     }
                 }
             }
@@ -545,7 +562,7 @@ private fun SuggestionsSheet(s: Suggestions, onAdd: (List<SuggestedMeaning>) -> 
 }
 
 @Composable
-private fun PickChip(text: String, rel: Relation, on: Boolean, onToggle: () -> Unit) {
+private fun PickChip(text: String, rel: Relation, on: Boolean, tag: String, onToggle: () -> Unit) {
     val sp = LocalSpacing.current
     val sem = LocalSemanticColors.current
     val (bg, fg) = if (rel == Relation.SYN) sem.synContainer to sem.onSynContainer else sem.antContainer to sem.onAntContainer
@@ -556,7 +573,7 @@ private fun PickChip(text: String, rel: Relation, on: Boolean, onToggle: () -> U
         modifier = Modifier.heightIn(min = sp.inputChipHeight).semantics {
             selected = on
             role = Role.Checkbox
-        },
+        }.testTag(tag),
     ) {
         Box(Modifier.padding(horizontal = sp.m), contentAlignment = Alignment.Center) {
             Text(text, color = if (on) fg else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))

@@ -7,6 +7,8 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -54,6 +56,7 @@ class WalkthroughTest {
     private fun problem(what: String) { problems += what
         log("PROBLEM $what")
         shot("PROBLEM_" + what.replace(Regex("[^A-Za-z0-9_]"), "_").take(40)) }
+    private fun waitQuiet(tag: String, ms: Long): Boolean = runCatching { compose.waitUntil(ms) { has(tag) } }.isSuccess
     private fun waitTag(tag: String, ms: Long = 8_000): Boolean =
         runCatching { compose.waitUntil(ms) { has(tag) } }.isSuccess.also { if (!it) problem("missing $tag") }
     private fun click(tag: String) {
@@ -189,7 +192,58 @@ class WalkthroughTest {
         back() // leaves the editor
         if (has("discard")) click("discard")
         settle()
+        back() // word page → Words (phone); clears the list-detail selection (tablet)
+        settle()
+
+        // the panel's chips and "Add selected" keep working: tap to select, tap to unselect, add
+        runBlocking {
+            app.repo.storeSuggestions(pendingId, Suggestions("Zzpending", listOf(SuggestedMeaning("noun", "A test meaning", synonyms = listOf("alpha", "beta", "gamma", "delta")))))
+        }
+        scrollTo("word_$pendingId")
+        click("word_$pendingId")
+        if (waitTag("suggestions_ready")) {
+            click("suggestions_ready")
+            if (!waitTag("pick_syn_0_3")) problem("suggestion chips missing")
+            click("pick_syn_0_3") // was not preselected → selected
+            click("pick_syn_0_0") // was preselected → unselected
+            runCatching { compose.onNodeWithTag("pick_syn_0_3").assertIsSelected() }.onFailure { problem("tapping a suggestion chip did not select it") }
+            runCatching { compose.onNodeWithTag("pick_syn_0_0").assertIsNotSelected() }.onFailure { problem("tapping a selected chip did not unselect it") }
+            shot("suggestions_picked")
+            click("add_selected")
+            settle()
+            if (has("add_selected")) problem("Add selected did not close the panel")
+            if (!has("remove_syn_0_delta") || has("remove_syn_0_alpha")) problem("Add selected did not add exactly the picked synonyms")
+            back()
+            if (has("discard")) click("discard")
+            settle()
+        } else {
+            problem("suggestions-ready button missing the second time")
+        }
+        back()
+        settle()
         runBlocking { app.repo.delete(pendingId) }
+
+        // live auto-fill with the keyboard open (needs internet; skipped quietly when offline)
+        open("home")
+        click("fab_add")
+        compose.onNodeWithTag("field_word").performTextInput("serene")
+        click("autofill")
+        if (waitQuiet("pick_syn_0_0", 15_000)) {
+            val unpicked = (0..9).map { "pick_syn_0_$it" }.firstOrNull { t -> has(t) && runCatching { compose.onNodeWithTag(t).assertIsNotSelected() }.isSuccess }
+            if (unpicked != null) {
+                click(unpicked)
+                runCatching { compose.onNodeWithTag(unpicked).assertIsSelected() }.onFailure { problem("live auto-fill: chip tap ignored after typing") }
+            }
+            shot("autofill_live_sheet")
+            click("add_selected")
+            settle()
+            if (has("add_selected")) problem("live auto-fill: Add selected ignored after typing")
+            back()
+            if (has("discard")) click("discard")
+        }
+        settle()
+        runBlocking { app.repo.findByText("serene")?.let { app.repo.delete(it.id) } }
+        open("home")
 
         // seed realistic words for the rest of the walk
         runBlocking { SampleWords.base.drop(1).forEach { app.repo.save(it) } }

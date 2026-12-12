@@ -128,7 +128,6 @@ fun WordsScreen(vm: AppVm) {
                 if (selected == w.word.id) selected = null
                 vm.delete(w) { gone -> snack.show(deleted.replace("%s", gone.word.text), undo) { vm.restore(gone) } }
             },
-            onMenu = { nav.go(it) },
         )
     }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -163,7 +162,7 @@ fun WordsContent(
     onOpen: (WordFull) -> Unit,
     onAdd: () -> Unit,
     onDelete: (WordFull) -> Unit,
-    onMenu: (String) -> Unit,
+
     selectedId: Long? = null,
 ) {
     val sp = LocalSpacing.current
@@ -177,7 +176,7 @@ fun WordsContent(
     val expanded by remember { derivedStateOf { state.firstVisibleItemIndex == 0 || !state.isScrollInProgress || state.lastScrolledBackward } }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            SearchPill(onSearch, onMenu)
+            SearchPill(onSearch)
             if (words != null && words.isNotEmpty()) {
                 val n = NumberFormat.getIntegerInstance(Locale.forLanguageTag("en-IN")).format(words.size)
                 Text(
@@ -244,30 +243,17 @@ fun WordsContent(
 }
 
 @Composable
-private fun SearchPill(onSearch: () -> Unit, onMenu: (String) -> Unit) {
+private fun SearchPill(onSearch: () -> Unit) {
     val sp = LocalSpacing.current
-    var menu by remember { mutableStateOf(false) }
+    // no ⋮ menu: Mistakes list lives on Practice/Progress and Backup in Settings (no duplicates)
     Surface(
         onClick = onSearch, shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth().padding(horizontal = sp.m, vertical = sp.s).heightIn(min = sp.searchHeight).testTag("search_bar"),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = sp.l + sp.xxs, end = sp.xs)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = sp.l + sp.xxs, end = sp.l)) {
             Icon(painterResource(R.drawable.ic_search), null)
             Spacer(Modifier.width(sp.l - sp.xxs))
             Text(stringResource(R.string.search_hint), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), maxLines = 1)
-            Box {
-                IconButton(onClick = { menu = true }, modifier = Modifier.testTag("words_menu")) { Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.more_options)) }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.mistakes_list)) }, onClick = {
-                        menu = false
-                        onMenu("mistakes")
-                    })
-                    DropdownMenuItem(text = { Text(stringResource(R.string.backup)) }, onClick = {
-                        menu = false
-                        onMenu("settings")
-                    })
-                }
-            }
         }
     }
 }
