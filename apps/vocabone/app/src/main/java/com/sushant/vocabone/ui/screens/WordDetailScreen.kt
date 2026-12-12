@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -95,6 +96,10 @@ fun WordDetailScreen(id: Long, vm: WordVm = viewModel(key = "word_$id"), onBack:
     // in the tablet list-detail pane, "back" clears the selection instead of leaving the Words tab
     val goBack: () -> Unit = onBack ?: { nav.popBackStack() }
     val w by vm.word.collectAsStateWithLifecycle()
+    // the word was deleted (e.g. from another screen or an import): leave its page instead of showing a blank one
+    var seen by remember { mutableStateOf(false) }
+    if (w != null) seen = true
+    if (seen && w == null) LaunchedEffect(Unit) { goBack() }
     val linked by vm.linked.collectAsStateWithLifecycle()
     val ready by vm.suggestionsReady.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
@@ -117,7 +122,7 @@ fun WordDetailScreen(id: Long, vm: WordVm = viewModel(key = "word_$id"), onBack:
                             onClick = {
                                 menu = false
                                 vm.delete(word) {
-                                    goBack()
+                                    // the page leaves by itself once the word is gone (see above)
                                     snack.show(deleted, undo) { vm.restore(word) }
                                 }
                             },
