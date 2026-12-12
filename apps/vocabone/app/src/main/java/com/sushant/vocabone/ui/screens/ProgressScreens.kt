@@ -119,7 +119,7 @@ fun ProgressScreen(vm: AppVm) {
                         GroupedItem(groupPos(i, p.results.size)) {
                             val neg = runCatching { Negative.valueOf(r.negative) }.getOrDefault(Negative.OFF)
                             ItemRow(
-                                stringResource(if (r.exam) R.string.result_exam_title else R.string.result_quiz_title, r.total),
+                                if (r.exam) pluralStringResource(R.plurals.result_exam_title, r.total, r.total) else stringResource(R.string.result_quiz_title, r.total),
                                 df.format(Date(r.takenAt)) + if (r.exam && neg != Negative.OFF) " · ${neg.label}" else "",
                                 trailing = {
                                     Text(if (r.exam) formatScoreX100(r.netScoreX100) else "${r.correct}/${r.total}", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold))
@@ -220,7 +220,7 @@ fun MistakesScreen(vm: AppVm) {
                     }
                 }
             }
-            BottomCta(stringResource(R.string.practise_n_mistakes, list.size), icon = R.drawable.ic_play_arrow_filled, tag = "practise_mistakes", enabled = list.isNotEmpty()) { nav.go("quiz?mode=mistakes") }
+            BottomCta(pluralStringResource(R.plurals.practise_n_mistakes, list.size, list.size), icon = R.drawable.ic_play_arrow_filled, tag = "practise_mistakes", enabled = list.isNotEmpty()) { nav.go("quiz?mode=mistakes") }
         }
     }
 }

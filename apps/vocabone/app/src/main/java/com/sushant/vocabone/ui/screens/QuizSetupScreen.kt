@@ -146,7 +146,7 @@ fun QuizSetupScreen(vm: AppVm, exam: Boolean) {
             Spacer(Modifier.height(sp.xl))
         }
         BottomCta(
-            if (exam) stringResource(R.string.start_exam) else stringResource(R.string.start_n_questions, quiz.count),
+            if (exam) stringResource(R.string.start_exam) else pluralStringResource(R.plurals.start_n_questions, quiz.count, quiz.count),
             icon = if (exam) R.drawable.ic_timer_filled else R.drawable.ic_play_arrow_filled, tag = "start",
         ) {
             if (exam) { vm.setExam(ex)

@@ -75,8 +75,8 @@ fun SettingsScreen(vm: AppVm) {
     var goalDialog by rememberSaveable { mutableStateOf(false) }
     var timeDialog by rememberSaveable { mutableStateOf(false) }
     var importUri by rememberSaveable { mutableStateOf<String?>(null) }
-    val exported = stringResource(R.string.export_done, 0)
     val badFile = stringResource(R.string.import_bad)
+    val exportFailed = stringResource(R.string.export_failed)
     val notifOff = stringResource(R.string.notifications_off)
     val openSettingsLabel = stringResource(R.string.open_settings)
     val activity = ctx as? android.app.Activity
@@ -109,10 +109,9 @@ fun SettingsScreen(vm: AppVm) {
     }
     val reminderBlocked = s.reminderOn && !canNotify
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) vm.export(uri) { n -> snack.show(if (n < 0) badFile else exported.replace("0", n.toString())) }
+        if (uri != null) vm.export(uri) { n -> snack.show(if (n < 0) exportFailed else ctx.resources.getQuantityString(R.plurals.export_done, n, n)) }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) importUri = uri.toString() }
-    val importedTmpl = stringResource(R.string.import_done, 0)
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().verticalScroll(rememberScrollState())) {
         TabTitle(stringResource(R.string.nav_settings))
@@ -249,7 +248,7 @@ fun SettingsScreen(vm: AppVm) {
             confirmButton = {
                 TextButton(onClick = {
                     importUri = null
-                    vm.import(android.net.Uri.parse(u), replace = false) { n -> snack.show(if (n < 0) badFile else importedTmpl.replace("0", n.toString())) }
+                    vm.import(android.net.Uri.parse(u), replace = false) { n -> snack.show(if (n < 0) badFile else ctx.resources.getQuantityString(R.plurals.import_done, n, n)) }
                 }, modifier = Modifier.testTag("import_merge")) {
                     Text(stringResource(R.string.import_merge))
                 }
@@ -257,7 +256,7 @@ fun SettingsScreen(vm: AppVm) {
             dismissButton = {
                 TextButton(onClick = {
                     importUri = null
-                    vm.import(android.net.Uri.parse(u), replace = true) { n -> snack.show(if (n < 0) badFile else importedTmpl.replace("0", n.toString())) }
+                    vm.import(android.net.Uri.parse(u), replace = true) { n -> snack.show(if (n < 0) badFile else ctx.resources.getQuantityString(R.plurals.import_done, n, n)) }
                 }) {
                     Text(stringResource(R.string.import_replace))
                 }

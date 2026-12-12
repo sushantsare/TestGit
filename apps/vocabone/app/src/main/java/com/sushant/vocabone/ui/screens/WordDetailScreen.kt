@@ -160,7 +160,7 @@ fun WordDetailContent(w: WordFull, linked: Map<String, Long>, onOpenWord: (Long)
                 Icon(painterResource(R.drawable.ic_event_repeat), null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(sp.m))
                 val whenText = if (days == 0L) stringResource(R.string.revise_today) else pluralStringResource(R.plurals.in_days, days.toInt(), days.toInt())
-                Text(stringResource(R.string.next_revision, whenText, w.word.correctTotal), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.next_revision, whenText, pluralStringResource(R.plurals.answered_right, w.word.correctTotal, w.word.correctTotal)), style = MaterialTheme.typography.bodyMedium)
             }
         }
         Spacer(Modifier.height(sp.xl))
