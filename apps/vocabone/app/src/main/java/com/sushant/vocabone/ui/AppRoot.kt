@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.sushant.vocabone.ui
 
 import androidx.compose.foundation.background
@@ -14,11 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -26,6 +26,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.WideNavigationRail
+import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -179,9 +181,11 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
                 .semantics { testTagsAsResourceId = BuildConfig.DEBUG },
         ) {
             if (rail && route != null && route != "setup") {
-                NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+                // M3 Expressive collapsed wide navigation rail (the old rail is superseded)
+                WideNavigationRail(modifier = Modifier.testTag("nav_rail")) {
                     tabs.forEach { t ->
-                        NavigationRailItem(
+                        WideNavigationRailItem(
+                            railExpanded = false,
                             selected = route == t.route, onClick = { if (route == t.route) nav.root(t.route) else nav.tab(t.route) },
                             icon = { Icon(painterResource(if (route == t.route) t.selectedIcon else t.icon), null) },
                             label = { FitText(stringResource(t.label)) },
@@ -209,9 +213,10 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
                 contentWindowInsets = WindowInsets(0),
             ) { pad ->
                 val bar: @Composable (String) -> Unit = { me ->
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    // short navigation bar: the 80 dp navigation bar is deprecated in M3 Expressive
+                    ShortNavigationBar(modifier = Modifier.testTag("bottom_nav")) {
                         tabs.forEach { t ->
-                            NavigationBarItem(
+                            ShortNavigationBarItem(
                                 selected = me == t.route, onClick = { if (me == t.route) nav.root(t.route) else nav.tab(t.route) },
                                 icon = { Icon(painterResource(if (me == t.route) t.selectedIcon else t.icon), null) },
                                 label = { FitText(stringResource(t.label)) },
