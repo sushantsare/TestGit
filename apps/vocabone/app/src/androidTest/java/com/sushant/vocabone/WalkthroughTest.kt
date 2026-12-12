@@ -126,7 +126,7 @@ class WalkthroughTest {
         // search by a synonym
         click("search_bar"); settle(); compose.onNodeWithTag("search_field").performTextInput("plenty"); Thread.sleep(500); settle(); shot("search_synonym")
         click("search_scope_2"); settle(); shot("search_antonyms")
-        back()
+        back(); settle(); if (has("search_field")) { back(); settle() } // first back only hides the keyboard
 
         // practice: flashcards, quick quiz, exam
         click("tab_practice"); settle(); shot("practice")
