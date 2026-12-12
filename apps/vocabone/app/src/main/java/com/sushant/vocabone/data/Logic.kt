@@ -48,6 +48,9 @@ object Streak {
 
 enum class QType { SYNONYM, ANTONYM, REVERSE, ODD }
 
+/** Options are shown in one form (first letter capital) so a saved headword never stands out from synonyms. */
+fun displayForm(s: String): String = s.trim().replaceFirstChar { it.titlecase(java.util.Locale.US) }
+
 @Serializable
 data class Question(
     val type: QType,
@@ -86,7 +89,7 @@ class QuizBuilder(
         val wrong = distractors(exclude + normalize(right), 3, traps)
         if (wrong.size < 3) return null
         val opts = (wrong + right).shuffled(random)
-        return Question(type, w.word.id, prompt, hint, opts, opts.indexOf(right))
+        return Question(type, w.word.id, prompt, hint, opts.map(::displayForm), opts.indexOf(right))
     }
 
     fun build(w: WordFull, type: QType): Question? {
@@ -104,7 +107,7 @@ class QuizBuilder(
                 if (syn.size < 3 || ant.isEmpty()) return null
                 val odd = ant.random(random)
                 val opts = (syn.shuffled(random).take(3) + odd).shuffled(random)
-                Question(type, w.word.id, w.word.text, "", opts, opts.indexOf(odd))
+                Question(type, w.word.id, w.word.text, "", opts.map(::displayForm), opts.indexOf(odd))
             }
         }
     }

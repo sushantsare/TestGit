@@ -50,6 +50,12 @@ class LogicTest {
         word("Brevity", listOf("conciseness"), listOf("verbosity"), "noun"),
     )
 
+    @Test
+    fun optionsShareOneLetterCase() {
+        assertEquals("Plentiful", displayForm(" plentiful"))
+        assertEquals("Ambiguous", displayForm("Ambiguous"))
+    }
+
     @Test fun normalizeTrimsAndLowers() { assertEquals("look up", normalize("  Look   Up ")) }
 
     @Test fun srsSchedule() {
@@ -93,11 +99,12 @@ class LogicTest {
             assertTrue(q.answer in 0..3)
             val w = words.first { it.word.id == q.wordId }
             val right = q.options[q.answer]
+            fun List<String>.has(x: String) = any { normalize(it) == normalize(x) }
             when (q.type) {
-                QType.SYNONYM -> assertTrue(right in w.synonyms || right == w.word.text)
-                QType.ANTONYM -> assertTrue(right in w.antonyms)
-                QType.REVERSE -> assertEquals(w.word.text, right)
-                QType.ODD -> assertTrue(right in w.antonyms)
+                QType.SYNONYM -> assertTrue(w.synonyms.has(right) || normalize(right) == normalize(w.word.text))
+                QType.ANTONYM -> assertTrue(w.antonyms.has(right))
+                QType.REVERSE -> assertEquals(normalize(w.word.text), normalize(right))
+                QType.ODD -> assertTrue(w.antonyms.has(right))
             }
             // only one option can be right: in a synonym question no other option is a synonym of the word
             if (q.type == QType.SYNONYM && q.prompt == w.word.text) assertEquals(1, q.options.count { normalize(it) in w.synonyms.map(::normalize) })
@@ -108,7 +115,7 @@ class LogicTest {
         val b = QuizBuilder(words, Random(1))
         assertNull(b.build(words[4], QType.ODD))       // Brevity: 1 synonym
         val q = b.build(words[0], QType.ODD)!!
-        assertEquals(1, q.options.count { it in words[0].antonyms })
+        assertEquals(1, q.options.count { o -> words[0].antonyms.any { normalize(it) == normalize(o) } })
     }
 
     @Test fun dictionaryParsingAndMerge() {
