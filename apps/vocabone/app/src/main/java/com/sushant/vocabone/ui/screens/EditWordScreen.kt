@@ -520,7 +520,9 @@ private fun SuggestionsSheet(s: Suggestions, onAdd: (List<SuggestedMeaning>) -> 
     var keepAnt by remember(s) { mutableStateOf(s.meanings.map { m -> m.antonyms.take(2).toSet() }) }
     val count = s.meanings.indices.filter { keepMeaning[it] }.sumOf { keepSyn[it].size + keepAnt[it].size }
     // opens fully at once (no half-open state with the button pushed below the screen)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, skipPartiallyExpanded = true)) {
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    LaunchedEffect(Unit) { runCatching { sheetState.expand() } }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = sp.l).padding(bottom = sp.xl).navigationBarsPadding()) {
             Text(stringResource(R.string.suggestions_for, s.word), style = MaterialTheme.typography.titleLarge)
             Text(
