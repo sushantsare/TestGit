@@ -22,7 +22,9 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.sushant.vocabone.data.MeaningDraft
 import com.sushant.vocabone.data.ThemeMode
+import com.sushant.vocabone.data.WordDraft
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -178,12 +180,20 @@ class WalkthroughTest {
 
         // word page → edit → back
         val fair = runBlocking { app.repo.findByText("Fair")!!.id }
+        // a synonym that is also a saved word ("Just") opens that word from Fair's page
+        runBlocking { app.repo.save(WordDraft(text = "Just", meanings = listOf(MeaningDraft("adjective", "Based on what is morally right", "", listOf("fair"), listOf("unjust"))))) }
         open("home")
         scrollTo("word_$fair")
         click("word_$fair")
         settle()
         waitTag("detail_word")
         shot("word_page")
+        if (!waitTag("chip_open_just")) problem("synonym that is a saved word cannot be opened")
+        click("chip_open_just")
+        if (!waitTag("detail_word")) problem("chip did not open the saved word")
+        settle()
+        back()
+        settle()
         click("edit_word")
         settle()
         shot("edit_existing")

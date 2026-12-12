@@ -44,6 +44,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sushant.vocabone.App
 import com.sushant.vocabone.R
 import com.sushant.vocabone.data.WordFull
+import com.sushant.vocabone.data.normalize
 import com.sushant.vocabone.data.today
 import com.sushant.vocabone.ui.LocalNav
 import com.sushant.vocabone.ui.LocalSnack
@@ -59,6 +60,7 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -67,8 +69,14 @@ class WordVm(application: Application, saved: SavedStateHandle) : AndroidViewMod
     val id: Long = saved.get<Long>("id") ?: 0L
     val word: StateFlow<WordFull?> = app.repo.observe(id).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Saved words by normalized text → id, so chips that are themselves saved words can open them. */
-    suspend fun idOf(term: String): Long? = app.repo.findByText(term)?.id
+    /** Synonyms/antonyms that are themselves saved words (normalized text → id), so their chips can open them. */
+    val linked: StateFlow<Map<String, Long>> = word.map { w ->
+        if (w == null) {
+            emptyMap()
+        } else {
+            (w.synonyms + w.antonyms).mapNotNull { t -> app.repo.findByText(t)?.id?.takeIf { it != id }?.let { normalize(t) to it } }.toMap()
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
     fun delete(w: WordFull, done: () -> Unit) = viewModelScope.launch {
         app.repo.delete(w.word.id)
         done()
@@ -80,6 +88,7 @@ class WordVm(application: Application, saved: SavedStateHandle) : AndroidViewMod
 fun WordDetailScreen(id: Long, vm: WordVm = viewModel(key = "word_$id")) {
     val nav = LocalNav.current
     val w by vm.word.collectAsStateWithLifecycle()
+    val linked by vm.linked.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         val word = w
         var menu by remember { mutableStateOf(false) }
@@ -110,12 +119,12 @@ fun WordDetailScreen(id: Long, vm: WordVm = viewModel(key = "word_$id")) {
                 }
             }
         }
-        if (word != null) WordDetailContent(word, onOpenTerm = { /* chips are display-only on this screen */ })
+        if (word != null) WordDetailContent(word, linked, onOpenWord = { nav.go("word/$it") })
     }
 }
 
 @Composable
-fun WordDetailContent(w: WordFull, onOpenTerm: (String) -> Unit) {
+fun WordDetailContent(w: WordFull, linked: Map<String, Long>, onOpenWord: (Long) -> Unit) {
     val sp = LocalSpacing.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = sp.xl)) {
         Text(w.word.text, style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(horizontal = sp.l + sp.xs).semantics { heading() }.testTag("detail_word"))
@@ -139,9 +148,9 @@ fun WordDetailContent(w: WordFull, onOpenTerm: (String) -> Unit) {
                         Text("“${m.meaning.example}”", style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = sp.s - sp.xxs))
                     }
                     if (m.synonyms.isNotEmpty()) { Caption(stringResource(R.string.synonyms))
-                        ChipWrap { m.synonyms.forEach { RelationChip(it, Relation.SYN, large = true) } } }
+                        ChipWrap { m.synonyms.forEach { t -> RelationChip(t, Relation.SYN, large = true, onOpen = linked[normalize(t)]?.let { id -> { onOpenWord(id) } }) } } }
                     if (m.antonyms.isNotEmpty()) { Caption(stringResource(R.string.antonyms))
-                        ChipWrap { m.antonyms.forEach { RelationChip(it, Relation.ANT, large = true) } } }
+                        ChipWrap { m.antonyms.forEach { t -> RelationChip(t, Relation.ANT, large = true, onOpen = linked[normalize(t)]?.let { id -> { onOpenWord(id) } }) } } }
                 }
             }
         }
