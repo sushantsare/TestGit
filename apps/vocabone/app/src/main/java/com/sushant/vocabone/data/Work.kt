@@ -66,7 +66,14 @@ object Reminders {
             .setContentIntent(pi).setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .build()
-        runCatching { NotificationManagerCompat.from(c).notify(NOTIF_ID, n) }
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        try {
+            NotificationManagerCompat.from(c).notify(NOTIF_ID, n)
+        } catch (_: SecurityException) {
+            // permission withdrawn between the check and the post: skip this reminder
+        }
     }
 }
 
