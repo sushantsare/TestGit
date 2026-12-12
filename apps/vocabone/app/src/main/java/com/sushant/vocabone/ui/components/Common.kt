@@ -158,10 +158,11 @@ fun SwitchRow(icon: ImageVector, title: String, subtitle: String?, checked: Bool
 }
 
 @Composable
-fun NavRow(icon: ImageVector, title: String, subtitle: String? = null, tag: String, onClick: () -> Unit) {
+fun NavRow(icon: ImageVector, title: String, subtitle: String? = null, tag: String, opensScreen: Boolean = false, onClick: (() -> Unit)? = null) {
     val sp = LocalSpacing.current
+    // chevron only for rows that open another screen; info rows are not tappable at all
     Row(
-        Modifier.fillMaxWidth().heightIn(min = Dimens.touchTarget).clickable(onClick = onClick)
+        Modifier.fillMaxWidth().heightIn(min = Dimens.touchTarget).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = sp.l, vertical = sp.m).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -171,7 +172,7 @@ fun NavRow(icon: ImageVector, title: String, subtitle: String? = null, tag: Stri
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (opensScreen) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
