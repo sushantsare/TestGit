@@ -173,7 +173,7 @@ class GrabbitE2ETest {
             log("[$name] audio options: " + compose.onAllNodes(hasTestTagPrefix("q_a")).fetchSemanticsNodes().size)
             compose.onNodeWithText("Video").performClick()
             if (exists("trimChip")) {
-                compose.onNodeWithTag("trimChip").performClick()
+                compose.onNodeWithTag("trimChip").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
                 Thread.sleep(800)
                 shot("${name}_1c_trim")
                 compose.onNodeWithText("Done").performClick()
