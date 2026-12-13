@@ -158,7 +158,8 @@ class GrabbitE2ETest {
         }
         shot("${name}_1_info")
         if (name == "direct" && exists("renameBtn")) {
-            compose.onNodeWithTag("renameBtn").performScrollTo().performClick()
+            // Tap action directly: on short screens the pen can sit behind the floating Download button
+            compose.onNodeWithTag("renameBtn").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
             compose.waitUntil(5_000) { exists("nameField") }
             compose.onNodeWithTag("nameField").performTextClearance()
             compose.onNodeWithTag("nameField").performTextInput("My test: clip")
