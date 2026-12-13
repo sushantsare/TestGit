@@ -17,7 +17,7 @@ data class DlOpts(
     /** One file per chapter. */
     val splitChapters: Boolean = false,
     /** Audio downloads: "mp3", "m4a", "opus" or "best" (original, no conversion). */
-    val audioFormat: String = "mp3",
+    val audioFormat: String = "best",
     /** File name chosen by the user ("" = use the title). */
     val name: String = "",
     /** Folder to save into (tree uri); "" = Default. */
@@ -59,7 +59,7 @@ data class DlOpts(
                 trimStart = m["ts"]?.toLongOrNull() ?: -1,
                 trimEnd = m["te"]?.toLongOrNull() ?: -1,
                 splitChapters = m["ch"] == "1",
-                audioFormat = m["af"]?.takeIf { it in AUDIO_FORMATS } ?: "mp3",
+                audioFormat = m["af"]?.takeIf { it in AUDIO_FORMATS } ?: "best",
                 name = m["nm"]?.let { runCatching { java.net.URLDecoder.decode(it, "UTF-8") }.getOrNull() }.orEmpty(),
                 folder = m["fd"]?.let { runCatching { java.net.URLDecoder.decode(it, "UTF-8") }.getOrNull() }.orEmpty(),
                 videoFormat = m["vf"]?.toIntOrNull() ?: -1,
@@ -94,6 +94,8 @@ object DownloadArgs {
 
     fun build(
         quality: String, playlist: Boolean, outDir: String, opts: DlOpts, g: GlobalOpts, isYouTube: Boolean,
+        /** YouTube Premium: ask for the ~256 kbps streams first (Opus 774, AAC 141). */
+        premiumAudio: Boolean = false,
     ): List<Pair<String, String?>> {
         val a = mutableListOf<Pair<String, String?>>()
         fun o(k: String, v: String? = null) { a += k to v }
@@ -113,7 +115,13 @@ object DownloadArgs {
         val audio = quality == "audio" || (quality.length > 1 && quality[0] == 'a' && quality.drop(1).all { it.isDigit() })
         if (audio) {
             val kbps = if (quality.startsWith("a")) quality.drop(1).toIntOrNull() else null
-            o("-f", if (kbps != null) "ba[abr>=${kbps - 8}]/ba/b" else "ba/b")
+            o("-f", when {
+                kbps != null -> "ba[abr>=${kbps - 8}]/ba/b"
+                premiumAudio -> "774/141/ba/b"
+                else -> "ba/b"
+            })
+            // Lets Grabbit say what the file really is (codec, bitrate, Premium) once it's saved
+            if (!playlist) o("--write-info-json")
             if (kbps != null) o("-S", "+abr")
             o("-x")
             o("--audio-format", opts.audioFormat)

@@ -148,7 +148,7 @@ fun PlaylistCard(info: MediaInfo, framed: Boolean, onDownload: (MediaInfo, Strin
                 if (audio) "audio" else "video", { audio = it == "audio" },
             )
             Spacer(Modifier.height(sp.l))
-            SectionLabel(if (audio) "Audio quality · for all videos" else "Quality · for all videos")
+            SectionLabel(if (audio) "Audio quality · for all songs" else "Quality · for all videos")
             Spacer(Modifier.height(sp.xs))
             val qs = if (audio) AUDIO_Q else VIDEO_Q
             ConnectedGroup(qs.map { (k, l) -> SegOption(k, l, tag = "plq_$k") }, if (audio) aq else vq,
@@ -262,11 +262,15 @@ fun PlaylistCard(info: MediaInfo, framed: Boolean, onDownload: (MediaInfo, Strin
             if (firstN > 0) chosen = chosen.take(firstN)
             val qLabel = if (audio) (AUDIO_Q.first { it.first == aq }.second + " " + AUDIO_FORMAT_LABELS.firstOrNull { it.first == st.audioFormat }?.second.orEmpty()).trim()
                 else VIDEO_Q.first { it.first == vq }.second
+            // Audio downloads songs, Video downloads videos: the button says which
+            val noun = if (audio) "song" else "video"
+            com.sushant.grabbit.ui.components.FloatingAction {
+            Column {
             SplitButton(
                 label = {
                     Icon(Icons.Rounded.Download, null)
                     Spacer(Modifier.width(sp.s))
-                    Text(if (chosen.isEmpty()) "Pick at least one video" else "Download ${chosen.size} video${if (chosen.size > 1) "s" else ""} · $qLabel",
+                    Text(if (chosen.isEmpty()) "Pick at least one" else "Download ${chosen.size} $noun${if (chosen.size > 1) "s" else ""} · $qLabel",
                         style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
                 enabled = chosen.isNotEmpty(),
@@ -281,9 +285,11 @@ fun PlaylistCard(info: MediaInfo, framed: Boolean, onDownload: (MediaInfo, Strin
                 },
                 menuDescription = if (audio) "Audio format" else "Video format",
             ) { close -> FormatMenu(audio, st, close) }
-            Text("${PlaylistQueue.PARALLEL} download at a time · the rest wait their turn", style = MaterialTheme.typography.bodySmall,
+            Text("${PlaylistQueue.PARALLEL} downloads at a time · the rest wait their turn", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(top = sp.s),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+            }
         }
     }
     if (framed) AppCard(padding = sp.m) { body() } else Column { body() }

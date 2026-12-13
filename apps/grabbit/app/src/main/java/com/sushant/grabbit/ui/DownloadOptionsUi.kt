@@ -100,7 +100,7 @@ class OptsState(info: MediaInfo) {
     }
 }
 
-val AUDIO_FORMAT_LABELS = listOf("mp3" to "MP3", "m4a" to "M4A", "opus" to "Opus", "best" to "Original")
+val AUDIO_FORMAT_LABELS = listOf("best" to "Original", "mp3" to "MP3", "m4a" to "M4A", "opus" to "Opus")
 
 fun fmtClock(sec: Long): String {
     val h = sec / 3600; val m = (sec % 3600) / 60; val s = sec % 60

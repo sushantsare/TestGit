@@ -15,7 +15,7 @@ import java.net.URL
  * its video file to the normal download engine.
  */
 object InstaStory {
-    data class Story(val video: String, val thumb: String, val user: String, val duration: Long)
+    data class Story(val video: String, val thumb: String, val user: String, val duration: Long, val image: String = thumb)
 
     private const val APP_ID = "936619743392459"
     private const val CHROME =
@@ -36,7 +36,7 @@ object InstaStory {
         val user = if (highlight) "" else seg[1]
         val wanted = if (highlight) u.getQueryParameter("story_media_id")?.substringBefore('_') else seg.getOrNull(2)
 
-        val cookie = Cookies.headerFor("www.instagram.com")
+        val cookie = Cookies.headerFor("www.instagram.com").ifBlank { Cookies.live("https://www.instagram.com/") }
         val csrf = Regex("""(?:^|;\s*)csrftoken=([^;]+)""").find(cookie)?.groupValues?.get(1).orEmpty()
         val hasSession = Regex("""(?:^|;\s*)sessionid=""").containsMatchIn(cookie)
         val ua = Prefs.loginUserAgent.ifBlank { CHROME }
@@ -52,7 +52,18 @@ object InstaStory {
         var limited = false
         var expired = false
         /** One Instagram API call (app host, then web host). Null if Instagram didn't return JSON. */
-        fun api(path: String): JSONObject? {
+        suspend fun api(path: String): JSONObject? {
+            // First from Grabbit's hidden browser (a real browser with the live login), then as plain requests
+            runCatching {
+                val r = BrowserFetch.fetch(Cookies.context, "https://www.instagram.com/robots.txt", "https://www.instagram.com$path", mapOf(
+                    "X-IG-App-ID" to APP_ID, "X-ASBD-ID" to "359341", "X-IG-WWW-Claim" to "0", "X-Requested-With" to "XMLHttpRequest",
+                    "X-CSRFToken" to (Regex("""(?:^|;\s*)csrftoken=([^;]+)""").find(Cookies.live("https://www.instagram.com/"))?.groupValues?.get(1) ?: csrf),
+                ))
+                diag += "browser ${path.substringBefore('?')} → ${r.code}"
+                if (r.code == 429) limited = true
+                if ("login_required" in r.body || "checkpoint_required" in r.body) expired = true
+                if (r.code == 200 && r.body.trimStart().startsWith("{")) return JSONObject(r.body)
+            }
             for (host in listOf("https://i.instagram.com", "https://www.instagram.com")) {
                 val (code, body) = get("$host$path", ua, cookie, csrf)
                 diag += "${host.removePrefix("https://")}${path.substringBefore('?')} → HTTP $code"
@@ -62,7 +73,7 @@ object InstaStory {
             }
             return null
         }
-        fun ok(st: InstaStory.Story?): Boolean = st != null && st.video.isNotBlank()
+        fun ok(st: InstaStory.Story?): Boolean = st != null && (st.video.isNotBlank() || st.image.isNotBlank())
         var found: InstaStory.Story? = null
 
         // 1) The shared link already holds the story's media id: ask for that media directly
@@ -104,9 +115,6 @@ object InstaStory {
             story == null -> throw FriendlyError(
                 "This story isn't available any more, or your account can't see it (private accounts need you to follow them).",
                 diag.joinToString("\n"),
-            )
-            story.video.isBlank() -> throw FriendlyError(
-                "This story is a photo. Grabbit downloads video stories only for now.", diag.joinToString("\n"),
             )
         }
         story!!.copy(user = story.user.ifBlank { user })
@@ -187,8 +195,12 @@ object InstaParser {
             (0 until v.length()).mapNotNull { v.optJSONObject(it) }
                 .maxByOrNull { it.optInt("width", 0) * it.optInt("height", 0) }?.optString("url")
         }.orEmpty()
-        val thumb = s.optJSONObject("image_versions2")?.optJSONArray("candidates")?.optJSONObject(0)?.optString("url").orEmpty()
+        val cands = s.optJSONObject("image_versions2")?.optJSONArray("candidates")
+        val thumb = cands?.optJSONObject(0)?.optString("url").orEmpty()
+        // Photo stories: the largest version of the picture
+        val image = cands?.let { c -> (0 until c.length()).mapNotNull { c.optJSONObject(it) }
+            .maxByOrNull { it.optInt("width", 0) * it.optInt("height", 0) }?.optString("url") }.orEmpty().ifBlank { thumb }
         val user = s.optJSONObject("user")?.optString("username").orEmpty()
-        return InstaStory.Story(video, thumb, user, s.optDouble("video_duration", 0.0).toLong())
+        return InstaStory.Story(video, thumb, user, s.optDouble("video_duration", 0.0).toLong(), image)
     }
 }

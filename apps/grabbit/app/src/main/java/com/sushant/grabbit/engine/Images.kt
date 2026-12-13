@@ -119,34 +119,11 @@ object Images {
 
     // ---- Instagram ---------------------------------------------------------------------------
 
-    private fun insta(url: String, code: String): MediaInfo? {
-        val cookie = Cookies.headerFor("www.instagram.com")
-        val csrf = Regex("""(?:^|;\s*)csrftoken=([^;]+)""").find(cookie)?.groupValues?.get(1).orEmpty()
-        if (Regex("""(?:^|;\s*)sessionid=""").containsMatchIn(cookie)) {
-            val headers = mapOf(
-                "User-Agent" to Prefs.loginUserAgent.ifBlank { UA }, "X-IG-App-ID" to "936619743392459",
-                "X-CSRFToken" to csrf, "Cookie" to cookie, "Referer" to "https://www.instagram.com/",
-                "X-Requested-With" to "XMLHttpRequest",
-            )
-            for (host in listOf("https://i.instagram.com", "https://www.instagram.com")) {
-                val (c, body) = get("$host/api/v1/media/${instaMediaId(code)}/info/", headers)
-                if (c == 200 && body.trimStart().startsWith("{")) {
-                    val item = JSONObject(body).optJSONArray("items")?.optJSONObject(0) ?: break
-                    val items = InstaPostParser.items(item)
-                    if (items.none { !it.video }) return null
-                    val user = item.optJSONObject("user")?.optString("username").orEmpty()
-                    return info(url, "Post by @$user", "@$user", "Instagram", items)
-                }
-            }
-        }
-        // Not logged in: the public embed page shows the post's photos
-        val (c, html) = get("https://www.instagram.com/p/$code/embed/captioned/", mapOf("User-Agent" to UA))
-        if (c != 200) return null
-        val items = InstaPostParser.fromEmbed(html)
-        if (items.none { !it.video }) return null
-        val user = Regex(""""owner"\s*:\s*\{[^}]*?"username"\s*:\s*"([^"]+)"""").find(html.replace("\\\"", "\""))?.groupValues?.get(1)
-            ?: Regex("""class="UsernameText">([^<]+)<""").find(html)?.groupValues?.get(1).orEmpty()
-        return info(url, if (user.isBlank()) "Instagram post" else "Post by @$user", if (user.isBlank()) "" else "@$user", "Instagram", items)
+    /** Photo-first check: a card when the post has photos; null for video-only posts (the engine takes those). */
+    private suspend fun insta(url: String, code: String): MediaInfo? {
+        val p = InstaPost.read(code) ?: return null
+        if (p.items.none { !it.video }) return null
+        return info(url, if (p.user.isBlank()) "Instagram post" else "Post by @${p.user}", if (p.user.isBlank()) "" else "@${p.user}", "Instagram", p.items)
     }
 
     // ---- Reddit ------------------------------------------------------------------------------
@@ -243,6 +220,27 @@ object InstaPostParser {
         if (carousel != null) return (0 until carousel.length()).mapNotNull { carousel.optJSONObject(it)?.let(::one) }
         return listOfNotNull(one(item))
     }
+
+    /** The post's own media object in a full post page (its JSON blobs), or null. */
+    fun pageMedia(html: String, code: String): JSONObject? {
+        var found: JSONObject? = null
+        FbStoryParser.blobs(html).forEach { b ->
+            if (found == null) FbStoryParser.walk(b) { o ->
+                if (found != null) return@walk
+                o.optJSONObject("xig_polaris_media")?.optJSONObject("if_not_gated_logged_out")?.let { found = it; return@walk }
+                o.optJSONObject("xdt_api__v1__media__shortcode__web_info")?.optJSONArray("items")?.optJSONObject(0)?.let { found = it; return@walk }
+                if (o.optString("code") == code && (o.has("image_versions2") || o.has("video_versions") || o.has("carousel_media"))) found = o
+            }
+        }
+        return found
+    }
+
+    /** Photos and videos from a full post page (opened in Grabbit's browser). */
+    fun fromPage(html: String, code: String): List<GalleryItem> =
+        pageMedia(html, code)?.let { items(it) }?.takeIf { it.isNotEmpty() } ?: emptyList()
+
+    fun owner(html: String, code: String = ""): String =
+        (if (code.isNotBlank()) pageMedia(html, code) else null)?.optJSONObject("user")?.optString("username").orEmpty()
 
     /** Embed page: "display_url" (photos) and "video_url" in its JSON (often escaped). */
     fun fromEmbed(html: String): List<GalleryItem> {

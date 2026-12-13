@@ -131,6 +131,7 @@ fun GalleryCard(info: MediaInfo, framed: Boolean, onDownload: (MediaInfo, String
             SaveToSection(st.folder, { st.folder = it }, audio = false, image = videos == 0)
             Spacer(Modifier.height(sp.l))
             val chosen = picked.sorted().map { items[it] }
+            com.sushant.grabbit.ui.components.FloatingAction {
             Button(
                 onClick = { onDownload(info.copy(gallery = chosen), quality, st.toOpts(false)) },
                 enabled = chosen.isNotEmpty(),
@@ -143,10 +144,13 @@ fun GalleryCard(info: MediaInfo, framed: Boolean, onDownload: (MediaInfo, String
                     when {
                         chosen.isEmpty() -> "Pick at least one"
                         chosen.size == 1 -> if (chosen[0].video) "Download video" else "Download photo"
+                        chosen.all { it.video } -> "Download ${chosen.size} videos"
+                        chosen.none { it.video } -> "Download ${chosen.size} photos"
                         else -> "Download ${chosen.size} items"
                     },
                     style = MaterialTheme.typography.titleMedium,
                 )
+            }
             }
         }
     }
@@ -196,6 +200,7 @@ fun CoverImageOptions(info: MediaInfo, quality: String, onQuality: (String) -> U
     Spacer(Modifier.height(sp.l))
     SaveToSection(st.folder, { st.folder = it }, audio = false, image = true)
     Spacer(Modifier.height(sp.l))
+    com.sushant.grabbit.ui.components.FloatingAction {
     Button(
         onClick = {
             onDownload(info.copy(gallery = listOf(GalleryItem(info.thumbnail, false, info.thumbnail)), isPlaylist = false), quality, st.toOpts(false))
@@ -206,5 +211,6 @@ fun CoverImageOptions(info: MediaInfo, quality: String, onQuality: (String) -> U
         Icon(Icons.Rounded.Download, null)
         Spacer(Modifier.width(sp.s))
         Text("Download cover image", style = MaterialTheme.typography.titleMedium)
+    }
     }
 }

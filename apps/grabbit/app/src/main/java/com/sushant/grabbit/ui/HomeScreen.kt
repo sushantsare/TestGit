@@ -69,6 +69,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -147,10 +148,17 @@ fun HomeScreen(vm: MainViewModel, modifier: Modifier) {
     )
     if (storageBlocked) StorageBlockedDialog(ctx) { storageBlocked = false }
 
+    val action = remember { com.sushant.grabbit.ui.components.BottomActionHolder() }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    var barHeight by remember { mutableStateOf(0.dp) }
+    val bar = action.content.takeIf { loaded }
+    androidx.compose.runtime.CompositionLocalProvider(com.sushant.grabbit.ui.components.LocalBottomAction provides action) {
+    Box(modifier.fillMaxSize()) {
     LazyColumn(
-        modifier.fillMaxSize(),
+        Modifier.fillMaxSize(),
         state = list,
-        contentPadding = PaddingValues(start = sp.screen, end = sp.screen, bottom = sp.xl),
+        // Room at the end so the last rows can scroll up above the floating Download button
+        contentPadding = PaddingValues(start = sp.screen, end = sp.screen, bottom = sp.xl + if (bar != null) barHeight else 0.dp),
         verticalArrangement = Arrangement.spacedBy(sp.m),
     ) {
         item(key = "appbar") { AppBar(vm.playIntro) { vm.playIntro = false } }
@@ -180,6 +188,16 @@ fun HomeScreen(vm: MainViewModel, modifier: Modifier) {
             }
             is FetchState.Loaded -> item(key = "media") { MediaCard(f.info) { i, q, o -> startDownload(i, q, o) } }
         }
+    }
+    // The floating Download button: always on screen while a card is open
+    if (bar != null) Column(
+        Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
+            .background(Brush.verticalGradient(0f to Color.Transparent, 0.28f to MaterialTheme.colorScheme.background))
+            .padding(start = sp.screen, end = sp.screen, top = sp.xl, bottom = sp.m)
+            .testTag("floatingDownload"),
+    ) { bar() }
+    }
     }
 }
 
@@ -459,12 +477,13 @@ internal fun MediaCard(info: MediaInfo, framed: Boolean = true, onDownload: (Med
                 val fmtName = AUDIO_FORMAT_LABELS.firstOrNull { it.first == st.audioFormat }?.second ?: "MP3"
                 val label = when {
                     info.isPlaylist -> "Download all (${info.count})"
-                    audio && (chosenAudio == null || chosenAudio.key == "audio") -> "Download $fmtName · best"
+                    audio && (chosenAudio == null || chosenAudio.key == "audio") -> if (st.audioFormat == "best") "Download best audio" else "Download $fmtName · best"
                     audio -> "Download $fmtName · ${chosenAudio!!.label}" + fmtSize((chosenAudio.size * st.keptShare).toLong()).let { if (it.isEmpty()) "" else " · $it" }
                     chosen == null || chosen.key == "best" -> if (st.trimmed) "Download best quality · trimmed" else "Download best quality"
                     else -> "Download ${chosen.label}" + fmtSize((chosen.size * st.keptShare).toLong()).let { if (it.isEmpty()) "" else " · $it" }
                 }
                 // Split button: the big part downloads, the small part picks the format for this download
+                com.sushant.grabbit.ui.components.FloatingAction {
                 com.sushant.grabbit.ui.components.SplitButton(
                     label = {
                         Icon(Icons.Rounded.Download, null)
@@ -475,6 +494,7 @@ internal fun MediaCard(info: MediaInfo, framed: Boolean = true, onDownload: (Med
                     onClick = { onDownload(info, if (audio) aud else video, st.toOpts(audio)) },
                     menuDescription = if (audio) "Audio format" else "Video format",
                 ) { close -> FormatMenu(audio, st, close) }
+                }
 
             }
         }

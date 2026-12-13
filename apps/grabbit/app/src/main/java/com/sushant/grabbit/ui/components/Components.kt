@@ -212,6 +212,12 @@ fun ErrorCard(
             if (raw.isNotBlank()) TextButton(onClick = { showRaw = !showRaw }) {
                 Text(if (showRaw) "Hide details" else "Details", color = MaterialTheme.colorScheme.onErrorContainer)
             }
+            if (raw.isNotBlank()) {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                TextButton(onClick = { sendReport(ctx, title, message, raw) }, modifier = Modifier.testTag("sendReport")) {
+                    Text("Send report", color = MaterialTheme.colorScheme.onErrorContainer)
+                }
+            }
         }
     }
 }
@@ -351,3 +357,21 @@ fun LetterAvatar(letter: String) {
 @Composable
 fun RowButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
     FilledTonalButton(onClick = onClick, modifier = modifier.testTag("row_$text")) { Text(text) }
+
+
+/** Shares an error report (app + engine version, message, technical details) through the share menu. */
+fun sendReport(ctx: android.content.Context, title: String, message: String, raw: String) {
+    val ver = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull().orEmpty()
+    val engine = com.sushant.grabbit.engine.Engine.version.value.orEmpty()
+    val text = buildString {
+        append("Grabbit $ver · Android ${android.os.Build.VERSION.RELEASE} · engine $engine\n\n")
+        append(title).append("\n").append(message).append("\n\n")
+        append(raw.takeLast(6000))
+    }
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(android.content.Intent.EXTRA_SUBJECT, "Grabbit report: $title")
+        putExtra(android.content.Intent.EXTRA_TEXT, text)
+    }
+    runCatching { ctx.startActivity(android.content.Intent.createChooser(send, "Send report").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}

@@ -10,6 +10,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.rounded.Close
@@ -162,6 +163,10 @@ fun SettingsScreen(vm: MainViewModel, modifier: Modifier) {
                 SettingsItem("Audio format", AUDIO_FORMATS_SET.first { it.first == audioFormat }.second, Icons.Rounded.MusicNote,
                     onClick = { sheet = "audio" }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 SettingsDivider()
+                var premiumAudio by remember { mutableStateOf(Prefs.premiumAudio) }
+                SettingsSwitch("YouTube Premium audio", "With a Premium login: about 256 kbps where YouTube has it, 160 kbps otherwise",
+                    Icons.Rounded.GraphicEq, premiumAudio) { premiumAudio = it; Prefs.premiumAudio = it }
+                SettingsDivider()
                 SettingsItem("Image format", IMAGE_FORMATS.first { it.first == imageFormat }.second, Icons.Rounded.Image,
                     onClick = { sheet = "image" }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 SettingsDivider()
@@ -198,7 +203,7 @@ fun SettingsScreen(vm: MainViewModel, modifier: Modifier) {
         item {
             SettingsGroup {
                 SettingsItem("Log in for private videos",
-                    "Needed for private posts, stories and age-restricted videos. Your login stays on this phone.",
+                    "Needed for stories, private posts and age-restricted videos. Stuck on a login page? Use ⋮ → Start fresh there.",
                     Icons.Rounded.Lock)
                 key(vm.loginTick) {
                     Sites.logins.forEach { site ->
@@ -319,7 +324,7 @@ private val VIDEO_FORMAT_NOTES = mapOf(
     "0" to "H.264 MP4. Plays in every gallery, player and app",
     "1" to "VP9/AV1 when available. Sometimes sharper, may not play everywhere",
 )
-private val AUDIO_FORMATS_SET = listOf("mp3" to "MP3", "m4a" to "M4A", "opus" to "Opus", "best" to "Original")
+private val AUDIO_FORMATS_SET = listOf("best" to "Original (best quality)", "mp3" to "MP3", "m4a" to "M4A", "opus" to "Opus")
 private val IMAGE_FORMATS = listOf("img" to "Original", "imgjpg" to "Smaller (JPG)")
 private val IMAGE_FORMAT_NOTES = mapOf(
     "img" to "Exactly what the site has, full quality",
@@ -327,10 +332,10 @@ private val IMAGE_FORMAT_NOTES = mapOf(
 )
 
 private val AUDIO_FORMAT_NOTES = mapOf(
-    "mp3" to "Plays everywhere",
-    "m4a" to "Smaller files, same quality as MP3",
-    "opus" to "Smallest files, best quality per MB",
-    "best" to "The site's own audio file, no conversion",
+    "best" to "The site's own audio, untouched (Opus or AAC). Best sound, smallest file",
+    "mp3" to "Converted, for old players. Can't sound better than the original, file is bigger",
+    "m4a" to "AAC in M4A. Untouched when the site sends AAC, converted otherwise",
+    "opus" to "Opus file. Untouched when the site sends Opus, converted otherwise",
 )
 private val SUB_LANGS = listOf("" to "Off", "en" to "English", "hi" to "Hindi", "bn" to "Bengali", "ta" to "Tamil",
     "te" to "Telugu", "mr" to "Marathi", "ur" to "Urdu", "es" to "Spanish", "fr" to "French", "ar" to "Arabic")

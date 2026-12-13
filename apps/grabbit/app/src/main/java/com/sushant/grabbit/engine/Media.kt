@@ -167,6 +167,10 @@ object Media {
     suspend fun fetchInfo(ctx: Context, url: String): MediaInfo = withContext(Dispatchers.IO) {
         if (InstaStory.isStory(url)) {
             val st = InstaStory.resolve(url)
+            // Photo stories download like a photo post
+            if (st.video.isBlank()) return@withContext Images.info(
+                url, "Story by @${st.user}", "@${st.user}", "Instagram", listOf(GalleryItem(st.image, false, st.image)),
+            )
             return@withContext MediaInfo(
                 url, "Story by @${st.user}", "@${st.user}", st.thumb, st.duration,
                 "Instagram", false, 1, emptyList(), emptyMap(), true,
@@ -180,6 +184,8 @@ object Media {
                 url, if (st.user.isBlank()) "Facebook story" else "Story by ${st.user}", st.user, "Facebook", st.items,
             )
         }
+        // Facebook photos (single photos and photo sets): the engine has no Facebook photo support
+        if (FbPost.isPhoto(fbUrl)) return@withContext FbPost.info(fbUrl)
         // Photo posts (and direct image links); null means "no photos here", so videos carry on as before
         if (Images.mightHavePhotos(url)) runCatching { Images.resolve(url) }.getOrNull()?.let { return@withContext it }
         if (fbUrl != url && !FbStory.isShare(fbUrl)) return@withContext fetchInfo(ctx, fbUrl) // a Facebook share link that leads to a video or post
@@ -202,6 +208,7 @@ object Media {
         val first = listOf("--playlist-items" to "1:${PlaylistParser.PAGE}")
         try {
             if (testFallback > 0) throw IllegalStateException("ERROR: [youtube:tab] test: Unable to recognize tab page")
+            if (testSkipEngine) throw IllegalStateException("ERROR: test: engine skipped")
             val info = try {
                 parse(url, runJson(ctx, url, pid, first))
             } catch (e: Throwable) {
@@ -217,12 +224,35 @@ object Media {
             if (info.isPlaylist) lastPlaylistVia = "engine"
             info
         } catch (e: Throwable) {
+            if (currentPid != pid || e is kotlinx.coroutines.CancellationException) throw e
+            // Instagram and Facebook: when the engine fails, Grabbit's own readers get the post
+            socialFallback(url, e)?.let { return@withContext it }
             val id = YtPlaylist.idFrom(url)
             // Only YouTube playlists get the fallbacks, and never after the user tapped cancel
             val listErr = "/playlist" in url || e.message.orEmpty().let { "tab" in it.lowercase() || "playlist" in it.lowercase() }
             if (id == null || !listErr || currentPid != pid || e is kotlinx.coroutines.CancellationException) throw e
             Log.w("Grabbit", "Engine couldn't open playlist $id: ${e.message?.take(200)}")
             youtubeFallback(ctx, url, id, pid, first) ?: throw e
+        }
+    }
+
+    /** Test hook: act as if the engine failed (checks the Instagram / Facebook readers). */
+    @Volatile var testSkipEngine: Boolean = false
+
+    /** Grabbit's own reader for an Instagram or Facebook post the engine couldn't read; null for other sites. */
+    private suspend fun socialFallback(url: String, e: Throwable): MediaInfo? {
+        val engineRaw = e.message ?: e.toString()
+        val reader: (suspend () -> MediaInfo)? = when {
+            InstaPost.code(url) != null -> ({ InstaPost.info(url, InstaPost.code(url)!!) })
+            FbPost.isFacebook(url) && !FbStory.isStory(url) -> ({ FbPost.info(url) })
+            else -> null
+        }
+        reader ?: return null
+        Log.w("Grabbit", "Engine failed on $url, using Grabbit's reader: ${engineRaw.take(200)}")
+        return try {
+            reader()
+        } catch (f: FriendlyError) {
+            throw FriendlyError(f.message ?: "", "Engine: ${engineRaw.takeLast(600)}\n\n${f.raw}")
         }
     }
 

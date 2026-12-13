@@ -269,7 +269,7 @@ private fun FolderPage() {
 @Composable
 private fun LoginPage(onLogin: () -> Unit) {
     Badge(Icons.Rounded.Lock, MaterialShapes.Square.toShape())
-    Heading("Stories and private posts", "Instagram stories and posts from private accounts need your Instagram login. It stays on this phone only and never goes into backups. You can also do this later in Settings → Accounts.")
+    Heading("Stories and private posts", "Instagram stories and posts from private accounts need your Instagram login. You can also do this later in Settings → Accounts.")
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = onLogin, modifier = Modifier.testTag("obLogin")) { Text("Log in to Instagram") }
     }

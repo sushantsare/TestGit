@@ -52,13 +52,13 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
 
         fun buildRequest(
             ctx: Context, url: String, quality: String, playlist: Boolean, dir: File, opts: DlOpts,
-            multiConnAllowed: Boolean = true, youtubeLogin: Boolean = false,
+            multiConnAllowed: Boolean = true, youtubeLogin: Boolean = false, premiumAudio: Boolean = false,
         ): YoutubeDLRequest {
             val r = YoutubeDLRequest(url)
             val g = GlobalOpts(if (opts.videoFormat >= 0) opts.videoFormat else Prefs.videoFormat, Prefs.fasterDownloads, Prefs.embedThumb, Prefs.sponsorCats,
                 multiConn = Engine.aria2Ready && multiConnAllowed)
             val yt = Sites.siteName(url) == "YouTube"
-            DownloadArgs.build(quality, playlist, dir.absolutePath, opts, g, yt).forEach { (k, v) ->
+            DownloadArgs.build(quality, playlist, dir.absolutePath, opts, g, yt, premiumAudio).forEach { (k, v) ->
                 if (v == null) r.addOption(k) else r.addOption(k, v)
             }
             Cookies.apply(ctx, r, url, youtubeLogin)
@@ -231,9 +231,11 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         }
 
         var ytLogin = false
+        // YouTube Premium audio: the best audio download, logged in, asks for the ~256 kbps stream first
+        var premium = Prefs.premiumAudio && quality == "audio" && !playlist && Sites.siteName(source) == "YouTube" && Cookies.youtubeLoggedIn()
         suspend fun grabOnce(o: DlOpts) = withContext(Dispatchers.IO) {
             val tStart = SystemClock.elapsedRealtime()
-            YoutubeDL.getInstance().execute(buildRequest(ctx, source, quality, playlist, tmp, o, multi, ytLogin), processId = id.toString(), callback = { p, eta, line ->
+            YoutubeDL.getInstance().execute(buildRequest(ctx, source, quality, playlist, tmp, o, multi, ytLogin || premium, premium), processId = id.toString(), callback = { p, eta, line ->
                 if (line.contains("esuming") || line.contains("already been downloaded")) timing("RESUMED $line")
                 val work = Stages.statusFor(line)
                 val item = ITEM.find(line)
@@ -258,6 +260,17 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
 
         /** YouTube downloads go logged out first; only if YouTube asks for a login is the saved one used. */
         suspend fun grab(o: DlOpts) {
+            if (premium) {
+                try {
+                    grabOnce(o); return
+                } catch (e: Exception) {
+                    // Premium stream refused or broken (some arrive unreadable): the normal stream, logged out
+                    if (isStopped) throw e
+                    timing("Premium audio failed, using the normal stream: ${(e.message ?: e.toString()).take(200)}")
+                    premium = false
+                    tmp.listFiles()?.forEach { it.deleteRecursively() }
+                }
+            }
             try {
                 grabOnce(o)
             } catch (e: Exception) {
@@ -332,6 +345,7 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val folder = opts.folder.takeIf { it.isNotBlank() && com.sushant.grabbit.data.Folders.valid(ctx, it) }.orEmpty()
         val folderLost = opts.folder.isNotBlank() && folder.isEmpty()
         val where = com.sushant.grabbit.data.Folders.label(ctx, folder, audioOnly) + if (opts.sub.isNotBlank()) "/${opts.sub}" else ""
+        val audioLabel = AudioLabel.from(tmp, opts.audioFormat)
         stage = Stages.SAVE
         status = "Saving to $where…"
         publish(0f, "", 0, "", true)
@@ -350,14 +364,14 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
 
         if (opts.grp.isNotBlank()) {
             // Playlist video: tag it with its playlist, remember it for "Only new", one summary notification per playlist
-            Library.add(saved.map { it.copy(group = opts.grp, groupTitle = opts.gt, groupIndex = opts.gi) })
+            Library.add(saved.map { it.copy(group = opts.grp, groupTitle = opts.gt, groupIndex = opts.gi, quality = if (it.isAudio) audioLabel else "") })
             com.sushant.grabbit.data.PlaylistQueue.Archive.add(opts.plId, opts.vid)
             val done = Library.items.value.count { it.group == opts.grp }
             Notifs.done(ctx, opts.grp.hashCode(), opts.gt.ifBlank { "Playlist" }, true,
                 "$done saved to $where · last: $title", null)
             return Result.success()
         }
-        Library.add(saved)
+        Library.add(saved.map { if (it.isAudio) it.copy(quality = audioLabel) else it })
         Notifs.done(ctx, nid + 1, title, true,
             (if (saved.size > 1) "${saved.size} files saved to $where" else "Saved to $where") +
                 (if (subsDropped) " · without subtitles (the site refused them)" else "") +

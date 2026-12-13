@@ -29,6 +29,10 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
@@ -162,7 +166,7 @@ class GrabbitE2ETest {
         }
         if (name == "x" && compose.onAllNodesWithText("Audio").fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithText("Audio").performClick()
-            compose.onNodeWithTag("downloadBtn").performScrollTo()
+            compose.onNodeWithTag("downloadBtn").assertExists()
             shot("${name}_1b_audio")
             log("[$name] audio options: " + compose.onAllNodes(hasTestTagPrefix("q_a")).fetchSemanticsNodes().size)
             compose.onNodeWithText("Video").performClick()
@@ -175,7 +179,7 @@ class GrabbitE2ETest {
         }
         val before = Library.items.value.size
         val failedBefore = failedCount()
-        compose.onNodeWithTag("downloadBtn").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        compose.onNodeWithTag("downloadBtn").assertExists().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         val start = System.currentTimeMillis()
         var shotProgress = false
         while (System.currentTimeMillis() - start < 300_000) {
@@ -424,7 +428,7 @@ class GrabbitE2ETest {
             compose.onNodeWithTag("saveToRow").performScrollTo()
             shot("folder_1_picked")
             val before = Library.items.value.size
-            compose.onNodeWithTag("downloadBtn").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            compose.onNodeWithTag("downloadBtn").assertExists().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
             compose.waitUntil(180_000) { Library.items.value.size > before }
             val item = Library.items.value.maxByOrNull { it.time }!!
             val onDisk = java.io.File("/sdcard/Movies/GrabbitTest/${item.fileName}").exists() ||
@@ -466,7 +470,7 @@ class GrabbitE2ETest {
             compose.waitUntil(60_000) { exists("downloadBtn") || exists("fetchError") }
             shot("img_1_direct_card")
             val before = Library.items.value.size
-            compose.onNodeWithTag("downloadBtn").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            compose.onNodeWithTag("downloadBtn").assertExists().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
             val ok = waitSaved(before)
             val it = Library.items.value.maxByOrNull { it.time }
             log("IMAGE direct ok=$ok name=${it?.fileName} mime=${it?.mime} size=${it?.size}")
@@ -494,11 +498,11 @@ class GrabbitE2ETest {
             compose.waitUntil(120_000) { exists("downloadBtn") || exists("fetchError") }
             compose.onNodeWithTag("imageTab").performClick()
             compose.onNodeWithTag("pq_imgjpg").performScrollTo().performClick()
-            compose.onNodeWithTag("downloadBtn").performScrollTo()
+            compose.onNodeWithTag("downloadBtn").assertExists()
             shot("img_2_cover_tab")
             // Let the previous "Download started" message go, so it doesn't cover the button
             Thread.sleep(6000)
-            compose.onNodeWithTag("downloadBtn").performScrollTo()
+            compose.onNodeWithTag("downloadBtn").assertExists()
             val before = Library.items.value.size
             // Click action directly: a "Download started" message from the step before may still cover the button
             compose.onNodeWithTag("downloadBtn").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
@@ -615,7 +619,7 @@ class GrabbitE2ETest {
         val c2 = compose.onNodeWithTag("plCount", useUnmergedTree = true).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
         compose.onNodeWithTag("plCheck_3").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         compose.onNodeWithTag("order_1").performScrollTo().performClick()
-        compose.onNodeWithTag("downloadBtn").performScrollTo()
+        compose.onNodeWithTag("downloadBtn").assertExists()
         shot("pl_2_picker_bottom")
         log("PLAYLIST counts after range=$c1 afterUntick=$c2")
         val savedBefore = Library.items.value.size
@@ -674,6 +678,97 @@ class GrabbitE2ETest {
             names.firstOrNull()?.startsWith("01 - ") == true && failedNow.size == 1 && archived && retried && again.startsWith("1 of")}"
     }.getOrElse { log("PLAYLIST failed: ${it.message}"); shot("pl_fail"); "playlist=false" }
 
+
+    private fun textOf(tag: String): String = runCatching {
+        compose.onNodeWithTag(tag).fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)
+            ?.joinToString(" ") { it.text }.orEmpty()
+    }.getOrDefault("")
+
+    /** 3.5: floating Download button, song/video wording, login logout/reset, the hidden browser, IG/FB readers. */
+    private fun v35Flow(): String {
+        val out = mutableListOf<String>()
+        val vm = ViewModelProvider(compose.activity)[MainViewModel::class.java]
+        // 1) A long playlist: the Download button is on screen without scrolling, and stays there
+        out += runCatching {
+            val base = "https://www.w3schools.com/html/"
+            val entries = (1..40).map { com.sushant.grabbit.engine.PlEntry(it, "v$it", base + "mov_bbb.mp4?n=$it", "Song number $it", 200, "", available = true) }
+            val info = com.sushant.grabbit.engine.MediaInfo(base + "pl40", "Long Playlist", "Test", "", 0, "YouTube", true, 40,
+                listOf(720, 480), emptyMap(), true, entries = entries, playlistId = "PL40")
+            compose.onNodeWithTag("nav_home").performClick()
+            compose.activity.runOnUiThread { vm.show(info) }
+            compose.waitUntil(10_000) { exists("plCount") }
+            Thread.sleep(800)
+            val shownAtTop = runCatching { compose.onNodeWithTag("downloadBtn").assertIsDisplayed(); true }.getOrDefault(false)
+            shot("v35_1_playlist_top")
+            compose.onNodeWithTag("pl_audio").performScrollTo().performClick()
+            compose.waitForIdle()
+            val audioLabel = textOf("downloadBtn")
+            repeat(6) { compose.onRoot().performTouchInput { swipeUp() } }
+            compose.waitForIdle()
+            val shownAtEnd = runCatching { compose.onNodeWithTag("downloadBtn").assertIsDisplayed(); true }.getOrDefault(false)
+            shot("v35_2_playlist_scrolled_audio")
+            compose.onNodeWithTag("pl_video").performScrollTo().performClick()
+            compose.waitForIdle()
+            val videoLabel = textOf("downloadBtn")
+            log("V35 floating top=$shownAtTop end=$shownAtEnd audio='$audioLabel' video='$videoLabel'")
+            compose.activity.runOnUiThread { vm.show(null) }
+            "floatBtn=${shownAtTop && shownAtEnd} plWords=${"40 songs" in audioLabel && "40 videos" in videoLabel}"
+        }.getOrElse { log("V35 playlist failed: ${it.message}"); shot("v35_fail_playlist"); "floatBtn=false plWords=false" }
+        // 2) Logout keeps the device cookies, Start fresh removes them
+        out += runCatching {
+            val cm = android.webkit.CookieManager.getInstance()
+            val site = com.sushant.grabbit.data.Sites.logins.first { it.key == "instagram" }
+            fun put() = listOf("sessionid=s1", "ig_did=D1", "mid=M1", "csrftoken=c1").forEach {
+                cm.setCookie("https://www.instagram.com", "$it; Domain=.instagram.com; Path=/; Secure"); cm.flush()
+            }
+            fun has(n: String) = cm.getCookie("https://www.instagram.com").orEmpty().split(";").any { it.trim().startsWith("$n=") && !it.trim().endsWith("=") }
+            put()
+            com.sushant.grabbit.data.Cookies.logout(site); Thread.sleep(300)
+            val afterLogout = "session=${has("sessionid")} device=${has("ig_did") && has("mid")} csrf=${has("csrftoken")}"
+            put()
+            com.sushant.grabbit.data.Cookies.reset(site); Thread.sleep(300)
+            val afterReset = "session=${has("sessionid")} device=${has("ig_did") || has("mid")}"
+            log("V35 cookies logout[$afterLogout] reset[$afterReset]")
+            "logoutKeepsDevice=${afterLogout == "session=false device=true csrf=false"} resetClears=${afterReset == "session=false device=false"}"
+        }.getOrElse { log("V35 cookies failed: ${it.message}"); "logoutKeepsDevice=false resetClears=false" }
+        // 3) Login screen: Instagram page in the plain in-app browser, with Start fresh in the menu
+        out += runCatching {
+            val site = com.sushant.grabbit.data.Sites.logins.first { it.key == "instagram" }
+            compose.activity.runOnUiThread { vm.loginSite = site }
+            compose.waitUntil(10_000) { exists("loginMenu") }
+            Thread.sleep(6000)
+            compose.onNodeWithTag("loginMenu").performClick()
+            compose.waitUntil(5_000) { exists("loginReset") }
+            shot("v35_3_login_menu")
+            compose.onNodeWithTag("loginReset").performClick()
+            Thread.sleep(4000)
+            shot("v35_4_login_fresh")
+            compose.activity.runOnUiThread { vm.loginSite = null }
+            compose.waitForIdle()
+            "loginMenu=true"
+        }.getOrElse { log("V35 login failed: ${it.message}"); shot("v35_fail_login"); compose.activity.runOnUiThread { vm.loginSite = null }; "loginMenu=false" }
+        // 4) The hidden browser fetches a page
+        out += runCatching {
+            val r = runBlocking { com.sushant.grabbit.engine.BrowserFetch.fetch(ctx, "https://www.w3schools.com/robots.txt", "https://www.w3schools.com/robots.txt") }
+            log("V35 browserFetch -> ${r.code} ${r.body.take(60).replace("\n", " ")}")
+            "browserFetch=${r.code == 200 && r.body.contains("User-agent", true)}"
+        }.getOrElse { log("V35 browserFetch failed: ${it.message}"); "browserFetch=false" }
+        // 5) Facebook reader on a public video, as if the engine had failed
+        out += runCatching {
+            com.sushant.grabbit.engine.Media.testSkipEngine = true
+            val r = runCatching { runBlocking { com.sushant.grabbit.engine.Media.fetchInfo(ctx, "https://www.facebook.com/watch/?v=10153231379946729") } }
+            com.sushant.grabbit.engine.Media.testSkipEngine = false
+            val i = r.getOrNull()
+            log("V35 fbReader -> ${i?.let { "items=${it.gallery.size} video=${it.gallery.firstOrNull()?.video} title=${it.title}" } ?: "ERR ${r.exceptionOrNull()?.message} | ${(r.exceptionOrNull() as? com.sushant.grabbit.engine.FriendlyError)?.raw?.replace("\n", " / ")}"}")
+            "fbReader=${i != null && i.gallery.any { it.video }}"
+        }.getOrElse { com.sushant.grabbit.engine.Media.testSkipEngine = false; "fbReader=false" }
+        // 6) Instagram reader on a public post (Instagram often blocks test servers: logged, not required)
+        runCatching {
+            val p = runBlocking { com.sushant.grabbit.engine.InstaPost.read("aye83DjauH") }
+            log("V35 igReader -> ${p?.let { "items=${it.items.size} via=${it.via}" } ?: "nothing"} | ${com.sushant.grabbit.engine.InstaPost.lastDiag.replace("\n", " / ")}")
+        }
+        return out.joinToString(" ")
+    }
 
     /** Facebook stories: links are recognised, no login gives the login message, and a mixed photo + video story saves both. */
     private fun fbStoryFlow(): String {
@@ -968,10 +1063,11 @@ class GrabbitE2ETest {
         val playlist = playlistFlow()
         val ytPlaylist = ytPlaylistFlow()
         val fbStory = fbStoryFlow()
+        val v35 = v35Flow()
         val engine = "engine=${Prefs.engineChannel}/${Prefs.engineChannelInstalled}"
         log("ENGINE channel=${Prefs.engineChannel} installed=${Prefs.engineChannelInstalled} version=${com.sushant.grabbit.engine.Engine.version.value}")
 
-        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $engine")
+        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $engine")
         results.forEach { Log.i("GrabbitE2E", "RESULT $it") }
         assertTrue("Downloads failed", direct && x)
         assertTrue("Share sheet download failed", share)

@@ -36,6 +36,12 @@ object Cookies {
         if (moved) rebuild()
     }
 
+    /** App context, for readers that need Grabbit's hidden browser. */
+    val context: Context get() = app
+
+    /** Live cookie header from Grabbit's browser for [url] (fresher than the saved copy). */
+    fun live(url: String): String = runCatching { CookieManager.getInstance().getCookie(url) }.getOrNull().orEmpty()
+
     fun isLoggedIn(site: LoginSite): Boolean = siteFile(site).let { it.exists() && it.length() > 0 }
 
     /** True when the saved login includes the site's session cookie (a complete login). */
@@ -84,7 +90,29 @@ object Cookies {
         return count
     }
 
-    fun logout(site: LoginSite) {
+    /**
+     * Cookies that only say "this is a phone the site has seen before", not who is logged in.
+     * Logout keeps them, so logging in again doesn't look like a brand-new device (Instagram and
+     * Facebook hold logins from new devices for approval, and their login page just reloads).
+     */
+    val DEVICE_COOKIES = setOf("datr", "sb", "ig_did", "mid", "ig_nrcb", "dpr", "wd", "locale", "guest_id", "personalization_id")
+
+    private fun origins(site: LoginSite) = site.domains.flatMap { d -> listOf("https://www.$d", "https://$d", "https://m.$d") }
+
+    private fun expire(cm: CookieManager, u: String, d: String, name: String) {
+        cm.setCookie(u, "$name=; Max-Age=0; Path=/")
+        cm.setCookie(u, "$name=; Max-Age=0; Path=/; Domain=.$d")
+        cm.setCookie(u, "$name=; Max-Age=0; Path=/; Secure")
+        cm.setCookie(u, "$name=; Max-Age=0; Path=/; Domain=.$d; Secure")
+    }
+
+    /** Logs out: removes the login and the site's stored page data, but keeps the device cookies. */
+    fun logout(site: LoginSite) = clear(site, keepDevice = true)
+
+    /** "Start fresh": removes everything Grabbit's browser holds for this site, device cookies too. */
+    fun reset(site: LoginSite) = clear(site, keepDevice = false)
+
+    private fun clear(site: LoginSite, keepDevice: Boolean) {
         siteFile(site).delete()
         rebuild()
         val cm = CookieManager.getInstance()
@@ -92,14 +120,20 @@ object Cookies {
             for (u in listOf("https://www.$d", "https://$d", "https://m.$d")) {
                 cm.getCookie(u)?.split(";")?.forEach { part ->
                     val name = part.trim().substringBefore('=')
-                    if (name.isNotEmpty()) {
-                        cm.setCookie(u, "$name=; Max-Age=0; Path=/")
-                        cm.setCookie(u, "$name=; Max-Age=0; Path=/; Domain=.$d")
-                    }
+                    if (name.isNotEmpty() && !(keepDevice && name in DEVICE_COOKIES)) expire(cm, u, d, name)
                 }
             }
         }
         cm.flush()
+        // Old page data (local storage, databases) can confuse the next login: clear it for this site
+        runCatching { origins(site).forEach { android.webkit.WebStorage.getInstance().deleteOrigin(it) } }
+    }
+
+    /** Where a page that appears during login means the site wants the user to confirm it's them. */
+    fun isCheckpoint(url: String?): Boolean {
+        val u = url.orEmpty().lowercase()
+        return listOf("/challenge", "/checkpoint", "two_step_verification", "/auth_platform", "login/device-based",
+            "/codesubmit", "approvals_code", "/login/identify", "suspicious").any { it in u }
     }
 
     private fun rebuild() {

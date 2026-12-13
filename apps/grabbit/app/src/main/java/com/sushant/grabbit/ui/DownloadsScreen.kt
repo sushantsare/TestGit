@@ -330,7 +330,7 @@ private fun SavedRow(item: SavedItem, missing: Boolean, vm: MainViewModel, modif
                 Text("File missing · tap to remove", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error, maxLines = 1)
             } else Text(
-                listOf(item.site, if (item.isAudio) "MP3" else "", fmtSize(item.size), fmtDate(item.time))
+                listOf(item.site, if (item.isAudio) item.quality.ifBlank { item.fileName.substringAfterLast('.', "").uppercase() } else "", fmtSize(item.size), fmtDate(item.time))
                     .filter { it.isNotBlank() }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,

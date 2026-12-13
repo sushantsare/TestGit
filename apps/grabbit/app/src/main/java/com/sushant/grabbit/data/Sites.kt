@@ -9,13 +9,18 @@ data class LoginSite(
     val domains: List<String>,
     /** Cookie that only exists once the user is really logged in (used to auto-detect a finished login). */
     val session: String,
+    /**
+     * Login page is told this is Chrome (some sites refuse in-app browsers). Off for Meta's sites: they spot the
+     * mismatch with the browser's real identity and keep reloading the login page.
+     */
+    val looksLikeChrome: Boolean = true,
 )
 
 object Sites {
     val logins = listOf(
-        LoginSite("instagram", "Instagram", "https://www.instagram.com/accounts/login/", listOf("instagram.com"), "sessionid"),
-        LoginSite("threads", "Threads", "https://www.threads.com/login", listOf("threads.com", "threads.net"), "sessionid"),
-        LoginSite("facebook", "Facebook", "https://m.facebook.com/login/", listOf("facebook.com"), "c_user"),
+        LoginSite("instagram", "Instagram", "https://www.instagram.com/accounts/login/", listOf("instagram.com"), "sessionid", looksLikeChrome = false),
+        LoginSite("threads", "Threads", "https://www.threads.com/login", listOf("threads.com", "threads.net"), "sessionid", looksLikeChrome = false),
+        LoginSite("facebook", "Facebook", "https://m.facebook.com/login/", listOf("facebook.com"), "c_user", looksLikeChrome = false),
         LoginSite("x", "X (Twitter)", "https://x.com/i/flow/login", listOf("x.com", "twitter.com"), "auth_token"),
         LoginSite("youtube", "YouTube", "https://accounts.google.com/ServiceLogin?service=youtube&continue=https://m.youtube.com/", listOf("youtube.com", "google.com"), "LOGIN_INFO"),
         LoginSite("reddit", "Reddit", "https://www.reddit.com/login/", listOf("reddit.com"), "reddit_session"),

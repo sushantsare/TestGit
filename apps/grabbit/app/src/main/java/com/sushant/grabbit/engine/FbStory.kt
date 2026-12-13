@@ -17,7 +17,7 @@ import java.net.URL
 object FbStory {
     data class Story(val user: String, val items: List<GalleryItem>, val diag: String)
 
-    private const val DESKTOP =
+    internal const val DESKTOP =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
     private fun isFb(host: String?) = host != null && host.lowercase().let { it == "facebook.com" || it.endsWith(".facebook.com") || it == "fb.com" || it.endsWith(".fb.com") }
@@ -99,9 +99,9 @@ object FbStory {
         Story(user, items.map { it.media }, diag.joinToString("\n"))
     }
 
-    private data class Page(val code: Int, val finalUrl: String, val html: String)
+    internal data class Page(val code: Int, val finalUrl: String, val html: String)
 
-    private fun get(url: String, cookie: String): Page {
+    internal fun get(url: String, cookie: String): Page {
         var cur = url
         repeat(4) {
             val c = (URL(cur).openConnection() as HttpURLConnection).apply {
@@ -146,7 +146,7 @@ object FbStoryParser {
         return out
     }
 
-    private fun walk(o: Any?, f: (JSONObject) -> Unit) {
+    internal fun walk(o: Any?, f: (JSONObject) -> Unit) {
         when (o) {
             is JSONObject -> { f(o); for (k in o.keys()) walk(o.opt(k), f) }
             is JSONArray -> for (i in 0 until o.length()) walk(o.opt(i), f)
@@ -161,6 +161,10 @@ object FbStoryParser {
 
     private fun videoUrl(m: JSONObject): String {
         for (k in VIDEO_KEYS) m.optString(k).takeIf { it.startsWith("http") }?.let { return it }
+        // Newer pages keep the links one level down (e.g. "videoDeliveryLegacyFields")
+        var nested = ""
+        walk(m) { o -> if (nested.isBlank() && o !== m) for (k in VIDEO_KEYS) o.optString(k).takeIf { it.startsWith("http") }?.let { nested = it; return@walk } }
+        if (nested.isNotBlank()) return nested
         // Newer pages: a list of progressive files with a quality label
         val prog = mutableListOf<Pair<String, String>>()
         walk(m) { o -> o.optJSONArray("progressive_urls")?.let { a ->
@@ -171,6 +175,9 @@ object FbStoryParser {
         } }
         prog.firstOrNull { it.second.equals("HD", true) }?.let { return it.first }
         for (k in VIDEO_SD_KEYS) m.optString(k).takeIf { it.startsWith("http") }?.let { return it }
+        var sd = ""
+        walk(m) { o -> if (sd.isBlank() && o !== m) for (k in VIDEO_SD_KEYS) o.optString(k).takeIf { it.startsWith("http") }?.let { sd = it; return@walk } }
+        if (sd.isNotBlank()) return sd
         return prog.firstOrNull()?.first.orEmpty()
     }
 
@@ -180,12 +187,16 @@ object FbStoryParser {
             (if (v is JSONObject && v.has("image")) uri(v.opt("image")) else uri(v)).takeIf { it.startsWith("http") }
         }.orEmpty()
 
+    /** The largest photo version the media object carries. */
     private fun photoUrl(m: JSONObject): String =
-        listOf("image", "photo_image", "viewer_image", "large_share_image", "blurred_image").firstNotNullOfOrNull { k ->
-            uri(m.opt(k)).takeIf { it.startsWith("http") }
-        }.orEmpty()
+        listOf("viewer_image", "photo_image", "image", "large_share_image", "blurred_image").mapNotNull { k ->
+            val v = m.opt(k)
+            val u = uri(v).takeIf { it.startsWith("http") } ?: return@mapNotNull null
+            val size = (v as? JSONObject)?.let { it.optInt("width", 0) * it.optInt("height", 0) } ?: 0
+            u to size
+        }.maxByOrNull { it.second }?.first.orEmpty()
 
-    private fun media(m: JSONObject): GalleryItem? = when (m.optString("__typename")) {
+    internal fun media(m: JSONObject): GalleryItem? = when (m.optString("__typename")) {
         "Video" -> videoUrl(m).takeIf { it.isNotBlank() }?.let {
             GalleryItem(it, true, thumbOf(m), (m.optDouble("playable_duration_in_ms", 0.0) / 1000).toLong()
                 .takeIf { d -> d > 0 } ?: m.optDouble("length_in_second", 0.0).toLong())

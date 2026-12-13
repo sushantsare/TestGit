@@ -84,10 +84,15 @@ object Prefs {
         get() = p.getInt("video_format", 0)
         set(v) = p.edit().putInt("video_format", v).apply()
 
-    /** "mp3", "m4a", "opus", "best" */
+    /** "mp3", "m4a", "opus", "best" (Original: YouTube's own audio, no conversion; the default) */
     var audioFormat: String
-        get() = p.getString("audio_format", "mp3") ?: "mp3"
+        get() = p.getString("audio_format", "best") ?: "best"
         set(v) = p.edit().putString("audio_format", v).apply()
+
+    /** With a YouTube Premium login: ask for the ~256 kbps audio first. */
+    var premiumAudio: Boolean
+        get() = p.getBoolean("premium_audio", true)
+        set(v) = p.edit().putBoolean("premium_audio", v).apply()
 
     var fasterDownloads: Boolean
         get() = p.getBoolean("faster", true)
