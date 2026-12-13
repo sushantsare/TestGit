@@ -680,8 +680,8 @@ class GrabbitE2ETest {
 
 
     private fun textOf(tag: String): String = runCatching {
-        compose.onNodeWithTag(tag).fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)
-            ?.joinToString(" ") { it.text }.orEmpty()
+        compose.onNodeWithTag(tag).fetchSemanticsNode().config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Text) { emptyList() }
+            .joinToString(" ") { it.text }
     }.getOrDefault("")
 
     /** 3.5: floating Download button, song/video wording, login logout/reset, the hidden browser, IG/FB readers. */
