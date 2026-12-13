@@ -260,7 +260,12 @@ fun PlaylistCard(info: MediaInfo, framed: Boolean, onDownload: (MediaInfo, Strin
             // In the chosen order; "First N" keeps only the first N picked
             var chosen = ordered.filter { it.index in picked }
             if (firstN > 0) chosen = chosen.take(firstN)
-            val qLabel = if (audio) (AUDIO_Q.first { it.first == aq }.second + " " + AUDIO_FORMAT_LABELS.firstOrNull { it.first == st.audioFormat }?.second.orEmpty()).trim()
+            val qLabel = if (audio) {
+                val q = AUDIO_Q.first { it.first == aq }.second
+                // "Best audio" for the untouched original; otherwise the format, e.g. "160k MP3"
+                if (st.audioFormat == "best") (if (aq == "audio") "Best audio" else q)
+                else "$q ${AUDIO_FORMAT_LABELS.firstOrNull { it.first == st.audioFormat }?.second.orEmpty()}".trim()
+            }
                 else VIDEO_Q.first { it.first == vq }.second
             // Audio downloads songs, Video downloads videos: the button says which
             val noun = if (audio) "song" else "video"

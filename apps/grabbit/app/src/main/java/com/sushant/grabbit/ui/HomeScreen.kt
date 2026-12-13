@@ -153,12 +153,14 @@ fun HomeScreen(vm: MainViewModel, modifier: Modifier) {
     var barHeight by remember { mutableStateOf(0.dp) }
     val bar = action.content.takeIf { loaded }
     androidx.compose.runtime.CompositionLocalProvider(com.sushant.grabbit.ui.components.LocalBottomAction provides action) {
-    Box(modifier.fillMaxSize()) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
+    // Wide screens (tablets, landscape): content keeps a readable width, centred
+    val side = maxOf(sp.screen, (maxWidth - 680.dp) / 2)
     LazyColumn(
         Modifier.fillMaxSize(),
         state = list,
         // Room at the end so the last rows can scroll up above the floating Download button
-        contentPadding = PaddingValues(start = sp.screen, end = sp.screen, bottom = sp.xl + if (bar != null) barHeight else 0.dp),
+        contentPadding = PaddingValues(start = side, end = side, bottom = sp.xl + if (bar != null) barHeight else 0.dp),
         verticalArrangement = Arrangement.spacedBy(sp.m),
     ) {
         item(key = "appbar") { AppBar(vm.playIntro) { vm.playIntro = false } }
@@ -194,7 +196,7 @@ fun HomeScreen(vm: MainViewModel, modifier: Modifier) {
         Modifier.align(Alignment.BottomCenter).fillMaxWidth()
             .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
             .background(Brush.verticalGradient(0f to Color.Transparent, 0.28f to MaterialTheme.colorScheme.background))
-            .padding(start = sp.screen, end = sp.screen, top = sp.xl, bottom = sp.m)
+            .padding(start = side, end = side, top = sp.xl, bottom = sp.m)
             .testTag("floatingDownload"),
     ) { bar() }
     }

@@ -158,7 +158,8 @@ class GrabbitE2ETest {
         }
         shot("${name}_1_info")
         if (name == "direct" && exists("renameBtn")) {
-            compose.onNodeWithTag("renameBtn").performClick()
+            compose.onNodeWithTag("renameBtn").performScrollTo().performClick()
+            compose.waitUntil(5_000) { exists("nameField") }
             compose.onNodeWithTag("nameField").performTextClearance()
             compose.onNodeWithTag("nameField").performTextInput("My test: clip")
             shot("${name}_1d_rename")
@@ -483,9 +484,11 @@ class GrabbitE2ETest {
             if (info.gallery.isEmpty()) return@runCatching "imgTweet=noPhotos"
             val vm = ViewModelProvider(compose.activity)[MainViewModel::class.java]
             val before = Library.items.value.size
+            val imgBefore = Library.items.value.count { it.mime.startsWith("image") }
             compose.activity.runOnUiThread { vm.download(info, com.sushant.grabbit.download.Gallery.Q_ORIGINAL, com.sushant.grabbit.download.DlOpts()) }
-            val ok = waitSaved(before)
-            val it = Library.items.value.maxByOrNull { it.time }
+            // Wait for the photo itself (another download finishing at the same time must not count)
+            val ok = try { compose.waitUntil(120_000) { Library.items.value.count { it.mime.startsWith("image") } > imgBefore }; true } catch (e: Throwable) { false }
+            val it = Library.items.value.filter { it.mime.startsWith("image") }.maxByOrNull { it.time }
             log("IMAGE tweet ok=$ok name=${it?.fileName} mime=${it?.mime} size=${it?.size}")
             "imgTweet=${ok && it?.mime?.startsWith("image") == true}"
         }.getOrElse { log("IMAGE tweet failed: ${it.message}"); "imgTweet=false" }
@@ -712,7 +715,7 @@ class GrabbitE2ETest {
             val videoLabel = textOf("downloadBtn")
             log("V35 floating top=$shownAtTop end=$shownAtEnd audio='$audioLabel' video='$videoLabel'")
             compose.activity.runOnUiThread { vm.show(null) }
-            "floatBtn=${shownAtTop && shownAtEnd} plWords=${"40 songs" in audioLabel && "40 videos" in videoLabel}"
+            "floatBtn=${shownAtTop && shownAtEnd} plWords=${"40 songs · Best audio" in audioLabel && "40 videos" in videoLabel}"
         }.getOrElse { log("V35 playlist failed: ${it.message}"); shot("v35_fail_playlist"); "floatBtn=false plWords=false" }
         // 2) Logout keeps the device cookies, Start fresh removes them
         out += runCatching {
