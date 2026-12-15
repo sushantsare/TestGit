@@ -203,7 +203,7 @@ fun SettingsScreen(vm: MainViewModel, modifier: Modifier) {
         item { SectionLabel("Accounts") }
         item {
             SettingsGroup {
-                SettingsItem("Log in for private videos",
+                SettingsItem("Log in for private content",
                     "Needed for stories, private posts and age-restricted videos. Stuck on a login page? Use ⋮ → Start fresh there.",
                     Icons.Rounded.Lock)
                 key(vm.loginTick) {

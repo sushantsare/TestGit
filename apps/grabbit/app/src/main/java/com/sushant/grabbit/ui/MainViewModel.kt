@@ -118,7 +118,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             app,
             Downloads.Job(info.url, info.title, info.thumbnail, info.site, quality, info.isPlaylist, opts, items = info.gallery),
         )
-        app.toast(if (info.isPlaylist) "Added ${info.entries.size} videos to downloads" else "Download started")
+        app.toast(if (info.isPlaylist) "Added ${info.entries.size} ${if (quality == "audio" || Regex("a\\d+").matches(quality)) "songs" else "videos"} to downloads" else "Download started")
         // The job is queued: start the Grab tab fresh for the next link
         url = ""
         resetFetch()

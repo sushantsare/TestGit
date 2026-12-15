@@ -225,11 +225,11 @@ private fun ShareSheet(vm: ShareViewModel, onClose: () -> Unit, onStarted: (Stri
                     Spacer(Modifier.height(sp.s))
                     SkeletonBlock(Modifier.fillMaxWidth(0.5f).height(18.dp))
                     Spacer(Modifier.height(sp.m))
-                    Text("Getting video details…", style = MaterialTheme.typography.bodySmall,
+                    Text("Getting details…", style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 is FetchState.Failed -> {
-                    ErrorCard("Couldn't get this video", s.message, s.raw, onRetry = { vm.fetch() },
+                    ErrorCard("Couldn't get this link", s.message, s.raw, onRetry = { vm.fetch() },
                         modifier = Modifier.testTag("fetchError"))
                     Spacer(Modifier.height(sp.m))
                     FilledTonalButton(onClick = onOpenApp, modifier = Modifier.fillMaxWidth().height(48.dp), shape = PillShape) {

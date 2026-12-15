@@ -185,7 +185,7 @@ fun HomeScreen(vm: MainViewModel, modifier: Modifier) {
             FetchState.Idle -> item(key = "how") { HowItWorks() }
             FetchState.Loading -> item(key = "loading") { MediaSkeleton() }
             is FetchState.Failed -> item(key = "error") {
-                ErrorCard("Couldn't get this video", f.message, f.raw, onRetry = { vm.fetch() },
+                ErrorCard("Couldn't get this link", f.message, f.raw, onRetry = { vm.fetch() },
                     modifier = Modifier.testTag("fetchError"))
             }
             is FetchState.Loaded -> item(key = "media") { MediaCard(f.info) { i, q, o -> startDownload(i, q, o) } }
@@ -240,7 +240,7 @@ private fun LinkInput(
             value = url,
             onValueChange = onUrl,
             modifier = Modifier.fillMaxWidth().focusRequester(fr).testTag("urlField"),
-            placeholder = { Text("Paste a video link") },
+            placeholder = { Text("Paste a link") },
             leadingIcon = { Icon(Icons.Rounded.Link, null) },
             trailingIcon = {
                 if (url.isNotEmpty()) IconButton(onClick = onClear) { Icon(Icons.Rounded.Close, "Clear link") }
@@ -356,7 +356,7 @@ private fun MediaSkeleton() {
         Spacer(Modifier.height(sp.s))
         SkeletonBlock(Modifier.fillMaxWidth(0.55f).height(18.dp))
         Spacer(Modifier.height(sp.l))
-        Text("Getting video details…", style = MaterialTheme.typography.bodySmall,
+        Text("Getting details…", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = sp.xs))
     }
 }

@@ -156,8 +156,8 @@ fun DownloadsScreen(vm: MainViewModel, modifier: Modifier) {
         if (active.isEmpty() && paused.isEmpty() && groups.isEmpty() && library.isEmpty()) {
             item(key = "empty") {
                 EmptyState(
-                    EmptyType.FIRST_TIME, "No downloads yet", "Videos you grab show up here and in your gallery",
-                    Modifier.padding(top = sp.xxxl), actionLabel = "Grab a video", actionIcon = Icons.Rounded.Link,
+                    EmptyType.FIRST_TIME, "No downloads yet", "Everything you grab shows up here and in your gallery",
+                    Modifier.padding(top = sp.xxxl), actionLabel = "Grab something", actionIcon = Icons.Rounded.Link,
                     onAction = { vm.tab = 0 },
                 )
             }
@@ -556,9 +556,9 @@ private fun PlaylistGroupCard(
                                     color = when (l.kind) { 1 -> MaterialTheme.colorScheme.error; 4 -> MaterialTheme.colorScheme.tertiary; else -> MaterialTheme.colorScheme.onSurfaceVariant })
                             }
                             when (l.kind) {
-                                0 -> IconButton(onClick = { l.work?.let { vm.pause(it) } }) { Icon(Icons.Rounded.Pause, "Pause video") }
+                                0 -> IconButton(onClick = { l.work?.let { vm.pause(it) } }) { Icon(Icons.Rounded.Pause, "Pause download") }
                                 1 -> TextButton(onClick = { l.work?.let { vm.retryFailed(grp, listOf(it)) } }) { Text("Retry") }
-                                2 -> IconButton(onClick = { l.pausedItem?.let { vm.resume(it) } }) { Icon(Icons.Rounded.PlayArrow, "Resume video") }
+                                2 -> IconButton(onClick = { l.pausedItem?.let { vm.resume(it) } }) { Icon(Icons.Rounded.PlayArrow, "Resume download") }
                                 else -> {}
                             }
                         }
@@ -588,7 +588,7 @@ private fun SavedPlaylistRow(grp: String, items: List<SavedItem>, vm: MainViewMo
             Column(Modifier.weight(1f)) {
                 Text(items.firstOrNull()?.groupTitle?.ifBlank { null } ?: "Playlist", style = MaterialTheme.typography.titleSmall,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text("${items.size} video${if (items.size > 1) "s" else ""} · ${fmtSize(items.sumOf { it.size })} · ${if (open) "tap to hide" else "tap to see them"}",
+                Text("${items.size} ${if (items.all { it.isAudio }) "song" else "video"}${if (items.size > 1) "s" else ""} · ${fmtSize(items.sumOf { it.size })} · ${if (open) "tap to hide" else "tap to see them"}",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(if (open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
