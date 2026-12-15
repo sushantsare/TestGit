@@ -262,18 +262,6 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         }
 
         /** YouTube downloads go logged out first; only if YouTube asks for a login is the saved one used. */
-        suspend fun grab(o: DlOpts) {
-            try { grabArt(o) } catch (e: Exception) {
-                val raw = (e.message ?: e.toString()).lowercase()
-                val artFailed = listOf("embedthumbnail", "thumbnailsconvertor", "embed thumbnail", "mutagen", "atomicparsley", "thumbnail").any { it in raw }
-                if (isStopped || noAlbumArt || !Prefs.embedThumb || !artFailed) throw e
-                noAlbumArt = true
-                timing("Album art failed, saving the song without it: ${raw.take(200)}")
-                tmp.listFiles()?.forEach { it.deleteRecursively() }
-                grabArt(o)
-            }
-        }
-
         suspend fun grabArt(o: DlOpts) {
             if (premium) {
                 try {
@@ -295,6 +283,18 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
                 timing("YouTube wants a login, retrying with it")
                 tmp.listFiles()?.forEach { it.deleteRecursively() }
                 grabOnce(o)
+            }
+        }
+
+        suspend fun grab(o: DlOpts) {
+            try { grabArt(o) } catch (e: Exception) {
+                val raw = (e.message ?: e.toString()).lowercase()
+                val artFailed = listOf("embedthumbnail", "thumbnailsconvertor", "embed thumbnail", "mutagen", "atomicparsley", "thumbnail").any { it in raw }
+                if (isStopped || noAlbumArt || !Prefs.embedThumb || !artFailed) throw e
+                noAlbumArt = true
+                timing("Album art failed, saving the song without it: ${raw.take(200)}")
+                tmp.listFiles()?.forEach { it.deleteRecursively() }
+                grabArt(o)
             }
         }
 
