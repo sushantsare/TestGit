@@ -13,6 +13,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -45,6 +46,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -133,6 +135,9 @@ class ShareViewModel(app: android.app.Application) : AndroidViewModel(app) {
         private set
     private var job: Job? = null
 
+    /** Test hook: shows a card for [info] directly. */
+    fun show(info: MediaInfo) { job?.cancel(); state = FetchState.Loaded(info) }
+
     fun start(link: String) {
         url = link
         fetch()
@@ -206,9 +211,20 @@ private fun ShareSheet(vm: ShareViewModel, onClose: () -> Unit, onStarted: (Stri
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.testTag("shareSheet"),
     ) {
+        // The Download button floats at the bottom of the popup, just above the phone's navigation bar, like on the
+        // Grab screen: it stays on screen however long the card is (playlists, photo posts)
+        val action = remember { com.sushant.grabbit.ui.components.BottomActionHolder() }
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        var barHeight by remember { androidx.compose.runtime.mutableStateOf(0.dp) }
+        val bar = action.content.takeIf { vm.state is FetchState.Loaded }
+        androidx.compose.runtime.CompositionLocalProvider(com.sushant.grabbit.ui.components.LocalBottomAction provides action) {
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth()) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(horizontal = sp.screen).padding(bottom = sp.l).navigationBarsPadding(),
+                .padding(horizontal = sp.screen)
+                // Room at the end so the last rows can scroll up above the floating button
+                .padding(bottom = if (bar != null) barHeight + sp.s else sp.l)
+                .then(if (bar != null) Modifier else Modifier.navigationBarsPadding()),
         ) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 BrandMark(28.dp)
@@ -240,6 +256,17 @@ private fun ShareSheet(vm: ShareViewModel, onClose: () -> Unit, onStarted: (Stri
                 }
                 is FetchState.Loaded -> MediaCard(s.info, framed = false) { i, q, o -> onDownload(i, q, o) }
             }
+        }
+        if (bar != null) Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                    0f to androidx.compose.ui.graphics.Color.Transparent, 0.28f to MaterialTheme.colorScheme.surfaceContainerLow))
+                .padding(start = sp.screen, end = sp.screen, top = sp.xl, bottom = sp.m)
+                .navigationBarsPadding()
+                .testTag("floatingDownload"),
+        ) { bar() }
+        }
         }
     }
 

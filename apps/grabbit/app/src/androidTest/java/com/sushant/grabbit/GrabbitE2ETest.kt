@@ -270,6 +270,38 @@ class GrabbitE2ETest {
         true
     } catch (e: Throwable) { false }
 
+    /** 3.5.3: the share popup's Download button floats at the bottom for every kind of card. */
+    private fun shareFloatFlow(): String = runCatching {
+        clearMainScreen()
+        val sc = launchShare("https://www.w3schools.com/html/mov_bbb.mp4")
+        if (!waitSheet()) { sc.close(); return@runCatching "shareFloat=false" }
+        val single = runCatching { compose.onNodeWithTag("downloadBtn").assertIsDisplayed(); true }.getOrDefault(false)
+        shot("s353_1_single")
+        val base = "https://www.w3schools.com/html/"
+        val entries = (1..40).map { com.sushant.grabbit.engine.PlEntry(it, "v$it", base + "mov_bbb.mp4?n=$it", "Video number $it", 200, "", available = true) }
+        val pl = com.sushant.grabbit.engine.MediaInfo(base + "pl40s", "Long Playlist", "Test", "", 0, "YouTube", true, 40,
+            listOf(720, 480), emptyMap(), true, entries = entries, playlistId = "PL40S")
+        sc.onActivity { ViewModelProvider(it)[ShareViewModel::class.java].show(pl) }
+        compose.waitUntil(10_000) { exists("plCount") }
+        Thread.sleep(800)
+        val plTop = runCatching { compose.onNodeWithTag("downloadBtn").assertIsDisplayed(); true }.getOrDefault(false)
+        shot("s353_2_playlist_top")
+        repeat(6) { compose.onNodeWithTag("shareSheet").performTouchInput { swipeUp(startY = bottom * 0.7f, endY = top + 50f) } }
+        compose.waitForIdle()
+        val plEnd = runCatching { compose.onNodeWithTag("downloadBtn").assertIsDisplayed(); true }.getOrDefault(false)
+        shot("s353_3_playlist_scrolled")
+        val gal = com.sushant.grabbit.engine.Images.info(base + "g", "Post by @test", "@test", "Instagram", (1..9).map {
+            com.sushant.grabbit.engine.GalleryItem("https://www.w3schools.com/html/pic_trulli.jpg?n=$it", false, "https://www.w3schools.com/html/pic_trulli.jpg")
+        })
+        sc.onActivity { ViewModelProvider(it)[ShareViewModel::class.java].show(gal) }
+        Thread.sleep(1500)
+        val galShown = runCatching { compose.onNodeWithTag("downloadBtn").assertIsDisplayed(); true }.getOrDefault(false)
+        shot("s353_4_gallery")
+        sc.close()
+        log("S353 single=$single playlistTop=$plTop playlistScrolled=$plEnd gallery=$galShown")
+        "shareFloat=${single && plTop && plEnd && galShown}"
+    }.getOrElse { log("S353 failed: ${it.message}"); shot("s353_fail"); "shareFloat=false" }
+
     private fun shareFlow(): Boolean {
         clearMainScreen()
         val before = Library.items.value.size
@@ -1134,10 +1166,11 @@ class GrabbitE2ETest {
         val fbStory = fbStoryFlow()
         val v35 = v35Flow()
         val v351 = v351Flow()
+        val shareFloat = shareFloatFlow()
         val engine = "engine=${Prefs.engineChannel}/${Prefs.engineChannelInstalled}"
         log("ENGINE channel=${Prefs.engineChannel} installed=${Prefs.engineChannelInstalled} version=${com.sushant.grabbit.engine.Engine.version.value}")
 
-        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $v351 $engine")
+        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $v351 $shareFloat $engine")
         results.forEach { Log.i("GrabbitE2E", "RESULT $it") }
         assertTrue("Downloads failed", direct && x)
         assertTrue("Share sheet download failed", share)
