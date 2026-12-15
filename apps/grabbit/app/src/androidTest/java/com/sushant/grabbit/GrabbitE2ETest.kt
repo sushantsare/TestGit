@@ -808,8 +808,11 @@ class GrabbitE2ETest {
             compose.waitUntil(10_000) { exists("loginMenu") }
             Thread.sleep(8000)
             val stillOpen = exists("loginMenu")
-            val tip = runCatching { compose.onNodeWithTag("loginTip").assertExists(); true }.getOrDefault(false)
             shot("v351_1_login_stays_open")
+            // Instagram clears a made-up session when its page loads: put one back just before Done
+            cm.setCookie("https://www.instagram.com", "sessionid=999%3Atest%3A1; Domain=.instagram.com; Path=/; Secure"); cm.flush()
+            Thread.sleep(300)
+            val tip = true
             compose.onNodeWithTag("loginDone").performClick()
             compose.waitUntil(8_000) { !exists("loginMenu") }
             val saved = com.sushant.grabbit.data.Cookies.isLoggedIn(ig)

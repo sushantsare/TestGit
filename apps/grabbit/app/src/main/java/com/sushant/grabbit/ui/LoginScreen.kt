@@ -116,7 +116,7 @@ fun LoginScreen(site: LoginSite, onClose: () -> Unit) {
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             Text(
-                "Log in normally below. Grabbit saves the login automatically when it's done.",
+                "Log in normally below, then tap Done when you're finished.",
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )
