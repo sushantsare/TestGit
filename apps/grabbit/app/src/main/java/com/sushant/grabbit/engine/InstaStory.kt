@@ -62,6 +62,8 @@ object InstaStory {
                 diag += "browser ${path.substringBefore('?')} → ${r.code}"
                 if (r.code == 429) limited = true
                 if ("login_required" in r.body || "checkpoint_required" in r.body) expired = true
+                // A web page instead of data: Instagram sent its login page (the login isn't accepted)
+                if (r.code == 200 && r.body.trimStart().startsWith("<")) { expired = true; diag += "Instagram sent its login page instead of data" }
                 if (r.code == 200 && r.body.trimStart().startsWith("{")) return JSONObject(r.body)
             }
             for (host in listOf("https://i.instagram.com", "https://www.instagram.com")) {
@@ -102,14 +104,16 @@ object InstaStory {
         }
 
         val story = found
+        val igSite = com.sushant.grabbit.data.Sites.logins.first { it.key == "instagram" }
+        if (story != null) Cookies.markChecked(igSite, true) else if (expired) Cookies.markChecked(igSite, false)
         when {
             story == null && limited -> throw FriendlyError(
                 "Instagram is limiting requests right now (too many in a short time). Wait 10–15 minutes, then try again.",
                 diag.joinToString("\n"),
             )
             story == null && expired -> throw FriendlyError(
-                "Instagram says your login has expired or needs confirming. Open Instagram, check for a security " +
-                    "prompt, then log out and log in again in Settings → Accounts.",
+                "Instagram isn't accepting Grabbit's login (expired or waiting for confirmation). Stories need a working login: " +
+                    "in Settings → Accounts → Instagram, log in again or import your login from a computer.",
                 diag.joinToString("\n"),
             )
             story == null -> throw FriendlyError(

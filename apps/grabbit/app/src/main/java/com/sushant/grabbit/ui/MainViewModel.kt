@@ -91,6 +91,10 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         fetchJob?.cancel()
         fetchState = FetchState.Loading
         fetchJob = viewModelScope.launch {
+            // Title and picture in about a second, while the full details load
+            val preview = launch {
+                Media.quickPreview(link)?.let { if (fetchState == FetchState.Loading) fetchState = FetchState.Loaded(it) }
+            }
             fetchState = try {
                 FetchState.Loaded(Media.fetchInfo(app, link))
             } catch (e: CancellationException) {
@@ -101,6 +105,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                 val raw = e.message ?: e.toString()
                 FetchState.Failed(Errors.friendly(raw), raw)
             }
+            preview.cancel()
         }
     }
 

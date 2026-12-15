@@ -149,7 +149,8 @@ class GrabbitE2ETest {
         compose.onNodeWithTag("urlField").performTextInput(url)
         compose.onNodeWithTag("grabBtn").performClick()
         try {
-            compose.waitUntil(150_000) { exists("downloadBtn") || exists("fetchError") }
+            // Wait for the full details (a quick preview card shows "previewLoading" first)
+            compose.waitUntil(150_000) { (exists("downloadBtn") && !exists("previewLoading")) || exists("fetchError") }
         } catch (e: Throwable) {
             log("[$name] FETCH TIMEOUT"); shot("${name}_fetch_timeout"); return false
         }
@@ -157,6 +158,7 @@ class GrabbitE2ETest {
             log("[$name] FETCH FAILED"); shot("${name}_fetch_error"); return false
         }
         shot("${name}_1_info")
+        log("[$name] fetch timing: ${com.sushant.grabbit.engine.Media.lastTiming}")
         if (name == "direct" && exists("renameBtn")) {
             // Tap action directly: on short screens the pen can sit behind the floating Download button
             compose.onNodeWithTag("renameBtn").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
@@ -774,6 +776,66 @@ class GrabbitE2ETest {
         return out.joinToString(" ")
     }
 
+    /** 3.5.1: login window stays open, import + login health, quick preview, fetch timing. */
+    private fun v351Flow(): String {
+        val out = mutableListOf<String>()
+        val vm = ViewModelProvider(compose.activity)[MainViewModel::class.java]
+        val ig = com.sushant.grabbit.data.Sites.logins.first { it.key == "instagram" }
+        val cm = android.webkit.CookieManager.getInstance()
+        fun igHas(n: String) = cm.getCookie("https://www.instagram.com").orEmpty().split(";").any { it.trim().startsWith("$n=") && it.trim().length > n.length + 1 }
+        // 1) Import a login file; a rejected login is left out of the engine's cookies; "without login" takes it out and puts it back
+        out += runCatching {
+            com.sushant.grabbit.data.Cookies.reset(ig)
+            val file = "# Netscape HTTP Cookie File\n.instagram.com\tTRUE\t/\tTRUE\t9999999999\tsessionid\t123%3Aabc%3A1\n" +
+                ".instagram.com\tTRUE\t/\tTRUE\t9999999999\tcsrftoken\tcsrf1\n.facebook.com\tTRUE\t/\tTRUE\t9999999999\tc_user\t9\n"
+            val n = com.sushant.grabbit.data.Cookies.import(ig, file)
+            val imported = n >= 2 && com.sushant.grabbit.data.Cookies.isLoggedIn(ig) && igHas("sessionid")
+            val inEngine = com.sushant.grabbit.data.Cookies.headerFor("www.instagram.com").contains("sessionid")
+            com.sushant.grabbit.data.Cookies.markChecked(ig, false)
+            val leftOut = !com.sushant.grabbit.data.Cookies.headerFor("www.instagram.com").contains("sessionid")
+            var inside = true
+            runBlocking { com.sushant.grabbit.data.Cookies.withoutLogin(ig) { inside = igHas("sessionid") } }
+            val back = igHas("sessionid")
+            val pasted = com.sushant.grabbit.data.Cookies.import(ig, "4567%3AxyzSessionValue%3A28%3AAYd") > 0 && igHas("ds_user_id")
+            log("V351 import n=$n imported=$imported inEngine=$inEngine leftOutWhenRejected=$leftOut duringWithout=$inside restored=$back pasted=$pasted")
+            com.sushant.grabbit.data.Cookies.reset(ig)
+            "importLogin=${imported && inEngine && pasted} rejectedLeftOut=$leftOut withoutLogin=${!inside && back}"
+        }.getOrElse { log("V351 import failed: ${it.message}"); "importLogin=false rejectedLeftOut=false withoutLogin=false" }
+        // 2) The login window doesn't close by itself once logged in; Done closes it
+        out += runCatching {
+            cm.setCookie("https://www.instagram.com", "sessionid=999%3Atest%3A1; Domain=.instagram.com; Path=/; Secure"); cm.flush()
+            compose.activity.runOnUiThread { vm.loginSite = ig }
+            compose.waitUntil(10_000) { exists("loginMenu") }
+            Thread.sleep(8000)
+            val stillOpen = exists("loginMenu")
+            val tip = runCatching { compose.onNodeWithTag("loginTip").assertExists(); true }.getOrDefault(false)
+            shot("v351_1_login_stays_open")
+            compose.onNodeWithTag("loginDone").performClick()
+            compose.waitUntil(8_000) { !exists("loginMenu") }
+            val saved = com.sushant.grabbit.data.Cookies.isLoggedIn(ig)
+            log("V351 login stillOpen=$stillOpen tip=$tip savedOnDone=$saved")
+            com.sushant.grabbit.data.Cookies.reset(ig)
+            "loginStaysOpen=${stillOpen && tip && saved}"
+        }.getOrElse { log("V351 login failed: ${it.message}"); shot("v351_fail_login"); compose.activity.runOnUiThread { vm.loginSite = null }; "loginStaysOpen=false" }
+        // 3) Quick preview for a YouTube video (title + picture in about a second)
+        out += runCatching {
+            val t0 = android.os.SystemClock.elapsedRealtime()
+            val p = runBlocking { com.sushant.grabbit.engine.Media.quickPreview("https://youtu.be/jNQXAC9IVRw?si=abc") }
+            val ms = android.os.SystemClock.elapsedRealtime() - t0
+            log("V351 preview ${ms}ms -> ${p?.title} / ${p?.uploader} partial=${p?.partial}")
+            if (p != null) {
+                compose.onNodeWithTag("nav_home").performClick()
+                compose.activity.runOnUiThread { vm.show(p) }
+                compose.waitUntil(8_000) { exists("previewLoading") }
+                Thread.sleep(1500)
+                shot("v351_2_quick_preview")
+                compose.activity.runOnUiThread { vm.show(null) }
+            }
+            "quickPreview=${p != null && p.partial && p.title.isNotBlank()}"
+        }.getOrElse { log("V351 preview failed: ${it.message}"); "quickPreview=false" }
+        return out.joinToString(" ")
+    }
+
     /** Facebook stories: links are recognised, no login gives the login message, and a mixed photo + video story saves both. */
     private fun fbStoryFlow(): String {
         val out = mutableListOf<String>()
@@ -1068,10 +1130,11 @@ class GrabbitE2ETest {
         val ytPlaylist = ytPlaylistFlow()
         val fbStory = fbStoryFlow()
         val v35 = v35Flow()
+        val v351 = v351Flow()
         val engine = "engine=${Prefs.engineChannel}/${Prefs.engineChannelInstalled}"
         log("ENGINE channel=${Prefs.engineChannel} installed=${Prefs.engineChannelInstalled} version=${com.sushant.grabbit.engine.Engine.version.value}")
 
-        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $engine")
+        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $v351 $engine")
         results.forEach { Log.i("GrabbitE2E", "RESULT $it") }
         assertTrue("Downloads failed", direct && x)
         assertTrue("Share sheet download failed", share)

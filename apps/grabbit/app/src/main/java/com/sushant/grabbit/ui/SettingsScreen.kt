@@ -10,6 +10,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material3.IconButton
@@ -213,6 +214,8 @@ fun SettingsScreen(vm: MainViewModel, modifier: Modifier) {
                             site.name,
                             when {
                                 !logged -> "Not logged in"
+                                Cookies.checked(site) == false -> "Login not working: ${site.name} rejected it. Log in again or import it"
+                                Cookies.checked(site) == true -> "Logged in · working ✓"
                                 Cookies.sessionSaved(site) -> "Logged in · session saved ✓"
                                 else -> "Login incomplete · log out and log in again"
                             },
@@ -224,6 +227,14 @@ fun SettingsScreen(vm: MainViewModel, modifier: Modifier) {
                             else RowButton("Log in", onClick = { vm.loginSite = site })
                         }
                     }
+                }
+                SettingsDivider()
+                var importing by remember { mutableStateOf(false) }
+                SettingsItem("Import a login", "From a computer's browser, when logging in here doesn't work",
+                    Icons.Rounded.FileOpen, onClick = { importing = true }, modifier = Modifier.testTag("importLogin"))
+                if (importing) ImportLoginDialog { msg ->
+                    importing = false
+                    if (msg != null) { UiMessages.say(msg); vm.loginTick++ }
                 }
             }
         }

@@ -421,9 +421,9 @@ internal fun MediaCard(info: MediaInfo, framed: Boolean = true, onDownload: (Med
     /** Image tab: save the video's cover image. */
     var image by rememberSaveable(info.url) { mutableStateOf(false) }
     var imgQuality by rememberSaveable(info.url) { mutableStateOf(Prefs.imageFormat) }
-    var video by rememberSaveable(info.url) { mutableStateOf(defaultVideoChoice(opts)) }
+    var video by rememberSaveable(info.url, info.partial) { mutableStateOf(defaultVideoChoice(opts)) }
     val audioOpts = remember(info) { audioOptions(info) }
-    var aud by rememberSaveable(info.url) {
+    var aud by rememberSaveable(info.url, info.partial) {
         mutableStateOf(Prefs.defaultQuality.takeIf { q -> audioOpts.any { it.key == q } } ?: "audio")
     }
     val chosenAudio = audioOpts.firstOrNull { it.key == aud }
@@ -467,6 +467,13 @@ internal fun MediaCard(info: MediaInfo, framed: Boolean = true, onDownload: (Med
                 )
             }
             Spacer(Modifier.height(sp.m))
+            // Quick preview: best quality can download now; the other qualities are still loading
+            if (info.partial) Row(Modifier.fillMaxWidth().padding(vertical = sp.s).testTag("previewLoading"), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.LoadingIndicator(Modifier.size(28.dp))
+                Spacer(Modifier.width(sp.s))
+                Text("Getting all qualities… Best quality can download now", style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (image) CoverImageOptions(info, imgQuality, { imgQuality = it }, st, onDownload)
             else {
                 if (audio) QualityChips(audioOpts, aud) { aud = it }

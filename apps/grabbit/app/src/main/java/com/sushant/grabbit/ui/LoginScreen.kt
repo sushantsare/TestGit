@@ -56,21 +56,24 @@ fun LoginScreen(site: LoginSite, onClose: () -> Unit) {
     var loginPageLoads by remember { mutableIntStateOf(0) }
     var checkpoint by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
-    // Saves only a complete login (the site's session cookie exists), with the browser identity used
-    fun finish(auto: Boolean) {
+    // The window never closes by itself: sites often show more steps after the login cookie appears
+    // ("Save login info?", "confirm it's you"). It's saved when the user taps Done.
+    var sessionSeen by remember { mutableStateOf(Cookies.hasSession(site)) }
+    fun finish() {
         if (finished) return
         if (!Cookies.hasSession(site)) {
-            if (!auto) ctx.toast("You're not logged in yet. Finish logging in to ${site.name}, then tap Done.")
+            ctx.toast("You're not logged in yet. Finish logging in to ${site.name}, then tap Done.")
             return
         }
         val n = Cookies.save(site, webView?.settings?.userAgentString.orEmpty())
         if (n > 0) {
             finished = true
+            Cookies.markChecked(site, null) // checked again on first use
             ctx.toast("Logged in to ${site.name}")
             onClose()
         }
     }
-    val done = { finish(auto = false) }
+    val done = { finish() }
 
     BackHandler {
         val w = webView
@@ -118,6 +121,7 @@ fun LoginScreen(site: LoginSite, onClose: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )
             val tip = when {
+                sessionSeen && !checkpoint -> "Logged in to ${site.name} ✓. Finish any steps on the page, then tap Done."
                 checkpoint -> "${site.name} wants to confirm it's you. Follow the steps on the page. If it asks, open the ${site.name} app and tap \"This was me\", then come back."
                 loginPageLoads >= 2 -> "Login page came back? Open the ${site.name} app (or your email) and approve the new login (\"This was me\"), then log in again. Still stuck? Tap ⋮ → Start fresh."
                 else -> null
@@ -158,8 +162,8 @@ fun LoginScreen(site: LoginSite, onClose: () -> Unit) {
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 if (Cookies.isCheckpoint(url)) checkpoint = true
                                 else if (url.orEmpty().contains("login", ignoreCase = true) && !Cookies.hasSession(site)) loginPageLoads++
-                                // Login finished? Save it automatically, no need to find the Done button
-                                finish(auto = true)
+                                // Logged in? Say so, but let the user finish the site's steps and tap Done
+                                sessionSeen = Cookies.hasSession(site)
                             }
                         }
                         loadUrl(site.loginUrl)

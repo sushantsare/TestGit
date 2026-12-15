@@ -38,6 +38,8 @@ data class MediaInfo(
     val playlistId: String = "",
     /** True when the playlist has more videos than loaded so far. */
     val hasMore: Boolean = false,
+    /** Quick preview (title and picture only) shown while the full details load. */
+    val partial: Boolean = false,
 )
 
 /** One video in a playlist. [index] is its number in the playlist (1-based). */
@@ -164,7 +166,52 @@ object Media {
         return JSONObject(out.lineSequence().lastOrNull { it.trimStart().startsWith("{") } ?: out)
     }
 
-    suspend fun fetchInfo(ctx: Context, url: String): MediaInfo = withContext(Dispatchers.IO) {
+    // Links looked up in the last 10 minutes: sharing the same link again shows it at once
+    private val recent = java.util.Collections.synchronizedMap(LinkedHashMap<String, Pair<Long, MediaInfo>>())
+
+    /** How long the last lookup took, shown in error details and test logs. */
+    @Volatile var lastTiming: String = ""
+
+    suspend fun fetchInfo(ctx: Context, url: String): MediaInfo {
+        recent[url]?.let { (t, info) -> if (System.currentTimeMillis() - t < 10 * 60_000L && testSkipEngine.not() && testFallback == 0) { lastTiming = "from memory"; return info } }
+        val t0 = android.os.SystemClock.elapsedRealtime()
+        val ready = Engine.awaitReady()
+        val tReady = android.os.SystemClock.elapsedRealtime() - t0
+        try {
+            val info = fetchInfoNow(ctx, url)
+            lastTiming = "engine ready ${tReady} ms · lookup ${android.os.SystemClock.elapsedRealtime() - t0 - tReady} ms"
+            Log.i("Grabbit", "TIMING fetch $url: $lastTiming")
+            if (!info.isPlaylist) {
+                recent[url] = System.currentTimeMillis() to info
+                while (recent.size > 20) recent.remove(recent.keys.first())
+            }
+            return info
+        } catch (e: FriendlyError) {
+            lastTiming = "failed after ${android.os.SystemClock.elapsedRealtime() - t0} ms (engine ready $ready in $tReady ms)"
+            throw FriendlyError(e.message ?: "", "${e.raw}\n\nTook: $lastTiming")
+        }
+    }
+
+    /**
+     * A quick look at a single video (title, channel, picture) in about a second, shown while the full details
+     * load. Only for links whose details come from a small, fast lookup; null for everything else.
+     */
+    suspend fun quickPreview(url: String): MediaInfo? = withContext(Dispatchers.IO) {
+        runCatching {
+            val ytId = Regex("""(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})""").find(url)?.groupValues?.get(1)
+            // A video inside a playlist link opens the playlist: no preview for those
+            if (ytId == null || Regex("""[?&]list=""").containsMatchIn(url) && !url.contains("/shorts/")) return@withContext null
+            val c = (java.net.URL("https://www.youtube.com/oembed?format=json&url=" + java.net.URLEncoder.encode("https://www.youtube.com/watch?v=$ytId", "UTF-8"))
+                .openConnection() as java.net.HttpURLConnection).apply { connectTimeout = 5000; readTimeout = 5000 }
+            val j = try { if (c.responseCode != 200) return@withContext null; JSONObject(c.inputStream.bufferedReader().readText()) } finally { c.disconnect() }
+            MediaInfo(
+                url, j.optString("title"), j.optString("author_name"), "https://i.ytimg.com/vi/$ytId/hqdefault.jpg", 0, "YouTube",
+                false, 1, emptyList(), emptyMap(), true, partial = true,
+            ).takeIf { it.title.isNotBlank() }
+        }.getOrNull()
+    }
+
+    private suspend fun fetchInfoNow(ctx: Context, url: String): MediaInfo = withContext(Dispatchers.IO) {
         if (InstaStory.isStory(url)) {
             val st = InstaStory.resolve(url)
             // Photo stories download like a photo post

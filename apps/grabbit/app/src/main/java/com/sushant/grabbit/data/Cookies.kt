@@ -114,6 +114,7 @@ object Cookies {
 
     private fun clear(site: LoginSite, keepDevice: Boolean) {
         siteFile(site).delete()
+        status.edit().remove(site.key).apply()
         rebuild()
         val cm = CookieManager.getInstance()
         for (d in site.domains) {
@@ -136,8 +137,82 @@ object Cookies {
             "/codesubmit", "approvals_code", "/login/identify", "suspicious").any { it in u }
     }
 
+    // ---- Is the saved login really accepted by the site? ----
+    private val status get() = app.getSharedPreferences("login_status", Context.MODE_PRIVATE)
+
+    /** true = the site accepted the login, false = it rejected it (sent its login page), null = not checked yet. */
+    fun checked(site: LoginSite): Boolean? = when (status.getString(site.key, "")) { "ok" -> true; "bad" -> false; else -> null }
+
+    fun markChecked(site: LoginSite, ok: Boolean?) {
+        if (!::app.isInitialized) return
+        if (checked(site) == ok) return
+        status.edit().putString(site.key, when (ok) { true -> "ok"; false -> "bad"; null -> "" }).apply()
+        rebuild() // a rejected login isn't handed to the download engine
+    }
+
+    private val AUTH = mapOf(
+        "instagram" to setOf("sessionid", "ds_user_id", "rur", "shbid", "shbts", "fbsr_124024574287414"),
+        "facebook" to setOf("c_user", "xs", "fr", "presence"),
+        "threads" to setOf("sessionid", "ds_user_id"),
+    )
+
+    /**
+     * Runs [block] with the site's login taken out of Grabbit's browser, then puts it back. Used when the site
+     * rejects the login: the login would otherwise make even public posts fail.
+     */
+    suspend fun <T> withoutLogin(site: LoginSite, block: suspend () -> T): T {
+        val names = AUTH[site.key] ?: return block()
+        val cm = CookieManager.getInstance()
+        val saved = mutableListOf<Pair<String, String>>() // url to "name=value"
+        for (d in site.domains) for (u in listOf("https://www.$d")) {
+            cm.getCookie(u)?.split(";")?.map { it.trim() }?.filter { it.substringBefore('=') in names }?.forEach { kv ->
+                saved += u to kv
+                expire(cm, u, d, kv.substringBefore('='))
+            }
+        }
+        cm.flush()
+        try {
+            return block()
+        } finally {
+            saved.forEach { (u, kv) ->
+                val d = site.domains.first { u.endsWith(it) }
+                cm.setCookie(u, "$kv; Domain=.$d; Path=/; Secure")
+            }
+            cm.flush()
+        }
+    }
+
+    /**
+     * Imports a login copied from a computer's browser: a cookies.txt file (Netscape format), a cookie header
+     * ("name=value; name2=value2"), or for Instagram just the sessionid value. Returns how many cookies were taken.
+     */
+    fun import(site: LoginSite, text: String): Int {
+        val t = text.trim()
+        val pairs = mutableListOf<Pair<String, String>>()
+        if ('\t' in t && t.lines().any { it.split('\t').size >= 7 }) {
+            t.lines().filter { !it.startsWith("#") || it.startsWith("#HttpOnly_") }.forEach { line ->
+                val f = line.removePrefix("#HttpOnly_").split('\t')
+                if (f.size >= 7 && site.domains.any { d -> f[0].trimStart('.').let { it == d || it.endsWith(".$d") } }) pairs += f[5] to f[6].trim()
+            }
+        } else if ('=' in t) {
+            t.split(';').map { it.trim() }.filter { '=' in it }.forEach { pairs += it.substringBefore('=').trim() to it.substringAfter('=').trim() }
+        } else if (site.key == "instagram" && t.length > 20 && ' ' !in t) {
+            pairs += "sessionid" to t
+            Regex("""^(\d+)%3A""").find(t)?.let { pairs += "ds_user_id" to it.groupValues[1] }
+        }
+        if (pairs.none { it.first == site.session }) return 0
+        val cm = CookieManager.getInstance()
+        val d = site.domains.first()
+        pairs.forEach { (n, v) -> cm.setCookie("https://www.$d", "$n=$v; Domain=.$d; Path=/; Secure") }
+        cm.flush()
+        val n = save(site, Prefs.loginUserAgent)
+        markChecked(site, null)
+        return n
+    }
+
     private fun rebuild() {
-        val all = Sites.logins.mapNotNull { s -> siteFile(s).takeIf { it.exists() }?.readText() }.joinToString("")
+        val all = Sites.logins.filter { checked(it) != false }
+            .mapNotNull { s -> siteFile(s).takeIf { it.exists() }?.readText() }.joinToString("")
         val f = combined()
         if (all.isBlank()) f.delete() else f.writeText("# Netscape HTTP Cookie File\n$all")
     }

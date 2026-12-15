@@ -46,16 +46,29 @@ object InstaPost {
         val id = Images.instaMediaId(code)
         val live = Cookies.live("https://www.instagram.com/")
         val saved = Cookies.headerFor("www.instagram.com")
-        val loggedIn = "sessionid=" in live || "sessionid=" in saved
-        val diag = mutableListOf("Instagram reader · logged in: $loggedIn")
+        val site = com.sushant.grabbit.data.Sites.logins.first { it.key == "instagram" }
+        val hasLogin = "sessionid=" in live || "sessionid=" in saved
+        // A login Instagram already rejected is left out (it would make even public posts fail)
+        val loggedIn = hasLogin && Cookies.checked(site) != false
+        var rejected = hasLogin && !loggedIn
+        val diag = mutableListOf("Instagram reader · login saved: $hasLogin · ${when (Cookies.checked(site)) { true -> "accepted"; false -> "rejected by Instagram"; null -> "not checked yet" }}")
         val apiHeaders = mapOf(
             "X-IG-App-ID" to APP_ID, "X-ASBD-ID" to "359341", "X-IG-WWW-Claim" to "0",
             "X-Requested-With" to "XMLHttpRequest", "Accept" to "*/*",
         )
         fun fromApi(name: String, code: Int, body: String): Post? {
-            val item = runCatching { JSONObject(body).optJSONArray("items")?.optJSONObject(0) }.getOrNull()
+            val t = body.trimStart()
+            val loginPage = t.startsWith("<") || "login_required" in body || "\"require_login\"" in body || "checkpoint_required" in body
+            val item = runCatching { JSONObject(t).optJSONArray("items")?.optJSONObject(0) }.getOrNull()
             val items = item?.let { InstaPostParser.items(it) }.orEmpty()
-            diag += "$name → HTTP $code, ${items.size} item(s)${if (body.contains("login_required") || body.contains("\"require_login\"")) ", login required" else ""}"
+            diag += "$name → HTTP $code, " + when {
+                items.isNotEmpty() -> "${items.size} item(s)"
+                t.startsWith("<") -> "Instagram sent its login page instead of the post (login not accepted)"
+                loginPage -> "Instagram says the login isn't valid"
+                else -> "no post in the answer: ${t.take(80)}"
+            }
+            if (loginPage && items.isEmpty()) rejected = true
+            if (items.isNotEmpty()) Cookies.markChecked(site, true)
             return if (items.isEmpty()) null else Post(item!!.optJSONObject("user")?.optString("username").orEmpty(), items, name)
         }
         suspend fun route(n: Int, block: suspend () -> Post?): Post? =
@@ -79,14 +92,20 @@ object InstaPost {
                 fromApi("app lookup", c, body)
             }
         }
-        if (post == null) post = route(3) {
+        if (rejected) {
+            Cookies.markChecked(site, false)
+            diag += "Instagram rejected the saved login: trying again without it (public posts only)"
+        }
+        // Without an accepted login, the login cookies must not be sent at all
+        suspend fun <T> noLogin(block: suspend () -> T): T = if (hasLogin && (rejected || !loggedIn)) Cookies.withoutLogin(site, block) else block()
+        if (post == null) post = route(3) { noLogin {
             val r = BrowserFetch.run(ctx, "https://www.instagram.com/p/$code/", "done(200, document.documentElement.outerHTML);")
             val items = InstaPostParser.fromPage(r.body, code)
             val login = "/accounts/login" in r.body.take(4000) && items.isEmpty()
             diag += "post page → ${r.code}, ${r.body.length / 1024} KB, ${items.size} item(s)${if (login) ", login wall" else ""}"
             if (items.isEmpty()) null else Post(InstaPostParser.owner(r.body, code), items, "post page")
-        }
-        if (post == null) post = route(4) {
+        } }
+        if (post == null) post = route(4) { noLogin {
             val js = """
                 fetch('/',{credentials:'include'}).then(function(r){return r.text()}).then(function(h){
                   var m=h.match(/\["LSD",\[\],\{"token":"([^"]+)"/)||h.match(/"lsd":"([^"]+)"/)||h.match(/"LSD",\[\],\{"token":"([^"]+)"/);
@@ -107,7 +126,7 @@ object InstaPost {
             val items = media?.let { InstaPostParser.items(it) }.orEmpty()
             diag += "post query → ${r.code}${if (r.body.startsWith("[no lsd]")) " (no token)" else ""}, ${items.size} item(s)"
             if (items.isEmpty()) null else Post(media!!.optJSONObject("user")?.optString("username").orEmpty(), items, "post query")
-        }
+        } }
         if (post == null) post = route(5) {
             val (c, html) = get("https://www.instagram.com/p/$code/embed/captioned/", mapOf("User-Agent" to MOBILE))
             val items = if (c == 200) InstaPostParser.fromEmbed(html) else emptyList()
@@ -125,9 +144,13 @@ object InstaPost {
 
     /** The post as a card (photos and videos to pick), or a clear error with the trail in "Details". */
     suspend fun info(url: String, code: String): MediaInfo {
+        val site = com.sushant.grabbit.data.Sites.logins.first { it.key == "instagram" }
         val p = read(code) ?: throw FriendlyError(
-            if ("logged in: true" in lastDiag) "Couldn't get this Instagram post. Check it still opens in Instagram. If it does, log out and in again in Settings → Accounts → Instagram."
-            else "Couldn't get this Instagram post. If it's from a private account, or Instagram asks you to log in, log in at Settings → Accounts → Instagram and try again.",
+            when (Cookies.checked(site)) {
+                false -> "Instagram isn't accepting Grabbit's login, so only public posts work right now, and this one didn't come through (it may be private). Fix the login in Settings → Accounts → Instagram: log in again, or import your login from a computer."
+                true -> "Couldn't get this Instagram post. Check it still opens in Instagram; it may have been deleted or hidden."
+                null -> "Couldn't get this Instagram post. If it's from a private account, log in at Settings → Accounts → Instagram (or import your login) and try again."
+            },
             lastDiag,
         )
         val user = p.user

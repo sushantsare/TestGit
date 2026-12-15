@@ -142,6 +142,8 @@ class ShareViewModel(app: android.app.Application) : AndroidViewModel(app) {
         job?.cancel()
         state = FetchState.Loading
         job = viewModelScope.launch {
+            // Title and picture in about a second, while the full details load
+            val preview = launch { Media.quickPreview(url)?.let { if (state == FetchState.Loading) state = FetchState.Loaded(it) } }
             state = try {
                 FetchState.Loaded(Media.fetchInfo(getApplication(), url))
             } catch (e: CancellationException) {
@@ -152,6 +154,7 @@ class ShareViewModel(app: android.app.Application) : AndroidViewModel(app) {
                 val raw = e.message ?: e.toString()
                 FetchState.Failed(Errors.friendly(raw), raw)
             }
+            preview.cancel()
         }
     }
 

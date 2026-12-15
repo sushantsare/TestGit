@@ -37,8 +37,9 @@ object Engine {
                 FFmpeg.getInstance().init(app)
                 // Multi-connection downloader; if it can't start, downloads fall back to yt-dlp's own
                 aria2Ready = runCatching { com.yausername.aria2c.Aria2c.getInstance().init(app) }.isSuccess
-                version.value = runCatching { YoutubeDL.getInstance().version(app) }.getOrNull()
+                // Ready straight away: reading the version runs the engine once (a few seconds), so do that after
                 state.value = State.Ready
+                version.value = runCatching { YoutubeDL.getInstance().version(app) }.getOrNull()
                 // Daily check, or straight away if the chosen channel (Nightly / Stable) isn't the installed one
                 if (Prefs.autoUpdate && (Prefs.engineChannel != Prefs.engineChannelInstalled ||
                         System.currentTimeMillis() - Prefs.lastUpdate > 24L * 3600 * 1000)) {
