@@ -41,7 +41,11 @@ class DownloadArgsTest {
         val orig = args("audio", DlOpts(audioFormat = "best"))
         assertEquals("best", orig.v("--audio-format"))
         assertFalse(orig.has("--audio-quality"))
-        assertFalse(args("audio", DlOpts(audioFormat = "opus")).has("--embed-thumbnail"))
+        // Album art for every audio format (Original and Opus too), cropped square
+        assertTrue(orig.has("--embed-thumbnail"))
+        assertTrue(args("audio", DlOpts(audioFormat = "opus")).has("--embed-thumbnail"))
+        assertEquals(com.sushant.grabbit.download.DownloadArgs.ALBUM_ART_CROP, orig.v("--ppa"))
+        assertFalse(args("audio", DlOpts(audioFormat = "best"), g = GlobalOpts(embedThumb = false)).has("--embed-thumbnail"))
     }
 
     @Test

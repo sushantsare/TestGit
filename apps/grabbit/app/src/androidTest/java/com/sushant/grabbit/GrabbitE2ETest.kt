@@ -302,6 +302,44 @@ class GrabbitE2ETest {
         "shareFloat=${single && plTop && plEnd && galShown}"
     }.getOrElse { log("S353 failed: ${it.message}"); shot("s353_fail"); "shareFloat=false" }
 
+    /** 3.5.4: album art in every audio format, cropped square. */
+    private fun albumArtFlow(): String = runCatching {
+        val vm = ViewModelProvider(compose.activity)[MainViewModel::class.java]
+        val info = runBlocking { com.sushant.grabbit.engine.Media.fetchInfo(ctx, "https://x.com/SpaceX/status/1732824684683784516") }
+        fun grabAudio(fmt: String): SavedItem? {
+            val before = Library.items.value.count { it.isAudio }
+            compose.activity.runOnUiThread { vm.download(info, "audio", com.sushant.grabbit.download.DlOpts(audioFormat = fmt)) }
+            return try {
+                compose.waitUntil(240_000) { Library.items.value.count { it.isAudio } > before }
+                Library.items.value.filter { it.isAudio }.maxByOrNull { it.time }
+            } catch (e: Throwable) { null }
+        }
+        fun art(item: SavedItem?): String {
+            item ?: return "none"
+            val uri = android.net.Uri.parse(item.uri)
+            val pic = runCatching {
+                val r = android.media.MediaMetadataRetriever(); r.setDataSource(ctx, uri)
+                r.embeddedPicture.also { r.release() }
+            }.getOrNull()
+            if (pic != null) {
+                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeByteArray(pic, 0, pic.size, o)
+                return "picture ${o.outWidth}x${o.outHeight}"
+            }
+            // Ogg/Opus covers live in a METADATA_BLOCK_PICTURE tag that Android doesn't read: look for it in the file
+            val bytes = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull() ?: return "unreadable"
+            return if (String(bytes, Charsets.ISO_8859_1).contains("METADATA_BLOCK_PICTURE", ignoreCase = true)) "picture (ogg tag)" else "none"
+        }
+        val results = listOf("best", "opus", "mp3").map { f ->
+            val it = grabAudio(f)
+            val a = art(it)
+            log("ART $f -> ${it?.fileName} ${it?.mime} quality='${it?.quality}' art=$a")
+            f to a
+        }
+        fun ok(a: String) = a.startsWith("picture") && Regex("""(\d+)x(\d+)""").find(a)?.let { m -> m.groupValues[1] == m.groupValues[2] } ?: true
+        "albumArt=${results.all { ok(it.second) }}"
+    }.getOrElse { log("ART failed: ${it.message}"); "albumArt=false" }
+
     private fun shareFlow(): Boolean {
         clearMainScreen()
         val before = Library.items.value.size
@@ -1167,10 +1205,11 @@ class GrabbitE2ETest {
         val v35 = v35Flow()
         val v351 = v351Flow()
         val shareFloat = shareFloatFlow()
+        val albumArt = albumArtFlow()
         val engine = "engine=${Prefs.engineChannel}/${Prefs.engineChannelInstalled}"
         log("ENGINE channel=${Prefs.engineChannel} installed=${Prefs.engineChannelInstalled} version=${com.sushant.grabbit.engine.Engine.version.value}")
 
-        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $v351 $shareFloat $engine")
+        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $v351 $shareFloat $albumArt $engine")
         results.forEach { Log.i("GrabbitE2E", "RESULT $it") }
         assertTrue("Downloads failed", direct && x)
         assertTrue("Share sheet download failed", share)

@@ -90,6 +90,9 @@ data class GlobalOpts(
 
 /** Builds the yt-dlp options for one download. Pure, so it is unit-tested. */
 object DownloadArgs {
+    /** Crops the cover picture to its centre square while it is converted to JPG (same as Seal). */
+    const val ALBUM_ART_CROP = "ThumbnailsConvertor+FFmpeg_o:-c:v mjpeg -vf crop=\"'if(gt(ih,iw),iw,ih)':'if(gt(iw,ih),ih,iw)'\""
+
     const val CHAPTER_PREFIX = "ch_"
 
     fun build(
@@ -127,8 +130,11 @@ object DownloadArgs {
             o("--audio-format", opts.audioFormat)
             if (opts.audioFormat != "best") o("--audio-quality", if (kbps != null) "${kbps}K" else "0")
             o("--embed-metadata")
-            if (g.embedThumb && opts.audioFormat in setOf("mp3", "m4a")) {
+            // Album art for every audio format (Original/Opus too), cropped to the centre square so
+            // YouTube Music covers fill a music player's square slot instead of a 16:9 frame
+            if (g.embedThumb) {
                 o("--embed-thumbnail"); o("--convert-thumbnails", "jpg")
+                o("--ppa", ALBUM_ART_CROP)
             }
         } else {
             val h = quality.removePrefix("h").toIntOrNull()

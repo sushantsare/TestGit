@@ -53,9 +53,10 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         fun buildRequest(
             ctx: Context, url: String, quality: String, playlist: Boolean, dir: File, opts: DlOpts,
             multiConnAllowed: Boolean = true, youtubeLogin: Boolean = false, premiumAudio: Boolean = false,
+            noAlbumArt: Boolean = false,
         ): YoutubeDLRequest {
             val r = YoutubeDLRequest(url)
-            val g = GlobalOpts(if (opts.videoFormat >= 0) opts.videoFormat else Prefs.videoFormat, Prefs.fasterDownloads, Prefs.embedThumb, Prefs.sponsorCats,
+            val g = GlobalOpts(if (opts.videoFormat >= 0) opts.videoFormat else Prefs.videoFormat, Prefs.fasterDownloads, Prefs.embedThumb && !noAlbumArt, Prefs.sponsorCats,
                 multiConn = Engine.aria2Ready && multiConnAllowed)
             val yt = Sites.siteName(url) == "YouTube"
             DownloadArgs.build(quality, playlist, dir.absolutePath, opts, g, yt, premiumAudio).forEach { (k, v) ->
@@ -231,11 +232,13 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         }
 
         var ytLogin = false
+        // Album art that can't be added (an odd picture or file type) must never cost the song itself
+        var noAlbumArt = false
         // YouTube Premium audio: the best audio download, logged in, asks for the ~256 kbps stream first
         var premium = Prefs.premiumAudio && quality == "audio" && !playlist && Sites.siteName(source) == "YouTube" && Cookies.youtubeLoggedIn()
         suspend fun grabOnce(o: DlOpts) = withContext(Dispatchers.IO) {
             val tStart = SystemClock.elapsedRealtime()
-            YoutubeDL.getInstance().execute(buildRequest(ctx, source, quality, playlist, tmp, o, multi, ytLogin || premium, premium), processId = id.toString(), callback = { p, eta, line ->
+            YoutubeDL.getInstance().execute(buildRequest(ctx, source, quality, playlist, tmp, o, multi, ytLogin || premium, premium, noAlbumArt), processId = id.toString(), callback = { p, eta, line ->
                 if (line.contains("esuming") || line.contains("already been downloaded")) timing("RESUMED $line")
                 val work = Stages.statusFor(line)
                 val item = ITEM.find(line)
@@ -260,6 +263,18 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
 
         /** YouTube downloads go logged out first; only if YouTube asks for a login is the saved one used. */
         suspend fun grab(o: DlOpts) {
+            try { grabArt(o) } catch (e: Exception) {
+                val raw = (e.message ?: e.toString()).lowercase()
+                val artFailed = listOf("embedthumbnail", "thumbnailsconvertor", "embed thumbnail", "mutagen", "atomicparsley", "thumbnail").any { it in raw }
+                if (isStopped || noAlbumArt || !Prefs.embedThumb || !artFailed) throw e
+                noAlbumArt = true
+                timing("Album art failed, saving the song without it: ${raw.take(200)}")
+                tmp.listFiles()?.forEach { it.deleteRecursively() }
+                grabArt(o)
+            }
+        }
+
+        suspend fun grabArt(o: DlOpts) {
             if (premium) {
                 try {
                     grabOnce(o); return

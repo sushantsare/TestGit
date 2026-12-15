@@ -191,7 +191,7 @@ fun SettingsScreen(vm: MainViewModel, modifier: Modifier) {
                     Icons.Rounded.ContentCut, onClick = { sheet = "sponsor" },
                 ) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 SettingsDivider()
-                SettingsSwitch("Album art in MP3", "Uses the video thumbnail as the cover", Icons.Rounded.Album, thumb) {
+                SettingsSwitch("Album art", "Adds the video's picture as the cover of audio files, cropped square", Icons.Rounded.Album, thumb) {
                     thumb = it; Prefs.embedThumb = it
                 }
             }
