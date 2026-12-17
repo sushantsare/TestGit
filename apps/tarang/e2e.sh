@@ -161,7 +161,7 @@ D0=$(desc)
 B=$(boundsof mini_player)
 if [ -n "$B" ]; then
   set -- $B; MX=$(( ($1 + $3) / 2 )); MY=$(( ($2 + $4) / 2 ))
-  adb shell input swipe $MX $MY $MX $(( MY + 420 )) 220; sleep 2; shot mini_swiped_down
+  adb shell input swipe $MX $MY $MX $(( MY + 420 )) 220; sleep 1
   if ! hasid mini_player; then
     taptext Undo; sleep 3; shot mini_undo
     D1=$(desc)

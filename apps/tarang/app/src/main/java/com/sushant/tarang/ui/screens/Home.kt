@@ -244,10 +244,13 @@ private fun GreetingHeader(gl: GreetLayout, state: androidx.compose.foundation.l
         val sc = 1f + (k - 1f) * c
         val style = PageTitle.copy(fontSize = gl.fontSp.sp, color = cs.onSurface)
         Box(Modifier.semantics(mergeDescendants = true) { heading(); contentDescription = gl.text }.testTag("greeting")) {
-            Text(gl.words[0], style = style, maxLines = 1, softWrap = false, modifier = Modifier.testTag("greet_word1")
-                .graphicsLayer { transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f); translationX = p1.x; translationY = p1.y; scaleX = sc; scaleY = sc })
-            Text(gl.words[1], style = style, maxLines = 1, softWrap = false, modifier = Modifier.testTag("greet_word2")
-                .graphicsLayer { transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f); translationX = p2.x; translationY = p2.y; scaleX = sc; scaleY = sc })
+            // the layer goes first so the test tag (and the screen reader) see where the word really is
+            Text(gl.words[0], style = style, maxLines = 1, softWrap = false, modifier = Modifier
+                .graphicsLayer { transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f); translationX = p1.x; translationY = p1.y; scaleX = sc; scaleY = sc }
+                .testTag("greet_word1"))
+            Text(gl.words[1], style = style, maxLines = 1, softWrap = false, modifier = Modifier
+                .graphicsLayer { transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f); translationX = p2.x; translationY = p2.y; scaleX = sc; scaleY = sc }
+                .testTag("greet_word2"))
             val iconSize = iconBig + (iconSmall - iconBig) * c
             val iconX = eIconX + (cIconX - eIconX) * c
             val iconY = (row1Mid - iconBig / 2f) + ((barH / 2f - iconSmall / 2f) - (row1Mid - iconBig / 2f)) * c

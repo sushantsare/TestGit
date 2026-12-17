@@ -194,7 +194,7 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
     LaunchedEffect(Unit) {
         vm.player.stopped.collect { snap ->
             snackHost.currentSnackbarData?.dismiss()
-            val r = snackHost.showSnackbar("Playback stopped", actionLabel = "Undo", duration = SnackbarDuration.Short)
+            val r = snackHost.showSnackbar("Playback stopped", actionLabel = "Undo", duration = SnackbarDuration.Long)
             if (r == SnackbarResult.ActionPerformed) vm.player.undoReplace(snap) { id -> vm.library.value.byId[id] }
         }
     }
