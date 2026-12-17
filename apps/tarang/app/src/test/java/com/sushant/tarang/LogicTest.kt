@@ -4,6 +4,14 @@ import com.sushant.tarang.data.*
 import com.sushant.tarang.playback.Biquad
 import com.sushant.tarang.ui.screens.buildStats
 import com.sushant.tarang.ui.screens.hourLabel
+import com.sushant.tarang.ui.screens.buildYearStory
+import com.sushant.tarang.ui.screens.startOfYear
+import com.sushant.tarang.playback.TarangFx
+import com.sushant.tarang.playback.FxParams
+import androidx.media3.common.C
+import androidx.media3.common.audio.AudioProcessor
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import org.junit.Assert.*
 import org.junit.Test
 import java.util.Calendar
@@ -105,5 +113,102 @@ class LogicTest {
         // duplicates are matched one by one
         val dup = listOf("2", "1", "2")
         assertEquals(listOf("1", "2", "2"), com.sushant.tarang.playback.QueueOrder.restore(dup, listOf(1L, 2L, 2L)).map { dup[it] })
+    }
+
+    // ---------------- 1.5.0
+    @Test fun yearStoryCountsOnlyThisYear() {
+        fun song(id: Long, artist: String) = Song(id, "S$id", artist, "Al", 1, artist, 200_000, 1, "audio/mpeg", "", "/m", "m", "f", 0, 0, 0)
+        val byId = mapOf(1L to song(1, "A"), 2L to song(2, "B"), 3L to song(3, "A, C"))
+        val y = 2026
+        val march = Calendar.getInstance().apply { set(y, Calendar.MARCH, 10, 8, 0, 0) }.timeInMillis       // morning
+        val june = Calendar.getInstance().apply { set(y, Calendar.JUNE, 2, 22, 0, 0) }.timeInMillis         // night
+        val rows = listOf(
+            PlayEntity(1, 1, march, 3_600_000, true), PlayEntity(2, 1, march + 1000, 3_600_000, true),
+            PlayEntity(3, 2, june, 600_000, true), PlayEntity(4, 3, june + 1000, 600_000, true),
+            PlayEntity(5, 2, startOfYear(y) - 1000, 9_000_000, true),    // last year: left out
+        )
+        val st = buildYearStory(rows, y, byId)
+        assertEquals(8_400_000L, st.totalMs)
+        assertEquals(4, st.plays)
+        assertEquals(1L, st.topSongs.first().first.id)
+        assertEquals("A", st.topArtists.first().first)
+        assertEquals(Calendar.MARCH, st.topMonth)
+        assertEquals("Morning", st.partOfDay)
+    }
+
+    @Test fun genresSplitAndUnknown() {
+        fun song(id: Long, g: String) = Song(id, "S$id", "A", "Al", 1, "A", 200_000, 1, "audio/mpeg", "", "/m", "m", "f", 0, 0, 0, g)
+        val list = listOf(song(1, "Pop; Dance"), song(2, "pop"), song(3, ""))
+        // same rule as Repo.buildLibrary
+        val map = LinkedHashMap<String, MutableList<Song>>()
+        list.forEach { sg ->
+            val names = sg.genre.split(';', '/', ',').map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
+            names.ifEmpty { listOf(UNKNOWN_GENRE) }.forEach { g -> val key = map.keys.firstOrNull { it.equals(g, true) } ?: g; map.getOrPut(key) { ArrayList() } += sg }
+        }
+        assertEquals(2, map["Pop"]?.size)
+        assertEquals(1, map["Dance"]?.size)
+        assertEquals(1, map[UNKNOWN_GENRE]?.size)
+    }
+
+    private fun pcm(seconds: Double, amp: Double, rate: Int = 44100): ByteBuffer {
+        val frames = (seconds * rate).toInt()
+        val b = ByteBuffer.allocateDirect(frames * 4).order(ByteOrder.nativeOrder())
+        for (i in 0 until frames) {
+            val v = (kotlin.math.sin(2 * Math.PI * 440 * i / rate) * amp * 32767).toInt().toShort()
+            b.putShort(v); b.putShort(v)
+        }
+        b.flip(); return b
+    }
+
+    private fun rmsDb(fx: TarangFx, input: ByteBuffer, chunk: Int = 4096): Double {
+        var sum = 0.0; var n = 0L
+        val tail = ArrayList<Double>()
+        while (input.hasRemaining()) {
+            val part = input.slice().order(ByteOrder.nativeOrder()); val len = minOf(chunk, input.remaining())
+            part.limit(len); input.position(input.position() + len)
+            fx.queueInput(part)
+            val out = fx.output.order(ByteOrder.nativeOrder())
+            while (out.remaining() >= 2) { val x = out.short / 32768.0; tail += x * x }
+        }
+        // loudness of the last second (after the level has settled)
+        val last = tail.takeLast(44100 * 2)
+        last.forEach { sum += it; n++ }
+        return 10 * kotlin.math.log10(sum / n)
+    }
+
+    @Test fun levellingBringsLoudAndQuietSongsTogether() {
+        fun run(amp: Double): Double {
+            val fx = TarangFx()
+            fx.configure(AudioProcessor.AudioFormat(44100, 2, C.ENCODING_PCM_16BIT)); fx.flush()
+            fx.update(FxParams(levelling = true))
+            fx.beginSong(1, null)
+            return rmsDb(fx, pcm(8.0, amp))
+        }
+        val loud = run(0.7); val quiet = run(0.07)       // 20 dB apart
+        assertTrue("levelled songs should be within 4 dB ($loud vs $quiet)", kotlin.math.abs(loud - quiet) < 4.0)
+        assertEquals(TarangFx.LEVEL_TARGET_DB, loud, 3.0)
+    }
+
+    @Test fun levellingOffLeavesSoundAlone() {
+        val fx = TarangFx()
+        fx.configure(AudioProcessor.AudioFormat(44100, 2, C.ENCODING_PCM_16BIT)); fx.flush()
+        fx.update(FxParams(levelling = false))
+        fx.beginSong(1, null)
+        val db = rmsDb(fx, pcm(3.0, 0.07))
+        assertEquals(20 * kotlin.math.log10(0.07 / kotlin.math.sqrt(2.0)), db, 0.5)
+    }
+
+    @Test fun levellingUsesCachedLoudnessAtOnce() {
+        val fx = TarangFx()
+        var measured: Float? = null
+        fx.onMeasured = { _, db -> measured = db }
+        fx.configure(AudioProcessor.AudioFormat(44100, 2, C.ENCODING_PCM_16BIT)); fx.flush()
+        fx.update(FxParams(levelling = true))
+        val quietDb = (20 * kotlin.math.log10(0.07 / kotlin.math.sqrt(2.0))).toFloat()
+        fx.beginSong(7, quietDb)
+        val db = rmsDb(fx, pcm(2.5, 0.07))
+        assertEquals(TarangFx.LEVEL_TARGET_DB, db, 3.0)
+        fx.beginSong(8, null); rmsDb(fx, pcm(0.2, 0.07))   // next song: song 7 gets reported... only if measured ≥ 3 s
+        assertNull(measured)
     }
 }

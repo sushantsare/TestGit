@@ -18,6 +18,7 @@ shot() { sleep 1; adb exec-out screencap -p > "$OUT/screens/e2e_${TAG}_$1.png"; 
 # find a button by its test tag (the app exposes test tags as resource ids): prints "left top right bottom"
 boundsof() { adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr '>' '\n' | grep "resource-id=\"$1\"" | head -1 | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p'; }
 hasid() { [ -n "$(boundsof "$1")" ]; }
+taptext() { local b; b=$(adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr '>' '\n' | grep "text=\"$1\"" | head -1 | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p'); [ -z "$b" ] && return 1; set -- $b; adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); }
 tapid() { local b; b=$(boundsof "$1"); [ -z "$b" ] && return 1; set -- $b; adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); }
 perm() { if [ "$API" -ge 33 ]; then echo android.permission.READ_MEDIA_AUDIO; else echo android.permission.READ_EXTERNAL_STORAGE; fi; }
 # playback state of Tarang's session: 3 = playing, 2 = paused (Android 13 prints "state=3", 14+ "state=PLAYING(3)")
@@ -106,7 +107,7 @@ if hasid full_player; then
     adb shell input swipe $CX $CY $CX $(( CY + 900 )) 600; sleep 2
   fi
   hasid mini_player && ! hasid full_player && echo "pull_down=PASSED" >> $LOG || { echo "pull_down=FAILED" >> $LOG; GEST=FAILED; }
-  # hold a finger on Next in the full player: Next widens, Previous and Play squeeze (Android 11+)
+  # hold a finger on Next in the full player: the cookie squishes, then springs back (Android 11+)
   if [ "$API" -ge 30 ]; then
     tapid mini_player; sleep 2
     W() { B=$(boundsof $1); set -- $B; echo $(( $3 - $1 )); }
@@ -116,7 +117,10 @@ if hasid full_player; then
     PW1=$(W btn_prev); NW1=$(W btn_next); shot gesture_hold_next
     adb shell input motionevent UP $NX $NY; sleep 2
     echo "hold_next prev $PW0→$PW1 next $NW0→$NW1" >> $LOG
-    [ -n "$NW1" ] && [ "$NW1" -gt "$NW0" ] && [ "$PW1" -lt "$PW0" ] && echo "button_squeeze=PASSED" >> $LOG || { echo "button_squeeze=FAILED" >> $LOG; GEST=FAILED; }
+    NW2=$(W btn_next)
+    echo "release_next next $NW1→$NW2" >> $LOG
+    [ -n "$NW1" ] && [ "$NW1" -lt "$NW0" ] && [ "$NW2" -ge "$(( NW0 - 2 ))" ] && echo "button_squish=PASSED" >> $LOG || { echo "button_squish=FAILED" >> $LOG; GEST=FAILED; }
+    hasid btn_play_cookie && echo "play_cookie=PASSED" >> $LOG || echo "play_cookie=FAILED (paused or not a cookie)" >> $LOG
     adb shell input keyevent KEYCODE_BACK; sleep 2
   fi
   shot gesture_after_pull_down
@@ -150,6 +154,22 @@ echo "resume=$RES" >> $LOG
 # ▶ continues from there
 tapid btn_play; sleep 3; S2=$(state); echo "resume_play state=$S2" >> $LOG; shot resume_playing
 adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 1
+
+# ---------- swipe the mini player down with a real finger: playback stops; Undo brings it back
+STOP=FAILED
+D0=$(desc)
+B=$(boundsof mini_player)
+if [ -n "$B" ]; then
+  set -- $B; MX=$(( ($1 + $3) / 2 )); MY=$(( ($2 + $4) / 2 ))
+  adb shell input swipe $MX $MY $MX $(( MY + 420 )) 220; sleep 2; shot mini_swiped_down
+  if ! hasid mini_player; then
+    taptext Undo; sleep 3; shot mini_undo
+    D1=$(desc)
+    hasid mini_player && [ "$D0" = "$D1" ] && STOP=PASSED
+    echo "swipe_stop song0='$D0' after_undo='$D1'" >> $LOG
+  else echo "swipe_stop: mini player still there" >> $LOG; fi
+fi
+echo "swipe_to_stop=$STOP" >> $LOG
 
 # ---------- monkey (random taps everywhere)
 adb logcat -c
