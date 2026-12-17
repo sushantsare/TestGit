@@ -83,7 +83,7 @@ object YtPlaylist {
             if (!moved) break@page
         }
         lastPages = log.toString()
-        return Result(id, head.first, head.second, YtPlaylistParser.toEntries(all.values.toList()), "")
+        return Result(id, head.first, head.second, YtPlaylistParser.toEntries(all.values.toList(), com.sushant.grabbit.data.Cookies.youtubeLoggedIn()), "")
     }
 
     /** Watch-page queue (works for mixes and some music lists; up to about 200 videos). */
@@ -92,7 +92,7 @@ object YtPlaylist {
         val panel = YtPlaylistParser.find(j, "playlistPanelRenderer")
         val title = panel?.let { YtPlaylistParser.text(it.opt("title")) }.orEmpty()
         val owner = panel?.let { YtPlaylistParser.text(it.opt("ownerName")) }.orEmpty()
-        return Result(id, title, owner, YtPlaylistParser.toEntries(panel?.let { YtPlaylistParser.videos(it) }.orEmpty()), "")
+        return Result(id, title, owner, YtPlaylistParser.toEntries(panel?.let { YtPlaylistParser.videos(it) }.orEmpty(), com.sushant.grabbit.data.Cookies.youtubeLoggedIn()), "")
     }
 
     private fun post(c: Client, endpoint: String, body: JSONObject): JSONObject {
@@ -243,8 +243,9 @@ object YtPlaylistParser {
         return title to owner
     }
 
-    fun toEntries(v: List<Vid>): List<PlEntry> = v.mapIndexed { i, x ->
-        val gone = !x.playable || x.title in setOf("[Private video]", "[Deleted video]", "[Unavailable video]")
+    /** [loggedIn]: YouTube login saved, so songs YouTube won't play logged out (age, Premium) can still be picked. */
+    fun toEntries(v: List<Vid>, loggedIn: Boolean = false): List<PlEntry> = v.mapIndexed { i, x ->
+        val gone = (!x.playable && !loggedIn) || x.title in setOf("[Private video]", "[Deleted video]", "[Unavailable video]")
         PlEntry(i + 1, x.id, "https://www.youtube.com/watch?v=${x.id}", x.title.ifBlank { "Video ${i + 1}" },
             x.duration, x.thumb.ifBlank { "https://i.ytimg.com/vi/${x.id}/mqdefault.jpg" }, available = !gone)
     }

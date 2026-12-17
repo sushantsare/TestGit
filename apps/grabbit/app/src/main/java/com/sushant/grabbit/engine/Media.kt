@@ -54,7 +54,11 @@ object PlaylistParser {
 
     private fun JSONObject.s(k: String): String = if (isNull(k)) "" else optString(k, "")
 
-    fun entries(j: JSONObject, offset: Int, site: String): List<PlEntry> {
+    /**
+     * [loggedIn] = a YouTube login is saved: songs YouTube marks "needs login" or "Premium only" can then be
+     * picked (they download with the login); without one they stay greyed out. Private and deleted ones never can.
+     */
+    fun entries(j: JSONObject, offset: Int, site: String, loggedIn: Boolean = false): List<PlEntry> {
         val arr = j.optJSONArray("entries") ?: return emptyList()
         return (0 until arr.length()).mapNotNull { i ->
             val e = arr.optJSONObject(i) ?: return@mapNotNull null
@@ -71,7 +75,7 @@ object PlaylistParser {
             val title = e.s("title")
             val avail = e.s("availability")
             val gone = url.isBlank() || title in setOf("[Private video]", "[Deleted video]", "[Unavailable video]") ||
-                avail in setOf("private", "needs_auth", "subscriber_only", "premium_only")
+                avail == "private" || (!loggedIn && avail in setOf("needs_auth", "subscriber_only", "premium_only"))
             PlEntry(
                 index = e.optInt("playlist_index", 0).takeIf { it > 0 } ?: (offset + i + 1),
                 id = id, url = url, title = title.ifBlank { id.ifBlank { "Video ${offset + i + 1}" } },
@@ -339,7 +343,7 @@ object Media {
             if (!Cookies.youtubeLoggedIn() || !Errors.needsLogin(e.message)) throw e
             runJson(ctx, target, "page-${System.nanoTime()}", extra, login = true)
         }
-        PlaylistParser.entries(j, from - 1, site)
+        PlaylistParser.entries(j, from - 1, site, site == "YouTube" && Cookies.youtubeLoggedIn())
     }
 
     private fun JSONObject.str(k: String): String = if (isNull(k)) "" else optString(k, "")
@@ -360,7 +364,7 @@ object Media {
                     if (th != null && th.length() > 0) thumb = th.optJSONObject(th.length() - 1)?.str("url").orEmpty()
                 }
             }
-            val list = PlaylistParser.entries(j, 0, site)
+            val list = PlaylistParser.entries(j, 0, site, site == "YouTube" && Cookies.youtubeLoggedIn())
             val total = PlaylistParser.total(j)
             return MediaInfo(
                 url, title, uploader, thumb, 0, site, true, if (total > 0) total else list.size,

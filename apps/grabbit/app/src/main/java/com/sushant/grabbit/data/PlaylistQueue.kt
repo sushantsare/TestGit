@@ -37,6 +37,17 @@ object PlaylistQueue {
         runs.value = dir.listFiles { f -> f.extension == "json" }.orEmpty()
             .mapNotNull { runCatching { read(JSONObject(it.readText())) }.getOrNull() }.associateBy { it.grp }
         Archive.init(ctx)
+        // Songs left waiting when the phone stopped Grabbit mid-playlist: start them again
+        val app = ctx.applicationContext
+        if (runs.value.isNotEmpty()) Thread { restartAll(app) }.apply { isDaemon = true }.start()
+    }
+
+    /** Test hook: saves a playlist run without starting anything (as if Grabbit had been stopped). */
+    internal fun testPut(r: PlaylistRun) = put(r)
+
+    /** Starts the waiting videos of every unpaused playlist (each only up to [PARALLEL] at once). */
+    fun restartAll(ctx: Context) {
+        runs.value.values.filter { !it.paused }.forEach { r -> runCatching { fill(ctx, r.grp) } }
     }
 
     fun tagOf(grp: String) = "grp:$grp"

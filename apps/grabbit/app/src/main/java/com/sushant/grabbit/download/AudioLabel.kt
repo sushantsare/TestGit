@@ -17,21 +17,39 @@ object AudioLabel {
         }
     }
 
-    /** Label from the source stream's [formatId], [acodec] and [abr], saved as [outFormat] ("best" = untouched). */
-    fun label(formatId: String, acodec: String, abr: Double, outFormat: String): String {
+    /**
+     * Label from the source stream's [formatId], [acodec] and [abr], saved as [outFormat] ("best" = untouched).
+     * YouTube's "Stable volume" copy (ids ending in -drc) and sound taken out of a video ([fromVideo]) say so.
+     */
+    fun label(formatId: String, acodec: String, abr: Double, outFormat: String, fromVideo: Boolean = false): String {
         val codec = codecName(acodec)
         if (codec.isBlank()) return ""
         val kbps = if (abr > 0) " ${Math.round(abr)} kbps" else ""
         val premium = formatId.substringBefore('-').let { it == "774" || it == "141" }
-        val src = "$codec${if (kbps.isNotEmpty()) " ·$kbps" else ""}${if (premium) " · Premium" else ""}"
+        val note = when {
+            fromVideo -> " · from video"
+            formatId.endsWith("-drc") -> " · Stable volume"
+            else -> ""
+        }
+        val src = "$codec${if (kbps.isNotEmpty()) " ·$kbps" else ""}${if (premium) " · Premium" else ""}$note"
         val target = when (outFormat) { "mp3" -> "MP3"; "m4a" -> "AAC"; "opus" -> "Opus"; else -> codec }
-        return if (target == codec) src else "${if (outFormat == "m4a") "M4A" else target} (from $codec$kbps${if (premium) " Premium" else ""})"
+        return if (target == codec) src else "${if (outFormat == "m4a") "M4A" else target} (from $codec$kbps${if (premium) " Premium" else ""})$note"
     }
+
+    /** True when the saved audio was taken out of a video file (YouTube gave no separate audio stream). */
+    fun fromVideo(dir: File): Boolean = runCatching {
+        val f = dir.walkTopDown().firstOrNull { it.isFile && it.name.endsWith(".info.json") } ?: return false
+        val j = JSONObject(f.readText())
+        j.optString("vcodec").let { it.isNotBlank() && it != "none" } && j.optString("extractor_key").startsWith("Youtube")
+    }.getOrDefault(false)
 
     fun from(dir: File, outFormat: String): String = runCatching {
         val f = dir.walkTopDown().firstOrNull { it.isFile && it.name.endsWith(".info.json") } ?: return ""
         val j = JSONObject(f.readText())
-        val abr = j.optDouble("abr", 0.0).takeIf { !it.isNaN() && it > 0 } ?: j.optDouble("tbr", 0.0).takeIf { !it.isNaN() } ?: 0.0
-        label(j.optString("format_id"), j.optString("acodec"), abr, outFormat)
+        // Only YouTube has separate audio streams to miss; other sites' sound always comes from the video
+        val video = j.optString("vcodec").let { it.isNotBlank() && it != "none" } && j.optString("extractor_key").startsWith("Youtube")
+        // A video's total bitrate isn't its sound's: only a real audio bitrate counts there
+        val abr = j.optDouble("abr", 0.0).takeIf { !it.isNaN() && it > 0 } ?: (if (video) 0.0 else j.optDouble("tbr", 0.0).takeIf { !it.isNaN() }) ?: 0.0
+        label(j.optString("format_id"), j.optString("acodec"), abr, outFormat, video)
     }.getOrDefault("")
 }

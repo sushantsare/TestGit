@@ -86,6 +86,8 @@ data class GlobalOpts(
     val sponsorCats: Set<String> = emptySet(),
     /** Use aria2c (many connections per file) for whole-file downloads. */
     val multiConn: Boolean = false,
+    /** YouTube playlist songs: fewer connections each, so YouTube doesn't push back on a long run. */
+    val gentle: Boolean = false,
 )
 
 /** Builds the yt-dlp options for one download. Pure, so it is unit-tested. */
@@ -115,15 +117,20 @@ object DownloadArgs {
             // One file over many connections (YouTube, X, direct links); streams in small pieces keep the native downloader
             o("--downloader", "aria2c")
             o("--downloader", "dash,m3u8:native")
-            o("--downloader-args", "aria2c:-x 16 -s 16 -k 1M --file-allocation=none --summary-interval=1")
+            val n = if (g.gentle) 4 else 16
+            o("--downloader-args", "aria2c:-x $n -s $n -k 1M --file-allocation=none --summary-interval=1")
         }
 
         val audio = quality == "audio" || (quality.length > 1 && quality[0] == 'a' && quality.drop(1).all { it.isDigit() })
         if (audio) {
             val kbps = if (quality.startsWith("a")) quality.drop(1).toIntOrNull() else null
+            // YouTube: the normal audio first, never its "Stable volume" copy (format ids ending in -drc, squashed
+            // dynamic range) unless that's all there is; the video's own sound (/b) only as the very last resort
+            val nd = if (isYouTube) "[format_id!*=-drc]" else ""
             o("-f", when {
-                kbps != null -> "ba[abr>=${kbps - 8}]/ba/b"
-                premiumAudio -> "774/141/ba/b"
+                kbps != null -> if (isYouTube) "ba[abr>=${kbps - 8}]$nd/ba$nd/ba[abr>=${kbps - 8}]/ba/b" else "ba[abr>=${kbps - 8}]/ba/b"
+                premiumAudio -> "774/141/ba$nd/ba/b"
+                isYouTube -> "ba$nd/ba/b"
                 else -> "ba/b"
             })
             // Lets Grabbit say what the file really is (codec, bitrate, Premium) once it's saved
@@ -141,7 +148,7 @@ object DownloadArgs {
             }
         } else {
             val h = quality.removePrefix("h").toIntOrNull()
-            o("-f", "bv*+ba/b")
+            o("-f", if (isYouTube) "bv*+ba[format_id!*=-drc]/bv*+ba/b" else "bv*+ba/b")
             if (g.videoFormat == 0) {
                 // Most compatible: H.264 + AAC plays in every gallery and player
                 o("-S", if (h != null) "res:$h,vcodec:h264,acodec:aac" else "res,vcodec:h264,acodec:aac")

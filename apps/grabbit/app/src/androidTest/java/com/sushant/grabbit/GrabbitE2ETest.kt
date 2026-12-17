@@ -357,6 +357,49 @@ class GrabbitE2ETest {
         return out.joinToString(" ")
     }
 
+    /** 3.7: YouTube playlist songs are tried again after a pause; songs left waiting start again by themselves. */
+    private fun v37Flow(): String {
+        val out = mutableListOf<String>()
+        val wm = WorkManager.getInstance(ctx)
+        // 1) A YouTube playlist song that fails (YouTube blocks the test servers) is tried 3 times in all,
+        //    unless the error can't change (then once); one that works is tried once
+        out += runCatching {
+            com.sushant.grabbit.download.DownloadWorker.PLAYLIST_GAP_MS = 0
+            com.sushant.grabbit.download.DownloadWorker.PLAYLIST_RETRY_PAUSE_MS = 1500
+            com.sushant.grabbit.download.DownloadWorker.testTries = 0
+            val job = Downloads.Job("https://www.youtube.com/watch?v=jNQXAC9IVRw", "Retry test", "", "YouTube", "audio", false,
+                com.sushant.grabbit.download.DlOpts(name = "V37 retry test"))
+            val grp = com.sushant.grabbit.data.PlaylistQueue.start(ctx, "V37 retry", "", "YouTube", listOf(job))
+            val tag = com.sushant.grabbit.data.PlaylistQueue.tagOf(grp)
+            compose.waitUntil(600_000) { wm.getWorkInfosByTag(tag).get().let { l -> l.isNotEmpty() && l.all { it.state.isFinished } } }
+            val w = wm.getWorkInfosByTag(tag).get().first()
+            val tries = com.sushant.grabbit.download.DownloadWorker.testTries
+            val raw = w.outputData.getString(com.sushant.grabbit.download.DownloadWorker.K_RAW).orEmpty()
+            val ok = (w.state == WorkInfo.State.SUCCEEDED && tries == 1) ||
+                (w.state == WorkInfo.State.FAILED && (tries == 3 || (!com.sushant.grabbit.engine.Errors.worthRetry(raw) && tries == 1)))
+            log("V37 retry -> state=${w.state} tries=$tries worthRetry=${com.sushant.grabbit.engine.Errors.worthRetry(raw)} raw=${raw.takeLast(160).replace("\n", " ")}")
+            "plRetry=$ok"
+        }.getOrElse { log("V37 retry failed: ${it.message}"); "plRetry=false" }
+        com.sushant.grabbit.download.DownloadWorker.PLAYLIST_GAP_MS = 3_000
+        com.sushant.grabbit.download.DownloadWorker.PLAYLIST_RETRY_PAUSE_MS = 30_000
+        // 2) A playlist left with songs waiting (as if the phone had stopped Grabbit) starts again by itself
+        out += runCatching {
+            val before = Library.items.value.size
+            val grp = "v37restart" + (System.currentTimeMillis() % 100000)
+            val jobs = (1..2).map { n ->
+                Downloads.Job("https://www.w3schools.com/html/mov_bbb.mp4?r=$n", "Restart $n", "", "W3schools", "best", false,
+                    com.sushant.grabbit.download.DlOpts(name = "V37 restart $n", grp = grp, gi = n, gt = "V37 restart"))
+            }
+            com.sushant.grabbit.data.PlaylistQueue.testPut(com.sushant.grabbit.data.PlaylistRun(grp, "V37 restart", "", "W3schools", 2, jobs))
+            com.sushant.grabbit.data.PlaylistQueue.restartAll(ctx)
+            compose.waitUntil(300_000) { Library.items.value.size >= before + 2 }
+            val gone = try { compose.waitUntil(30_000) { com.sushant.grabbit.data.PlaylistQueue.runs.value[grp] == null }; true } catch (e: Throwable) { false }
+            log("V37 restart -> saved ${Library.items.value.size - before} runCleared=$gone")
+            "plRestart=true"
+        }.getOrElse { log("V37 restart failed: ${it.message}"); "plRestart=false" }
+        return out.joinToString(" ")
+    }
+
     /** 3.5.4: album art in every audio format, cropped square. */
     private fun albumArtFlow(): String = runCatching {
         val vm = ViewModelProvider(compose.activity)[MainViewModel::class.java]
@@ -1262,10 +1305,11 @@ class GrabbitE2ETest {
         val shareFloat = shareFloatFlow()
         val albumArt = albumArtFlow()
         val v36 = v36Flow()
+        val v37 = v37Flow()
         val engine = "engine=${Prefs.engineChannel}/${Prefs.engineChannelInstalled}"
         log("ENGINE channel=${Prefs.engineChannel} installed=${Prefs.engineChannelInstalled} version=${com.sushant.grabbit.engine.Engine.version.value}")
 
-        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $v351 $shareFloat $albumArt $v36 $engine")
+        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $v351 $shareFloat $albumArt $v36 $v37 $engine")
         results.forEach { Log.i("GrabbitE2E", "RESULT $it") }
         assertTrue("Downloads failed", direct && x)
         assertTrue("Share sheet download failed", share)

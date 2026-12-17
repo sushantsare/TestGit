@@ -49,15 +49,21 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
 
         const val P_STAGE = "stage"
         private const val TAG = "GrabbitE2E"
+        /** YouTube playlist songs: gap before each one, pause before another try, and how many more tries. */
+        @Volatile var PLAYLIST_GAP_MS = 3_000L
+        @Volatile var PLAYLIST_RETRY_PAUSE_MS = 30_000L
+        const val PLAYLIST_RETRIES = 2
+        /** Test hook: how many times YouTube playlist items were tried. */
+        @Volatile var testTries = 0
 
         fun buildRequest(
             ctx: Context, url: String, quality: String, playlist: Boolean, dir: File, opts: DlOpts,
             multiConnAllowed: Boolean = true, youtubeLogin: Boolean = false, premiumAudio: Boolean = false,
-            noAlbumArt: Boolean = false,
+            noAlbumArt: Boolean = false, gentle: Boolean = false,
         ): YoutubeDLRequest {
             val r = YoutubeDLRequest(url)
             val g = GlobalOpts(if (opts.videoFormat >= 0) opts.videoFormat else Prefs.videoFormat, Prefs.fasterDownloads, Prefs.embedThumb && !noAlbumArt, Prefs.sponsorCats,
-                multiConn = Engine.aria2Ready && multiConnAllowed)
+                multiConn = Engine.aria2Ready && multiConnAllowed, gentle = gentle)
             val yt = Sites.siteName(url) == "YouTube"
             DownloadArgs.build(quality, playlist, dir.absolutePath, opts, g, yt, premiumAudio).forEach { (k, v) ->
                 if (v == null) r.addOption(k) else r.addOption(k, v)
@@ -79,8 +85,13 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
 
     override suspend fun getForegroundInfo(): ForegroundInfo = fg("Starting…", 0, true)
 
+    /** A YouTube song or video started from a playlist: gentler pace, tried again if it fails. */
+    private var ytPlaylistItem = false
+    /** True while another try is still to come: a failure then shows no "failed" notification. */
+    private var quietFail = false
+
     private fun fail(msg: String, raw: String): Result {
-        Notifs.done(applicationContext, nid + 1, title, false, msg)
+        if (!quietFail) Notifs.done(applicationContext, nid + 1, title, false, msg)
         return Result.failure(workDataOf(K_ERROR to msg, K_RAW to raw.takeLast(3000)))
     }
 
@@ -98,14 +109,47 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         runCatching { wake.acquire(6 * 60 * 60 * 1000L) }
         runCatching { wifi?.acquire() }
         val grp = DlOpts.decode(inputData.getString(K_OPTS)).grp
+        ytPlaylistItem = grp.isNotBlank() && Sites.siteName(inputData.getString(K_URL).orEmpty()) == "YouTube"
         try {
-            return work()
+            if (!ytPlaylistItem) return work()
+            // YouTube playlist songs: a short gap before each one, and up to 2 more tries after a pause
+            // (YouTube often refuses a few in a long run, then allows them a little later)
+            if (!waitOrStop(PLAYLIST_GAP_MS)) return Result.failure(workDataOf(K_ERROR to "Cancelled"))
+            var tries = 0
+            while (true) {
+                quietFail = tries < PLAYLIST_RETRIES
+                testTries++
+                val r = work()
+                if (r !is Result.Failure || tries >= PLAYLIST_RETRIES || isStopped) return r
+                val err = r.outputData.getString(K_ERROR).orEmpty()
+                val raw = r.outputData.getString(K_RAW).orEmpty()
+                if (err == "Cancelled" || com.sushant.grabbit.data.Paused.has(inputData.getString(K_KEY).orEmpty()) ||
+                    !Errors.worthRetry(raw.ifBlank { err })) {
+                    if (quietFail && err != "Cancelled") { quietFail = false; Notifs.done(applicationContext, nid + 1, title, false, err) }
+                    return r
+                }
+                tries++
+                timing("playlist item failed, try ${tries + 1} after a pause: ${raw.ifBlank { err }.take(200)}")
+                setProgress(workDataOf(P_PCT to 0f, P_STATUS to "Trying again in a moment…"))
+                if (!waitOrStop(PLAYLIST_RETRY_PAUSE_MS * tries)) return r
+            }
         } finally {
             // Playlist: let the next waiting video start
             if (grp.isNotBlank()) runCatching { com.sushant.grabbit.data.PlaylistQueue.afterJob(applicationContext, grp, id) }
             runCatching { if (wake.isHeld) wake.release() }
             runCatching { if (wifi?.isHeld == true) wifi.release() }
         }
+    }
+
+    /** Waits [ms] unless the download is stopped or paused first; false when it was. */
+    private suspend fun waitOrStop(ms: Long): Boolean {
+        val key = inputData.getString(K_KEY).orEmpty()
+        val end = SystemClock.elapsedRealtime() + ms
+        while (SystemClock.elapsedRealtime() < end) {
+            if (isStopped || com.sushant.grabbit.data.Paused.has(key)) return false
+            kotlinx.coroutines.delay(250)
+        }
+        return true
     }
 
     /** Photo posts: fetch each chosen item directly (resumes half-done files), optional JPG, save to Pictures. */
@@ -238,7 +282,7 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         var premium = Prefs.premiumAudio && quality == "audio" && !playlist && Sites.siteName(source) == "YouTube" && Cookies.youtubeLoggedIn()
         suspend fun grabOnce(o: DlOpts) = withContext(Dispatchers.IO) {
             val tStart = SystemClock.elapsedRealtime()
-            YoutubeDL.getInstance().execute(buildRequest(ctx, source, quality, playlist, tmp, o, multi, ytLogin || premium, premium, noAlbumArt), processId = id.toString(), callback = { p, eta, line ->
+            YoutubeDL.getInstance().execute(buildRequest(ctx, source, quality, playlist, tmp, o, multi, ytLogin || premium, premium, noAlbumArt, ytPlaylistItem), processId = id.toString(), callback = { p, eta, line ->
                 if (line.contains("esuming") || line.contains("already been downloaded")) timing("RESUMED $line")
                 val work = Stages.statusFor(line)
                 val item = ITEM.find(line)
@@ -286,15 +330,28 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             }
         }
 
+        suspend fun grabSound(o: DlOpts) {
+            grabArt(o)
+            // A YouTube song that came out of the video file (no separate audio stream was offered logged out):
+            // ask once more with the saved YouTube login, which usually gets the real audio streams
+            if (isAudioQuality(quality) && !playlist && !ytLogin && !premium && Sites.siteName(source) == "YouTube" &&
+                Cookies.youtubeLoggedIn() && AudioLabel.fromVideo(tmp)) {
+                timing("YouTube gave only the video's sound, trying again with the login")
+                ytLogin = true
+                tmp.listFiles()?.forEach { it.deleteRecursively() }
+                grabArt(o)
+            }
+        }
+
         suspend fun grab(o: DlOpts) {
-            try { grabArt(o) } catch (e: Exception) {
+            try { grabSound(o) } catch (e: Exception) {
                 val raw = (e.message ?: e.toString()).lowercase()
                 val artFailed = listOf("embedthumbnail", "thumbnailsconvertor", "embed thumbnail", "mutagen", "atomicparsley", "thumbnail").any { it in raw }
                 if (isStopped || noAlbumArt || !Prefs.embedThumb || !artFailed) throw e
                 noAlbumArt = true
                 timing("Album art failed, saving the song without it: ${raw.take(200)}")
                 tmp.listFiles()?.forEach { it.deleteRecursively() }
-                grabArt(o)
+                grabSound(o)
             }
         }
 

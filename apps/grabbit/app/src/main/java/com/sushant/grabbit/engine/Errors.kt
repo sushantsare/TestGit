@@ -13,6 +13,20 @@ object Errors {
             "age-restricted", "login required", "requires login", "use --cookies", "premium", "this content isn't available").any { it in l }
     }
 
+    /**
+     * Worth another try later (YouTube refusing for a while, a dropped connection), as opposed to errors that
+     * stay the same however often it's tried (private, removed, blocked in this country, no space left).
+     */
+    fun worthRetry(raw: String?): Boolean {
+        val l = raw.orEmpty().lowercase()
+        if (l.isBlank()) return false
+        return listOf(
+            "private video", "video unavailable", "has been removed", "copyright", "not available in your country",
+            "not made this video available", "members-only", "join this channel", "no space left", "unsupported url",
+            "is not a valid url", "only available to music premium", "premium members",
+        ).none { it in l }
+    }
+
     fun friendly(raw: String?): String {
         val m = raw?.trim().orEmpty()
         if (m.isEmpty()) return "Something went wrong. Please try again."
