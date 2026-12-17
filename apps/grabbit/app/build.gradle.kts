@@ -13,8 +13,8 @@ android {
         applicationId = "com.sushant.grabbit"
         minSdk = 26
         targetSdk = 36
-        versionCode = 26
-        versionName = "3.7"
+        versionCode = 27
+        versionName = "3.7.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

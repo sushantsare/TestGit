@@ -50,13 +50,13 @@ object FbPost {
         var post: Post? = null
         runCatching {
             val r = FbStory.get(page, cookie)
-            val items = FbPostParser.items(r.html, target)
+            val items = FbPostParser.items(r.html, target, isPhoto(page))
             diag += "page → HTTP ${r.code}, ${r.html.length / 1024} KB, ${items.size} item(s)"
             if (items.isNotEmpty()) post = Post(FbPostParser.owner(r.html), items, "page")
         }.onFailure { diag += "page failed: ${it.message?.take(120)}" }
         if (post == null) runCatching {
             val r = BrowserFetch.run(Cookies.context, page, "done(200, document.documentElement.outerHTML);", FbStory.DESKTOP)
-            val items = FbPostParser.items(r.body, target)
+            val items = FbPostParser.items(r.body, target, isPhoto(page))
             diag += "browser page → ${r.code}, ${r.body.length / 1024} KB, ${items.size} item(s)"
             if (items.isNotEmpty()) post = Post(FbPostParser.owner(r.body), items, "browser page")
         }.onFailure { diag += "browser page failed: ${it.message?.take(120)}" }
@@ -84,26 +84,62 @@ object FbPost {
 object FbPostParser {
     private fun typed(o: JSONObject) = o.optString("__typename").let { it == "Video" || it == "Photo" }
 
+    /** The stories (status) bar that a logged-in page also carries: never read a photo or post from there. */
+    private fun storyKey(k: String) = "unified_stories" in k || "story_bucket" in k || "stories_tray" in k || k == "stories"
+    private fun storyCard(o: JSONObject) = o.has("story_card_info") || o.has("story_card_seen_state")
+
+    /** Like [FbStoryParser.walk], but skips every part of the page that belongs to the stories bar. */
+    internal fun walkPost(o: Any?, f: (JSONObject) -> Unit) {
+        when (o) {
+            is JSONObject -> {
+                if (storyCard(o)) return
+                f(o)
+                for (k in o.keys()) if (!storyKey(k)) walkPost(o.opt(k), f)
+            }
+            is JSONArray -> for (i in 0 until o.length()) walkPost(o.opt(i), f)
+        }
+    }
+
+    /** The page's own preview picture (for a photo page, the photo itself); null for Facebook's generic images. */
+    fun previewImage(html: String): GalleryItem? {
+        val tags = FbPreviewParser.tags(html)
+        // A video page's preview picture is only its cover: never hand that over as the post
+        if (tags["og:type"].orEmpty().contains("video") || tags.keys.any { it.startsWith("og:video") }) return null
+        val img = tags["og:image"]?.takeIf { it.startsWith("http") } ?: return null
+        if ("rsrc.php" in img || "static.xx.fbcdn.net" in img) return null
+        return GalleryItem(img, false, img)
+    }
+
     /**
-     * The post's photos and videos. With [target] (an id from the link) the matching item wins; otherwise
-     * the post's own attachments: a photo set (all_subattachments) or its attachment list.
+     * The post's photos and videos. In order: the photo open in the photo viewer; the item whose id is in the
+     * link ([target]); for a photo page ([photoPage]) its preview picture; a photo set (all_subattachments);
+     * the post's attachment list; the first video; the preview picture. The stories bar is never used.
      */
-    fun items(html: String, target: String?): List<GalleryItem> {
+    fun items(html: String, target: String?, photoPage: Boolean = false): List<GalleryItem> {
         val blobs = FbStoryParser.blobs(html)
+        // 0) The photo open in Facebook's photo viewer
+        var viewer: GalleryItem? = null
+        blobs.forEach { b -> if (viewer == null) walkPost(b) { o ->
+            if (viewer == null) o.optJSONObject("currMedia")?.takeIf { typed(it) && (target == null || it.optString("id") == target) }
+                ?.let { m -> FbStoryParser.media(m)?.let { viewer = it } }
+        } }
+        viewer?.let { return listOf(it) }
         // 1) The exact item named in the link
         if (target != null) {
             var hit: GalleryItem? = null
-            blobs.forEach { b -> if (hit == null) FbStoryParser.walk(b) { o ->
+            blobs.forEach { b -> if (hit == null) walkPost(b) { o ->
                 if (hit == null && typed(o) && (o.optString("id") == target || o.optString("videoId") == target)) {
                     FbStoryParser.media(o)?.let { hit = it }
                 }
             } }
             hit?.let { return listOf(it) }
         }
+        // A photo page whose photo wasn't found above: its preview picture is that photo
+        if (photoPage) previewImage(html)?.let { return listOf(it) }
         // 2) A photo set: every photo (or video) in the post
         val set = LinkedHashMap<String, GalleryItem>()
-        blobs.forEach { b -> if (set.isEmpty()) FbStoryParser.walk(b) { o ->
-            if (set.isNotEmpty()) return@walk
+        blobs.forEach { b -> if (set.isEmpty()) walkPost(b) { o ->
+            if (set.isNotEmpty()) return@walkPost
             o.optJSONObject("all_subattachments")?.optJSONArray("nodes")?.let { nodes ->
                 for (i in 0 until nodes.length()) nodes.optJSONObject(i)?.optJSONObject("media")?.let { m ->
                     FbStoryParser.media(m)?.let { set.putIfAbsent(it.url.substringBefore('?'), it) }
@@ -114,9 +150,9 @@ object FbPostParser {
         // 3) The first attachment list with media
         blobs.forEach { b ->
             var found: List<GalleryItem> = emptyList()
-            FbStoryParser.walk(b) { o ->
-                if (found.isNotEmpty()) return@walk
-                val atts = o.optJSONArray("attachments") ?: return@walk
+            walkPost(b) { o ->
+                if (found.isNotEmpty()) return@walkPost
+                val atts = o.optJSONArray("attachments") ?: return@walkPost
                 val got = (0 until atts.length()).mapNotNull { atts.optJSONObject(it)?.optJSONObject("media")?.let(FbStoryParser::media) }
                 if (got.isNotEmpty()) found = got
             }
@@ -125,9 +161,11 @@ object FbPostParser {
         // 4) The first playable video on a video page
         blobs.forEach { b ->
             var v: GalleryItem? = null
-            FbStoryParser.walk(b) { o -> if (v == null && o.optString("__typename") == "Video") FbStoryParser.media(o)?.let { v = it } }
+            walkPost(b) { o -> if (v == null && o.optString("__typename") == "Video") FbStoryParser.media(o)?.let { v = it } }
             v?.let { return listOf(it) }
         }
+        // 5) The page's preview picture
+        previewImage(html)?.let { return listOf(it) }
         return emptyList()
     }
 
