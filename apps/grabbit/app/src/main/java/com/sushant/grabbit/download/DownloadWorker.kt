@@ -131,7 +131,7 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
                 tries++
                 timing("playlist item failed, try ${tries + 1} after a pause: ${raw.ifBlank { err }.take(200)}")
                 setProgress(workDataOf(P_PCT to 0f, P_STATUS to "Trying again in a moment…"))
-                if (!waitOrStop(PLAYLIST_RETRY_PAUSE_MS * tries)) return r
+                if (!waitOrStop(PLAYLIST_RETRY_PAUSE_MS * tries)) return Result.failure(workDataOf(K_ERROR to "Cancelled"))
             }
         } finally {
             // Playlist: let the next waiting video start
