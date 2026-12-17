@@ -99,10 +99,11 @@ fun ConnectedGroup(
     onColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
 ) {
     val row = if (scroll) modifier.horizontalScroll(rememberScrollState()) else modifier.fillMaxWidth()
-    Row(row.height(height), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    Row(row.height(height), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         options.forEachIndexed { i, o ->
             val on = o.key == selected
-            val spring = spring<Dp>(dampingRatio = 0.6f, stiffness = 500f)
+            // The theme's Expressive motion (springy shape and size changes)
+            val spring = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
             val outer = height / 2
             val inner by animateDpAsState(if (on) outer else 8.dp, spring, label = "corner")
             val first = i == 0
@@ -116,7 +117,7 @@ fun ConnectedGroup(
                 val w by animateDpAsState(if (on) itemWidth * 1.2f else itemWidth, spring, label = "w")
                 Modifier.width(w)
             } else {
-                val w by animateFloatAsState(if (on) 1.3f else 1f, spring(dampingRatio = 0.6f, stiffness = 500f), label = "weight")
+                val w by animateFloatAsState(if (on) 1.3f else 1f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "weight")
                 Modifier.weight(w)
             }
             Surface(
@@ -159,9 +160,9 @@ fun SplitButton(
 ) {
     var open by remember { mutableStateOf(false) }
     val outer = height / 2
-    val inner by animateDpAsState(if (open) outer else 10.dp, spring(dampingRatio = 0.6f, stiffness = 500f), label = "split")
-    val turn by animateFloatAsState(if (open) 180f else 0f, spring(dampingRatio = 0.6f, stiffness = 500f), label = "chev")
-    Row(modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    val inner by animateDpAsState(if (open) outer else 10.dp, MaterialTheme.motionScheme.fastSpatialSpec(), label = "split")
+    val turn by animateFloatAsState(if (open) 180f else 0f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "chev")
+    Row(modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         val src = remember { MutableInteractionSource() }
         Surface(
             onClick = onClick, enabled = enabled, interactionSource = src,
@@ -190,6 +191,12 @@ fun SplitButton(
             }
         }
     }
+}
+
+/** Expressive loading indicator (morphing shapes), for short waits with no percentage. */
+@Composable
+fun Loading(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
+    androidx.compose.material3.LoadingIndicator(modifier, color = color)
 }
 
 /** Wavy progress (Expressive). [progress] null = still working with no percentage. */

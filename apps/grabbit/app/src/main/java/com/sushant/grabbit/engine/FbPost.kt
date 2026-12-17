@@ -141,3 +141,95 @@ object FbPostParser {
         return name
     }
 }
+
+/**
+ * Quick preview for Facebook videos and reels: the title and picture from the page's link-preview tags
+ * (the same small header Facebook gives to apps that show link previews). Shown in a second or two while the
+ * download engine reads the full page; returns null whenever it isn't sure.
+ */
+object FbPreview {
+    private const val CRAWLER = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+
+    /** Video and reel links only: photo posts and stories go their own way. */
+    fun looksLikeVideo(url: String): Boolean {
+        val m = Regex("""^https?://([^/?#]+)(/[^?#]*)?(\?[^#]*)?""").find(url) ?: return false
+        val host = m.groupValues[1].lowercase()
+        if (host == "fb.watch") return m.groupValues[2].length > 1
+        if (!(host == "facebook.com" || host.endsWith(".facebook.com"))) return false
+        val path = m.groupValues[2].lowercase()
+        return path.startsWith("/reel/") || path.startsWith("/watch") || "/videos/" in path ||
+            path.startsWith("/share/r/") || path.startsWith("/share/v/")
+    }
+
+    suspend fun preview(url: String): MediaInfo? = withContext(Dispatchers.IO) {
+        if (FbStory.isStory(url) || FbPost.isPhoto(url)) return@withContext null
+        val target = if (FbStory.isShare(url)) FbStory.follow(url) ?: return@withContext null else url
+        if (!looksLikeVideo(target) || FbStory.isShare(target)) return@withContext null
+        for (ua in listOf(CRAWLER, FbStory.DESKTOP)) {
+            val tags = runCatching { FbPreviewParser.tags(head(target, ua)) }.getOrNull() ?: continue
+            val title = FbPreviewParser.title(tags) ?: continue
+            val image = tags["og:image"].orEmpty()
+            if (image.isBlank()) continue
+            return@withContext MediaInfo(
+                target, title, "", image, 0, "Facebook", false, 1, emptyList(), emptyMap(), true, partial = true,
+            )
+        }
+        null
+    }
+
+    /** The page's <head> only (stops reading there), logged out. */
+    private fun head(url: String, ua: String): String {
+        val c = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+            connectTimeout = 5000; readTimeout = 5000; instanceFollowRedirects = true
+            setRequestProperty("User-Agent", ua)
+            setRequestProperty("Accept-Language", "en-US,en;q=0.9")
+        }
+        try {
+            if (c.responseCode != 200) return ""
+            val sb = StringBuilder()
+            c.inputStream.bufferedReader().use { r ->
+                val buf = CharArray(16 * 1024)
+                while (sb.length < 600_000) {
+                    val n = r.read(buf); if (n < 0) break
+                    sb.append(buf, 0, n)
+                    if (sb.indexOf("</head>", (sb.length - n - 7).coerceAtLeast(0)) >= 0) break
+                }
+            }
+            return sb.toString()
+        } finally { c.disconnect() }
+    }
+}
+
+/** Reads link-preview (og:) tags from a page (pure, unit-tested). */
+object FbPreviewParser {
+    private val META = Regex("""<meta\s[^>]*>""", RegexOption.IGNORE_CASE)
+    private val KEY = Regex("""(?:property|name)\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+    private val CONTENT = Regex("""content\s*=\s*("([^"]*)"|'([^']*)')""", RegexOption.IGNORE_CASE)
+
+    fun tags(html: String): Map<String, String> {
+        val out = LinkedHashMap<String, String>()
+        META.findAll(html).forEach { m ->
+            val k = KEY.find(m.value)?.groupValues?.get(1)?.lowercase() ?: return@forEach
+            if (!k.startsWith("og:") && !k.startsWith("twitter:")) return@forEach
+            val c = CONTENT.find(m.value)?.let { it.groupValues[2].ifEmpty { it.groupValues[3] } } ?: return@forEach
+            if (k !in out) out[k] = unescape(c)
+        }
+        return out
+    }
+
+    /** A real title, or null for Facebook's login and error pages. */
+    fun title(tags: Map<String, String>): String? {
+        val t = (tags["og:title"] ?: tags["twitter:title"])?.trim().orEmpty()
+        if (t.isBlank()) return null
+        val low = t.lowercase()
+        if (low == "facebook" || low.startsWith("log in") || low.startsWith("log into") || low.contains("content isn't available") ||
+            low.startsWith("error")) return null
+        return t
+    }
+
+    fun unescape(s: String): String = s
+        .replace(Regex("""&#x([0-9a-fA-F]+);""")) { m -> m.groupValues[1].toIntOrNull(16)?.let { String(Character.toChars(it)) } ?: m.value }
+        .replace(Regex("""&#(\d+);""")) { m -> m.groupValues[1].toIntOrNull()?.let { String(Character.toChars(it)) } ?: m.value }
+        .replace("&quot;", "\"").replace("&#039;", "'").replace("&apos;", "'")
+        .replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+}

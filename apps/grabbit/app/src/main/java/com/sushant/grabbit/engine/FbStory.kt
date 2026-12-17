@@ -34,26 +34,49 @@ object FbStory {
         return isFb(u.host) && u.pathSegments.firstOrNull() == "share"
     }
 
-    /** Where a facebook.com/share/... link leads (null if it can't be followed). */
+    // Share links already followed: the quick preview and the full lookup ask for the same link, so only one goes out
+    private val followed = java.util.Collections.synchronizedMap(LinkedHashMap<String, String>())
+
+    /**
+     * True when [url] is already a real Facebook page (a video, reel, story, photo or post), so following can stop
+     * there instead of asking Facebook again. Share links, login and checkpoint pages are not final.
+     */
+    fun isFinal(url: String): Boolean {
+        val m = Regex("""^https?://([^/?#]+)(/[^?#]*)?""").find(url) ?: return false
+        val host = m.groupValues[1].lowercase()
+        if (!(host == "facebook.com" || host.endsWith(".facebook.com") || host == "fb.watch")) return false
+        val path = m.groupValues[2].lowercase()
+        if (host == "fb.watch") return path.length > 1
+        if (path.startsWith("/share/") || path.startsWith("/login") || path.startsWith("/checkpoint") || path.length <= 1) return false
+        return Regex("""^/(reel|watch|stories|photo|photos|videos|posts|permalink\.php|story\.php|groups|[^/]+/(videos|posts|photos|reels?))\b""").containsMatchIn(path)
+    }
+
+    /** Where a facebook.com/share/... link leads (null if it can't be followed). Stops at the first real page. */
     suspend fun follow(url: String): String? = withContext(Dispatchers.IO) {
+        followed[url]?.let { return@withContext it }
         var cur = url
         repeat(5) {
             val c = (URL(cur).openConnection() as HttpURLConnection).apply {
-                instanceFollowRedirects = false; connectTimeout = 15_000; readTimeout = 15_000
+                instanceFollowRedirects = false; connectTimeout = 10_000; readTimeout = 10_000
                 setRequestProperty("User-Agent", DESKTOP)
                 Cookies.headerFor("www.facebook.com").takeIf { it.isNotBlank() }?.let { setRequestProperty("Cookie", it) }
             }
             try {
                 val code = c.responseCode
                 val loc = c.getHeaderField("Location")
-                if (code !in 300..399 || loc.isNullOrBlank()) return@withContext cur.takeIf { it != url }
+                if (code !in 300..399 || loc.isNullOrBlank()) return@withContext cur.takeIf { it != url }?.also { remember(url, it) }
                 cur = URL(URL(cur), loc).toString()
-                if (isStory(cur)) return@withContext cur
+                if (isStory(cur) || isFinal(cur)) return@withContext cur.also { remember(url, it) }
             } catch (e: Exception) {
                 return@withContext null
             } finally { c.disconnect() }
         }
-        cur.takeIf { it != url }
+        cur.takeIf { it != url }?.also { remember(url, it) }
+    }
+
+    private fun remember(from: String, to: String) {
+        followed[from] = to
+        while (followed.size > 30) followed.remove(followed.keys.first())
     }
 
     suspend fun resolve(url: String): Story = withContext(Dispatchers.IO) {

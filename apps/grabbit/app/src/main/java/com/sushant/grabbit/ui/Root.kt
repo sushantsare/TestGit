@@ -20,8 +20,8 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -46,6 +46,7 @@ private val DESTS = listOf(
     Dest("Settings", "nav_settings", Icons.Rounded.Settings, Icons.Outlined.Settings),
 )
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GrabbitRoot(vm: MainViewModel) {
     val snackbar = remember { SnackbarHostState() }
@@ -75,10 +76,11 @@ fun GrabbitRoot(vm: MainViewModel) {
         containerColor = MaterialTheme.colorScheme.surface,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+            // Material 3 Expressive short navigation bar
+            ShortNavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                 DESTS.forEachIndexed { i, d ->
                     val selected = vm.tab == i
-                    NavigationBarItem(
+                    ShortNavigationBarItem(
                         selected = selected,
                         onClick = { vm.tab = i },
                         modifier = Modifier.testTag(d.tag),

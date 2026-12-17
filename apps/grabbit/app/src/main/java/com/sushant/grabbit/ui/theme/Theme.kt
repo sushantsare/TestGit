@@ -2,7 +2,6 @@ package com.sushant.grabbit.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ fun isDarkTheme(): Boolean {
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GrabbitTheme(content: @Composable () -> Unit) {
     val dark = isDarkTheme()
@@ -47,6 +47,10 @@ fun GrabbitTheme(content: @Composable () -> Unit) {
         LocalSizes provides Sizes(),
         LocalSemanticColors provides if (dark) DarkSemantic else LightSemantic,
     ) {
-        MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes, content = content)
+        // Material 3 Expressive: expressive colours, shapes, type and the springy Expressive motion everywhere
+        androidx.compose.material3.MaterialExpressiveTheme(
+            colorScheme = scheme, motionScheme = androidx.compose.material3.MotionScheme.expressive(),
+            typography = AppTypography, shapes = AppShapes, content = content,
+        )
     }
 }

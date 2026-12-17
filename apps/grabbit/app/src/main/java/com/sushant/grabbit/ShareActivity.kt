@@ -63,7 +63,6 @@ import com.sushant.grabbit.ui.FetchState
 import com.sushant.grabbit.ui.MediaCard
 import com.sushant.grabbit.ui.PermissionExplainDialog
 import com.sushant.grabbit.ui.StorageBlockedDialog
-import com.sushant.grabbit.ui.components.BrandMark
 import com.sushant.grabbit.ui.components.ErrorCard
 import com.sushant.grabbit.ui.components.SkeletonBlock
 import com.sushant.grabbit.ui.neededPermissions
@@ -227,7 +226,7 @@ private fun ShareSheet(vm: ShareViewModel, onClose: () -> Unit, onStarted: (Stri
                 .then(if (bar != null) Modifier else Modifier.navigationBarsPadding()),
         ) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                BrandMark(28.dp)
+                com.sushant.grabbit.ui.components.GrabbitMark(28.dp, modifier = Modifier.testTag("shareMark"))
                 Spacer(Modifier.width(sp.m))
                 Text("Grabbit", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 IconButton(onClick = { closeThen(onClose) }) { Icon(Icons.Rounded.Close, "Close") }

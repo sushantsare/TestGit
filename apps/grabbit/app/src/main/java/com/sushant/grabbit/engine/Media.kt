@@ -197,6 +197,8 @@ object Media {
      * load. Only for links whose details come from a small, fast lookup; null for everything else.
      */
     suspend fun quickPreview(url: String): MediaInfo? = withContext(Dispatchers.IO) {
+        // Facebook videos and reels: title and picture from the page's link-preview tags
+        if (FbPost.isFacebook(url)) return@withContext runCatching { FbPreview.preview(url) }.getOrNull()
         runCatching {
             val ytId = Regex("""(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})""").find(url)?.groupValues?.get(1)
             // A video inside a playlist link opens the playlist: no preview for those

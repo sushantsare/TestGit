@@ -50,7 +50,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -91,7 +90,6 @@ import com.sushant.grabbit.engine.Engine
 import com.sushant.grabbit.engine.MediaInfo
 import com.sushant.grabbit.download.DlOpts
 import com.sushant.grabbit.ui.components.AppCard
-import com.sushant.grabbit.ui.components.BrandMark
 import com.sushant.grabbit.ui.components.ErrorCard
 import com.sushant.grabbit.ui.components.ImageTag
 import com.sushant.grabbit.ui.components.SectionLabel
@@ -164,7 +162,6 @@ fun HomeScreen(vm: MainViewModel, modifier: Modifier) {
         verticalArrangement = Arrangement.spacedBy(sp.m),
     ) {
         item(key = "appbar") { AppBar(vm.playIntro) { vm.playIntro = false } }
-        if (!loaded) item(key = "hero") { Hero() }
         if (engine !is Engine.State.Ready) item(key = "engine") { EngineBanner(engine) { vm.restartEngine() } }
         item(key = "input") {
             LinkInput(
@@ -209,19 +206,16 @@ private fun AppBar(playIntro: Boolean, onPlayed: () -> Unit) {
     // The ring-and-arrow mark animates in once each time the app is opened
     val animate = remember { playIntro }
     LaunchedEffect(Unit) { if (playIntro) onPlayed() }
-    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-        com.sushant.grabbit.ui.components.GrabbitMark(32.dp, animate = animate, modifier = Modifier.testTag("grabbitMark"))
-        Spacer(Modifier.width(sp.m))
-        Text("Grabbit", style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold))
-    }
-}
-
-@Composable
-private fun Hero() {
-    val sp = LocalSpacing.current
-    Column(Modifier.padding(top = sp.xs, bottom = sp.s)) {
-        Text("Grab anything.", style = MaterialTheme.typography.displaySmall.copy(
-            fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, letterSpacing = (-1).sp))
+    // One compact header: the mark, the name, and the tagline right under the name
+    Row(Modifier.fillMaxWidth().padding(top = sp.m, bottom = sp.xs).testTag("homeHeader"), verticalAlignment = Alignment.CenterVertically) {
+        com.sushant.grabbit.ui.components.GrabbitMark(44.dp, animate = animate, modifier = Modifier.testTag("grabbitMark"))
+        Spacer(Modifier.width(sp.m + sp.xxs))
+        Column {
+            Text("Grabbit", style = MaterialTheme.typography.headlineSmall.copy(
+                fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, fontSize = 26.sp, lineHeight = 30.sp, letterSpacing = (-0.4).sp))
+            Text("Grab anything.", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -298,7 +292,7 @@ private fun EngineBanner(state: Engine.State, onRetry: () -> Unit) {
     AppCard {
         Text("Setting up the download engine…", style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(sp.s))
-        LinearProgressIndicator(Modifier.fillMaxWidth().height(LocalSizes.current.progress), strokeCap = androidx.compose.ui.graphics.StrokeCap.Round)
+        com.sushant.grabbit.ui.components.WavyProgress(null)
         Spacer(Modifier.height(sp.s))
         Text("First launch only. Takes a few seconds.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)

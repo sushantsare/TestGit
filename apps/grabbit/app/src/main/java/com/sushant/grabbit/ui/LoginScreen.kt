@@ -24,7 +24,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -132,7 +131,7 @@ fun LoginScreen(site: LoginSite, onClose: () -> Unit) {
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("loginTip"),
             ) { Text(tip, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp)) }
-            if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
+            if (progress in 1..99) com.sushant.grabbit.ui.components.WavyProgress(progress / 100f, Modifier.padding(horizontal = 16.dp))
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { c ->

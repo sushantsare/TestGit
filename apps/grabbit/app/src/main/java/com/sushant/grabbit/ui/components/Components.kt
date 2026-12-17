@@ -80,17 +80,6 @@ import com.sushant.grabbit.ui.theme.OnImage
 import com.sushant.grabbit.ui.theme.Overline
 import com.sushant.grabbit.ui.theme.PillShape
 
-/** Brand tile: tangerine gradient square with the white Grabbit glyph. */
-@Composable
-fun BrandMark(size: Dp = LocalSizes.current.logo) {
-    Box(
-        Modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(BrandGradient),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(painterResource(R.drawable.ic_brand_glyph), null, Modifier.size(size))
-    }
-}
-
 /** Screen title row used by Downloads and Settings ("large title" style). */
 @Composable
 fun ScreenTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable RowScope.() -> Unit = {}) {

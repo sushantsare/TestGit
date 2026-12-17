@@ -50,7 +50,6 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Update
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,7 +78,6 @@ import com.sushant.grabbit.BuildConfig
 import com.sushant.grabbit.data.Cookies
 import com.sushant.grabbit.data.Prefs
 import com.sushant.grabbit.data.Sites
-import com.sushant.grabbit.ui.components.BrandMark
 import com.sushant.grabbit.ui.components.LetterAvatar
 import com.sushant.grabbit.ui.components.RowButton
 import com.sushant.grabbit.ui.components.ScreenTitle
@@ -264,7 +262,7 @@ fun SettingsScreen(vm: MainViewModel, modifier: Modifier) {
                 SettingsItem(
                     if (updating) "Updating…" else "Update now", "Get the latest site fixes",
                     Icons.Rounded.SystemUpdate, onClick = if (updating) null else ({ vm.updateEngine() }),
-                ) { if (updating) CircularProgressIndicator(Modifier.size(LocalSizes.current.icon), strokeWidth = 2.5.dp) }
+                ) { if (updating) com.sushant.grabbit.ui.components.Loading(Modifier.size(LocalSizes.current.icon + 8.dp).testTag("updatingIndicator")) }
             }
         }
 
@@ -272,7 +270,7 @@ fun SettingsScreen(vm: MainViewModel, modifier: Modifier) {
         item {
             SettingsGroup {
                 Row(Modifier.fillMaxWidth().padding(sp.l), verticalAlignment = Alignment.CenterVertically) {
-                    BrandMark(48.dp)
+                    com.sushant.grabbit.ui.components.GrabbitMark(48.dp, modifier = Modifier.testTag("aboutMark"))
                     Spacer(Modifier.width(sp.l))
                     Column {
                         Text("Grabbit", style = MaterialTheme.typography.titleLarge)

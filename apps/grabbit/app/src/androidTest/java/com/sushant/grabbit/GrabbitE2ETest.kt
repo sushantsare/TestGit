@@ -302,6 +302,59 @@ class GrabbitE2ETest {
         "shareFloat=${single && plTop && plEnd && galShown}"
     }.getOrElse { log("S353 failed: ${it.message}"); shot("s353_fail"); "shareFloat=false" }
 
+    /** 3.6: Facebook quick preview, compact home header, plain logo in About and the share popup, Expressive bits. */
+    private fun v36Flow(): String {
+        val out = mutableListOf<String>()
+        val fbLink = "https://www.facebook.com/watch/?v=10153231379946729"
+        // 1) Facebook quick preview: how long until a card can show (test servers may be blocked by Facebook: logged)
+        out += runCatching {
+            val t0 = android.os.SystemClock.elapsedRealtime()
+            val p = runBlocking { com.sushant.grabbit.engine.Media.quickPreview(fbLink) }
+            val ms = android.os.SystemClock.elapsedRealtime() - t0
+            log("RESULT [fbPreview] ${ms} ms -> ${p?.let { "title='${it.title.take(60)}' thumb=${it.thumbnail.isNotBlank()} partial=${it.partial} url=${it.url}" } ?: "none"}")
+            "fbPreviewRan=true"
+        }.getOrElse { log("V36 fbPreview failed: ${it.message}"); "fbPreviewRan=false" }
+        // 2) Home header: one compact block with the tagline under the name
+        out += runCatching {
+            clearMainScreen()
+            compose.onNodeWithTag("nav_home").performClick()
+            compose.waitForIdle()
+            compose.onNodeWithTag("homeHeader").assertIsDisplayed()
+            compose.onNodeWithText("Grab anything.").assertIsDisplayed()
+            shot("v36_1_home_header")
+            "homeHeader=true"
+        }.getOrElse { log("V36 header failed: ${it.message}"); shot("v36_fail_header"); "homeHeader=false" }
+        // 3) About: the plain Grabbit mark, not the coloured tile
+        out += runCatching {
+            compose.onNodeWithTag("nav_settings").performClick()
+            compose.onNodeWithTag("settingsList").performScrollToNode(hasText("Developed by Sushant Kumar"))
+            compose.onNodeWithTag("aboutMark").assertIsDisplayed()
+            shot("v36_2_about")
+            compose.onNodeWithTag("nav_home").performClick()
+            "aboutMark=true"
+        }.getOrElse { log("V36 about failed: ${it.message}"); shot("v36_fail_about"); "aboutMark=false" }
+        // 4) Share popup: plain mark; a Facebook link shows a card (preview or full) and how long it took
+        out += runCatching {
+            val t0 = android.os.SystemClock.elapsedRealtime()
+            val sc = launchShare(fbLink)
+            var mark = false
+            try {
+                compose.waitUntil(15_000) { exists("shareMark") }
+                mark = true
+                shot("v36_3_share_loading")
+                val first = try {
+                    compose.waitUntil(150_000) { exists("downloadBtn") || exists("fetchError") }
+                    android.os.SystemClock.elapsedRealtime() - t0
+                } catch (e: Throwable) { -1L }
+                val wasPreview = exists("previewLoading")
+                log("RESULT [fbShare] first card after $first ms (preview=$wasPreview)")
+                shot("v36_4_share_card")
+            } finally { sc.close() }
+            "shareMark=$mark"
+        }.getOrElse { log("V36 share failed: ${it.message}"); shot("v36_fail_share"); "shareMark=false" }
+        return out.joinToString(" ")
+    }
+
     /** 3.5.4: album art in every audio format, cropped square. */
     private fun albumArtFlow(): String = runCatching {
         val vm = ViewModelProvider(compose.activity)[MainViewModel::class.java]
@@ -1206,10 +1259,11 @@ class GrabbitE2ETest {
         val v351 = v351Flow()
         val shareFloat = shareFloatFlow()
         val albumArt = albumArtFlow()
+        val v36 = v36Flow()
         val engine = "engine=${Prefs.engineChannel}/${Prefs.engineChannelInstalled}"
         log("ENGINE channel=${Prefs.engineChannel} installed=${Prefs.engineChannelInstalled} version=${com.sushant.grabbit.engine.Engine.version.value}")
 
-        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $v351 $shareFloat $albumArt $engine")
+        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $v351 $shareFloat $albumArt $v36 $engine")
         results.forEach { Log.i("GrabbitE2E", "RESULT $it") }
         assertTrue("Downloads failed", direct && x)
         assertTrue("Share sheet download failed", share)
