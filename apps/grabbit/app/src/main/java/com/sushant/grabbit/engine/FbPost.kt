@@ -181,7 +181,8 @@ object FbPreview {
                 val owner = FbPostParser.owner(r.html)
                 diag += "page → HTTP ${r.code}, ${r.html.length / 1024} KB, tags ${tags.size}, video ${video != null}, picture ${thumb.isNotBlank()}"
                 val title = FbPreviewParser.title(tags) ?: if (video != null) (if (owner.isBlank()) "Facebook video" else "Facebook video by $owner") else null
-                if (title != null && thumb.isNotBlank()) return@withContext info(target, title, owner, thumb, video?.duration ?: 0)
+                // A video found on the page is enough: the picture fills in with the full details if the page had none
+                if (title != null && (thumb.isNotBlank() || video != null)) return@withContext info(target, title, owner, thumb, video?.duration ?: 0)
             }.onFailure { diag += "page failed: ${it.message?.take(100)}" }
             // 2) The small link-preview header Facebook gives to link-preview apps
             runCatching {
