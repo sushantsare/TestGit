@@ -14,7 +14,19 @@ data class LoginSite(
      * mismatch with the browser's real identity and keep reloading the login page.
      */
     val looksLikeChrome: Boolean = true,
-)
+    /**
+     * Other cookies that also prove a finished login, but only when set on [altDomain]. YouTube needs this: after
+     * a Google sign-in, mobile YouTube often never sets LOGIN_INFO; the login lives in Google's account cookies
+     * (SAPISID, __Secure-3PSID…) on youtube.com. On google.com alone they don't count (YouTube not signed in yet).
+     */
+    val altSession: Set<String> = emptySet(),
+    val altDomain: String = "",
+) {
+    /** True when the cookie [name] (set on [domain], if known) shows the user is really logged in. */
+    fun isSessionCookie(name: String, domain: String?): Boolean =
+        name == session || (name in altSession && domain != null &&
+            domain.trimStart('.').let { it == altDomain || it.endsWith(".$altDomain") })
+}
 
 object Sites {
     val logins = listOf(
@@ -22,7 +34,8 @@ object Sites {
         LoginSite("threads", "Threads", "https://www.threads.com/login", listOf("threads.com", "threads.net"), "sessionid", looksLikeChrome = false),
         LoginSite("facebook", "Facebook", "https://m.facebook.com/login/", listOf("facebook.com"), "c_user", looksLikeChrome = false),
         LoginSite("x", "X (Twitter)", "https://x.com/i/flow/login", listOf("x.com", "twitter.com"), "auth_token"),
-        LoginSite("youtube", "YouTube", "https://accounts.google.com/ServiceLogin?service=youtube&continue=https://m.youtube.com/", listOf("youtube.com", "google.com"), "LOGIN_INFO"),
+        LoginSite("youtube", "YouTube", "https://accounts.google.com/ServiceLogin?service=youtube&continue=https://m.youtube.com/", listOf("youtube.com", "google.com"), "LOGIN_INFO",
+            altSession = setOf("SAPISID", "__Secure-3PAPISID", "__Secure-1PSID", "__Secure-3PSID", "SID"), altDomain = "youtube.com"),
         LoginSite("reddit", "Reddit", "https://www.reddit.com/login/", listOf("reddit.com"), "reddit_session"),
         LoginSite("tiktok", "TikTok", "https://www.tiktok.com/login", listOf("tiktok.com"), "sessionid"),
         LoginSite("pinterest", "Pinterest", "https://www.pinterest.com/login/", listOf("pinterest.com"), "_pinterest_sess"),

@@ -46,14 +46,14 @@ object Cookies {
 
     /** True when the saved login includes the site's session cookie (a complete login). */
     fun sessionSaved(site: LoginSite): Boolean =
-        siteFile(site).let { f -> f.exists() && f.readLines().any { it.split('\t').getOrNull(5) == site.session } }
+        siteFile(site).let { f -> f.exists() && f.readLines().any { l -> l.split('\t').let { it.size >= 6 && site.isSessionCookie(it[5], it[0]) } } }
 
     /** True once the WebView holds the site's session cookie, i.e. the login really finished. */
     fun hasSession(site: LoginSite): Boolean {
         val cm = CookieManager.getInstance()
         return site.domains.any { d ->
             listOf("https://www.$d", "https://$d", "https://m.$d").any { u ->
-                cm.getCookie(u)?.split(";")?.any { it.trim().startsWith("${site.session}=") } == true
+                cm.getCookie(u)?.split(";")?.any { site.isSessionCookie(it.trim().substringBefore('='), d) } == true
             }
         }
     }
