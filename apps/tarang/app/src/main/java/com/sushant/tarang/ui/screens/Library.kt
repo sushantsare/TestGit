@@ -188,12 +188,13 @@ private fun SongsTab(songs: List<Song>, sort: SongSort, selected: Set<Long>, set
 
 @Composable
 private fun Tile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, bg: androidx.compose.ui.graphics.Color, fg: androidx.compose.ui.graphics.Color, modifier: Modifier, onClick: () -> Unit) {
-    // three side by side: icon on top, then the name and a count, so nothing is cut at 360 dp or big fonts
-    Column(modifier.fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(bg).clickable(onClickLabel = title, onClick = onClick).padding(14.dp)) {
+    // three side by side: icon on top, then the name and a count; a tight control, so its text keeps a fixed size
+    com.sushant.tarang.ui.components.FixedFontScale { Column(modifier.fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(bg).clickable(onClickLabel = title, onClick = onClick).padding(14.dp)) {
         Icon(icon, null, tint = fg)
         Spacer(Modifier.height(10.dp))
         Text(title, color = fg, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(sub, color = fg.copy(alpha = 0.8f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
     }
 }
 

@@ -174,7 +174,8 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
     val onTab = route in R0.TABS
     val navVisible = !wide && onTab
     // the last song is remembered across app restarts: the mini player shows it (paused, at the saved spot) right away
-    val miniVisible = song != null && ui.hasSong
+    // the year-in-music story is full screen: no mini player over it
+    val miniVisible = song != null && ui.hasSong && route != R0.YEAR
     // keep showing the last song while the full player is open (e.g. after switching to an empty queue)
     var lastSong by remember { mutableStateOf<Song?>(null) }
     LaunchedEffect(song) { if (song != null) lastSong = song }

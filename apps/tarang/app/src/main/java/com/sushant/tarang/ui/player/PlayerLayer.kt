@@ -386,7 +386,8 @@ fun PlayerLayer(
                 val title = at(g.titleMini, g.titleFull, g.titleBar)
                 val big = t * (1f - inBar)
                 val fs = density.fontScale       // mini player and top bar: fixed size; full player: phone's font size
-                fun fit(mini: Float, full: Float) = lerpF(mini / fs, full, big).sp
+                // the full player's title block has a fixed height, so its text grows at most to 130% (no overlap with the seek bar)
+                fun fit(mini: Float, full: Float) = lerpF(mini / fs, full * min(fs, 1.3f) / fs, big).sp
                 Column(Modifier.offset { IntOffset(title.left.roundToInt(), title.top.roundToInt()) }.width(with(density) { title.width.toDp() })
                     .inMini(title.left, title.top).graphicsLayer { translationX = sx * 0.6f; alpha = swipeAlpha }) {
                     Crossfade(song, animationSpec = tween(160), label = "songText") { s ->
