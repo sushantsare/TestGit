@@ -201,7 +201,7 @@ class MainVm(application: Application) : AndroidViewModel(application) {
             repo.dao.upsertSongs(listOf(SongEntity(song.id, edit.title.ifBlank { song.title }, edit.artist.ifBlank { UNKNOWN_ARTIST },
                 edit.album.ifBlank { UNKNOWN_ALBUM }, song.albumId, edit.albumArtist.ifBlank { edit.artist.ifBlank { UNKNOWN_ARTIST } },
                 song.durationMs, song.sizeBytes, song.mime, song.path, song.folderPath, song.folderName, song.fileName, song.dateAdded,
-                edit.year.toIntOrNull() ?: song.year, song.track)))
+                edit.year.toIntOrNull() ?: song.year, song.track, song.genre)))
             snack.tryEmit("Saved into the song file")
         } else snack.tryEmit(res)
     }

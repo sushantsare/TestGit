@@ -86,3 +86,47 @@ fun ShimmerRow(base: Color, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/**
+ * A Material 3 Expressive shape (from MaterialShapes), or a smooth morph between two of them, usable as a Compose Shape.
+ * The polygons are normalised to a unit square and scaled to the component's size.
+ */
+class PolygonMorphShape(private val morph: androidx.graphics.shapes.Morph, private val progress: Float) : Shape {
+    constructor(from: androidx.graphics.shapes.RoundedPolygon, to: androidx.graphics.shapes.RoundedPolygon, progress: Float) :
+        this(androidx.graphics.shapes.Morph(from.normalized(), to.normalized()), progress)
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val path = Path()
+        val cubics = morph.asCubics(progress.coerceIn(0f, 1f))
+        var first = true
+        for (c in cubics) {
+            if (first) { path.moveTo(c.anchor0X * size.width, c.anchor0Y * size.height); first = false }
+            path.cubicTo(c.control0X * size.width, c.control0Y * size.height, c.control1X * size.width, c.control1Y * size.height,
+                c.anchor1X * size.width, c.anchor1Y * size.height)
+        }
+        path.close()
+        return Outline.Generic(path)
+    }
+}
+
+/** One Material 3 Expressive shape as a Compose Shape. */
+fun polygonShape(p: androidx.graphics.shapes.RoundedPolygon): Shape = PolygonMorphShape(p, p, 0f)
+
+/**
+ * Remembers a morph that glides from the previous [target] polygon to the new one whenever [target] changes.
+ * Returns the shape for the current frame.
+ */
+@Composable
+fun rememberMorphingShape(target: androidx.graphics.shapes.RoundedPolygon, durationMs: Int = 600): Shape {
+    var from by remember { mutableStateOf(target) }
+    var to by remember { mutableStateOf(target) }
+    val prog = remember { Animatable(1f) }
+    val morph = remember(from, to) { androidx.graphics.shapes.Morph(from.normalized(), to.normalized()) }
+    LaunchedEffect(target) {
+        if (target !== to) {
+            from = to; to = target
+            prog.snapTo(0f)
+            prog.animateTo(1f, tween(durationMs, easing = FastOutSlowInEasing))
+        }
+    }
+    return PolygonMorphShape(morph, prog.value)
+}

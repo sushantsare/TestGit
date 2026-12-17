@@ -35,6 +35,14 @@ data class Settings(
     val persistentShuffle: Boolean = false,
     val carouselPeek: Boolean = false,
     val alwaysSaveLyrics: Boolean = false,
+    /** Folders pinned to the top of the Folders page, in pin order. */
+    val pinnedFolders: List<String> = emptyList(),
+    /** Folders page shows big covers in a grid instead of a list. */
+    val foldersGrid: Boolean = false,
+    /** Swipe the mini player down to stop playback. */
+    val swipeToStop: Boolean = true,
+    /** Even out loud and quiet songs. */
+    val volumeLevelling: Boolean = true,
 )
 
 /** Settings live in SharedPreferences and are exposed as one StateFlow; every change applies at once. */
@@ -74,6 +82,10 @@ class Prefs(ctx: Context) {
         persistentShuffle = p.getBoolean("persistentShuffle", false),
         carouselPeek = p.getBoolean("carouselPeek", false),
         alwaysSaveLyrics = p.getBoolean("alwaysSaveLyrics", false),
+        pinnedFolders = p.getString("pinnedFolders", "")!!.split("\u0001").filter { it.isNotEmpty() },
+        foldersGrid = p.getBoolean("foldersGrid", false),
+        swipeToStop = p.getBoolean("swipeToStop", true),
+        volumeLevelling = p.getBoolean("volumeLevelling", true),
     )
 
     fun update(f: (Settings) -> Settings) {
@@ -91,6 +103,8 @@ class Prefs(ctx: Context) {
             .putString("myPreset", n.myPreset?.joinToString(",")).putString("lyricsTree", n.lyricsTree)
             .putBoolean("haptics", n.haptics).putBoolean("persistentShuffle", n.persistentShuffle)
             .putBoolean("carouselPeek", n.carouselPeek).putBoolean("alwaysSaveLyrics", n.alwaysSaveLyrics)
+            .putString("pinnedFolders", n.pinnedFolders.joinToString("\u0001")).putBoolean("foldersGrid", n.foldersGrid)
+            .putBoolean("swipeToStop", n.swipeToStop).putBoolean("volumeLevelling", n.volumeLevelling)
             .apply()
         _s.value = n
     }

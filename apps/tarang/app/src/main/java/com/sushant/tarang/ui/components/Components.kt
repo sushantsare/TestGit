@@ -2,6 +2,8 @@
 
 package com.sushant.tarang.ui.components
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.unit.Density
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
@@ -99,6 +101,27 @@ fun PageHeader(title: String, modifier: Modifier = Modifier, onBack: (() -> Unit
     }
 }
 
+/** The phone's own density (with its font size), kept so text inside a fixed-size control can go back to following it. */
+val LocalUserDensity = staticCompositionLocalOf<Density?> { null }
+
+/**
+ * Text inside stays at its designed size whatever the phone's font size. Only for tight, fixed-size controls
+ * (mini player, bottom bar, pill groups, player buttons, small top-bar title) where bigger text would be cut off.
+ */
+@Composable
+fun FixedFontScale(content: @Composable () -> Unit) {
+    val d = LocalDensity.current
+    val user = LocalUserDensity.current ?: d
+    CompositionLocalProvider(LocalUserDensity provides user, LocalDensity provides Density(d.density, 1f), content = content)
+}
+
+/** Inside a [FixedFontScale] area: text that people read (lists, lyrics) follows the phone's font size again. */
+@Composable
+fun UserFontScale(content: @Composable () -> Unit) {
+    val user = LocalUserDensity.current
+    if (user == null) content() else CompositionLocalProvider(LocalDensity provides user, content = content)
+}
+
 /** When the tab of this page is tapped while you are already on it, run [toTop] (smoothly scroll back to the top). */
 @Composable
 fun ScrollTopOnReselect(route: String, toTop: suspend () -> Unit) {
@@ -153,10 +176,12 @@ fun TopActions(vararg actions: TopAction?, modifier: Modifier = Modifier, contai
 fun CollapsedTitleBar(title: String, collapsed: Float, modifier: Modifier = Modifier) {
     if (collapsed <= 0.01f) return
     val cs = MaterialTheme.colorScheme
+    FixedFontScale {
     Box(modifier.fillMaxWidth().graphicsLayer { alpha = collapsed }.background(cs.background).statusBarsPadding().height(56.dp).testTag("collapsed_title"),
         contentAlignment = Alignment.Center) {
         Text(title, style = com.sushant.tarang.ui.theme.RoundTitle, fontSize = 18.sp, color = cs.onSurface,
             modifier = Modifier.graphicsLayer { translationY = (1f - collapsed) * 12.dp.toPx() })
+    }
     }
 }
 
@@ -382,17 +407,47 @@ fun FilterChipRow(options: List<String>, selected: Int, onSelect: (Int) -> Unit,
 }
 
 /** Connected segmented buttons (Material 3 Expressive): outer ends fully round, tight inner corners. */
+/**
+ * A connected pill group (Material 3 Expressive): joined pills with round outer ends and small inner corners.
+ * The selected pill fills with the accent colour and rounds out fully; [check] adds a ✓ to it (for choices, not for tabs).
+ * The labels keep the same space on both sides in every state and shrink a little instead of overflowing; their size
+ * ignores the phone's font size (fixed-size control). [descriptions] gives screen readers the full words.
+ */
 @Composable
-fun SegmentedRow(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun SegmentedRow(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier,
+                 check: Boolean = true, descriptions: List<String>? = null, tagPrefix: String = "chip_", height: Dp = 44.dp,
+                 tags: List<String>? = null) {
     val cs = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        options.forEachIndexed { i, o ->
-            val on = i == selected
-            val l = if (i == 0) 22.dp else 8.dp; val r = if (i == options.lastIndex) 22.dp else 8.dp
-            Row(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(l, r, r, l)).background(if (on) cs.primary else cs.surfaceContainerHigh)
-                .clickable { onSelect(i) }.testTag("chip_$o"), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                if (on) { Icon(Icons.Rounded.Check, null, tint = cs.onPrimary, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)) }
-                Text(o, style = MaterialTheme.typography.labelLarge, color = if (on) cs.onPrimary else cs.onSurface, maxLines = 1)
+    FixedFontScale {
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Row(modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            options.forEachIndexed { i, o ->
+                val on = i == selected
+                val round by androidx.compose.animation.core.animateFloatAsState(if (on) 1f else 0f,
+                    androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 600f), label = "seg")
+                val full = height / 2
+                val inner = 8.dp + (full - 8.dp) * round
+                val l = if (i == 0) full else inner; val r = if (i == options.lastIndex) full else inner
+                val fg = if (on) cs.onPrimary else cs.onSurface
+                BoxWithConstraints(Modifier.weight(1f).height(height).clip(RoundedCornerShape(l, r, r, l))
+                    .background(if (on) cs.primary else cs.surfaceContainerHigh)
+                    .clickable(onClickLabel = descriptions?.getOrNull(i) ?: o) { onSelect(i) }
+                    .semantics(mergeDescendants = true) { contentDescription = descriptions?.getOrNull(i) ?: o; this.selected = on }
+                    .testTag("$tagPrefix${tags?.getOrNull(i) ?: o}")
+                    .padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                    // the ✓ shows only when it fits beside the full-size label; it never squeezes the text,
+                    // and the padding stays equal on both sides
+                    val labelPx = remember(o, style) { measurer.measure(o, style, maxLines = 1).size.width }
+                    val roomPx = with(LocalDensity.current) { maxWidth.toPx() }
+                    val tickPx = with(LocalDensity.current) { 24.dp.toPx() }
+                    val showTick = on && check && labelPx + tickPx <= roomPx
+                    Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        if (showTick) { Icon(Icons.Rounded.Check, null, tint = fg, modifier = Modifier.size(18.dp).testTag("seg_check")); Spacer(Modifier.width(6.dp)) }
+                        androidx.compose.foundation.text.BasicText(o, style = style.copy(color = fg),
+                            maxLines = 1, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 14.sp))
+                    }
+                }
             }
         }
     }

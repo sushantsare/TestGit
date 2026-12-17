@@ -12,6 +12,7 @@ data class FxParams(
     val bandsDb: List<Float> = List(10) { 0f },
     val bassBoost: Int = 0,      // 0..100
     val virtualizer: Int = 0,    // 0..100
+    val levelling: Boolean = false,
 )
 
 /** RBJ cookbook biquad. */
@@ -64,6 +65,52 @@ class TarangFx : BaseAudioProcessor() {
 
     fun update(p: FxParams) { if (p != params) { params = p; dirty = true } }
 
+    // ---------------- volume levelling: loud and quiet songs end up at about the same loudness
+    /** Called with (song id, measured loudness in dBFS RMS) once a song has been measured, so it can be cached. */
+    var onMeasured: ((Long, Float) -> Unit)? = null
+    @Volatile private var pendingSong: Long = Long.MIN_VALUE
+    @Volatile private var pendingCached: Float = Float.NaN
+    private var songId: Long = Long.MIN_VALUE
+    private var gain = 1.0            // applied now (glides towards target)
+    private var targetGain = 1.0
+    private var sumSq = 0.0; private var counted = 0L       // gated loudness measurement of this song
+    private var blockSq = 0.0; private var blockN = 0
+    private var reported = false
+
+    /** A new song starts: use its cached loudness if known, otherwise measure it during the first seconds. */
+    fun beginSong(id: Long, cachedDb: Float?) { pendingCached = cachedDb ?: Float.NaN; pendingSong = id }
+
+    private fun startPendingSong() {
+        val id = pendingSong
+        if (id == songId) return
+        reportMeasurement()
+        songId = id; sumSq = 0.0; counted = 0; blockSq = 0.0; blockN = 0; reported = false
+        val cached = pendingCached
+        targetGain = if (cached.isNaN()) 1.0 else gainFor(cached.toDouble())
+    }
+
+    private fun reportMeasurement() {
+        if (reported || songId == Long.MIN_VALUE || counted < fs * 3) return
+        reported = true
+        onMeasured?.invoke(songId, measuredDb().toFloat())
+    }
+
+    private fun measuredDb() = 10 * log10(max(sumSq / max(counted, 1L), 1e-12))
+
+    private fun gainFor(db: Double): Double = 10.0.pow((LEVEL_TARGET_DB - db).coerceIn(-12.0, 9.0) / 20)
+
+    private fun measure(mono: Double) {
+        blockSq += mono * mono; blockN++
+        if (blockN >= fs * 0.05) {          // 50 ms blocks; silence (below -50 dBFS) is left out
+            val ms = blockSq / blockN
+            if (ms > 1e-5) { sumSq += blockSq; counted += blockN }
+            blockSq = 0.0; blockN = 0
+            // after 3 s of sound the measured value takes over (and keeps refining up to 30 s)
+            if (counted >= fs * 3 && counted <= fs * 30) targetGain = gainFor(measuredDb())
+            if (counted > fs * 30) reportMeasurement()
+        }
+    }
+
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) throw AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
         fs = inputAudioFormat.sampleRate.toDouble(); ch = inputAudioFormat.channelCount
@@ -83,7 +130,7 @@ class TarangFx : BaseAudioProcessor() {
         val bassDb = p.bassBoost / 100.0 * 12.0
         for (c in 0 until ch) bass[c].lowShelf(fs, 110.0, bassDb)
         // keep loud boosts from clipping: lower the input by the biggest boost (half of it; the soft limiter does the rest)
-        val maxBoost = max(p.bandsDb.maxOrNull()?.toDouble() ?: 0.0, 0.0) + bassDb * 0.6
+        val maxBoost = (if (p.enabled) max(p.bandsDb.maxOrNull()?.toDouble() ?: 0.0, 0.0) else 0.0) + bassDb * 0.6
         preGain = 10.0.pow(-maxBoost / 2 / 20)
         dirty = false
     }
@@ -94,18 +141,27 @@ class TarangFx : BaseAudioProcessor() {
         val out = replaceOutputBuffer(size)
         val p = params
         val virtualOn = p.virtualizer > 0 && ch == 2
-        if (!p.enabled && !virtualOn && p.bassBoost == 0) { out.put(inputBuffer); out.flip(); return }
+        if (pendingSong != songId) startPendingSong()
+        val level = p.levelling
+        if (!level) { targetGain = 1.0 }
+        if (!p.enabled && !virtualOn && p.bassBoost == 0 && !level && abs(gain - 1.0) < 1e-4) { gain = 1.0; out.put(inputBuffer); out.flip(); return }
         if (dirty) rebuild()
         val width = 1.0 + p.virtualizer / 100.0 * 0.8
         val frames = size / (2 * ch)
         val tmp = DoubleArray(ch)
+        val glide = 1.0 / (fs * 0.8)          // about 0.8 s to reach the new level (no jumps)
         repeat(frames) {
+            gain += (targetGain - gain) * glide
+            var mono = 0.0
             for (c in 0 until ch) {
-                var x = inputBuffer.short / 32768.0 * preGain
+                val raw = inputBuffer.short / 32768.0
+                mono += raw
+                var x = raw * preGain * gain
                 if (p.enabled) for (b in 0 until 10) x = filters[c][b].process(x)
                 if (p.bassBoost > 0) x = bass[c].process(x)
                 tmp[c] = x
             }
+            if (level) measure(mono / ch)
             if (virtualOn) {
                 val m = (tmp[0] + tmp[1]) / 2; val s = (tmp[0] - tmp[1]) / 2 * width
                 tmp[0] = m + s; tmp[1] = m - s
@@ -120,4 +176,6 @@ class TarangFx : BaseAudioProcessor() {
     private fun softClip(x: Double) = if (abs(x) < 0.9) x else sign(x) * (0.9 + 0.1 * tanh((abs(x) - 0.9) / 0.1))
 
     override fun onReset() { filters = emptyArray(); bass = emptyArray(); dirty = true }
+
+    companion object { const val LEVEL_TARGET_DB = -18.0 }
 }

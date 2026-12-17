@@ -2,6 +2,7 @@
 
 package com.sushant.tarang.ui.screens
 
+import com.sushant.tarang.ui.components.rememberMorphingShape
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
@@ -63,7 +64,7 @@ import com.sushant.tarang.ui.theme.RoundTitle
 import kotlin.math.PI
 import kotlin.math.sin
 
-private enum class Step { WELCOME, MUSIC, NOTIFICATIONS, FOLDERS, THEME, DONE }
+private enum class Step { WELCOME, MUSIC, FOLDERS, THEME, DONE }
 
 /**
  * First launch: a short opening animation, then one page per step — only what Tarang really needs.
@@ -74,18 +75,17 @@ fun SetupGuide(onDone: () -> Unit) {
     val vm = LocalVm.current
     val ctx = LocalContext.current
     val haptic = rememberHaptic()
-    val steps = remember { Step.entries.filter { it != Step.NOTIFICATIONS || Build.VERSION.SDK_INT >= 33 } }
+    // no notifications step: the music notification (play/pause on the notification and lock screen) needs no permission
+    val steps = remember { Step.entries.toList() }
     var index by remember { mutableIntStateOf(0) }
     var forward by remember { mutableStateOf(true) }
     val step = steps[index]
     var music by remember { mutableStateOf(hasAudioPermission(ctx)) }
-    var notif by remember { mutableStateOf(Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) }
     var musicAsked by remember { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { music = hasAudioPermission(ctx) }
     LaunchedEffect(music) { if (music) vm.onPermissionGranted() }
     val musicPerm = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE
     val musicLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> music = ok; musicAsked = true; vm.prefs.ask.edit().putBoolean("audio_asked", true).apply() }
-    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> notif = ok }
     val canGoOn = when (step) { Step.MUSIC -> music; else -> true }
     BackHandlerCompat(index > 0) { forward = false; index-- }
 
@@ -113,10 +113,6 @@ fun SetupGuide(onDone: () -> Unit) {
                     if (denied) Button(onClick = { ctx.startActivity(Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", ctx.packageName, null))) },
                         Modifier.height(56.dp).testTag("open_settings")) { Text("Open Settings") }
                     else GrantButton(music, "Allow access to music", "allow_music") { musicLauncher.launch(musicPerm) }
-                }
-                Step.NOTIFICATIONS -> StepPage("Playback controls", "Show play, pause and next in the notification and on the lock screen. You can skip this.",
-                    listOf(Icons.Rounded.Notifications, Icons.Rounded.PlayArrow, Icons.Rounded.SkipNext, Icons.Rounded.Lock, Icons.Rounded.Pause)) {
-                    GrantButton(notif, "Allow notifications", "allow_notifications") { if (Build.VERSION.SDK_INT >= 33) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
                 }
                 Step.FOLDERS -> FoldersPage()
                 Step.THEME -> ThemePage()
@@ -286,19 +282,19 @@ private fun DonePage() {
 }
 
 /**
- * Raised bar at the bottom: "Let's go!" / "Step 2 of 5" (slides up on each step) and a big next button that
- * spins a full turn and changes shape (circle → rounded square → leaf) on every step; a tick on the last.
+ * Raised bar at the bottom: "Let's go!" / "Step 2 of 4" (slides up on each step) and a big next button that turns a
+ * full circle and morphs into the next Material 3 Expressive shape on every step: Pentagon, then cookies with more and
+ * more sides (always five or more), and a circle on the last page.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SetupBottomBar(index: Int, count: Int, enabled: Boolean, isLast: Boolean, onNext: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    val shapes = listOf(listOf(50, 50, 50, 50), listOf(28, 28, 28, 28), listOf(18, 50, 18, 50))
-    val target = shapes[index % 3]
-    val spec = tween<Float>(600, easing = FastOutSlowInEasing)
-    val a by animateFloatAsState(target[0].toFloat(), spec, label = "a")
-    val b by animateFloatAsState(target[1].toFloat(), spec, label = "b")
-    val c by animateFloatAsState(target[2].toFloat(), spec, label = "c")
-    val d by animateFloatAsState(target[3].toFloat(), spec, label = "d")
+    val order = listOf(androidx.compose.material3.MaterialShapes.Pentagon, androidx.compose.material3.MaterialShapes.Cookie6Sided,
+        androidx.compose.material3.MaterialShapes.Cookie7Sided, androidx.compose.material3.MaterialShapes.Cookie9Sided,
+        androidx.compose.material3.MaterialShapes.Cookie12Sided)
+    val target = if (isLast) androidx.compose.material3.MaterialShapes.Circle else order[index.coerceAtMost(order.lastIndex)]
+    val shape = rememberMorphingShape(target, 700)
     val rot by animateFloatAsState(index * 360f, tween(900, easing = FastOutSlowInEasing), label = "rot")
     Surface(color = cs.surfaceContainer, shadowElevation = 8.dp, shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)) {
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 28.dp, end = 16.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -308,8 +304,8 @@ private fun SetupBottomBar(index: Int, count: Int, enabled: Boolean, isLast: Boo
                 if (i == 0) Text("Let's go!", style = RoundTitle, fontSize = 22.sp, color = cs.primary)
                 else Text("Step $i of ${count - 1}", style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant, modifier = Modifier.testTag("setup_step"))
             }
-            Box(Modifier.size(80.dp).graphicsLayer { rotationZ = rot }
-                .clip(RoundedCornerShape(a.toInt(), b.toInt(), c.toInt(), d.toInt()))
+            Box(Modifier.size(84.dp).graphicsLayer { rotationZ = rot }
+                .clip(shape)
                 .background(if (enabled) cs.primaryContainer else cs.surfaceContainerHighest)
                 .clickable(onClickLabel = if (isLast) "Finish" else "Next", onClick = onNext).testTag("setup_next"), contentAlignment = Alignment.Center) {
                 AnimatedContent(isLast, Modifier.graphicsLayer { rotationZ = -rot }, label = "nextIcon") { last ->

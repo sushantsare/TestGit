@@ -57,6 +57,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        fx.onMeasured = { id, db -> loudness.edit().putFloat(id.toString(), db).apply() }
         val rf = object : DefaultRenderersFactory(this) {
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
                 DefaultAudioSink.Builder(context)
@@ -100,7 +101,7 @@ class PlaybackService : MediaSessionService() {
         }
         scope.launch {
             app.prefs.settings.collectLatest { s ->
-                fx.update(FxParams(s.eqEnabled, s.eqBands, s.bassBoost, s.virtualizer))
+                fx.update(FxParams(s.eqEnabled, s.eqBands, s.bassBoost, s.virtualizer, s.volumeLevelling))
                 exo.playbackParameters = PlaybackParameters(s.speed, if (s.keepPitch) 1f else s.speed)
                 updateButtons()
             }
@@ -267,9 +268,18 @@ class PlaybackService : MediaSessionService() {
     }
 
 
+    // ------------------------------------------------------------------ volume levelling
+    private val loudness by lazy { getSharedPreferences("loudness", Context.MODE_PRIVATE) }
+    private fun beginLevelling(item: MediaItem?) {
+        val id = item?.mediaId?.toLongOrNull() ?: return
+        val key = id.toString()
+        fx.beginSong(id, if (loudness.contains(key)) loudness.getFloat(key, 0f) else null)
+    }
+
     // ------------------------------------------------------------------ player events
     private inner class Listener : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            beginLevelling(mediaItem)
             flushStats()
             transitionAt = SystemClock.elapsedRealtime()
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && hub.sleepAfterSong.value) {

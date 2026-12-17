@@ -23,6 +23,8 @@ data class SongEntity(
     val dateAdded: Long,       // seconds
     val year: Int,
     val track: Int,
+    /** Genre tag (Android 11+ reads it from MediaStore); "" when unknown. Added in DB version 2. */
+    @ColumnInfo(defaultValue = "") val genre: String = "",
 )
 
 @Entity(tableName = "playlists")
@@ -133,7 +135,7 @@ interface LibraryDao {
 @Database(
     entities = [SongEntity::class, PlaylistEntity::class, PlaylistSongEntity::class, LikeEntity::class,
         PlayEntity::class, LyricsEntity::class, QueueEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class TarangDb : RoomDatabase() {
@@ -142,7 +144,13 @@ abstract class TarangDb : RoomDatabase() {
     companion object {
         // Future schema changes get real Migration objects here; destructive migration is never used,
         // so an update can never wipe playlists, likes or stats.
-        val MIGRATIONS: Array<androidx.room.migration.Migration> = arrayOf()
+        val MIGRATIONS: Array<androidx.room.migration.Migration> = arrayOf(
+            object : androidx.room.migration.Migration(1, 2) {
+                override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE songs ADD COLUMN genre TEXT NOT NULL DEFAULT ''")
+                }
+            },
+        )
 
         fun create(ctx: Context): TarangDb =
             Room.databaseBuilder(ctx, TarangDb::class.java, "tarang.db").addMigrations(*MIGRATIONS).build()

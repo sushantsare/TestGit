@@ -17,6 +17,7 @@ data class Library(
     val folders: List<Folder> = emptyList(),
     val albums: List<Album> = emptyList(),
     val artists: List<Artist> = emptyList(),
+    val genres: List<Genre> = emptyList(),
     val loaded: Boolean = false,
 )
 
@@ -59,7 +60,18 @@ class Repo(private val ctx: Context, val db: TarangDb, val prefs: Prefs, private
         val artistMap = HashMap<String, MutableList<Song>>()
         songs.forEach { sg -> sg.artists.forEach { a -> artistMap.getOrPut(a) { ArrayList() } += sg } }
         val artists = artistMap.map { (n, l) -> Artist(n, l) }.sortedBy { it.name.lowercase() }
-        return Library(all, songs, songs.associateBy { it.id }, folders, albums, artists, loaded = true)
+        // a genre tag may hold several genres ("Pop; Dance"); each song is listed under each one
+        val genreMap = HashMap<String, MutableList<Song>>()
+        songs.forEach { sg ->
+            val names = sg.genre.split(';', '/', ',').map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
+            (names.ifEmpty { listOf(UNKNOWN_GENRE) }).forEach { g ->
+                val key = genreMap.keys.firstOrNull { it.equals(g, ignoreCase = true) } ?: g
+                genreMap.getOrPut(key) { ArrayList() } += sg
+            }
+        }
+        val genres = genreMap.map { (n, l) -> Genre(n, l.sortedBy { it.title.lowercase() }) }
+            .sortedWith(compareBy({ it.name == UNKNOWN_GENRE }, { it.name.lowercase() }))
+        return Library(all, songs, songs.associateBy { it.id }, folders, albums, artists, genres, loaded = true)
     }
 
     // ---------------- scanning

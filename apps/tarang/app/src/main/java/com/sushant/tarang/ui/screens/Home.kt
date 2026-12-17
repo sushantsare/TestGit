@@ -23,6 +23,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -90,16 +92,12 @@ fun HomeScreen() {
     val cs = MaterialTheme.colorScheme
 
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    val collapse = rememberCollapse(listState)
     ScrollTopOnReselect(R0.HOME) { listState.animateScrollToItem(0) }
-    Box(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val gl = rememberGreetLayout(constraints.maxWidth.toFloat())
     LazyColumn(Modifier.fillMaxSize().testTag("home"), state = listState, contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
-        item {
-            HomeGreeting {
-                TopActions(TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
-                    TopAction(Icons.Rounded.Settings, "Settings", "open_settings") { nav.go(R0.SETTINGS) })
-            }
-        }
+        // room for the greeting, which is drawn above the list so it can morph into the top bar
+        item(key = "greet_space") { Spacer(Modifier.fillMaxWidth().statusBarsPadding().height(with(LocalDensity.current) { gl.headerH.toDp() })) }
         if (!lib.loaded || (scanning && lib.songs.isEmpty())) {
             item { Box(Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 12.dp), contentAlignment = Alignment.Center) { PixelLoader(72.dp) } }
             item { Text("Finding your music…", Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = cs.onSurfaceVariant) }
@@ -156,33 +154,110 @@ fun HomeScreen() {
             }
         }
     }
-    CollapsedTitleBar(greeting(), collapse)
+    GreetingHeader(gl, listState) {
+        TopActions(TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
+            TopAction(Icons.Rounded.Settings, "Settings", "open_settings") { nav.go(R0.SETTINGS) })
+    }
     }
 }
 
 /**
- * The greeting on two lines, always "Good" / "<time of day>": row 1 is "Good", the time-of-day icon right after it,
- * and the Search | Settings pill on the right; row 2 is the second word on its own. Both words shrink a little
- * only when a large system font would make them touch something.
+ * Where the greeting goes. "Good morning" stays on one line when it fits beside the icon and the Search | Settings
+ * pill at full size (tablets, landscape); otherwise "Good" + icon sit on the pill's row and the second word goes below.
+ * Words shrink only when a big system font would make them touch something. All sizes in px.
+ */
+private class GreetLayout(
+    val text: String, val words: List<String>, val fontSp: Float, val oneLine: Boolean,
+    val w1: Float, val w2: Float, val space: Float, val lineH: Float, val row1H: Float, val headerH: Float, val pillW: Float,
+)
+
+private val PILL_GUESS = 112.dp
+
+@Composable
+private fun rememberGreetLayout(width: Float): GreetLayout {
+    val d = LocalDensity.current
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val text = greeting()
+    var pillW by remember { mutableFloatStateOf(with(d) { PILL_GUESS.toPx() }) }
+    GreetPill.width = { pillW = it }
+    return remember(text, width, pillW, d) {
+        val words = text.split(" ", limit = 2).let { if (it.size == 1) it + "" else it }
+        fun px(v: androidx.compose.ui.unit.Dp) = with(d) { v.toPx() }
+        fun w(t: String, sp: Float) = measurer.measure(t, PageTitle.copy(fontSize = sp.sp), maxLines = 1, softWrap = false).size
+        val full = PageTitle.fontSize.value
+        val left = px(20.dp); val gap = px(12.dp); val icon = px(46.dp)
+        val pillLeft = width - pillW
+        val one = w(text, full).width
+        val oneLine = left + one + gap + icon + gap <= pillLeft
+        var sp = full
+        if (!oneLine) {
+            while (sp > 20f && (left + w(words[0], sp).width + gap + icon + gap > pillLeft || left + w(words[1], sp).width + left > width)) sp -= 1f
+        }
+        val s1 = w(words[0], sp); val s2 = w(words[1], sp)
+        val space = w(words[0] + " " + words[1], sp).width - s1.width - s2.width
+        val lineH = s1.height.toFloat()
+        val row1H = maxOf(px(56.dp), lineH)
+        val headerH = row1H + (if (oneLine) 0f else lineH) + px(8.dp)
+        GreetLayout(text, words, sp, oneLine, s1.width.toFloat(), s2.width.toFloat(), space.toFloat(), lineH, row1H, headerH, pillW)
+    }
+}
+
+private object GreetPill { var width: (Float) -> Unit = {} }
+
+/**
+ * The greeting above the list. Scrolling, it shrinks and slides into the small centred title of the top bar (the icon
+ * shrinks and follows); it tracks the finger both ways. The Search | Settings pill never moves; the bar's background
+ * fades in under it.
  */
 @Composable
-private fun HomeGreeting(actions: @Composable () -> Unit) {
-    val words = greeting().split(" ", limit = 2)
-    val style = PageTitle.copy(color = MaterialTheme.colorScheme.onSurface)
-    val fit = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = PageTitle.fontSize)
-    Column(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 6.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.foundation.text.BasicText(words[0], Modifier.weight(1f, fill = false).semantics { heading(); contentDescription = greeting() }.testTag("greet_word1"),
-                    style = style, maxLines = 1, autoSize = fit)
-                Spacer(Modifier.width(12.dp))
-                GreetingIcon()
-            }
-            Spacer(Modifier.width(12.dp))
-            actions()
+private fun GreetingHeader(gl: GreetLayout, state: androidx.compose.foundation.lazy.LazyListState, actions: @Composable () -> Unit) {
+    val d = LocalDensity.current
+    val cs = MaterialTheme.colorScheme
+    fun px(v: androidx.compose.ui.unit.Dp) = with(d) { v.toPx() }
+    val barH = px(56.dp)
+    val travel = (gl.headerH - barH).coerceAtLeast(1f)
+    val c by remember(state, travel) { derivedStateOf { if (state.firstVisibleItemIndex > 0) 1f else (state.firstVisibleItemScrollOffset / travel).coerceIn(0f, 1f) } }
+    BoxWithConstraints(Modifier.fillMaxWidth().statusBarsPadding()) {
+        val width = constraints.maxWidth.toFloat()
+        // the bar's background (under the status bar too) fades in as the greeting arrives
+        if (c > 0.01f) Box(Modifier.fillMaxWidth().offset { androidx.compose.ui.unit.IntOffset(0, -1000) }.height(with(d) { (barH + 1000f).toDp() })
+            .graphicsLayer { alpha = c }.background(cs.background).then(if (c > 0.5f) Modifier.testTag("collapsed_title") else Modifier))
+        // expanded spots
+        val left = px(20.dp); val gap = px(12.dp); val iconBig = px(46.dp); val iconSmall = px(22.dp)
+        val row1Mid = gl.row1H / 2f
+        val e1 = androidx.compose.ui.geometry.Offset(left, row1Mid - gl.lineH / 2f)
+        val e2 = if (gl.oneLine) androidx.compose.ui.geometry.Offset(left + gl.w1 + gl.space, e1.y) else androidx.compose.ui.geometry.Offset(left, gl.row1H)
+        val eIconX = if (gl.oneLine) e2.x + gl.w2 + gap else left + gl.w1 + gap
+        // collapsed spots: one small line in the middle of the bar (moved left only if it would touch the pill)
+        val k = (18f / d.fontScale) / gl.fontSp                 // fixed-size small title
+        val textW = (gl.w1 + gl.space + gl.w2) * k
+        val total = textW + px(8.dp) + iconSmall
+        var startX = (width - total) / 2f
+        val maxRight = width - gl.pillW - px(8.dp)
+        if (startX + total > maxRight) startX = (maxRight - total).coerceAtLeast(px(16.dp))
+        val cY = barH / 2f - gl.lineH * k / 2f
+        val c1 = androidx.compose.ui.geometry.Offset(startX, cY)
+        val c2 = androidx.compose.ui.geometry.Offset(startX + (gl.w1 + gl.space) * k, cY)
+        val cIconX = startX + textW + px(8.dp)
+        fun lerpO(a: androidx.compose.ui.geometry.Offset, b: androidx.compose.ui.geometry.Offset) = androidx.compose.ui.geometry.Offset(a.x + (b.x - a.x) * c, a.y + (b.y - a.y) * c)
+        val p1 = lerpO(e1, c1); val p2 = lerpO(e2, c2)
+        val sc = 1f + (k - 1f) * c
+        val style = PageTitle.copy(fontSize = gl.fontSp.sp, color = cs.onSurface)
+        Box(Modifier.semantics(mergeDescendants = true) { heading(); contentDescription = gl.text }.testTag("greeting")) {
+            Text(gl.words[0], style = style, maxLines = 1, softWrap = false, modifier = Modifier.testTag("greet_word1")
+                .graphicsLayer { transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f); translationX = p1.x; translationY = p1.y; scaleX = sc; scaleY = sc })
+            Text(gl.words[1], style = style, maxLines = 1, softWrap = false, modifier = Modifier.testTag("greet_word2")
+                .graphicsLayer { transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f); translationX = p2.x; translationY = p2.y; scaleX = sc; scaleY = sc })
+            val iconSize = iconBig + (iconSmall - iconBig) * c
+            val iconX = eIconX + (cIconX - eIconX) * c
+            val iconY = (row1Mid - iconBig / 2f) + ((barH / 2f - iconSmall / 2f) - (row1Mid - iconBig / 2f)) * c
+            Box(Modifier.graphicsLayer { transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f); translationX = iconX; translationY = iconY
+                val s2 = iconSize / iconBig; scaleX = s2; scaleY = s2 }) { GreetingIcon() }
         }
-        androidx.compose.foundation.text.BasicText(words.getOrElse(1) { "" }, Modifier.testTag("greet_word2").padding(start = 20.dp, end = 20.dp).clearAndSetSemantics { },
-            style = style, maxLines = 1, autoSize = fit)
+        // Search | Settings: fixed on the first row
+        Box(Modifier.fillMaxWidth().height(with(d) { gl.row1H.toDp() }), contentAlignment = Alignment.CenterEnd) {
+            Box(Modifier.onSizeChanged { GreetPill.width(it.width.toFloat()) }) { actions() }
+        }
     }
 }
 

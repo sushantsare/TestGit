@@ -24,6 +24,7 @@ class PlayerActions(
     val saveQueueAsPlaylist: () -> Unit,
     val openLyricsEditor: (Long) -> Unit,
     val openEdit: (Long) -> Unit,
+    val stop: () -> Unit = {},
 )
 
 val LocalPlayerActions = staticCompositionLocalOf<PlayerActions> { error("no player actions") }

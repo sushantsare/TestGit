@@ -21,6 +21,7 @@ data class Song(
     val dateAdded: Long,
     val year: Int,
     val track: Int,
+    val genre: String = "",
 ) {
     val uri: Uri get() = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id)
     /** Individual artists ("A, B & C feat. D" → [A, B, C, D]). */
@@ -35,7 +36,7 @@ const val UNKNOWN_ARTIST = "Unknown artist"
 const val UNKNOWN_ALBUM = "Unknown album"
 
 fun SongEntity.toSong() = Song(id, title, artist, album, albumId, albumArtist, durationMs, sizeBytes, mime, path,
-    folderPath, folderName, fileName, dateAdded, year, track)
+    folderPath, folderName, fileName, dateAdded, year, track, genre)
 
 data class Folder(val path: String, val name: String, val songs: List<Song>) {
     val durationMs get() = songs.sumOf { it.durationMs }
@@ -45,6 +46,12 @@ data class Album(val id: Long, val name: String, val artist: String, val year: I
 data class Artist(val name: String, val songs: List<Song>) {
     val albumCount get() = songs.map { it.albumId }.distinct().size
 }
+
+/** Songs that share a genre tag; songs with none go under [UNKNOWN_GENRE]. */
+data class Genre(val name: String, val songs: List<Song>) {
+    val durationMs get() = songs.sumOf { it.durationMs }
+}
+const val UNKNOWN_GENRE = "Unknown"
 
 data class Playlist(val id: Long, val name: String, val createdAt: Long, val songIds: List<Long>)
 

@@ -1,5 +1,19 @@
 # Tarang changelog
 
+## 1.5.0 · 17 Dec 2026
+- Home: "Good morning" stays on one line when there is room (tablets, landscape). Scrolling, the greeting shrinks and slides into the small top-bar title, the icon follows, and the Search | Settings buttons stay put.
+- Folders page redesign: summary line, pinned folders as big tiles, Name · Songs · Recent sort, connected cards with a cover mosaic and a play button, a grid view, and a long-press menu (play, shuffle, play next, add to queue, pin, add to playlist, hide).
+- Library: Songs · Albums · Artists · Playlists as a connected pill group you can also swipe between; artists and playlists as connected cards; "Create playlist" is its own card; the artist playing now is highlighted.
+- New Genres card next to Liked and Shuffle all, with a list of genres and their songs.
+- Full player: new Play/Pause and skip buttons in Material 3 Expressive cookie shapes; the cover breathes (smaller when paused); Sleep · Lyrics · Playlist as one connected group with a live sleep countdown.
+- The top bar shows the song's progress while Lyrics or Up next is open.
+- Swipe the mini player down to stop playback, with Undo (Settings → Playback).
+- Volume levelling: loud and quiet songs play at about the same loudness (Settings → Playback).
+- Your year in music: a tap-through story in Stats once the year has a few hours of listening.
+- Tight controls (mini player, bottom bar, pill groups, player buttons, small top-bar title) keep their size with big system fonts; everything else still follows your font size.
+- Sharing a song works on Android 18.
+- Setup: the notifications step is gone (the music notification needs no permission); the next button morphs through Expressive shapes.
+
 ## 1.4.1 · 27 Nov 2026
 - Home greeting on two lines: "Good" with the time-of-day icon on the row of the Search | Settings buttons, the second word below; everything else moves up.
 - Folder, album, artist, playlist and Liked songs pages: a clear gap between the header card and the first song, and both line up at the same side edges.

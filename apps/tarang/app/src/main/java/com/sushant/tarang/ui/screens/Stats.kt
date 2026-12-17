@@ -5,6 +5,7 @@ package com.sushant.tarang.ui.screens
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyColumn
@@ -100,7 +101,23 @@ fun StatsScreen() {
                 })
             }
         }
-        item { SegmentedRow(PERIODS, kind, { kind = it }) }
+        item { SegmentedRow(PERIODS, kind, { kind = it }, descriptions = listOf("This week", "This month", "This year", "All time")) }
+        // "Your 2026 in music" story: shows once the year has a few hours of listening
+        item {
+            val year = remember { Calendar.getInstance().get(Calendar.YEAR) }
+            val yearMs by remember { vm.repo.dao.playsSince(startOfYear(year)) }.collectAsState(null)
+            val ms = yearMs?.sumOf { it.listenedMs } ?: 0L
+            if (ms >= YEAR_STORY_MIN_MS) Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).clip(RoundedCornerShape(28.dp))
+                .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(cs.tertiary, cs.primary)))
+                .clickable(onClickLabel = "Open your year in music") { nav.go(com.sushant.tarang.ui.R0.YEAR) }
+                .padding(20.dp).testTag("year_card"), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Your $year in music", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = cs.onPrimary)
+                    Text("${formatListen(ms)} so far · tap to see your year", style = MaterialTheme.typography.bodyMedium, color = cs.onPrimary.copy(alpha = 0.85f))
+                }
+                Icon(Icons.Rounded.EmojiEvents, null, tint = cs.onPrimary, modifier = Modifier.size(36.dp))
+            }
+        }
         if (data == null) { item { Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }; return@LazyColumn }
         if (data.totalMs == 0L) {
             item { EmptyState(Icons.Rounded.Insights, "No listening yet", "Play music and Tarang counts the real time you listen. A song counts as played after 30 seconds.", Modifier.testTag("stats_empty")) }

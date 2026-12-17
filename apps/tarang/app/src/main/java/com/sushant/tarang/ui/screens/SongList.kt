@@ -38,6 +38,7 @@ sealed class ListKind {
     data class ArtistList(val name: String) : ListKind()
     data class PlaylistList(val id: Long) : ListKind()
     data class Mix(val kind: String) : ListKind()
+    data class GenreList(val name: String) : ListKind()
 }
 
 private data class ListModel(val title: String, val subtitle: String, val kind: String, val songs: List<Song>, val numbered: Boolean, val icon: androidx.compose.ui.graphics.vector.ImageVector?)
@@ -67,6 +68,9 @@ fun SongListScreen(kind: ListKind) {
                 ListModel(kind.name, a?.let { plural(it.albumCount, "album") } ?: "", "Artist", a?.songs?.sortedBy { it.title.lowercase() } ?: emptyList(), false, Icons.Rounded.Person)
             }
             is ListKind.PlaylistList -> ListModel(playlist?.name ?: "Playlist", "Playlist", "Playlist", playlist?.songIds?.mapNotNull { lib.byId[it] } ?: emptyList(), true, null)
+            is ListKind.GenreList -> lib.genres.firstOrNull { it.name == kind.name }.let { g ->
+                ListModel(kind.name, g?.let { formatListen(it.durationMs) } ?: "", "Genre", g?.songs ?: emptyList(), false, Icons.Rounded.Category)
+            }
             is ListKind.Mix -> MixKind.entries.firstOrNull { it.name == kind.kind }.let { m ->
                 ListModel(m?.title ?: "Mix", m?.subtitle ?: "", "Mix", m?.let { vm.repo.mix(it, lib) } ?: emptyList(), false, Icons.Rounded.AutoAwesome)
             }

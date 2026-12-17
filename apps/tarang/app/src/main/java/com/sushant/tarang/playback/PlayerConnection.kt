@@ -57,6 +57,8 @@ class PlayerConnection(private val ctx: Context, private val scope: CoroutineSco
     private var ticker: Job? = null
     /** Emits when tapping a song replaced the queue, so the screen can offer Undo. */
     val replaced = MutableSharedFlow<QueueSnapshot>(extraBufferCapacity = 2)
+    /** Emits when the mini player was swiped down to stop, so the screen can offer Undo. */
+    val stopped = MutableSharedFlow<QueueSnapshot>(extraBufferCapacity = 2)
 
     fun connect() {
         if (controller != null) return
@@ -149,6 +151,19 @@ class PlayerConnection(private val ctx: Context, private val scope: CoroutineSco
         c.prepare(); if (s.playing) c.play()
         app.hub.shuffle.value = s.shuffle; app.prefs.shuffleOn = s.shuffle; app.prefs.orderBeforeShuffle = s.orderBeforeShuffle
         refresh()
+    }
+
+    /** Swipe the mini player down: playback stops and the queue is emptied (the screen offers Undo). */
+    fun stopAndClear() = onMain {
+        val c = controller ?: return@onMain
+        val ids = (0 until c.mediaItemCount).mapNotNull { c.getMediaItemAt(it).mediaId.toLongOrNull() }
+        if (ids.isEmpty()) return@onMain
+        val hub = app.hub
+        val snap = QueueSnapshot(ids, c.currentMediaItemIndex.coerceAtLeast(0), c.currentPosition.coerceAtLeast(0), c.isPlaying,
+            hub.contextKind.value, hub.contextLabel.value, hub.shuffle.value, app.prefs.orderBeforeShuffle)
+        c.stop(); c.clearMediaItems()
+        refresh()
+        stopped.tryEmit(snap)
     }
 
     /** Plays right after the current song. A song already in the queue is moved there instead of added twice. */

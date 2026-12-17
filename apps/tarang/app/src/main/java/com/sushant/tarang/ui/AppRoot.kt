@@ -74,6 +74,9 @@ object R0 {
     fun album(id: Long) = "album/$id"
     fun artist(name: String) = "artist?name=${Uri.encode(name)}"
     fun playlist(id: Long) = "playlist/$id"
+    const val GENRES = "genres"
+    const val YEAR = "year"
+    fun genre(name: String) = "genre?name=${Uri.encode(name)}"
     fun mix(kind: String) = "mix/$kind"
     fun edit(id: Long) = "edit/$id"
     fun lyrics(id: Long) = "lyrics/$id"
@@ -187,6 +190,14 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
             if (r == SnackbarResult.ActionPerformed) vm.player.undoReplace(snap) { id -> vm.library.value.byId[id] }
         }
     }
+    // the mini player was swiped down: playback stopped, Undo brings it back at the same spot
+    LaunchedEffect(Unit) {
+        vm.player.stopped.collect { snap ->
+            snackHost.currentSnackbarData?.dismiss()
+            val r = snackHost.showSnackbar("Playback stopped", actionLabel = "Undo", duration = SnackbarDuration.Short)
+            if (r == SnackbarResult.ActionPerformed) vm.player.undoReplace(snap) { id -> vm.library.value.byId[id] }
+        }
+    }
     var saveQueue by remember { mutableStateOf(false) }
 
     // requests from the notification, the widget or other apps
@@ -256,6 +267,7 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
             clearQueue = { vm.player.clearQueue() }, saveQueueAsPlaylist = { saveQueue = true },
             openLyricsEditor = { id -> appNav.goFromPlayer(R0.lyrics(id)) },
             openEdit = { id -> appNav.goFromPlayer(R0.edit(id)) },
+            stop = { vm.player.stopAndClear() },
         )
     }
 
@@ -277,6 +289,7 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
                 state = sheetState, ui = ui, song = if (miniVisible) song else if (sheetState.progress.value > 0f) (song ?: lastSong) else null,
                 liked = song?.id?.let { it in liked } == true, navVisible = navVisible, wide = wide,
                 sleepActive = sleepEnds > System.currentTimeMillis() || sleepAfter,
+                sleepEndsAt = sleepEnds, sleepAfterSong = sleepAfter,
                 onOpenMenu = { (song ?: lastSong)?.let { sheet = Sheet.PlayerMenu(it) } },
                 onSleep = { sheet = Sheet.Sleep },
                 onPlaylist = { song?.let { sheet = Sheet.AddToPlaylist(listOf(it.id)) } },
@@ -310,6 +323,9 @@ private fun Routes(nav: NavHostController, vm: MainVm) {
         composable("folder?path={path}") { SongListScreen(ListKind.FolderList(it.arguments?.getString("path").orEmpty())) }
         composable("album/{id}") { SongListScreen(ListKind.AlbumList(it.arguments?.getString("id")?.toLongOrNull() ?: 0)) }
         composable("artist?name={name}") { SongListScreen(ListKind.ArtistList(it.arguments?.getString("name").orEmpty())) }
+        composable(R0.GENRES) { GenresScreen() }
+        composable(R0.YEAR) { YearStoryScreen() }
+        composable("genre?name={name}") { SongListScreen(ListKind.GenreList(it.arguments?.getString("name").orEmpty())) }
         composable("playlist/{id}") { SongListScreen(ListKind.PlaylistList(it.arguments?.getString("id")?.toLongOrNull() ?: 0)) }
         composable("mix/{kind}") { SongListScreen(ListKind.Mix(it.arguments?.getString("kind").orEmpty())) }
         composable("edit/{id}") { EditDetailsScreen(it.arguments?.getString("id")?.toLongOrNull() ?: 0) }
@@ -340,6 +356,8 @@ private fun BottomBar(route: String, miniVisible: Boolean, modifier: Modifier, t
     val cs = MaterialTheme.colorScheme
     val sysBottom = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
     val top = if (miniVisible) 10.dp else 34.dp
+    // tight control: labels keep their size whatever the phone's font size
+    com.sushant.tarang.ui.components.FixedFontScale {
     Box(modifier.fillMaxWidth().padding(bottom = sysBottom + 4.dp, start = 16.dp, end = 16.dp), contentAlignment = Alignment.BottomCenter) {
         Row(
             Modifier.widthIn(max = 580.dp).fillMaxWidth().height(68.dp)
@@ -370,6 +388,7 @@ private fun BottomBar(route: String, miniVisible: Boolean, modifier: Modifier, t
                 }
             }
         }
+    }
     }
 }
 

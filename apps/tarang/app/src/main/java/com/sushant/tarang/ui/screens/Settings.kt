@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -97,6 +98,8 @@ fun SettingsScreen() {
                 GroupRow("Crossfade", if (s.crossfadeSec == 0) "Off" else "Fade out and in over ${s.crossfadeSec} s", Icons.Rounded.Gradient, Tone.BLUE, "set_crossfade") { dialog = "crossfade" }
                 GroupSwitch("Resume on headphones", "Start playing when headphones or Bluetooth connect", s.resumeOnConnect, "set_resume", Icons.Rounded.Headphones, Tone.BLUE) { v -> vm.setSettings { it.copy(resumeOnConnect = v) } }
                 GroupSwitch("Keep shuffle on", "Shuffle stays on for new lists and after closing the app", s.persistentShuffle, "set_persistent_shuffle", Icons.Rounded.Shuffle, Tone.BLUE) { v -> vm.setSettings { it.copy(persistentShuffle = v) } }
+                GroupSwitch("Even out loud and quiet songs", "Songs play at about the same loudness", s.volumeLevelling, "set_levelling", Icons.Rounded.Equalizer, Tone.BLUE) { v -> vm.setSettings { it.copy(volumeLevelling = v) } }
+                GroupSwitch("Swipe down to stop", "Swipe the mini player down to stop playback", s.swipeToStop, "set_swipe_stop", Icons.Rounded.SwipeDown, Tone.BLUE) { v -> vm.setSettings { it.copy(swipeToStop = v) } }
             }
 
             SectionLabel("Lyrics")
@@ -119,7 +122,7 @@ fun SettingsScreen() {
             SettingsGroup {
                 GroupRow("Folders to scan", "${plural(lib.folders.size, "folder")} shown", Icons.Rounded.FolderOpen, Tone.GREEN, "set_folders") { nav.go(R0.SCAN_FOLDERS) }
                 GroupRow("Skip short audio", if (s.skipShortSec == 0) "Show every file" else "Hide files shorter than ${s.skipShortSec} s", Icons.Rounded.ContentCut, Tone.GREEN, "set_short") { dialog = "short" }
-                GroupRow("Default sort", s.defaultSort.label, Icons.Rounded.Sort, Tone.GREEN, "set_sort") { dialog = "sort" }
+                GroupRow("Default sort", s.defaultSort.label, Icons.AutoMirrored.Rounded.Sort, Tone.GREEN, "set_sort") { dialog = "sort" }
                 GroupRow("Rescan now", if (scanning) "Scanning…" else vm.prefs.lastScanAt.takeIf { it > 0 }?.let { "Last scan ${fmt.format(Date(it))} · ${plural(lib.songs.size, "song")}" } ?: "Look for new songs",
                     Icons.Rounded.Refresh, Tone.GREEN, "set_rescan", enabled = !scanning) { vm.rescan() }
             }

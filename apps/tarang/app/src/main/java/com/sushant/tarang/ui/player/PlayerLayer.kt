@@ -1,7 +1,9 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+@file:OptIn(androidx.media3.common.util.UnstableApi::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 
 package com.sushant.tarang.ui.player
 
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.ui.semantics.selected
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
@@ -148,6 +150,7 @@ fun PlayerLayer(
     navVisible: Boolean,
     wide: Boolean,
     sleepActive: Boolean,
+    sleepEndsAt: Long = 0L, sleepAfterSong: Boolean = false,
     onOpenMenu: () -> Unit,
     onSleep: () -> Unit, onPlaylist: () -> Unit,
     navBar: @Composable (Modifier, Color?) -> Unit,
@@ -178,16 +181,34 @@ fun PlayerLayer(
     // ---------- ONE owner for the vertical drag between mini and full player
     var range by remember { mutableFloatStateOf(1f) }
     val drag = remember { DragTrack() }
+    // swiping the mini player down (setting "Swipe down to stop") slides it away and stops playback
+    val stopDrag = remember { Animatable(0f) }
+    val swipeToStop = settings.swipeToStop
     fun dragStart() { drag.start = state.progress.value; drag.pos = drag.start; drag.active = true }
     fun dragBy(d: Float) {
+        if (swipeToStop && drag.start < 0.05f && (stopDrag.value > 0f || (drag.pos <= 0f && d > 0f))) {
+            val v = (stopDrag.value + d).coerceAtLeast(0f)
+            drag.job = scope.launch { stopDrag.snapTo(v) }
+            return
+        }
         drag.pos = clamp01(drag.pos - d / range)
         val v = drag.pos
         drag.job = scope.launch { state.progress.snapTo(v) }   // applied in order; settle waits for the last one
     }
     val dragState = rememberDraggableState { d -> dragBy(d) }
-    val settle: suspend (Float) -> Unit = { v ->
+    val settle: suspend (Float) -> Unit = settle@{ v ->
         drag.job?.join()                                      // no late finger update can stop the move midway
         drag.active = false
+        if (stopDrag.value > 0f) {
+            val far = with(density) { 56.dp.toPx() }
+            if (stopDrag.value > far || v > 1200f) {
+                stopDrag.animateTo(with(density) { 160.dp.toPx() }, tween(160))
+                haptic(HapticFeedbackType.Confirm)
+                act.stop()
+                stopDrag.snapTo(0f)
+            } else stopDrag.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = 500f))
+            return@settle
+        }
         val moved = drag.pos - drag.start                     // + = towards full, - = towards mini
         // decided by finger speed first, then by which way it moved; it always finishes in that direction
         val goFull = when {
@@ -224,6 +245,10 @@ fun PlayerLayer(
             }
         } else spin.animateTo(spin.value + 8f, tween(600, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
     }
+
+    // ---------- the cover breathes in the full player: 88% with a softer shadow when paused, full size when playing
+    val breath by androidx.compose.animation.core.animateFloatAsState(if (ui.isPlaying) 1f else 0f,
+        spring(dampingRatio = 0.55f, stiffness = 220f), label = "breath")
 
     // ---------- the full player's cover carousel (one page per song in the queue)
     val queue = ui.queueIds
@@ -265,7 +290,8 @@ fun PlayerLayer(
         }
         if (song == null) return@BoxWithConstraints
 
-        val box = lerpR(g.mini, g.full, t)
+        val down = stopDrag.value
+        val box = lerpR(g.mini, g.full, t).let { if (down > 0f) it.translate(0f, down) else it }
         val bottomR = if (navVisible) 10f else 24f
         val r1 = lerpF(24f, 0f, t); val r2 = lerpF(bottomR, 0f, t)
         val sheetShape = RoundedCornerShape(r1.dp, r1.dp, r2.dp, r2.dp)
@@ -288,6 +314,7 @@ fun PlayerLayer(
             Modifier
                 .offset { IntOffset(box.left.roundToInt(), box.top.roundToInt()) }
                 .size(with(density) { box.width.toDp() }, with(density) { box.height.toDp() })
+                .then(if (down > 0f) Modifier.alpha(1f - clamp01(down / dp(140f))) else Modifier)
                 .shadow(lerpF(3f, 0f, clamp01(t / 0.3f)).dp, sheetShape, clip = false)
                 .clip(sheetShape)
                 .background(bg)
@@ -306,13 +333,16 @@ fun PlayerLayer(
                 layout(c.maxWidth, c.maxHeight) { pl.place(-box.left.roundToInt(), -box.top.roundToInt()) }
             }) {
                 // ---------- full-player-only content (fades in late, fades out when Up next / Lyrics opens)
-                if (fullAlpha > 0f) FullChrome(g, colors, ui, song, liked, sleepActive, lyrics, fullAlpha, state, scope, onOpenMenu, onSleep, onPlaylist, haptic)
+                if (fullAlpha > 0f) FullChrome(g, colors, ui, song, liked, sleepActive, lyrics, fullAlpha, state, scope, onOpenMenu, onSleep, onPlaylist, haptic, sleepEndsAt, sleepAfterSong)
 
                 // ---------- the bar at the top while Up next / Lyrics is open
                 if (q > 0f && !g.twoPane) Box(Modifier.offset { IntOffset(g.bar.left.roundToInt(), g.bar.top.roundToInt()) }
                     .size(with(density) { g.bar.width.toDp() }, with(density) { g.bar.height.toDp() })
                     .alpha(clamp01(q * 1.5f)).clip(RoundedCornerShape(28.dp)).background(lerp(colors.full, colors.chip, 0.6f))
-                    .clickable(onClickLabel = "Back to the player") { scope.launch { state.panel.animateTo(0f, snapSpec()) } }.testTag("panel_header"))
+                    .clickable(onClickLabel = "Back to the player") { scope.launch { state.panel.animateTo(0f, snapSpec()) } }.testTag("panel_header")) {
+                    // the same progress fill as the mini player
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(ui.progress).background(colors.miniFill).testTag("bar_fill"))
+                }
 
                 // ---------- moving pieces
                 val inBar = if (g.twoPane) 0f else q
@@ -335,7 +365,8 @@ fun PlayerLayer(
                     clipPath(path) { this@drawWithContent.drawContent() }
                 }
                 val showPager = p >= 0.999f && inBar <= 0.001f && !drag.active && queue.isNotEmpty() && ui.index in queue.indices
-                if (showPager) CoverCarousel(pager, queue, g, settings.carouselPeek, ::dp)
+                val breathe = t * (1f - inBar)
+                if (showPager) CoverCarousel(pager, queue, g, settings.carouselPeek, ::dp, breath)
                 else Box(
                     Modifier.offset { IntOffset(cover.left.roundToInt(), cover.top.roundToInt()) }
                         .size(with(density) { cover.width.toDp() })
@@ -343,7 +374,9 @@ fun PlayerLayer(
                         .graphicsLayer {
                             translationX = sx; alpha = swipeAlpha
                             rotationZ = angle * rot
-                            val k = 1f - (abs(sx) / swipeW.coerceAtLeast(1f)).coerceIn(0f, 1f) * 0.12f; scaleX = k; scaleY = k
+                            val k = 1f - (abs(sx) / swipeW.coerceAtLeast(1f)).coerceIn(0f, 1f) * 0.12f
+                            val b = 1f - 0.12f * (1f - breath) * breathe
+                            scaleX = k * b; scaleY = k * b
                         }
                         .semantics { contentDescription = "Album cover of ${song.title}" }
                         .testTag("player_cover")
@@ -352,79 +385,71 @@ fun PlayerLayer(
                 // title + artist
                 val title = at(g.titleMini, g.titleFull, g.titleBar)
                 val big = t * (1f - inBar)
+                val fs = density.fontScale       // mini player and top bar: fixed size; full player: phone's font size
+                fun fit(mini: Float, full: Float) = lerpF(mini / fs, full, big).sp
                 Column(Modifier.offset { IntOffset(title.left.roundToInt(), title.top.roundToInt()) }.width(with(density) { title.width.toDp() })
                     .inMini(title.left, title.top).graphicsLayer { translationX = sx * 0.6f; alpha = swipeAlpha }) {
                     Crossfade(song, animationSpec = tween(160), label = "songText") { s ->
                         Column {
-                            Text(s.title, color = lerp(colors.onMini, colors.onFull, t), style = RoundTitle, fontSize = lerpF(15f, 28f, big).sp, lineHeight = lerpF(20f, 34f, big).sp,
+                            Text(s.title, color = lerp(colors.onMini, colors.onFull, t), style = RoundTitle, fontSize = fit(15f, 28f), lineHeight = fit(20f, 34f),
                                 fontWeight = if (big > 0.5f) FontWeight.ExtraBold else FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.testTag("player_title"))
                             val artistColor = lerp(colors.onMiniVariant, colors.onFull.copy(alpha = 0.8f), t)
                             val albumA = clamp01((big - 0.3f) / 0.7f)
-                            Text(artistLine(s, artistColor, colors.onFull.copy(alpha = 0.8f * albumA), showAlbum = albumA > 0f), fontSize = lerpF(13f, 16f, big).sp,
+                            Text(artistLine(s, artistColor, colors.onFull.copy(alpha = 0.8f * albumA), showAlbum = albumA > 0f), fontSize = fit(13f, 16f),
                                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("player_artist"))
                         }
                     }
                 }
 
-                // ⏮ ⏯ ⏭: separate circles in the mini player, three pills in the full player, a joined group in the bar
+                // ⏮ ⏯ ⏭: separate circles in the mini player, a joined group in the bar at the top, and in the full player
+                // M3 Expressive cookies: Play/Pause is a big 9-sided cookie that turns very slowly while playing and
+                // becomes a circle when paused; Previous/Next are smaller 4-sided cookies in the tonal colour.
                 val prevInt = remember { MutableInteractionSource() }
                 val playInt = remember { MutableInteractionSource() }
                 val nextInt = remember { MutableInteractionSource() }
                 val prevPressed by prevInt.collectIsPressedAsState()
                 val playPressed by playInt.collectIsPressedAsState()
                 val nextPressed by nextInt.collectIsPressedAsState()
-                // Pressed button widens and its neighbours squeeze (full player only), PixelPlayer-style:
-                // the effect holds briefly after the tap (0.22 s for play/pause, 0.6 s for skips), then all spring back to equal.
-                val squish = t * (1f - inBar)
-                var lastTap by remember { mutableIntStateOf(0) }          // 0 none, 1 prev, 2 play, 3 next
-                var tapCount by remember { mutableIntStateOf(0) }
-                LaunchedEffect(lastTap, tapCount) {
-                    if (lastTap != 0) { kotlinx.coroutines.delay(if (lastTap == 2) 220L else 600L); lastTap = 0 }
-                }
-                val active = when { prevPressed -> 1; playPressed -> 2; nextPressed -> 3; else -> lastTap }
-                val weightSpec = spring<Float>(dampingRatio = 0.7f, stiffness = 520f)
-                fun target(b: Int) = when (active) { 0 -> 1f; b -> 1.1f; else -> 0.65f }
-                val wPrev by androidx.compose.animation.core.animateFloatAsState(target(1), weightSpec, label = "wPrev")
-                val wPlay by androidx.compose.animation.core.animateFloatAsState(target(2), weightSpec, label = "wPlay")
-                val wNext by androidx.compose.animation.core.animateFloatAsState(target(3), weightSpec, label = "wNext")
-                var prev = at(g.prevMini, g.prevFull, g.prevBar)
-                var play = at(g.playMini, g.playFull, g.playBar)
-                var next = at(g.nextMini, g.nextFull, g.nextBar)
-                run {
-                    // keep the group's outer edges and gaps fixed; share the inner width by weight
-                    val gap1 = play.left - prev.right; val gap2 = next.left - play.right
-                    val bw = floatArrayOf(prev.width, play.width, next.width)
-                    val k = floatArrayOf(1f + (wPrev - 1f) * squish, 1f + (wPlay - 1f) * squish, 1f + (wNext - 1f) * squish)
-                    val total = bw.sum(); val weighted = bw[0] * k[0] + bw[1] * k[1] + bw[2] * k[2]
-                    val nw = FloatArray(3) { bw[it] * k[it] * total / weighted }
-                    val l0 = prev.left
-                    prev = Rect(l0, prev.top, l0 + nw[0], prev.bottom)
-                    play = Rect(prev.right + gap1, play.top, prev.right + gap1 + nw[1], play.bottom)
-                    next = Rect(play.right + gap2, next.top, play.right + gap2 + nw[2], next.bottom)
-                }
+                val full = t * (1f - inBar)
+                // cookies only once the player is fully open (and not while the bar is showing); circles before that
+                val cookieIn by androidx.compose.animation.core.animateFloatAsState(if (full > 0.98f) 1f else 0f, tween(260), label = "cookieIn")
+                val squishSpec = spring<Float>(dampingRatio = 0.45f, stiffness = 600f)
+                val prevSq by androidx.compose.animation.core.animateFloatAsState(if (prevPressed) 0.86f else 1f, squishSpec, label = "sqPrev")
+                val playSq by androidx.compose.animation.core.animateFloatAsState(if (playPressed) 0.86f else 1f, squishSpec, label = "sqPlay")
+                val nextSq by androidx.compose.animation.core.animateFloatAsState(if (nextPressed) 0.86f else 1f, squishSpec, label = "sqNext")
+                val prev = at(g.prevMini, g.prevFull, g.prevBar)
+                val play = at(g.playMini, g.playFull, g.playBar)
+                val next = at(g.nextMini, g.nextFull, g.nextBar)
                 val outerR = { r: Rect -> min(r.width, r.height) / 2f }
                 val innerR = dp(10f)
-                GroupBtn(prev, colors.chip, lerp(colors.onMini, colors.onChip, t), Icons.Rounded.SkipPrevious, "Previous", lerpF(20f, 30f, big), "btn_prev",
-                    outerR(prev), lerpF(outerR(prev), innerR, inBar), prevInt) { haptic(HapticFeedbackType.ContextClick); lastTap = 1; tapCount++; act.previous() }
-                // after a skip, the play/pause button waits until the squeeze has finished before it changes (no flicker)
-                var shownPlaying by remember { mutableStateOf(ui.isPlaying) }
-                LaunchedEffect(ui.isPlaying, lastTap) { if (lastTap != 1 && lastTap != 3) shownPlaying = ui.isPlaying }
-                val (morph, round) = rememberPlayMorph(shownPlaying)
-                val squareR = lerpF(dp(16f), dp(26f), big)
-                val playR = squareR + (min(play.width, play.height) / 2 - squareR) * round
-                Box(
-                    Modifier.offset { IntOffset(play.left.roundToInt(), play.top.roundToInt()) }
-                        .size(with(density) { play.width.toDp() }, with(density) { play.height.toDp() })
-                        .clip(RoundedCornerShape(with(density) { playR.toDp() })).background(colors.accent)
-                        .clickable(interactionSource = playInt, indication = androidx.compose.material3.ripple(), onClickLabel = if (ui.isPlaying) "Pause" else "Play") {
-                            haptic(HapticFeedbackType.ContextClick); lastTap = 2; tapCount++; act.togglePlay()
-                        }
-                        .semantics { contentDescription = if (ui.isPlaying) "Pause" else "Play" }.testTag("btn_play"),
-                    contentAlignment = Alignment.Center,
-                ) { PlayPauseGlyph(morph, colors.onAccent, lerpF(24f, 38f, big).dp) }
-                GroupBtn(next, colors.chip, lerp(colors.onMini, colors.onChip, t), Icons.Rounded.SkipNext, "Next", lerpF(20f, 30f, big), "btn_next",
-                    lerpF(outerR(next), innerR, inBar), outerR(next), nextInt) { haptic(HapticFeedbackType.ContextClick); lastTap = 3; tapCount++; act.next() }
+                val (morph, round) = rememberPlayMorph(ui.isPlaying)
+                // the play cookie turns slowly while playing (one turn every 24 s) and stops when paused
+                val cookieTurn = remember { Animatable(0f) }
+                LaunchedEffect(ui.isPlaying, canSpin, cookieIn > 0f) {
+                    if (!ui.isPlaying || !canSpin || cookieIn <= 0f) return@LaunchedEffect
+                    var last = withFrameNanos { it }
+                    while (true) {
+                        val now = withFrameNanos { it }
+                        cookieTurn.snapTo((cookieTurn.value + (now - last) / 1e9f * 15f) % 360f)
+                        last = now
+                    }
+                }
+                CookieBtn(prev, colors.chip, lerp(colors.onMini, colors.onChip, t), Icons.Rounded.SkipPrevious, "Previous", lerpF(20f, 30f, big), "btn_prev",
+                    outerR(prev), lerpF(outerR(prev), innerR, inBar), MaterialShapes.Cookie4Sided, cookieIn, 0f, prevSq, prevInt) {
+                    haptic(HapticFeedbackType.ContextClick); act.previous()
+                }
+                CookieBtn(play, colors.accent, colors.onAccent, null, if (ui.isPlaying) "Pause" else "Play", lerpF(24f, 38f, big), "btn_play",
+                    // paused: round; playing: rounded square in the mini player and the bar, a cookie in the full player
+                    lerpF(lerpF(dp(16f), outerR(play), round), outerR(play), cookieIn), lerpF(lerpF(dp(16f), outerR(play), round), outerR(play), cookieIn),
+                    MaterialShapes.Cookie9Sided, cookieIn * (1f - round), cookieTurn.value, playSq, playInt,
+                    glyph = { size -> PlayPauseGlyph(morph, colors.onAccent, size) }) {
+                    haptic(HapticFeedbackType.ContextClick); act.togglePlay()
+                }
+                CookieBtn(next, colors.chip, lerp(colors.onMini, colors.onChip, t), Icons.Rounded.SkipNext, "Next", lerpF(20f, 30f, big), "btn_next",
+                    lerpF(outerR(next), innerR, inBar), outerR(next), MaterialShapes.Cookie4Sided, cookieIn, 0f, nextSq, nextInt) {
+                    haptic(HapticFeedbackType.ContextClick); act.next()
+                }
 
                 // ---------- Up next / Lyrics page
                 if (p > 0.55f) Panel(g, colors, ui, song, state, clamp01((p - 0.55f) / 0.45f), scope, collapse, lyrics, ::dp)
@@ -501,7 +526,7 @@ private class WindowShape(private val l: Float, private val r: Float, private va
  * One Peek (setting): the next cover shows as a narrow strip at the edge instead.
  */
 @Composable
-private fun CoverCarousel(pager: PagerState, queue: List<Long>, g: Geometry, peek: Boolean, dp: (Float) -> Float) {
+private fun CoverCarousel(pager: PagerState, queue: List<Long>, g: Geometry, peek: Boolean, dp: (Float) -> Float, breath: Float = 1f) {
     val vm = LocalVm.current
     val lib by vm.library.collectAsState()
     val d = LocalDensity.current
@@ -531,24 +556,42 @@ private fun CoverCarousel(pager: PagerState, queue: List<Long>, g: Geometry, pee
                     else { val u = -o; l = 0.7f * u * cs + gap / 2; r = cs - 0.3f * u * cs }
                     clip = true; shape = WindowShape(l, r, radius)
                 } else { clip = true; shape = RoundedCornerShape(radius) }
+                // breathing: shrinks to 88% with a softer shadow when paused (springs back with a slight bounce)
+                val b = 0.88f + 0.12f * breath
+                scaleX = b; scaleY = b
+                shadowElevation = dp(6f + 12f * breath.coerceIn(0f, 1f))
             }.semantics { contentDescription = "Album cover of ${s?.title ?: "song"}" }.testTag(if (page == pager.currentPage) "player_cover" else "cover_$page")
         ) { Cover(s, with(d) { cs.toDp() }, RectangleShape) }
     }
 }
 
+/**
+ * One transport button. [cookie] 0 = rounded rectangle with [leftR]/[rightR] corners (mini player, bar);
+ * 1 = the [polygon] cookie shape (full player), which can [turn] while the icon stays upright. Pressing squishes it
+ * ([squish] < 1) and it springs back.
+ */
 @Composable
-private fun GroupBtn(r: Rect, bg: Color, fg: Color, icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, iconSize: Float, tag: String,
-                     leftR: Float, rightR: Float, interaction: MutableInteractionSource, onClick: () -> Unit) {
+private fun CookieBtn(r: Rect, bg: Color, fg: Color, icon: androidx.compose.ui.graphics.vector.ImageVector?, desc: String, iconSize: Float, tag: String,
+                      leftR: Float, rightR: Float, polygon: androidx.graphics.shapes.RoundedPolygon, cookie: Float, turn: Float, squish: Float,
+                      interaction: MutableInteractionSource, glyph: (@Composable (Dp) -> Unit)? = null, onClick: () -> Unit) {
     val d = LocalDensity.current
-    val shape = with(d) { RoundedCornerShape(leftR.toDp(), rightR.toDp(), rightR.toDp(), leftR.toDp()) }
+    val roundShape = with(d) { RoundedCornerShape(leftR.toDp(), rightR.toDp(), rightR.toDp(), leftR.toDp()) }
+    val morph = remember(polygon) { androidx.graphics.shapes.Morph(MaterialShapes.Circle.normalized(), polygon.normalized()) }
+    val cookieShape = com.sushant.tarang.ui.components.PolygonMorphShape(morph, cookie)
+    val useCookie = cookie > 0.001f
     Box(
         Modifier.offset { IntOffset(r.left.roundToInt(), r.top.roundToInt()) }
             .size(with(d) { r.width.toDp() }, with(d) { r.height.toDp() })
-            .clip(shape).background(bg)
-            .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), onClickLabel = desc, onClick = onClick)
+            .graphicsLayer { scaleX = squish; scaleY = squish }
+            .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(bounded = !useCookie), onClickLabel = desc, onClick = onClick)
             .semantics { contentDescription = desc }.testTag(tag),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, tint = fg, modifier = Modifier.size(iconSize.dp)) }
+    ) {
+        Box(Modifier.fillMaxSize().graphicsLayer { if (useCookie) rotationZ = turn }
+            .clip(if (useCookie) cookieShape else roundShape).background(bg)
+            .then(if (useCookie) Modifier.testTag("${tag}_cookie") else Modifier))
+        if (glyph != null) glyph(iconSize.dp) else if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(iconSize.dp))
+    }
 }
 
 private fun geometry(W: Float, H: Float, statusTop: Float, navBottom: Float, navVisible: Boolean, wide: Boolean, dp: (Float) -> Float): Geometry {
@@ -575,14 +618,16 @@ private fun geometry(W: Float, H: Float, statusTop: Float, navBottom: Float, nav
     val toolbarY = controlsY + dp(88f) + dp(22f)
     val lyricY = toolbarY + dp(64f) + dp(8f)
     // controls row: shuffle · [prev | PLAY | next] · repeat
-    // ⏮ ⏯ ⏭ fill the middle in three equal parts (80dp tall, 6dp apart); the tapped one widens while the others squeeze
-    val margin = dp(18f); val toggle = dp(48f); val tgap = dp(10f); val joint = dp(6f)
+    // ⏮ ⏯ ⏭ in the middle (M3 Expressive cookies)
+    val margin = dp(18f); val toggle = dp(48f); val tgap = dp(10f)
     val avail2 = min(paneW - 2 * margin - 2 * toggle - 2 * tgap, dp(420f))
-    val third = (avail2 - 2 * joint) / 3f
-    val gx = (paneW - avail2) / 2f
-    val prevFull = Rect(gx, controlsY + dp(4f), gx + third, controlsY + dp(84f))
-    val playFull = Rect(prevFull.right + joint, controlsY + dp(4f), prevFull.right + joint + third, controlsY + dp(84f))
-    val nextFull = Rect(playFull.right + joint, controlsY + dp(4f), playFull.right + joint + third, controlsY + dp(84f))
+    // cookies: big square play in the middle, smaller squares either side
+    val playS = min(dp(88f), avail2 * 0.42f)
+    val sideS = min(dp(64f), (avail2 - playS - 2 * dp(12f)) / 2f)
+    val cy = controlsY + dp(44f)
+    val playFull = Rect(paneW / 2f - playS / 2f, cy - playS / 2f, paneW / 2f + playS / 2f, cy + playS / 2f)
+    val prevFull = Rect(playFull.left - dp(12f) - sideS, cy - sideS / 2f, playFull.left - dp(12f), cy + sideS / 2f)
+    val nextFull = Rect(playFull.right + dp(12f), cy - sideS / 2f, playFull.right + dp(12f) + sideS, cy + sideS / 2f)
     val toggleY = controlsY + dp(20f)
     val shuffle = Rect(margin, toggleY, margin + toggle, toggleY + toggle)
     val repeat = Rect(paneW - margin - toggle, toggleY, paneW - margin, toggleY + toggle)
@@ -626,6 +671,7 @@ private fun FullChrome(
     g: Geometry, c: CoverColors, ui: PlayerUi, song: Song, liked: Boolean, sleepActive: Boolean, lyrics: Lyrics?,
     alpha: Float, state: SheetState, scope: kotlinx.coroutines.CoroutineScope, onOpenMenu: () -> Unit, onSleep: () -> Unit, onPlaylist: () -> Unit,
     haptic: (HapticFeedbackType) -> Unit,
+    sleepEndsAt: Long = 0L, sleepAfterSong: Boolean = false,
 ) {
     val act = LocalPlayerActions.current
     val d = LocalDensity.current
@@ -672,15 +718,28 @@ private fun FullChrome(
                 act.toast(when (ui.repeat) { Player.REPEAT_MODE_OFF -> "Repeat all"; Player.REPEAT_MODE_ALL -> "Repeat this song"; else -> "Repeat off" })
             }
         }
-        // floating toolbar: Sleep · Lyrics · Playlist
+        // Sleep · Lyrics · Playlist as a connected pill group; while a sleep timer runs, Sleep is filled and counts down
+        val minutesLeft by produceState(0, sleepEndsAt) {
+            while (true) {
+                value = ((sleepEndsAt - System.currentTimeMillis() + 59_999L) / 60_000L).toInt().coerceAtLeast(0)
+                kotlinx.coroutines.delay(1_000L)
+            }
+        }
+        val sleepLabel = when {
+            sleepAfterSong -> "End of song"
+            sleepActive && minutesLeft > 0 -> "$minutesLeft min"
+            else -> "Sleep"
+        }
         Box(Modifier.offset { IntOffset(0, g.toolbarY.roundToInt()) }.width(paneW).height(64.dp), contentAlignment = Alignment.Center) {
-            Row(Modifier.shadow(10.dp, CircleShape).clip(CircleShape).background(lerp(c.full, c.chip, 0.85f)).padding(6.dp).testTag("player_toolbar"),
-                horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                ToolItem(Icons.Rounded.Bedtime, if (sleepActive) "Sleep on" else "Sleep", sleepActive, c, "extra_sleep", onSleep)
-                ToolItem(Icons.Rounded.Lyrics, "Lyrics", false, c, "extra_lyrics") {
-                    state.tab = 1; scope.launch { state.panel.animateTo(1f, snapSpec()) }
+            com.sushant.tarang.ui.components.FixedFontScale {
+                Row(Modifier.padding(horizontal = 16.dp).height(52.dp).testTag("player_toolbar"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    ToolItem(Icons.Rounded.Bedtime, sleepLabel, sleepActive, c, "extra_sleep", 0,
+                        if (sleepActive) "Sleep timer on, $sleepLabel left" else "Sleep timer", onSleep)
+                    ToolItem(Icons.Rounded.Lyrics, "Lyrics", false, c, "extra_lyrics", 1, "Lyrics") {
+                        state.tab = 1; scope.launch { state.panel.animateTo(1f, snapSpec()) }
+                    }
+                    ToolItem(Icons.AutoMirrored.Rounded.PlaylistAdd, "Playlist", false, c, "extra_playlist", 2, "Add to playlist", onPlaylist)
                 }
-                ToolItem(Icons.AutoMirrored.Rounded.PlaylistAdd, "Playlist", false, c, "extra_playlist", onPlaylist)
             }
         }
         // live lyric line: one line, synced, not tappable (the Lyrics button opens the lyrics)
@@ -714,13 +773,20 @@ private fun LiveLyricLine(lyrics: Lyrics?, posMs: Long, c: CoverColors, modifier
     }
 }
 
+/** One part of the connected Sleep · Lyrics · Playlist group: outer ends fully round, inner corners small; a filled part rounds out fully. */
 @Composable
-private fun ToolItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, c: CoverColors, tag: String, onClick: () -> Unit) {
-    Row(Modifier.height(52.dp).clip(CircleShape).background(if (on) c.accent else Color.Transparent).clickable(onClick = onClick)
+private fun ToolItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, c: CoverColors, tag: String, pos: Int,
+                     desc: String, onClick: () -> Unit) {
+    val roundness by androidx.compose.animation.core.animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.7f, stiffness = 600f), label = "tool")
+    val inner = 8.dp + (26.dp - 8.dp) * roundness
+    val l = if (pos == 0) 26.dp else inner; val r = if (pos == 2) 26.dp else inner
+    Row(Modifier.fillMaxHeight().clip(RoundedCornerShape(l, r, r, l)).background(if (on) c.accent else lerp(c.full, c.chip, 0.85f))
+        .clickable(onClickLabel = desc, onClick = onClick).semantics(mergeDescendants = true) { contentDescription = desc; selected = on }
         .padding(horizontal = 16.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = if (on) c.onAccent else c.onFull, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(8.dp))
-        Text(label, color = if (on) c.onAccent else c.onFull, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        Text(label, color = if (on) c.onAccent else c.onFull, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, modifier = Modifier.testTag("${tag}_label"))
     }
 }
 

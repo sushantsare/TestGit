@@ -16,7 +16,7 @@ class Scanner(private val ctx: Context) {
             MediaStore.Audio.Media.DISPLAY_NAME,
         )
         if (Build.VERSION.SDK_INT >= 29) cols += MediaStore.Audio.Media.RELATIVE_PATH
-        if (Build.VERSION.SDK_INT >= 30) cols += MediaStore.Audio.Media.ALBUM_ARTIST
+        if (Build.VERSION.SDK_INT >= 30) { cols += MediaStore.Audio.Media.ALBUM_ARTIST; cols += MediaStore.Audio.Media.GENRE }
         val sel = "${MediaStore.Audio.Media.IS_RINGTONE} = 0 AND ${MediaStore.Audio.Media.IS_ALARM} = 0 AND " +
             "${MediaStore.Audio.Media.IS_NOTIFICATION} = 0"
         val out = ArrayList<SongEntity>()
@@ -31,6 +31,7 @@ class Scanner(private val ctx: Context) {
             val iName = idx(MediaStore.Audio.Media.DISPLAY_NAME)
             val iRel = if (Build.VERSION.SDK_INT >= 29) idx(MediaStore.Audio.Media.RELATIVE_PATH) else -1
             val iAlbArt = if (Build.VERSION.SDK_INT >= 30) idx(MediaStore.Audio.Media.ALBUM_ARTIST) else -1
+            val iGenre = if (Build.VERSION.SDK_INT >= 30) idx(MediaStore.Audio.Media.GENRE) else -1
             while (c.moveToNext()) {
                 val data = c.getStringOrNull(iData) ?: ""
                 val name = c.getStringOrNull(iName) ?: data.substringAfterLast('/')
@@ -50,6 +51,7 @@ class Scanner(private val ctx: Context) {
                     mime = c.getStringOrNull(iMime) ?: "audio/*", path = data,
                     folderPath = folderPath, folderName = folderPath.substringAfterLast('/'), fileName = name,
                     dateAdded = c.getLongOrZero(iAdded), year = c.getIntOrZero(iYear), track = track,
+                    genre = (if (iGenre >= 0) c.getStringOrNull(iGenre) else null)?.trim()?.takeIf { it.isNotBlank() && it != "<unknown>" } ?: "",
                 )
             }
         }

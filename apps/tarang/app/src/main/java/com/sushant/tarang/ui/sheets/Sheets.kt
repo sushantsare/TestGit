@@ -2,6 +2,7 @@
 
 package com.sushant.tarang.ui.sheets
 
+import com.sushant.tarang.data.formatListen
 import android.content.Intent
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -46,12 +47,15 @@ sealed class Sheet {
     data object Sound : Sheet()
     data class AddToPlaylist(val ids: List<Long>) : Sheet()
     data class Info(val song: Song) : Sheet()
+    data class FolderMenu(val folder: com.sushant.tarang.data.Folder) : Sheet()
 }
 
 fun shareSong(ctx: android.content.Context, song: Song) {
+    // the file is also attached as ClipData: Android 18 no longer grants the receiving app access from EXTRA_STREAM alone
     val send = Intent(Intent.ACTION_SEND).setType(song.mime.ifBlank { "audio/*" })
         .putExtra(Intent.EXTRA_STREAM, song.uri).putExtra(Intent.EXTRA_TITLE, song.title)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    send.clipData = android.content.ClipData.newRawUri(song.title, song.uri)
     ctx.startActivity(Intent.createChooser(send, "Share “${song.title}”"))
 }
 
@@ -72,7 +76,46 @@ fun SheetHost(sheet: Sheet?, vm: MainVm, set: (Sheet?) -> Unit) {
                 Sheet.Sound -> com.sushant.tarang.ui.screens.SoundSheetContent()
                 is Sheet.AddToPlaylist -> AddToPlaylistSheet(sheet.ids, vm, close)
                 is Sheet.Info -> InfoSheet(sheet.song, vm, close)
+                is Sheet.FolderMenu -> FolderMenu(sheet.folder, vm, close, set)
             }
+        }
+    }
+}
+
+/** Long-press a folder (Folders page): play, queue, pin, add to playlist, hide. */
+@Composable
+private fun FolderMenu(f: com.sushant.tarang.data.Folder, vm: MainVm, close: () -> Unit, set: (Sheet?) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val s by vm.settings.collectAsState()
+    val lib by vm.library.collectAsState()
+    val isPinned = f.path in s.pinnedFolders
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).testTag("fmenu"), verticalAlignment = Alignment.CenterVertically) {
+        com.sushant.tarang.ui.screens.CoverMosaic(f.songs, 64.dp, 18.dp)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(f.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("${plural(f.songs.size, "song")} · ${formatListen(f.durationMs)} · ${f.path}", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    MenuGroup {
+        MenuItem(Icons.Rounded.PlayArrow, "Play", "fmenu_play") { vm.player.playList(f.songs, kind = "Folder", label = f.name); close() }
+        MenuItem(Icons.Rounded.Shuffle, "Shuffle", "fmenu_shuffle") { vm.player.playList(f.songs, shuffle = true, kind = "Folder", label = f.name); close() }
+        MenuItem(Icons.AutoMirrored.Rounded.PlaylistPlay, "Play next", "fmenu_next") { vm.player.playNext(f.songs); vm.snack.tryEmit("${f.name} plays next"); close() }
+        MenuItem(Icons.AutoMirrored.Rounded.QueueMusic, "Add to queue", "fmenu_queue") { vm.player.addToQueue(f.songs); vm.snack.tryEmit("Added ${plural(f.songs.size, "song")} to the queue"); close() }
+    }
+    MenuGroup {
+        MenuItem(Icons.Rounded.PushPin, if (isPinned) "Unpin" else "Pin to top", "fmenu_pin") {
+            vm.setSettings { st -> st.copy(pinnedFolders = if (isPinned) st.pinnedFolders - f.path else st.pinnedFolders + f.path) }
+            vm.snack.tryEmit(if (isPinned) "${f.name} unpinned" else "${f.name} pinned to the top"); close()
+        }
+        MenuItem(Icons.AutoMirrored.Rounded.PlaylistAdd, "Add to playlist", "fmenu_playlist") { set(Sheet.AddToPlaylist(f.songs.map { it.id })) }
+    }
+    MenuGroup {
+        MenuItem(Icons.Rounded.VisibilityOff, "Hide this folder", "fmenu_hide", danger = true) {
+            val all = lib.all.groupBy { it.folderPath }.map { (p, l) -> com.sushant.tarang.data.Folder(p, l.first().folderName, l) }
+            com.sushant.tarang.ui.screens.toggleFolder(vm, f.path, true, all)
+            vm.setSettings { st -> st.copy(pinnedFolders = st.pinnedFolders - f.path) }
+            vm.snack.tryEmit("${f.name} hidden · bring it back in Settings → Folders to scan"); close()
         }
     }
 }
