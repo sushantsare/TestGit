@@ -161,21 +161,43 @@ object FbPreview {
             path.startsWith("/share/r/") || path.startsWith("/share/v/")
     }
 
+    @Volatile var lastDiag: String = ""
+
     suspend fun preview(url: String): MediaInfo? = withContext(Dispatchers.IO) {
-        if (FbStory.isStory(url) || FbPost.isPhoto(url)) return@withContext null
-        val target = if (FbStory.isShare(url)) FbStory.follow(url) ?: return@withContext null else url
-        if (!looksLikeVideo(target) || FbStory.isShare(target)) return@withContext null
-        for (ua in listOf(CRAWLER, FbStory.DESKTOP)) {
-            val tags = runCatching { FbPreviewParser.tags(head(target, ua)) }.getOrNull() ?: continue
-            val title = FbPreviewParser.title(tags) ?: continue
-            val image = tags["og:image"].orEmpty()
-            if (image.isBlank()) continue
-            return@withContext MediaInfo(
-                target, title, "", image, 0, "Facebook", false, 1, emptyList(), emptyMap(), true, partial = true,
-            )
-        }
-        null
+        val diag = mutableListOf<String>()
+        try {
+            if (FbStory.isStory(url) || FbPost.isPhoto(url)) return@withContext null
+            val target = if (FbStory.isShare(url)) FbStory.follow(url) ?: return@withContext null else url
+            diag += "target: $target"
+            if (!looksLikeVideo(target) || FbStory.isShare(target)) return@withContext null
+            val page = target.replace("://m.facebook.com", "://www.facebook.com").replace("://web.facebook.com", "://www.facebook.com")
+            // 1) The page as a browser asks for it (with the login when there is one): one request, no engine
+            runCatching {
+                val cookie = Cookies.headerFor("www.facebook.com")
+                val r = FbStory.get(page, cookie)
+                val tags = FbPreviewParser.tags(r.html)
+                val video = FbPostParser.items(r.html, FbPost.targetId(page)).firstOrNull { it.video }
+                val thumb = tags["og:image"].orEmpty().ifBlank { video?.thumb.orEmpty() }
+                val owner = FbPostParser.owner(r.html)
+                diag += "page → HTTP ${r.code}, ${r.html.length / 1024} KB, tags ${tags.size}, video ${video != null}, picture ${thumb.isNotBlank()}"
+                val title = FbPreviewParser.title(tags) ?: if (video != null) (if (owner.isBlank()) "Facebook video" else "Facebook video by $owner") else null
+                if (title != null && thumb.isNotBlank()) return@withContext info(target, title, owner, thumb, video?.duration ?: 0)
+            }.onFailure { diag += "page failed: ${it.message?.take(100)}" }
+            // 2) The small link-preview header Facebook gives to link-preview apps
+            runCatching {
+                val tags = FbPreviewParser.tags(head(page, CRAWLER))
+                val title = FbPreviewParser.title(tags)
+                val image = tags["og:image"].orEmpty()
+                diag += "preview header → tags ${tags.size}, title ${title != null}, picture ${image.isNotBlank()}"
+                if (title != null && image.isNotBlank()) return@withContext info(target, title, "", image, 0)
+            }.onFailure { diag += "preview header failed: ${it.message?.take(100)}" }
+            null
+        } finally { lastDiag = diag.joinToString(" · ") }
     }
+
+    private fun info(url: String, title: String, owner: String, thumb: String, duration: Long) = MediaInfo(
+        url, title, owner, thumb, duration, "Facebook", false, 1, emptyList(), emptyMap(), true, partial = true,
+    )
 
     /** The page's <head> only (stops reading there), logged out. */
     private fun head(url: String, ua: String): String {

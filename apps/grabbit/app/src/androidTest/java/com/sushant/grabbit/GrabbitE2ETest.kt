@@ -311,7 +311,7 @@ class GrabbitE2ETest {
             val t0 = android.os.SystemClock.elapsedRealtime()
             val p = runBlocking { com.sushant.grabbit.engine.Media.quickPreview(fbLink) }
             val ms = android.os.SystemClock.elapsedRealtime() - t0
-            log("RESULT [fbPreview] ${ms} ms -> ${p?.let { "title='${it.title.take(60)}' thumb=${it.thumbnail.isNotBlank()} partial=${it.partial} url=${it.url}" } ?: "none"}")
+            log("RESULT [fbPreview] ${ms} ms -> ${p?.let { "title='${it.title.take(60)}' thumb=${it.thumbnail.isNotBlank()} partial=${it.partial} url=${it.url}" } ?: "none"} | ${com.sushant.grabbit.engine.FbPreview.lastDiag}")
             "fbPreviewRan=true"
         }.getOrElse { log("V36 fbPreview failed: ${it.message}"); "fbPreviewRan=false" }
         // 2) Home header: one compact block with the tagline under the name
@@ -336,7 +336,8 @@ class GrabbitE2ETest {
         // 4) Share popup: plain mark; a Facebook link shows a card (preview or full) and how long it took
         out += runCatching {
             val t0 = android.os.SystemClock.elapsedRealtime()
-            val sc = launchShare(fbLink)
+            // A link not looked up yet (the 10-minute memory would show it at once)
+            val sc = launchShare("$fbLink&ref=share")
             var mark = false
             try {
                 compose.waitUntil(15_000) { exists("shareMark") }
@@ -347,7 +348,8 @@ class GrabbitE2ETest {
                     android.os.SystemClock.elapsedRealtime() - t0
                 } catch (e: Throwable) { -1L }
                 val wasPreview = exists("previewLoading")
-                log("RESULT [fbShare] first card after $first ms (preview=$wasPreview)")
+                val full = try { compose.waitUntil(150_000) { !exists("previewLoading") }; android.os.SystemClock.elapsedRealtime() - t0 } catch (e: Throwable) { -1L }
+                log("RESULT [fbShare] first card after $first ms (preview=$wasPreview), all qualities after $full ms")
                 shot("v36_4_share_card")
             } finally { sc.close() }
             "shareMark=$mark"
