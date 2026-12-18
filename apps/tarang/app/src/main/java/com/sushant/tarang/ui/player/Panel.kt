@@ -389,7 +389,7 @@ fun InfoRows(song: Song, color: androidx.compose.ui.graphics.Color, variant: and
  * on its left and the two join as a connected pair (⋮ morphs to the pair's right-hand shape), and back again.
  */
 @Composable
-private fun QueueActions(showLocate: Boolean, bg: Color, fg: Color, onLocate: () -> Unit, onMenu: () -> Unit) {
+private fun QueueActions(showLocate: Boolean, bg: androidx.compose.ui.graphics.Color, fg: androidx.compose.ui.graphics.Color, onLocate: () -> Unit, onMenu: () -> Unit) {
     val v by androidx.compose.animation.core.animateFloatAsState(if (showLocate) 1f else 0f,
         androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 500f), label = "locate")
     val outer = 22.dp; val inner = 6.dp
