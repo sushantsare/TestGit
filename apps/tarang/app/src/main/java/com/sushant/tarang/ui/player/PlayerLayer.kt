@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
@@ -324,7 +325,9 @@ fun PlayerLayer(
         if (song == null) return@BoxWithConstraints
 
         val down = stopDrag.value
-        val box = lerpR(g.mini, g.full, t).let { if (down > 0f) it.translate(0f, down) else it }
+        // (the swipe-down-to-stop move is only drawn lower: moving the sheet itself would move the finger's reference
+        // point with it, so the drag would measure almost nothing and a normal swipe would not count)
+        val box = lerpR(g.mini, g.full, t)
         val bottomR = if (navVisible) 10f else 24f
         val r1 = lerpF(24f, 0f, t); val r2 = lerpF(bottomR, 0f, t)
         val sheetShape = RoundedCornerShape(r1.dp, r1.dp, r2.dp, r2.dp)
@@ -347,7 +350,8 @@ fun PlayerLayer(
             Modifier
                 .offset { IntOffset(box.left.roundToInt(), box.top.roundToInt()) }
                 .size(with(density) { box.width.toDp() }, with(density) { box.height.toDp() })
-                .then(if (down > 0f) Modifier.alpha(1f - clamp01(down / dp(140f))) else Modifier)
+                .then(if (down > 0f) Modifier.drawWithContent { translate(top = down) { this@drawWithContent.drawContent() } }
+                    .alpha(1f - clamp01(down / dp(140f))) else Modifier)
                 .shadow(lerpF(3f, 0f, clamp01(t / 0.3f)).dp, sheetShape, clip = false)
                 .clip(sheetShape)
                 .background(bg)
