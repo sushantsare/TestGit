@@ -167,7 +167,8 @@ B=$(boundsof mini_player)
 if [ -n "$B" ]; then
   set -- $B; MX=$(( ($1 + $3) / 2 )); MY=$(( ($2 + $4) / 2 ))
   shot before_swipe_stop
-  adb shell input swipe $MX $MY $MX $(( MY + 420 )) 220; sleep 1
+  # (end point kept on screen: the mini player can sit low, and a swipe ending off screen is dropped)
+  adb shell input swipe $MX $MY $MX $(( MY + 240 )) 160; sleep 1
   shot after_swipe_stop
   if ! hasid mini_player; then
     taptext Undo; sleep 3; shot mini_undo
