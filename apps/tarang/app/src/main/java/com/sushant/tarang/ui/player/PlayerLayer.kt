@@ -192,13 +192,11 @@ fun PlayerLayer(
     val swipeToStop = settings.swipeToStop
     fun dragStart() {
         drag.start = state.progress.value; drag.pos = drag.start; drag.active = true; stopAcc[0] = 0f
-        android.util.Log.d("TarangGesture", "start p=${drag.start} stopOn=$swipeToStop")
     }
     fun dragBy(d: Float) {
         if (swipeToStop && drag.start < 0.05f && (stopAcc[0] > 0f || (drag.pos <= 0f && d > 0f))) {
             stopAcc[0] = (stopAcc[0] + d).coerceAtLeast(0f)
             val v = stopAcc[0]
-            android.util.Log.d("TarangGesture", "down d=$d acc=$v")
             drag.job = scope.launch { stopDrag.snapTo(v) }
             return
         }
@@ -210,7 +208,6 @@ fun PlayerLayer(
     val settle: suspend (Float) -> Unit = settle@{ v ->
         drag.job?.join()                                      // no late finger update can stop the move midway
         drag.active = false
-        android.util.Log.d("TarangGesture", "stop v=$v acc=${stopAcc[0]} pos=${drag.pos}")
         if (stopAcc[0] > 0f) {
             val far = with(density) { 56.dp.toPx() }
             val pulled = stopAcc[0]; stopAcc[0] = 0f
