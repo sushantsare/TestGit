@@ -567,7 +567,8 @@ class WalkthroughTest {
                 click("queue_locate"); Thread.sleep(900)
                 if (has("queue_locate")) problem("Locate did not hide after jumping to the playing song")
             }
-            scenario.onActivity { a -> for (k in queue().size - 1 downTo n0) a.vm.player.removeAt(k) }
+            val total = queue().size
+            scenario.onActivity { a -> for (k in total - 1 downTo n0) a.vm.player.removeAt(k) }
             Thread.sleep(1000)
             if (queue().size != n0) problem("could not restore the queue after the Locate check (${queue().size} vs $n0)")
         }
