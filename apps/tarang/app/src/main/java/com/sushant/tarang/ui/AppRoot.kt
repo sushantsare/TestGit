@@ -211,7 +211,13 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
             sheetState.progress.snapTo(0f)
             if (r in R0.TABS) appNav.tab(r) else nav.navigate(r) { launchSingleTop = true }
             activity.pendingIntent.value = null
-        } else if (i.getBooleanExtra(MainActivity.EXTRA_OPEN_PLAYER, false)) { if (ui.hasSong) sheetState.progress.snapTo(1f); activity.pendingIntent.value = null }
+        } else if (i.getBooleanExtra(MainActivity.EXTRA_OPEN_PLAYER, false)) {
+            // from the notification or the widget: when the app was closed, the player connects a moment after the
+            // screen opens, so wait for the song (up to 5 s) instead of giving up and landing on Home
+            val ready = kotlinx.coroutines.withTimeoutOrNull(5000) { vm.player.ui.first { it.hasSong } } != null
+            if (ready) sheetState.progress.snapTo(1f)
+            activity.pendingIntent.value = null      // cleared last: clearing restarts this effect
+        }
         else if (i.action == Intent.ACTION_VIEW && i.data != null && lib.loaded) {
             val id = runCatching { ContentUris.parseId(i.data!!) }.getOrNull()
             val s = id?.let { lib.byId[it] }

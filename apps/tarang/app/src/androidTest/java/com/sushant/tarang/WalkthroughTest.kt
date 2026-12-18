@@ -471,6 +471,8 @@ class WalkthroughTest {
                 settle(); coverOk("One peek after a swipe")
             }
             app.prefs.update { it.copy(carouselPeek = false) }; Thread.sleep(500)
+            // back to the start of the queue so the rest of the walk has songs ahead
+            scenario.onActivity { it.vm.player.playAt(1) }; settle()
             if (!playing()) { click("btn_play"); settle() }
         }
 
