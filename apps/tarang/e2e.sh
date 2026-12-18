@@ -166,6 +166,7 @@ D0=$(desc)
 B=$(boundsof mini_player)
 if [ -n "$B" ]; then
   set -- $B; MX=$(( ($1 + $3) / 2 )); MY=$(( ($2 + $4) / 2 ))
+  adb logcat -c
   shot before_swipe_stop
   # (end point kept on screen: the mini player can sit low, and a swipe ending off screen is dropped)
   adb shell input swipe $MX $MY $MX $(( MY + 240 )) 160; sleep 1
@@ -178,6 +179,7 @@ if [ -n "$B" ]; then
   else echo "swipe_stop: mini player still there" >> $LOG; fi
 fi
 echo "swipe_to_stop=$STOP" >> $LOG
+adb logcat -d -s TarangGesture:D | tail -40 >> $LOG
 
 # ---------- monkey (random taps everywhere)
 adb logcat -c

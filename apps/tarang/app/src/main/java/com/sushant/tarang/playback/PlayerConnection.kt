@@ -155,6 +155,7 @@ class PlayerConnection(private val ctx: Context, private val scope: CoroutineSco
 
     /** Swipe the mini player down: playback stops and the queue is emptied (the screen offers Undo). */
     fun stopAndClear() = onMain {
+        android.util.Log.d("TarangGesture", "stopAndClear controller=${controller != null} items=${controller?.mediaItemCount}")
         val c = controller ?: return@onMain
         val ids = (0 until c.mediaItemCount).mapNotNull { c.getMediaItemAt(it).mediaId.toLongOrNull() }
         if (ids.isEmpty()) return@onMain
