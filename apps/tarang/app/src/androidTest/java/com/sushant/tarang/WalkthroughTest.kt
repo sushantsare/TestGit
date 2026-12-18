@@ -434,11 +434,20 @@ class WalkthroughTest {
             if (current() != before) problem("pulling the player down mid-swipe changed the song")
             clickTo("mini_player", "full_player"); settle(); Thread.sleep(500); coverOk("reopened after an interrupted swipe")
             // leave the app while songs change, then come back: the first frames already show the playing song
-            scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+            // (Home key, two songs change, then the app is brought back from Recents like a user would)
+            val ua = InstrumentationRegistry.getInstrumentation().uiAutomation
+            ua.executeShellCommand("input keyevent KEYCODE_HOME").close(); Thread.sleep(2000)
             scenario.onActivity { it.vm.player.next() }; Thread.sleep(1500)
             scenario.onActivity { it.vm.player.next() }; Thread.sleep(1500)
             compose.mainClock.autoAdvance = false
-            scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+            ua.executeShellCommand("am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n com.sushant.tarang/.MainActivity").close()
+            var waited = 0
+            while (waited < 5000) {
+                var resumed = false
+                scenario.onActivity { resumed = it.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) }
+                if (resumed) break
+                Thread.sleep(100); waited += 100
+            }
             repeat(3) { compose.mainClock.advanceTimeByFrame(); coverOk("frame after coming back from Recents") }
             compose.mainClock.autoAdvance = true
             settle(); coverOk("after coming back from Recents"); shot("cover_after_recents")
