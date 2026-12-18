@@ -368,6 +368,8 @@ class WalkthroughTest {
             val tb = bounds("extra_sleep")
             shot("player_message_position")
             if (msg != null && tb != null && msg.top < tb.bottom - 1f && msg.bottom > tb.top) problem("a message covers Sleep · Lyrics · Playlist")
+            val strip = bounds("peek_line")
+            if (msg != null && strip != null && msg.bottom > strip.top + 1f && msg.top < strip.bottom) problem("a message covers the Up next strip")
             click("shuffle"); Thread.sleep(400)
         }
         if (!playing()) { click("btn_play"); settle() }
