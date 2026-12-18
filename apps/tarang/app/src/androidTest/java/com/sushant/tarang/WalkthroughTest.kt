@@ -423,8 +423,14 @@ class WalkthroughTest {
             settle(); Thread.sleep(800); coverOk("after a swipe crossed a song change"); shot("cover_after_crossed_swipe")
             // pull the player down in the middle of a swipe: nothing changes, and it comes back in place
             val before = current()
-            compose.onAllNodesWithTag("player_cover", useUnmergedTree = true).onFirst().performTouchInput { down(center); repeat(5) { moveBy(Offset(-30f, 0f), delayMillis = 16) } }
-            click("collapse"); settle()
+            // (the swipe is let go and, while the row is still moving, the player is closed)
+            compose.mainClock.autoAdvance = false
+            compose.onAllNodesWithTag("player_cover", useUnmergedTree = true).onFirst().performTouchInput { down(center); repeat(5) { moveBy(Offset(-30f, 0f), delayMillis = 16) }; up() }
+            compose.mainClock.advanceTimeBy(48)
+            scenario.onActivity { it.vm.let { _ -> } }
+            compose.onNodeWithTag("collapse", useUnmergedTree = true).performClick()
+            compose.mainClock.autoAdvance = true
+            settle()
             if (current() != before) problem("pulling the player down mid-swipe changed the song")
             clickTo("mini_player", "full_player"); settle(); Thread.sleep(500); coverOk("reopened after an interrupted swipe")
             // leave the app while songs change, then come back: the first frames already show the playing song
