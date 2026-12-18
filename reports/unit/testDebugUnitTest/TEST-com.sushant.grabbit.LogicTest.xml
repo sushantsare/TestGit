@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.grabbit.LogicTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-18T14:13:05.635Z" hostname="runnervmee2he" time="0.014">
+  <properties/>
+  <testcase name="compactDates" classname="com.sushant.grabbit.LogicTest" time="0.009"/>
+  <testcase name="sizeText" classname="com.sushant.grabbit.LogicTest" time="0.002"/>
+  <testcase name="parsesTotalSize" classname="com.sushant.grabbit.LogicTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+12-18 14:17:09.763   506   506 I adbd    : adbd service requested 'shell,v2,raw:am instrument -w -r com.sushant.grabbit.test/androidx.test.runner.AndroidJUnitRunner'
+12-18 14:17:19.328  2922  2922 I AndroidJUnitRunner: newApplication com.sushant.grabbit.GrabbitApp
+12-18 14:17:21.052  2922  2922 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-18 14:17:21.069  2922  2922 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-18 14:17:21.568  2922  3365 D AndroidJUnitRunner: onStart is called.
+12-18 14:17:24.642  2922  3365 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-18 14:17:24.642  2922  3365 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-18 14:17:24.642  2922  3365 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-18 14:17:24.642  2922  3365 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-18 14:17:24.642  2922  3365 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-18 14:17:24.642  2922  3365 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-18 14:17:24.642  2922  3365 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~-u87oEW-N8NON2WMslcRhg==/com.sushant.grabbit.test-ZSnJ5dLeGbQEGhXXYioWrQ==/base.apk", zip file "/data/app/~~jOtKVfMB-3xOj67F-4H7cA==/com.sushant.grabbit-aF-fxyueUBi3o65pTry79w==/base.apk"],nativeLibraryDirectories=[/data/app/~~-u87oEW-N8NON2WMslcRhg==/com.sushant.grabbit.test-ZSnJ5dLeGbQEGhXXYioWrQ==/lib/x86_64, /data/app/~~jOtKVfMB-3xOj67F-4H7cA==/com.sushant.grabbit-aF-fxyueUBi3o65pTry79w==/lib/x86_64, /data/app/~~-u87oEW-N8NON2WMslcRhg==/com.sushant.grabbit.test-ZSnJ5dLeGbQEGhXXYioWrQ==/base.apk!/lib/x86_64, /data/app/~~jOtKVfMB-3xOj67F-4H7cA==/com.sushant.grabbit-aF-fxyueUBi3o65pTry79w==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-18 14:17:24.650  2922  3365 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-18 14:17:24.650  2922  3365 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-18 14:17:24.756  2922  3365 I TestRunner: run started: 1 tests
+12-18 14:17:24.760  2922  3365 I TestRunner: started: endToEnd(com.sushant.grabbit.GrabbitE2ETest)
+12-18 14:24:00.174  2922  2922 W sushant.grabbit: Long monitor contention with owner Instr: androidx.test.runner.AndroidJUnitRunner (3365) at void java.lang.Object.wait(long, int)(Object.java:-2) waiters=0 in void android.app.Instrumentation$SyncRunnable.run() for 111ms
+12-18 14:28:26.653  2922  3365 I TestRunner: finished: endToEnd(com.sushant.grabbit.GrabbitE2ETest)
+12-18 14:28:26.661  2922  3365 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored

@@ -1,0 +1,51 @@
+E5 app/src/main/java/com/sushant/grabbit/ShareActivity.kt:95  Toast in UI code; use the Scaffold SnackbarHost (Toast only from tile/widget/receiver code)
+E5 app/src/main/java/com/sushant/grabbit/ShareActivity.kt:107  Toast in UI code; use the Scaffold SnackbarHost (Toast only from tile/widget/receiver code)
+E6 app/src/main/java/com/sushant/grabbit/data/Cookies.kt:144  SharedPreferences in app code; use Preferences DataStore
+E6 app/src/main/java/com/sushant/grabbit/data/Prefs.kt:19  SharedPreferences in app code; use Preferences DataStore
+E6 app/src/main/java/com/sushant/grabbit/data/PremiumState.kt:20  SharedPreferences in app code; use Preferences DataStore
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:148  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:315  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:328  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:420  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:422  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:424  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:428  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:430  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:436  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:547  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:548  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:551  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/DownloadsScreen.kt:565  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:156  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:211  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:215  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:272  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:349  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:351  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:385  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:443  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:470  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:528  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:574  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/HomeScreen.kt:584  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/LoginScreen.kt:90  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/LoginScreen.kt:120  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/LoginScreen.kt:132  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/LoginScreen.kt:133  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/LoginScreen.kt:134  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:140  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:282  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:293  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:301  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:344  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:400  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:432  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:436  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:439  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/grabbit/ui/SettingsScreen.kt:468  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E10 app/src/main/AndroidManifest.xml:0  <service androidx.work.impl.foreground.SystemForegroundService> has no android:exported
+W1 app/src/main/java/com/sushant/grabbit/engine/Errors.kt:49  review wording: "No internet connection (or it is too slow). Check your network and try"
+W1 app/src/main/java/com/sushant/grabbit/engine/Errors.kt:51  review wording: "This playlist couldn't be opened. If it's private, log in to YouTube i"
+W1 app/src/main/java/com/sushant/grabbit/engine/Threads.kt:53  review wording: "Couldn't reach Threads. Check your internet connection and try again."
+
+check_design_tokens: 46 error(s), 3 warning(s) to review

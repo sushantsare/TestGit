@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.grabbit.V38Test" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-18T14:13:05.735Z" hostname="runnervmee2he" time="0.005">
+  <properties/>
+  <testcase name="videoPageNeverReturnsItsCoverAsThePost" classname="com.sushant.grabbit.V38Test" time="0.002"/>
+  <testcase name="genericFacebookImageIgnored" classname="com.sushant.grabbit.V38Test" time="0.001"/>
+  <testcase name="photoPageFallsBackToItsPreviewPicture" classname="com.sushant.grabbit.V38Test" time="0.0"/>
+  <testcase name="photoViewerFirst" classname="com.sushant.grabbit.V38Test" time="0.0"/>
+  <testcase name="storyCardOutsideTheBarIsSkippedToo" classname="com.sushant.grabbit.V38Test" time="0.0"/>
+  <testcase name="postNeverTakesTheStatusPhoto" classname="com.sushant.grabbit.V38Test" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

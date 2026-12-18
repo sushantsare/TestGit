@@ -1,0 +1,17 @@
+12-18 14:17:03.835  2871  2871 I AndroidJUnitRunner: newApplication com.sushant.grabbit.GrabbitApp
+12-18 14:17:04.158  2871  2871 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-18 14:17:04.170  2871  2871 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-18 14:17:04.214  2871  3092 D AndroidJUnitRunner: onStart is called.
+12-18 14:17:06.074  2871  3092 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-18 14:17:06.074  2871  3092 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-18 14:17:06.074  2871  3092 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-18 14:17:06.074  2871  3092 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-18 14:17:06.074  2871  3092 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-18 14:17:06.074  2871  3092 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-18 14:17:06.074  2871  3092 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~nGFq98wuF4gfWj-X7JywkQ==/com.sushant.grabbit.test-9ABTcx1nuWWAz0Ta2mGZRA==/base.apk", zip file "/data/app/~~lq7iHttMos18o3uwbPO6LA==/com.sushant.grabbit-wrC3i7_Qgg4VNtc88gQQlQ==/base.apk"],nativeLibraryDirectories=[/data/app/~~nGFq98wuF4gfWj-X7JywkQ==/com.sushant.grabbit.test-9ABTcx1nuWWAz0Ta2mGZRA==/lib/x86_64, /data/app/~~lq7iHttMos18o3uwbPO6LA==/com.sushant.grabbit-wrC3i7_Qgg4VNtc88gQQlQ==/lib/x86_64, /data/app/~~nGFq98wuF4gfWj-X7JywkQ==/com.sushant.grabbit.test-9ABTcx1nuWWAz0Ta2mGZRA==/base.apk!/lib/x86_64, /data/app/~~lq7iHttMos18o3uwbPO6LA==/com.sushant.grabbit-wrC3i7_Qgg4VNtc88gQQlQ==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-18 14:17:06.075  2871  3092 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-18 14:17:06.075  2871  3092 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-18 14:17:06.111  2871  3092 I TestRunner: run started: 1 tests
+12-18 14:17:06.112  2871  3092 I TestRunner: started: endToEnd(com.sushant.grabbit.GrabbitE2ETest)
+12-18 14:27:44.551  2871  3092 I TestRunner: finished: endToEnd(com.sushant.grabbit.GrabbitE2ETest)
+12-18 14:27:44.699  2871  3092 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored

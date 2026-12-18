@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.grabbit.V35Test" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-18T14:13:05.700Z" hostname="runnervmee2he" time="0.012">
+  <properties/>
+  <testcase name="facebookVideoById" classname="com.sushant.grabbit.V35Test" time="0.002"/>
+  <testcase name="audioLabels" classname="com.sushant.grabbit.V35Test" time="0.006"/>
+  <testcase name="instagramPostPage" classname="com.sushant.grabbit.V35Test" time="0.002"/>
+  <testcase name="facebookPhotoSet" classname="com.sushant.grabbit.V35Test" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

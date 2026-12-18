@@ -1,0 +1,291 @@
+--------- beginning of main
+12-18 14:17:16.130  2871  3092 I GrabbitE2E: ONBOARDING page=0 skip=true
+12-18 14:17:19.073  2871  3092 I GrabbitE2E: ONBOARDING page=1 skip=true
+12-18 14:17:21.673  2871  3092 I GrabbitE2E: ONBOARDING page=2 skip=true
+12-18 14:17:29.982  2871  3092 I GrabbitE2E: ONBOARDING page=3 skip=true
+12-18 14:17:32.481  2871  3092 I GrabbitE2E: ONBOARDING page=4 skip=true
+12-18 14:17:34.783  2871  3092 I GrabbitE2E: ONBOARDING page=5 skip=true
+12-18 14:17:36.704  2871  3092 I GrabbitE2E: ONBOARDING page=6 skip=false
+12-18 14:17:37.660  2871  3092 I GrabbitE2E: ONBOARDING pages=7 notif=true battery=true onboarded=true
+12-18 14:17:41.803  2871  3092 I GrabbitE2E: Engine ready=true version=2026.12.17.232812 state=Ready
+12-18 14:17:41.803  2871  3092 I GrabbitE2E: After auto-update: version=2026.12.17.232812 lastUpdate=1797603441535
+12-18 14:18:00.599  2871  3092 I GrabbitE2E: [direct] fetch timing: engine ready 0 ms · lookup 10381 ms
+12-18 14:18:13.073  2871  3113 I GrabbitE2E: TIMING site=W3schools multi=true bytes=792422 download=6368ms processing=1316ms save=684ms total=8574ms
+12-18 14:18:15.339  2871  3092 I GrabbitE2E: [direct] grab tab cleared after download: true
+12-18 14:18:15.340  2871  3092 I GrabbitE2E: [direct] OK  My test clip.mp4  792422 bytes  video/mp4  in 11s
+12-18 14:18:17.176  2871  3092 I GrabbitE2E: RENAME before-download name=My test clip.mp4
+12-18 14:18:24.406  2871  3092 I GrabbitE2E: RENAME after name=Renamed clip.mp4 exists=true
+12-18 14:18:33.522  2871  3092 I GrabbitE2E: [x] fetch timing: engine ready 0 ms · lookup 4383 ms
+12-18 14:18:35.323  2871  3092 I GrabbitE2E: [x] audio options: 4
+12-18 14:18:46.790  2871  4121 I GrabbitE2E: TIMING site=X multi=true bytes=21183344 download=7841ms processing=213ms save=60ms total=8129ms
+12-18 14:18:47.760  2871  3092 I GrabbitE2E: [x] grab tab cleared after download: true
+12-18 14:18:47.760  2871  3092 I GrabbitE2E: [x] OK  Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli.mp4  21183344 bytes  video/mp4  in 9s
+12-18 14:18:59.587  2871  3092 I GrabbitE2E: [dailymotion] fetch timing: engine ready 0 ms · lookup 7491 ms
+12-18 14:19:06.218  2871  4121 I GrabbitE2E: TIMING site=Dailymotion multi=true bytes=4691117 download=6218ms processing=186ms save=42ms total=6482ms
+12-18 14:19:08.484  2871  3092 I GrabbitE2E: [dailymotion] grab tab cleared after download: true
+12-18 14:19:08.484  2871  3092 I GrabbitE2E: [dailymotion] OK  Midnight Sun Iceland.mp4  4691117 bytes  video/mp4  in 8s
+12-18 14:19:16.225  2871  3092 I GrabbitE2E: [facebook] fetch timing: engine ready 0 ms · lookup 3972 ms
+12-18 14:19:20.273  2871  3119 I GrabbitE2E: TIMING site=Facebook multi=true bytes=5388419 download=3764ms processing=102ms save=52ms total=3966ms
+12-18 14:19:20.292  2871  3092 I GrabbitE2E: [facebook] grab tab cleared after download: true
+12-18 14:19:20.292  2871  3092 I GrabbitE2E: [facebook] OK  How To Share With Just Friends.mp4  5388419 bytes  video/mp4  in 4s
+12-18 14:19:29.255  2871  3092 I GrabbitE2E: [youtube] FETCH FAILED
+12-18 14:19:51.022  2871  3092 I GrabbitE2E: MISSING-CHECK ghost detected=true
+12-18 14:20:15.171  2871  3113 I GrabbitE2E: TIMING site=W3schools multi=true bytes=792417 download=7957ms processing=137ms save=85ms total=8195ms
+12-18 14:20:16.673  2871  3092 I GrabbitE2E: SHARE sheetClosed=true saved=true savedNotification=true
+12-18 14:20:30.160  2871  3092 I GrabbitE2E: THREADS profile @nasa HTTP 200 len=287089 posts=0 video_versions=false ogvideo=false
+12-18 14:20:30.289  2871  3092 I GrabbitE2E: THREADS profile @natgeo HTTP 200 len=287049 posts=0 video_versions=false ogvideo=false
+12-18 14:20:30.495  2871  3092 I GrabbitE2E: THREADS profile @netflix HTTP 200 len=287070 posts=0 video_versions=false ogvideo=false
+12-18 14:20:30.701  2871  3092 I GrabbitE2E: THREADS profile @instagram HTTP 200 len=287063 posts=0 video_versions=false ogvideo=false
+12-18 14:20:30.869  2871  3092 I GrabbitE2E: THREADS profile @zuck HTTP 200 len=287053 posts=0 video_versions=false ogvideo=false
+12-18 14:20:35.714  2871  3113 I GrabbitE2E: TIMING site=W3schools multi=true bytes=582395 download=4371ms processing=336ms save=64ms total=4812ms
+12-18 14:20:35.805  2871  3092 I GrabbitE2E: OPTIONS trim saved=true durationMs=10080
+12-18 14:20:41.770  2871  3113 I GrabbitE2E: TIMING site=W3schools multi=true bytes=204618 download=4716ms processing=1031ms save=126ms total=5918ms
+12-18 14:20:41.771  2871  3092 I GrabbitE2E: OPTIONS m4a saved=true mime=audio/mp4 name=Mov_Bbb.m4a
+12-18 14:20:50.353  2871  3119 I GrabbitE2E: TIMING site=X multi=true bytes=439112 download=7740ms processing=382ms save=88ms total=8322ms
+12-18 14:20:50.367  2871  3092 I GrabbitE2E: OPTIONS xtrim saved=true durationMs=11229
+12-18 14:21:39.446  2871  3120 I GrabbitE2E: TIMING site=X multi=false bytes=11131786 download=48475ms processing=256ms save=108ms total=48911ms
+12-18 14:21:39.454  2871  3092 I GrabbitE2E: SPEED faster=false ok=true ms=49051 bytes=11131786
+12-18 14:21:49.798  2871  3120 I GrabbitE2E: TIMING site=X multi=true bytes=11131786 download=9643ms processing=345ms save=97ms total=10152ms
+12-18 14:21:49.800  2871  3092 I GrabbitE2E: SPEED faster=true ok=true ms=10346 bytes=11131786
+12-18 14:22:09.142  2871  3119 I GrabbitE2E: TIMING resume start: part files [Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli [1732820284301058052].fhls-767.mp4.ytdl=70, Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli [1732820284301058052].fhls-767.mp4.part=4859810]
+12-18 14:22:49.740  2871  3119 I GrabbitE2E: TIMING site=X multi=false bytes=11131786 download=40146ms processing=355ms save=96ms total=40613ms
+12-18 14:22:51.319  2871  3092 I GrabbitE2E: PAUSE single pctAtPause=46.9 partBytes=4859880 canContinue=true survived=true resumeMs=40708 bytes=11131786 durationMs=114368
+12-18 14:23:01.742  2871  3119 I GrabbitE2E: TIMING resume start: part files [Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli [1732820284301058052].fhls-767.mp4.ytdl=70, Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli [1732820284301058052].fhls-767.mp4.part=8587879, Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli [1732820284301058052].fhls-767.mp4.part-Frag39.part=261120]
+12-18 14:23:08.854  2871  3119 I GrabbitE2E: TIMING site=X multi=true bytes=11131786 download=6785ms processing=235ms save=91ms total=7133ms
+12-18 14:23:10.497  2871  3092 I GrabbitE2E: PAUSE fast pctAtPause=94.0 partBytes=8849069 canContinue=true survived=true resumeMs=7238 bytes=11131786 durationMs=114368
+12-18 14:23:23.204  2871  3120 I GrabbitE2E: TIMING site=W3schools multi=true bytes=792417 download=4475ms processing=142ms save=312ms total=4951ms
+12-18 14:23:26.449  2871  3092 I GrabbitE2E: FOLDER saved=Mov_Bbb.mp4 onDisk=true sticky=true path=Internal storage › Movies › GrabbitTest renamed=true(Folder clip.mp4) deleted=true
+12-18 14:23:30.599  2871  3092 I GrabbitE2E: IMAGE direct ok=true name=Pic_Trulli.jpg mime=image/jpeg size=109517
+12-18 14:23:30.811  2871  3120 I GrabbitE2E: TIMING site=W3schools multi=true bytes=792417 download=4036ms processing=377ms save=43ms total=4469ms
+12-18 14:23:31.459  2871  3092 I GrabbitE2E: IMAGE tweet gallery=1 title=If only Bradley's arm was longer. Best photo ever. #oscars first=https://pbs.twimg.com/media/BhxWutnCEAAtEQ6?format=jpg&name=orig
+12-18 14:23:32.366  2871  3092 I GrabbitE2E: IMAGE tweet ok=true name=If Only Bradley's Arm Was Longer. Best Photo Ever. #Oscars.jpg mime=image/jpeg size=218553
+12-18 14:23:42.135  2871  3092 I GrabbitE2E: IMAGE cover ok=true name=Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli.jpg mime=image/jpeg size=39239
+12-18 14:23:44.144  2871  3092 I GrabbitE2E: UPGRADE v2.8 library loaded=true ([Old video.mp4, Old song.mp3]) restored=16
+12-18 14:23:48.987  2871  3092 I GrabbitE2E: PLAYLIST counts after range=4 of 5 selected afterUntick=3 of 5 selected
+12-18 14:23:53.219  2871  3113 I GrabbitE2E: TIMING site=W3schools multi=true bytes=792424 download=3872ms processing=96ms save=43ms total=4018ms
+12-18 14:23:55.599  2871  3119 I GrabbitE2E: TIMING site=W3schools multi=true bytes=324636 download=3170ms processing=108ms save=35ms total=3323ms
+12-18 14:23:56.299  2871  3113 I GrabbitE2E: TIMING site=W3schools multi=true bytes=792417 download=2869ms processing=86ms save=54ms total=3023ms
+12-18 14:24:02.017  2871  3092 I GrabbitE2E: PLAYLIST folders=[Movies/Grabbit/Test Playlist/, Movies/Grabbit/Test Playlist/, Movies/Grabbit/Test Playlist/]
+12-18 14:24:12.031  2871  3092 I GrabbitE2E: PLAYLIST maxRunning=2 saved=3 names=[01 - Bunny Clip.mp4, 02 - Bear Clip.mp4, 03 - Bunny Again.mp4] inFolder=true failed=1 archived=true retried=true reopenCount=1 of 5 selected
+12-18 14:24:13.594  2871  3092 I GrabbitE2E: YTPL own reader: via=web n=121 title='Evergreen' owner='' first='Piya Tu Ab To Aaja' trail=web:121  pages=p1=100 t=2 +0 +21
+12-18 14:24:17.104  2871  3092 I GrabbitE2E: YTPL fetch https://youtube.com/playlist?list=PLAdFiDLf78fc -> via=engine playlist=true n=100 title='Evergreen'
+12-18 14:24:20.449  2871  3092 I GrabbitE2E: YTPL fetch https://www.youtube.com/playlist?list=PLAdFiDLf78fc -> via=engine playlist=true n=100 title='Evergreen'
+12-18 14:24:24.374  2871  3092 I GrabbitE2E: YTPL forced1 -> via=engine-api n=100 count=122 more=true
+12-18 14:24:25.121  2871  3092 I GrabbitE2E: YTPL forced2 -> via=grabbit-web n=121 count=121 more=false
+12-18 14:24:25.121  2871  3092 I GrabbitE2E: YTPL engineCount=122 ownDirect=121 apiOk=true ownOk=false
+12-18 14:24:32.688  2871  3092 I GrabbitE2E: YTPL oldWay(webview UA) -> ERR ERROR: [youtube:tab] PLAdFiDLf78fc: Unable to recognize tab page; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are 
+12-18 14:24:36.049  2871  3092 I GrabbitE2E: YTPL withSavedLogins -> via=engine n=100
+12-18 14:24:40.213  2871  3092 I GrabbitE2E: FBSTORY loggedOut -> Facebook stories need your Facebook login. Go to Settings → Accounts → Facebook and log in, then try again.
+12-18 14:24:41.823  2871  3092 I GrabbitE2E: FBSTORY staleLogin -> FriendlyError: Your Facebook login has expired. Go to Settings → Accounts → Facebook, log out, log in again, then retry. | Facebook story reader / login saved: true, session: true, bucket: true, story id: true / story page → HTTP 200, 380 KB, moved / stories found: 0 (videos 0), owner: false / story page → HTTP 200, 380 KB, moved / stories found: 0 (videos 0), owner: false /  / Took: failed after 1608 ms (engine ready true in 1 ms)
+12-18 14:24:45.780  2871  3092 I GrabbitE2E: FBSTORY saved: Story By Test Page – 02.mp4 video/mp4 788493, Story By Test Page – 01.jpg image/jpeg 109517
+12-18 14:24:50.759  2871  3092 I GrabbitE2E: V35 floating top=true end=true audio='Download 40 songs · Best audio' video='Download 40 videos · 720p'
+12-18 14:24:51.745  2871  3092 I GrabbitE2E: V35 cookies logout[session=false device=true csrf=false] reset[session=false device=false]
+12-18 14:25:05.961  2871  3092 I GrabbitE2E: V35 browserFetch -> 200 User-agent: * Allow: /images/og/ Disallow: /images Disallow:
+12-18 14:25:07.102  2871  3092 I GrabbitE2E: V35 fbReader -> items=1 video=true title=Facebook video by Facebook
+12-18 14:25:08.532  2871  3092 I GrabbitE2E: V35 igReader -> items=1 via=post query | Instagram reader · login saved: false · not checked yet / post page → -2, 0 KB, 0 item(s) / post query → 200, 1 item(s) / result: 1 item(s) via post query
+12-18 14:25:08.551  2871  3092 I GrabbitE2E: V351 import n=2 imported=true inEngine=true leftOutWhenRejected=true duringWithout=false restored=true pasted=true
+12-18 14:25:18.756  2871  3092 I GrabbitE2E: V351 login stillOpen=true tip=true savedOnDone=true
+12-18 14:25:18.819  2871  3092 I GrabbitE2E: V351 preview 54ms -> Me at the zoo / jawed partial=true
+12-18 14:25:32.634  2871  3092 I GrabbitE2E: S353 single=true playlistTop=true playlistScrolled=true gallery=true
+12-18 14:25:41.753  2871  3119 I GrabbitE2E: TIMING site=X multi=true bytes=2064944 download=6491ms processing=1668ms save=319ms total=8555ms
+12-18 14:25:41.958  2871  3092 I GrabbitE2E: ART best -> Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli.m4a audio/mp4 quality='' art=picture 640x640
+12-18 14:25:50.379  2871  7769 I GrabbitE2E: TIMING site=X multi=true bytes=1690551 download=5311ms processing=2643ms save=90ms total=8118ms
+12-18 14:25:50.407  2871  3092 I GrabbitE2E: ART opus -> Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli.opus audio/ogg quality='' art=picture 640x640
+12-18 14:25:59.212  2871  3119 I GrabbitE2E: TIMING site=X multi=true bytes=3515008 download=5396ms processing=3116ms save=88ms total=8654ms
+12-18 14:25:59.235  2871  3092 I GrabbitE2E: ART mp3 -> Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli.mp3 audio/mpeg quality='' art=picture 640x640
+12-18 14:26:00.596  2871  3092 I GrabbitE2E: RESULT [fbPreview] 1362 ms -> title='2.8M views · 1.3K reactions | How to share with just friends' thumb=false partial=true url=https://www.facebook.com/watch/?v=10153231379946729 | target: https://www.facebook.com/watch/?v=10153231379946729 · page → HTTP 200, 890 KB, tags 11, video true, picture false
+12-18 14:26:08.701  2871  3092 I GrabbitE2E: RESULT [fbShare] first card after 2497 ms (preview=true), all qualities after 4343 ms
+12-18 14:26:17.594  2871  3119 I GrabbitE2E: TIMING YouTube refused (ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authenticat), trying again with a PO token
+12-18 14:26:22.071  2871  3119 I GrabbitE2E: TIMING playlist item failed, try 2 after a pause: ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d
+12-18 14:26:28.660  2871  3119 I GrabbitE2E: TIMING YouTube refused (ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authenticat), trying again with a PO token
+12-18 14:26:33.343  2871  3119 I GrabbitE2E: TIMING playlist item failed, try 3 after a pause: ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d
+12-18 14:26:41.501  2871  3119 I GrabbitE2E: TIMING YouTube refused (ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authenticat), trying again with a PO token
+12-18 14:26:45.811  2871  3092 I GrabbitE2E: V37 retry -> state=FAILED tries=3 worthRetry=true raw= manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies 
+12-18 14:26:49.854  2871  8094 I GrabbitE2E: TIMING site=W3schools multi=true bytes=792421 download=3778ms processing=127ms save=45ms total=4017ms
+12-18 14:26:49.879  2871  3119 I GrabbitE2E: TIMING site=W3schools multi=true bytes=792421 download=3780ms processing=119ms save=73ms total=4041ms
+12-18 14:26:49.911  2871  3092 I GrabbitE2E: V37 restart -> saved 2 runCleared=true
+12-18 14:26:50.017  2871  3092 I GrabbitE2E: V38 qjs -> path=/data/app/~~lq7iHttMos18o3uwbPO6LA==/com.sushant.grabbit-wrC3i7_Qgg4VNtc88gQQlQ==/lib/x86_64/libqjs.so version=QuickJS-ng version 0.18.0
+12-18 14:26:50.027  2871  3092 I GrabbitE2E: V38 qjs script -> qjs-ok-123
+12-18 14:26:52.446  2871  3092 I GrabbitE2E: V38 engine -> [debug] JS runtimes: quickjs-ng-0.18.0
+12-18 14:26:52.449  2871  3092 I GrabbitE2E: RESULT [pot] 2 ms -> made · ok: visitor CgtoUDJ3…, stream token 176 chars, player token 500 chars
+12-18 14:27:27.906  2871  3092 I GrabbitE2E: V38 REPORT Grabbit 3.9 · Android 16 · x86_64
+12-18 14:27:27.906  2871  3092 I GrabbitE2E: V38 REPORT Engine (yt-dlp) 2026.12.17.232812
+12-18 14:27:27.906  2871  3092 I GrabbitE2E: V38 REPORT JavaScript runtime: QuickJS-ng version 0.18.0
+12-18 14:27:27.906  2871  3092 I GrabbitE2E: V38 REPORT YouTube login: no · Premium audio setting: on
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT PO token: ok: visitor CgtoUDJ3…, stream token 176 chars, player token 592 chars
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT Link: https://music.youtube.com/watch?v=dQw4w9WgXcQ
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT 
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT === A · Before 3.8: no JavaScript runtime, logged out (5.103 s)
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT Formats: 44 in all, 7 audio only
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT Best audio: 140 · about 130 kbps
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT Audio:
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   233 mp4 audio only | m3u8 | audio only unknown [en] Default, low
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   234 mp4 audio only | m3u8 | audio only unknown [en] Default, high
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   139 m4a audio only 2 | 1.24MiB 49k https | audio only mp4a.40.5 49k 22k [en] low, m4a_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   249 webm audio only 2 | 1.17MiB 46k https | audio only opus 46k 48k [en] low, webm_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   250 webm audio only 2 | 1.55MiB 61k https | audio only opus 61k 48k [en] low, webm_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   140 m4a audio only 2 | 3.29MiB 130k https | audio only mp4a.40.2 130k 44k [en] medium, m4a_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   251 webm audio only 2 | 3.27MiB 129k https | audio only opus 129k 48k [en] medium, webm_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT 
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT === B · JavaScript runtime, logged out (18.482 s)
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT Formats: 45 in all, 7 audio only
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT Best audio: 140 · about 130 kbps
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT Audio:
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   233 mp4 audio only | m3u8 | audio only unknown [en] Default, low
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   234 mp4 audio only | m3u8 | audio only unknown [en] Default, high
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   139 m4a audio only 2 | 1.24MiB 49k https | audio only mp4a.40.5 49k 22k [en] low, m4a_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   249 webm audio only 2 | 1.17MiB 46k https | audio only opus 46k 48k [en] low, webm_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   250 webm audio only 2 | 1.55MiB 61k https | audio only opus 61k 48k [en] low, webm_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   140 m4a audio only 2 | 3.29MiB 130k https | audio only mp4a.40.2 130k 44k [en] medium, m4a_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   251 webm audio only 2 | 3.27MiB 129k https | audio only opus 129k 48k [en] medium, webm_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT WARNING: [youtube] dQw4w9WgXcQ: web_music client https formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args "youtube:po_token=web_music.gvs+XXX". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT 
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT === D · JavaScript runtime + PO token, logged out (6.277 s)
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT Formats: 44 in all, 7 audio only
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT Best audio: 140 · about 130 kbps
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT Audio:
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   233 mp4 audio only | m3u8 | audio only unknown [en] Default, low
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   234 mp4 audio only | m3u8 | audio only unknown [en] Default, high
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   139 m4a audio only 2 | 1.24MiB 49k https | audio only mp4a.40.5 49k 22k [en] low, m4a_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   249 webm audio only 2 | 1.17MiB 46k https | audio only opus 46k 48k [en] low, webm_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   250 webm audio only 2 | 1.55MiB 61k https | audio only opus 61k 48k [en] low, webm_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   140 m4a audio only 2 | 3.29MiB 130k https | audio only mp4a.40.2 130k 44k [en] medium, m4a_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT   251 webm audio only 2 | 3.27MiB 129k https | audio only opus 129k 48k [en] medium, webm_dash
+12-18 14:27:27.907  2871  3092 I GrabbitE2E: V38 REPORT 
+12-18 14:27:30.818  2871  3092 I GrabbitE2E: V39 plugin title -> 'Mov_Bbb'
+12-18 14:27:38.249  2871  8091 I GrabbitE2E: TIMING site=W3schools multi=true bytes=204624 download=3476ms processing=1011ms save=67ms total=4605ms
+12-18 14:27:38.254  2871  3092 I GrabbitE2E: V39 saved -> Mov_Bbb (2).m4a · 
+12-18 14:27:41.575  2871  3092 I GrabbitE2E: V39 premium none=true cleared=true loggedIn=true
+12-18 14:27:43.551  2871  3092 I GrabbitE2E: ENGINE channel=nightly installed=nightly version=2026.12.17.232812
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: SUMMARY direct=true x=true dailymotion=true facebook=true youtube=false share=true threads=no-public-video-found trimDirect=true(10080ms) xtrim=true m4a=true renameBefore=true renameAfter=true single=49051ms fast=10346ms pause_single=true pause_fast=true folder=true imgDirect=true imgTweet=true imgCover=true onboarding=true notif=true battery=true upgrade=true playlist=true ytplaylist=true ytApi=true ytLogins=true fbLink=true fbNoLogin=true fbStale=true fbMixed=true floatBtn=true plWords=true logoutKeepsDevice=true resetClears=true loginMenu=true browserFetch=true fbReader=true importLogin=true rejectedLeftOut=true withoutLogin=true loginStaysOpen=true quickPreview=true shareFloat=true albumArt=true fbPreviewRan=true homeHeader=true aboutMark=true shareMark=true plRetry=true plRestart=true qjsRuns=true qjsScript=true engineRuntime=true premiumGreyed=true formatCheck=true tcPlugin=true tcSaved=true noPremium=true bestChip=true engine=nightly/nightly
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT ONBOARDING page=0 skip=true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT ONBOARDING page=1 skip=true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT ONBOARDING page=2 skip=true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT ONBOARDING page=3 skip=true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT ONBOARDING page=4 skip=true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT ONBOARDING page=5 skip=true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT ONBOARDING page=6 skip=false
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT ONBOARDING pages=7 notif=true battery=true onboarded=true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT Engine ready=true version=2026.12.17.232812 state=Ready
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT After auto-update: version=2026.12.17.232812 lastUpdate=1797603441535
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [direct] fetch timing: engine ready 0 ms · lookup 10381 ms
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [direct] grab tab cleared after download: true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [direct] OK  My test clip.mp4  792422 bytes  video/mp4  in 11s
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT RENAME before-download name=My test clip.mp4
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT RENAME after name=Renamed clip.mp4 exists=true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [x] fetch timing: engine ready 0 ms · lookup 4383 ms
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [x] audio options: 4
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [x] grab tab cleared after download: true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [x] OK  Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli.mp4  21183344 bytes  video/mp4  in 9s
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [dailymotion] fetch timing: engine ready 0 ms · lookup 7491 ms
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [dailymotion] grab tab cleared after download: true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [dailymotion] OK  Midnight Sun Iceland.mp4  4691117 bytes  video/mp4  in 8s
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [facebook] fetch timing: engine ready 0 ms · lookup 3972 ms
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [facebook] grab tab cleared after download: true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [facebook] OK  How To Share With Just Friends.mp4  5388419 bytes  video/mp4  in 4s
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT [youtube] FETCH FAILED
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT MISSING-CHECK ghost detected=true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT SHARE sheetClosed=true saved=true savedNotification=true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT THREADS profile @nasa HTTP 200 len=287089 posts=0 video_versions=false ogvideo=false
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT THREADS profile @natgeo HTTP 200 len=287049 posts=0 video_versions=false ogvideo=false
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT THREADS profile @netflix HTTP 200 len=287070 posts=0 video_versions=false ogvideo=false
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT THREADS profile @instagram HTTP 200 len=287063 posts=0 video_versions=false ogvideo=false
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT THREADS profile @zuck HTTP 200 len=287053 posts=0 video_versions=false ogvideo=false
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT OPTIONS trim saved=true durationMs=10080
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT OPTIONS m4a saved=true mime=audio/mp4 name=Mov_Bbb.m4a
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT OPTIONS xtrim saved=true durationMs=11229
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT SPEED faster=false ok=true ms=49051 bytes=11131786
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT SPEED faster=true ok=true ms=10346 bytes=11131786
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT PAUSE single pctAtPause=46.9 partBytes=4859880 canContinue=true survived=true resumeMs=40708 bytes=11131786 durationMs=114368
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT PAUSE fast pctAtPause=94.0 partBytes=8849069 canContinue=true survived=true resumeMs=7238 bytes=11131786 durationMs=114368
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT FOLDER saved=Mov_Bbb.mp4 onDisk=true sticky=true path=Internal storage › Movies › GrabbitTest renamed=true(Folder clip.mp4) deleted=true
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT IMAGE direct ok=true name=Pic_Trulli.jpg mime=image/jpeg size=109517
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT IMAGE tweet gallery=1 title=If only Bradley's arm was longer. Best photo ever. #oscars first=https://pbs.twimg.com/media/BhxWutnCEAAtEQ6?format=jpg&name=orig
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT IMAGE tweet ok=true name=If Only Bradley's Arm Was Longer. Best Photo Ever. #Oscars.jpg mime=image/jpeg size=218553
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT IMAGE cover ok=true name=Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli.jpg mime=image/jpeg size=39239
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT UPGRADE v2.8 library loaded=true ([Old video.mp4, Old song.mp3]) restored=16
+12-18 14:27:43.553  2871  3092 I GrabbitE2E: RESULT PLAYLIST counts after range=4 of 5 selected afterUntick=3 of 5 selected
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT PLAYLIST folders=[Movies/Grabbit/Test Playlist/, Movies/Grabbit/Test Playlist/, Movies/Grabbit/Test Playlist/]
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT PLAYLIST maxRunning=2 saved=3 names=[01 - Bunny Clip.mp4, 02 - Bear Clip.mp4, 03 - Bunny Again.mp4] inFolder=true failed=1 archived=true retried=true reopenCount=1 of 5 selected
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT YTPL own reader: via=web n=121 title='Evergreen' owner='' first='Piya Tu Ab To Aaja' trail=web:121  pages=p1=100 t=2 +0 +21
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT YTPL fetch https://youtube.com/playlist?list=PLAdFiDLf78fc -> via=engine playlist=true n=100 title='Evergreen'
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT YTPL fetch https://www.youtube.com/playlist?list=PLAdFiDLf78fc -> via=engine playlist=true n=100 title='Evergreen'
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT YTPL forced1 -> via=engine-api n=100 count=122 more=true
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT YTPL forced2 -> via=grabbit-web n=121 count=121 more=false
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT YTPL engineCount=122 ownDirect=121 apiOk=true ownOk=false
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT YTPL oldWay(webview UA) -> ERR ERROR: [youtube:tab] PLAdFiDLf78fc: Unable to recognize tab page; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are 
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT YTPL withSavedLogins -> via=engine n=100
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT FBSTORY loggedOut -> Facebook stories need your Facebook login. Go to Settings → Accounts → Facebook and log in, then try again.
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT FBSTORY staleLogin -> FriendlyError: Your Facebook login has expired. Go to Settings → Accounts → Facebook, log out, log in again, then retry. | Facebook story reader / login saved: true, session: true, bucket: true, story id: true / story page → HTTP 200, 380 KB, moved / stories found: 0 (videos 0), owner: false / story page → HTTP 200, 380 KB, moved / stories found: 0 (videos 0), owner: false /  / Took: failed after 1608 ms (engine ready true in 1 ms)
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT FBSTORY saved: Story By Test Page – 02.mp4 video/mp4 788493, Story By Test Page – 01.jpg image/jpeg 109517
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V35 floating top=true end=true audio='Download 40 songs · Best audio' video='Download 40 videos · 720p'
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V35 cookies logout[session=false device=true csrf=false] reset[session=false device=false]
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V35 browserFetch -> 200 User-agent: * Allow: /images/og/ Disallow: /images Disallow:
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V35 fbReader -> items=1 video=true title=Facebook video by Facebook
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V35 igReader -> items=1 via=post query | Instagram reader · login saved: false · not checked yet / post page → -2, 0 KB, 0 item(s) / post query → 200, 1 item(s) / result: 1 item(s) via post query
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V351 import n=2 imported=true inEngine=true leftOutWhenRejected=true duringWithout=false restored=true pasted=true
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V351 login stillOpen=true tip=true savedOnDone=true
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V351 preview 54ms -> Me at the zoo / jawed partial=true
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT S353 single=true playlistTop=true playlistScrolled=true gallery=true
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT ART best -> Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli.m4a audio/mp4 quality='' art=picture 640x640
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT ART opus -> Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli.opus audio/ogg quality='' art=picture 640x640
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT ART mp3 -> Spacex - At Dawn From The Gateway To Mars, The Launch Of Starship’s Second Fli.mp3 audio/mpeg quality='' art=picture 640x640
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT RESULT [fbPreview] 1362 ms -> title='2.8M views · 1.3K reactions | How to share with just friends' thumb=false partial=true url=https://www.facebook.com/watch/?v=10153231379946729 | target: https://www.facebook.com/watch/?v=10153231379946729 · page → HTTP 200, 890 KB, tags 11, video true, picture false
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT RESULT [fbShare] first card after 2497 ms (preview=true), all qualities after 4343 ms
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V37 retry -> state=FAILED tries=3 worthRetry=true raw= manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies 
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V37 restart -> saved 2 runCleared=true
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 qjs -> path=/data/app/~~lq7iHttMos18o3uwbPO6LA==/com.sushant.grabbit-wrC3i7_Qgg4VNtc88gQQlQ==/lib/x86_64/libqjs.so version=QuickJS-ng version 0.18.0
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 qjs script -> qjs-ok-123
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 engine -> [debug] JS runtimes: quickjs-ng-0.18.0
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT RESULT [pot] 2 ms -> made · ok: visitor CgtoUDJ3…, stream token 176 chars, player token 500 chars
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT Grabbit 3.9 · Android 16 · x86_64
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT Engine (yt-dlp) 2026.12.17.232812
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT JavaScript runtime: QuickJS-ng version 0.18.0
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT YouTube login: no · Premium audio setting: on
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT PO token: ok: visitor CgtoUDJ3…, stream token 176 chars, player token 592 chars
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT Link: https://music.youtube.com/watch?v=dQw4w9WgXcQ
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT 
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT === A · Before 3.8: no JavaScript runtime, logged out (5.103 s)
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT Formats: 44 in all, 7 audio only
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT Best audio: 140 · about 130 kbps
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT Audio:
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   233 mp4 audio only | m3u8 | audio only unknown [en] Default, low
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   234 mp4 audio only | m3u8 | audio only unknown [en] Default, high
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   139 m4a audio only 2 | 1.24MiB 49k https | audio only mp4a.40.5 49k 22k [en] low, m4a_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   249 webm audio only 2 | 1.17MiB 46k https | audio only opus 46k 48k [en] low, webm_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   250 webm audio only 2 | 1.55MiB 61k https | audio only opus 61k 48k [en] low, webm_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   140 m4a audio only 2 | 3.29MiB 130k https | audio only mp4a.40.2 130k 44k [en] medium, m4a_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   251 webm audio only 2 | 3.27MiB 129k https | audio only opus 129k 48k [en] medium, webm_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT 
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT === B · JavaScript runtime, logged out (18.482 s)
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT Formats: 45 in all, 7 audio only
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT Best audio: 140 · about 130 kbps
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT Audio:
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   233 mp4 audio only | m3u8 | audio only unknown [en] Default, low
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   234 mp4 audio only | m3u8 | audio only unknown [en] Default, high
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   139 m4a audio only 2 | 1.24MiB 49k https | audio only mp4a.40.5 49k 22k [en] low, m4a_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   249 webm audio only 2 | 1.17MiB 46k https | audio only opus 46k 48k [en] low, webm_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   250 webm audio only 2 | 1.55MiB 61k https | audio only opus 61k 48k [en] low, webm_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   140 m4a audio only 2 | 3.29MiB 130k https | audio only mp4a.40.2 130k 44k [en] medium, m4a_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   251 webm audio only 2 | 3.27MiB 129k https | audio only opus 129k 48k [en] medium, webm_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT WARNING: [youtube] dQw4w9WgXcQ: web_music client https formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args "youtube:po_token=web_music.gvs+XXX". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT 
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT === D · JavaScript runtime + PO token, logged out (6.277 s)
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT Formats: 44 in all, 7 audio only
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT Best audio: 140 · about 130 kbps
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT Audio:
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   233 mp4 audio only | m3u8 | audio only unknown [en] Default, low
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   234 mp4 audio only | m3u8 | audio only unknown [en] Default, high
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   139 m4a audio only 2 | 1.24MiB 49k https | audio only mp4a.40.5 49k 22k [en] low, m4a_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   249 webm audio only 2 | 1.17MiB 46k https | audio only opus 46k 48k [en] low, webm_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   250 webm audio only 2 | 1.55MiB 61k https | audio only opus 61k 48k [en] low, webm_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   140 m4a audio only 2 | 3.29MiB 130k https | audio only mp4a.40.2 130k 44k [en] medium, m4a_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT   251 webm audio only 2 | 3.27MiB 129k https | audio only opus 129k 48k [en] medium, webm_dash
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V38 REPORT 
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V39 plugin title -> 'Mov_Bbb'
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V39 saved -> Mov_Bbb (2).m4a · 
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT V39 premium none=true cleared=true loggedIn=true
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT ENGINE channel=nightly installed=nightly version=2026.12.17.232812
+12-18 14:27:43.554  2871  3092 I GrabbitE2E: RESULT SUMMARY direct=true x=true dailymotion=true facebook=true youtube=false share=true threads=no-public-video-found trimDirect=true(10080ms) xtrim=true m4a=true renameBefore=true renameAfter=true single=49051ms fast=10346ms pause_single=true pause_fast=true folder=true imgDirect=true imgTweet=true imgCover=true onboarding=true notif=true battery=true upgrade=true playlist=true ytplaylist=true ytApi=true ytLogins=true fbLink=true fbNoLogin=true fbStale=true fbMixed=true floatBtn=true plWords=true logoutKeepsDevice=true resetClears=true loginMenu=true browserFetch=true fbReader=true importLogin=true rejectedLeftOut=true withoutLogin=true loginStaysOpen=true quickPreview=true shareFloat=true albumArt=true fbPreviewRan=true homeHeader=true aboutMark=true shareMark=true plRetry=true plRestart=true qjsRuns=true qjsScript=true engineRuntime=true premiumGreyed=true formatCheck=true tcPlugin=true tcSaved=true noPremium=true bestChip=true engine=nightly/nightly

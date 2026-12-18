@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.grabbit.V40Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-18T14:13:05.745Z" hostname="runnervmee2he" time="0.013">
+  <properties/>
+  <testcase name="musicLinksUseTheMusicClientFirst" classname="com.sushant.grabbit.V40Test" time="0.001"/>
+  <testcase name="poTokenArgs" classname="com.sushant.grabbit.V40Test" time="0.001"/>
+  <testcase name="challengeScrambled" classname="com.sushant.grabbit.V40Test" time="0.002"/>
+  <testcase name="integrityAndTokens" classname="com.sushant.grabbit.V40Test" time="0.001"/>
+  <testcase name="runtimeOnEveryYouTubeRequest" classname="com.sushant.grabbit.V40Test" time="0.0"/>
+  <testcase name="challengePlain" classname="com.sushant.grabbit.V40Test" time="0.001"/>
+  <testcase name="formatCheckSummary" classname="com.sushant.grabbit.V40Test" time="0.006"/>
+  <testcase name="videoIds" classname="com.sushant.grabbit.V40Test" time="0.0"/>
+  <testcase name="potOnlyWhereItCanHelp" classname="com.sushant.grabbit.V40Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
