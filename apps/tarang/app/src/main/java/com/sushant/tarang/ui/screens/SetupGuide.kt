@@ -1,4 +1,4 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
 package com.sushant.tarang.ui.screens
 
@@ -148,7 +148,7 @@ private fun WelcomePage() {
             Text("Welcome to", style = PageTitle.copy(fontSize = 30.sp), color = cs.onBackground)
             Text("Tarang", style = PageTitle.copy(fontSize = 48.sp, lineHeight = 54.sp), color = cs.primary)
             Spacer(Modifier.height(14.dp))
-            Text("Your offline music player. Let's get everything set up for you.", style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text("Let's get everything set up for you.", style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }
 }

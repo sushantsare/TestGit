@@ -1,5 +1,17 @@
 # Tarang changelog
 
+## 1.5.1 · 18 Dec 2026
+- Full player cover rebuilt: the cover always belongs to the song playing and sits exactly in the middle. No more half-swiped cover, wrong cover, or a flash of an old cover when coming back from Recents. Only a real swipe changes the song.
+- One peek (Settings → Cover swipe): the playing cover stays a full square in the centre; the next one peeks in at the right edge.
+- Notification extra buttons (Like · Shuffle, or your pick) now really appear beside Play/Pause.
+- Messages in the full player no longer cover Sleep · Lyrics · Playlist.
+- Smaller, softer shadow around the album art.
+- Up next: a gap above the first song; the Locate button appears only when the playing song is off screen, and ⋮ turns into a circle when it's alone.
+- Home: the sun/moon icon fades away as the greeting shrinks into the top bar.
+- Durations under a minute show in seconds; the Genres card says "N genres"; a genre's page shows its duration once.
+- Setup: the "offline music player" line is gone.
+- Code: deprecated parts replaced, all lint errors fixed.
+
 ## 1.5.0 · 17 Dec 2026
 - Home: "Good morning" stays on one line when there is room (tablets, landscape). Scrolling, the greeting shrinks and slides into the small top-bar title, the icon follows, and the Search | Settings buttons stay put.
 - Folders page redesign: summary line, pinned folders as big tiles, Name · Songs · Recent sort, connected cards with a cover mosaic and a play button, a grid view, and a long-press menu (play, shuffle, play next, add to queue, pin, add to playlist, hide).

@@ -1,4 +1,4 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
 package com.sushant.tarang.ui.screens
 
@@ -231,7 +231,7 @@ private fun GreetingHeader(gl: GreetLayout, state: androidx.compose.foundation.l
         // collapsed spots: one small line in the middle of the bar (moved left only if it would touch the pill)
         val k = (18f / d.fontScale) / gl.fontSp                 // fixed-size small title
         val textW = (gl.w1 + gl.space + gl.w2) * k
-        val total = textW + px(8.dp) + iconSmall
+        val total = textW                                         // the small title is text only (the icon fades away)
         var startX = (width - total) / 2f
         val maxRight = width - gl.pillW - px(8.dp)
         if (startX + total > maxRight) startX = (maxRight - total).coerceAtLeast(px(16.dp))
@@ -251,11 +251,16 @@ private fun GreetingHeader(gl: GreetLayout, state: androidx.compose.foundation.l
             Text(gl.words[1], style = style, maxLines = 1, softWrap = false, modifier = Modifier
                 .graphicsLayer { transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f); translationX = p2.x; translationY = p2.y; scaleX = sc; scaleY = sc }
                 .testTag("greet_word2"))
-            val iconSize = iconBig + (iconSmall - iconBig) * c
-            val iconX = eIconX + (cIconX - eIconX) * c
-            val iconY = (row1Mid - iconBig / 2f) + ((barH / 2f - iconSmall / 2f) - (row1Mid - iconBig / 2f)) * c
-            Box(Modifier.graphicsLayer { transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f); translationX = iconX; translationY = iconY
-                val s2 = iconSize / iconBig; scaleX = s2; scaleY = s2 }) { GreetingIcon() }
+            // the sun/moon belongs to the big greeting only: it shrinks and fades out as the greeting shrinks,
+            // and is gone before the small title reaches the bar (it comes back when scrolled up)
+            val iconA = (1f - c / 0.6f).coerceIn(0f, 1f)
+            if (iconA > 0.01f) {
+                val iconSize = iconBig + (iconSmall - iconBig) * c
+                val iconX = eIconX + (cIconX - eIconX) * c
+                val iconY = (row1Mid - iconBig / 2f) + ((barH / 2f - iconSmall / 2f) - (row1Mid - iconBig / 2f)) * c
+                Box(Modifier.graphicsLayer { transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f); translationX = iconX; translationY = iconY
+                    val s2 = iconSize / iconBig; scaleX = s2; scaleY = s2; alpha = iconA }) { GreetingIcon() }
+            }
         }
         // Search | Settings: fixed on the first row
         Box(Modifier.fillMaxWidth().height(with(d) { gl.row1H.toDp() }), contentAlignment = Alignment.CenterEnd) {

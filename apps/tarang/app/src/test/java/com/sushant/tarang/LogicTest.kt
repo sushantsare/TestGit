@@ -115,6 +115,15 @@ class LogicTest {
         assertEquals(listOf("1", "2", "2"), com.sushant.tarang.playback.QueueOrder.restore(dup, listOf(1L, 2L, 2L)).map { dup[it] })
     }
 
+    // ---------------- 1.5.1
+    @Test fun shortDurationsInSeconds() {
+        assertEquals("45 s", formatListen(45_000))
+        assertEquals("1 s", formatListen(1_500))
+        assertEquals("1 m", formatListen(60_000))
+        assertEquals("1 h 2 m", formatListen(62 * 60_000L))
+        assertEquals("0 m", formatListen(0))
+    }
+
     // ---------------- 1.5.0
     @Test fun yearStoryCountsOnlyThisYear() {
         fun song(id: Long, artist: String) = Song(id, "S$id", artist, "Al", 1, artist, 200_000, 1, "audio/mpeg", "", "/m", "m", "f", 0, 0, 0)

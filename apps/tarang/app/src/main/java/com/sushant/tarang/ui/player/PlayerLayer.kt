@@ -1,4 +1,5 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 
 package com.sushant.tarang.ui.player
 
@@ -93,6 +94,7 @@ import com.sushant.tarang.ui.theme.SystemBarIcons
 import com.sushant.tarang.ui.theme.coverColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
@@ -251,17 +253,43 @@ fun PlayerLayer(
         spring(dampingRatio = 0.55f, stiffness = 220f), label = "breath")
 
     // ---------- the full player's cover carousel (one page per song in the queue)
+    var pagerShown by remember { mutableStateOf(false) }
+    // The playing song is the only thing that decides which cover shows. The row of covers follows it:
+    //  - it is synced whenever the song or queue changes, the player opens, or any movement ends;
+    //  - "in place" means the right page AND exactly centred (a stopped half-move is finished, never left);
+    //  - only a real finger swipe can change the song; the row's own movements never do;
+    //  - while the row isn't exactly in place (and nobody is moving it) the plain cover of the playing song is shown,
+    //    so a wrong or old cover is never drawn, not even for one frame.
     val queue = ui.queueIds
-    val pager = rememberPagerState(initialPage = ui.index.coerceAtLeast(0)) { queue.size }
-    LaunchedEffect(ui.index, queue.size) {
-        val i = ui.index
-        if (i !in 0 until queue.size || pager.isScrollInProgress) return@LaunchedEffect
-        if (pager.currentPage != i) { if (abs(pager.currentPage - i) > 2) pager.scrollToPage(i) else pager.animateScrollToPage(i, animationSpec = snapSpec()) }
+    val pager = rememberPagerState(initialPage = ui.index.coerceIn(0, (queue.size - 1).coerceAtLeast(0))) { queue.size }
+    val queueNow = rememberUpdatedState(queue)
+    var fingerSwipe by remember { mutableStateOf(false) }      // set by a real drag, cleared when the row settles
+    LaunchedEffect(pager) {
+        pager.interactionSource.interactions.collect { if (it is androidx.compose.foundation.interaction.DragInteraction.Start) fingerSwipe = true }
     }
+    fun inPlace(i: Int) = pager.currentPage == i && abs(pager.currentPageOffsetFraction) < 0.001f
     LaunchedEffect(pager) {
         withContext(Dispatchers.Main) {
-            snapshotFlow { pager.settledPage }.collect { pg ->
-                if (pg != currentIndex.value && pg in 0 until pager.pageCount && state.progress.value > 0.99f) { haptic(HapticFeedbackType.SegmentTick); act.playAt(pg) }
+            snapshotFlow { Triple(currentIndex.value, queueNow.value, pager.isScrollInProgress) }.collectLatest { (i, q, moving) ->
+                if (moving) return@collectLatest                       // re-checked as soon as the movement ends
+                if (fingerSwipe) {
+                    // a real swipe ended: play the song it landed on (by id, in case the queue changed meanwhile)
+                    fingerSwipe = false
+                    val pg = pager.currentPage
+                    val id = q.getOrNull(pg)
+                    // only a swipe that really finished on a cover counts (a swipe cut short, e.g. by pulling the player
+                    // down, changes nothing and the row goes back to the playing song)
+                    if (pg != i && id != null && abs(pager.currentPageOffsetFraction) < 0.001f && state.progress.value > 0.99f) {
+                        haptic(HapticFeedbackType.SegmentTick)
+                        val at = if (queueNow.value.getOrNull(pg) == id) pg else queueNow.value.indexOf(id)
+                        if (at >= 0) { act.playAt(at); return@collectLatest }
+                    }
+                }
+                if (i !in q.indices || inPlace(i)) return@collectLatest
+                // next/previous while the row is on screen slides one cover; anything else jumps straight there
+                if (abs(pager.currentPage - i) == 1 && pagerShown && abs(pager.currentPageOffsetFraction) < 0.001f)
+                    pager.animateScrollToPage(i, animationSpec = snapSpec())
+                else pager.scrollToPage(i)
             }
         }
     }
@@ -364,10 +392,14 @@ fun PlayerLayer(
                     }
                     clipPath(path) { this@drawWithContent.drawContent() }
                 }
-                val showPager = p >= 0.999f && inBar <= 0.001f && !drag.active && queue.isNotEmpty() && ui.index in queue.indices
+                // the row is laid out whenever the player is fully open (so it can be moved into place), but it is only
+                // drawn when it is exactly on the playing song or someone is moving it; otherwise the playing song's cover shows
+                val pagerOn = p >= 0.999f && inBar <= 0.001f && !drag.active && queue.isNotEmpty() && ui.index in queue.indices
+                val showPager = pagerOn && (pager.isScrollInProgress || inPlace(ui.index))
+                SideEffect { pagerShown = showPager }
                 val breathe = t * (1f - inBar)
-                if (showPager) CoverCarousel(pager, queue, g, settings.carouselPeek, ::dp, breath)
-                else Box(
+                if (pagerOn) CoverCarousel(pager, queue, g, settings.carouselPeek, ::dp, breath, visible = showPager)
+                if (!showPager) Box(
                     Modifier.offset { IntOffset(cover.left.roundToInt(), cover.top.roundToInt()) }
                         .size(with(density) { cover.width.toDp() })
                         .inMini(cover.left, cover.top)
@@ -527,7 +559,7 @@ private class WindowShape(private val l: Float, private val r: Float, private va
  * One Peek (setting): the next cover shows as a narrow strip at the edge instead.
  */
 @Composable
-private fun CoverCarousel(pager: PagerState, queue: List<Long>, g: Geometry, peek: Boolean, dp: (Float) -> Float, breath: Float = 1f) {
+private fun CoverCarousel(pager: PagerState, queue: List<Long>, g: Geometry, peek: Boolean, dp: (Float) -> Float, breath: Float = 1f, visible: Boolean = true) {
     val vm = LocalVm.current
     val lib by vm.library.collectAsState()
     val d = LocalDensity.current
@@ -538,7 +570,9 @@ private fun CoverCarousel(pager: PagerState, queue: List<Long>, g: Geometry, pee
     val spacing = if (peek) dp(12f) else coverX * 2f
     HorizontalPager(
         state = pager,
-        modifier = Modifier.offset { IntOffset(0, g.coverFull.top.roundToInt()) }.width(with(d) { g.paneW.toDp() }).height(with(d) { cs.toDp() }).testTag("cover_carousel"),
+        modifier = Modifier.offset { IntOffset(0, g.coverFull.top.roundToInt()) }.width(with(d) { g.paneW.toDp() }).height(with(d) { cs.toDp() })
+            .graphicsLayer { alpha = if (visible) 1f else 0f }.then(if (visible) Modifier.testTag("cover_carousel") else Modifier),
+        userScrollEnabled = visible,
         contentPadding = PaddingValues(horizontal = with(d) { coverX.toDp() }),
         pageSpacing = with(d) { spacing.toDp() },
         beyondViewportPageCount = 1,
@@ -556,12 +590,18 @@ private fun CoverCarousel(pager: PagerState, queue: List<Long>, g: Geometry, pee
                     if (o >= 0f) { l = 0.3f * o * cs; r = cs - 0.7f * o * cs - (if (o > 0f) gap / 2 else 0f) }
                     else { val u = -o; l = 0.7f * u * cs + gap / 2; r = cs - 0.3f * u * cs }
                     clip = true; shape = WindowShape(l, r, radius)
-                } else { clip = true; shape = RoundedCornerShape(radius) }
+                } else {
+                    // One peek: the playing cover stays a full square in the centre; the next cover shows as a thin slice
+                    // at the right edge. The previous one stays hidden (it fades in only while you swipe back to it).
+                    val pos = (page - pager.currentPage) - pager.currentPageOffsetFraction
+                    alpha = (1f + pos).coerceIn(0f, 1f)
+                    clip = true; shape = RoundedCornerShape(radius)
+                }
                 // breathing: shrinks to 88% with a softer shadow when paused (springs back with a slight bounce)
                 val b = 0.88f + 0.12f * breath
                 scaleX = b; scaleY = b
-                shadowElevation = dp(6f + 12f * breath.coerceIn(0f, 1f))
-            }.semantics { contentDescription = "Album cover of ${s?.title ?: "song"}" }.testTag(if (page == pager.currentPage) "player_cover" else "cover_$page")
+                shadowElevation = dp(1f + 2f * breath.coerceIn(0f, 1f))     // a thin lift: 3 dp playing, 1 dp paused
+            }.semantics { contentDescription = "Album cover of ${s?.title ?: "song"}" }.then(if (visible) Modifier.testTag(if (page == pager.currentPage) "player_cover" else "cover_$page") else Modifier)
         ) { Cover(s, with(d) { cs.toDp() }, RectangleShape) }
     }
 }

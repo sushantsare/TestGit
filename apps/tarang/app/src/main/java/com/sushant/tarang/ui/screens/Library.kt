@@ -1,4 +1,4 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
 package com.sushant.tarang.ui.screens
 
@@ -158,7 +158,7 @@ private fun SongsTab(songs: List<Song>, sort: SongSort, selected: Set<Long>, set
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val genres = vm.library.collectAsState().value.genres
                 Tile(Icons.Rounded.Favorite, "Liked", plural(liked.size, "song"), cs.primaryContainer, cs.onPrimaryContainer, Modifier.weight(1f).testTag("tile_liked")) { nav.go(R0.LIKED) }
-                Tile(Icons.Rounded.Category, "Genres", "${genres.size}", cs.secondaryContainer, cs.onSecondaryContainer, Modifier.weight(1f).testTag("tile_genres")) { nav.go(R0.GENRES) }
+                Tile(Icons.Rounded.Category, "Genres", plural(genres.size, "genre"), cs.secondaryContainer, cs.onSecondaryContainer, Modifier.weight(1f).testTag("tile_genres")) { nav.go(R0.GENRES) }
                 Tile(Icons.Rounded.Shuffle, "Shuffle all", plural(songs.size, "song"), cs.tertiaryContainer, cs.onTertiaryContainer, Modifier.weight(1f).testTag("tile_shuffle")) {
                     vm.player.playList(songs, shuffle = true, kind = "Library", label = "All songs")
                 }

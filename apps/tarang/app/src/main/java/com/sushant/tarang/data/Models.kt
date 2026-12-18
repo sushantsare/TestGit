@@ -71,6 +71,7 @@ fun formatDuration(ms: Long): String {
 
 /** "27 h 40 m", "3 h 20 m", "45 m", "0 m". */
 fun formatListen(ms: Long): String {
+    if (ms in 1 until 60_000) return "${ms / 1000} s"          // under a minute: seconds, never "0 m"
     val totalMin = ms / 60_000
     val h = totalMin / 60; val m = totalMin % 60
     return if (h > 0) "$h h $m m" else "$m m"

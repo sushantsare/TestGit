@@ -1,4 +1,4 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
 package com.sushant.tarang
 
@@ -103,6 +103,23 @@ class WalkthroughTest {
     private fun vm(): com.sushant.tarang.ui.MainVm { var v: com.sushant.tarang.ui.MainVm? = null; scenario.onActivity { v = it.vm }; return v!! }
     private fun queue(): List<Long> = vm().player.ui.value.queueIds
     private fun current(): Long? = vm().player.ui.value.currentId
+    /** The full player's cover belongs to the song playing and sits exactly in the middle (no half-swiped row). */
+    private fun coverOk(where: String): Boolean {
+        val id = current() ?: return true
+        val want = app.repo.library.value.byId[id]?.title ?: return true
+        val node = runCatching { compose.onAllNodesWithTag("player_cover", useUnmergedTree = true).fetchSemanticsNodes().firstOrNull() }.getOrNull()
+        if (node == null) { problem("$where: no cover in the full player"); return false }
+        val desc = node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.joinToString().orEmpty()
+        var ok = true
+        if (!desc.endsWith(want)) { problem("$where: cover shows '$desc' but '$want' is playing"); ok = false }
+        val sheet = bounds("full_player")
+        val c = node.boundsInRoot
+        if (sheet != null && kotlin.math.abs((c.left + c.right) / 2f - (sheet.left + sheet.right) / 2f) > 4f) {
+            problem("$where: cover is not centred (${c.left}..${c.right} in ${sheet.left}..${sheet.right})"); ok = false
+        }
+        if (kotlin.math.abs(c.width - c.height) > 4f) { problem("$where: cover is not square (${c.width} x ${c.height})"); ok = false }
+        return ok
+    }
     private fun title(): String = runCatching {
         compose.onAllNodesWithTag("player_title", useUnmergedTree = true).onFirst().fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
     }.getOrDefault("")
@@ -204,6 +221,8 @@ class WalkthroughTest {
         while (has("setup") && guard++ < 8) {
             if (compose.onAllNodes(hasText("notification", substring = true, ignoreCase = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
                 problem("setup guide still has a notifications step")
+            if (compose.onAllNodes(hasText("offline", substring = true, ignoreCase = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+                problem("setup guide still has an offline claim line")
             click("setup_next"); Thread.sleep(900)
             if (has("setup")) shot("setup_step_$guard")
         }
@@ -342,6 +361,15 @@ class WalkthroughTest {
         val cover2 = bounds("player_cover")?.width ?: 0f
         if (cover0 > 0f && kotlin.math.abs(cover2 - cover0) > cover0 * 0.02f) problem("cover did not grow back when playing ($cover1 → $cover2)")
         if (!has("btn_play_cookie")) problem("Play/Pause did not turn back into a cookie")
+        run {
+            click("shuffle"); Thread.sleep(600)
+            val msg = compose.onAllNodes(hasText("Shuffle on") or hasText("Shuffle off"), useUnmergedTree = true)
+                .fetchSemanticsNodes().map { it.boundsInRoot }.filter { it.height > 0f }.maxByOrNull { it.bottom }
+            val tb = bounds("extra_sleep")
+            shot("player_message_position")
+            if (msg != null && tb != null && msg.top < tb.bottom - 1f && msg.bottom > tb.top) problem("a message covers Sleep · Lyrics · Playlist")
+            click("shuffle"); Thread.sleep(400)
+        }
         if (!playing()) { click("btn_play"); settle() }
 
         // ---- cover carousel: every swipe changes the song exactly once
@@ -373,6 +401,63 @@ class WalkthroughTest {
         compose.onAllNodesWithTag("player_cover", useUnmergedTree = true).onFirst().performTouchInput { swipeRight(durationMillis = 160) }; settle()
         compose.onAllNodesWithTag("player_cover", useUnmergedTree = true).onFirst().performTouchInput { swipeRight(durationMillis = 160) }; settle()
         compose.onAllNodesWithTag("player_cover", useUnmergedTree = true).onFirst().performTouchInput { swipeRight(durationMillis = 160) }; settle()
+
+        settle(); coverOk("after carousel swipes")
+        // ---- cover always follows the playing song (1.5.1)
+        run {
+            // quick Next taps: no bounce back, exactly +3, cover in place
+            val q0 = queue().indexOf(current())
+            repeat(3) { click("btn_next"); Thread.sleep(120) }
+            settle(); Thread.sleep(600)
+            val q1 = queue().indexOf(current())
+            if (q0 >= 0 && q1 != (q0 + 3).coerceAtMost(queue().lastIndex)) problem("three quick Next taps went from $q0 to $q1 (a cover move changed the song)")
+            coverOk("after quick Next taps"); shot("cover_after_quick_next")
+            // songs change while nobody looks (like from the notification): jumps straight to the right cover
+            scenario.onActivity { it.vm.player.next(); it.vm.player.next() }
+            settle(); Thread.sleep(600); coverOk("after songs changed from outside")
+            // half a swipe, then the song changes from outside before the finger lifts: the cover ends on the playing song
+            compose.onAllNodesWithTag("player_cover", useUnmergedTree = true).onFirst().performTouchInput { down(center); repeat(5) { moveBy(Offset(-20f, 0f), delayMillis = 16) } }
+            scenario.onActivity { it.vm.player.previous() }
+            Thread.sleep(300)
+            compose.onAllNodesWithTag("cover_carousel", useUnmergedTree = true).onFirst().performTouchInput { up() }
+            settle(); Thread.sleep(800); coverOk("after a swipe crossed a song change"); shot("cover_after_crossed_swipe")
+            // pull the player down in the middle of a swipe: nothing changes, and it comes back in place
+            val before = current()
+            compose.onAllNodesWithTag("player_cover", useUnmergedTree = true).onFirst().performTouchInput { down(center); repeat(5) { moveBy(Offset(-30f, 0f), delayMillis = 16) } }
+            click("collapse"); settle()
+            if (current() != before) problem("pulling the player down mid-swipe changed the song")
+            clickTo("mini_player", "full_player"); settle(); Thread.sleep(500); coverOk("reopened after an interrupted swipe")
+            // leave the app while songs change, then come back: the first frames already show the playing song
+            scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+            scenario.onActivity { it.vm.player.next() }; Thread.sleep(1500)
+            scenario.onActivity { it.vm.player.next() }; Thread.sleep(1500)
+            compose.mainClock.autoAdvance = false
+            scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+            repeat(3) { compose.mainClock.advanceTimeByFrame(); coverOk("frame after coming back from Recents") }
+            compose.mainClock.autoAdvance = true
+            settle(); coverOk("after coming back from Recents"); shot("cover_after_recents")
+            // open the player straight from the notification (app closed): right cover from the first frame
+            click("collapse"); settle()
+            val open = android.content.Intent(InstrumentationRegistry.getInstrumentation().targetContext, MainActivity::class.java)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                .putExtra(MainActivity.EXTRA_OPEN_PLAYER, true)
+            runCatching { scenario.close() }
+            scenario = ActivityScenario.launch(open); waitTag("full_player", 8000); Thread.sleep(400)
+            shot("cover_opened_from_notification"); coverOk("opened from the notification")
+            Thread.sleep(1500); coverOk("opened from the notification, settled")
+            // One peek: the playing cover is a full centred square, the next one a slice at the right edge
+            app.prefs.update { it.copy(carouselPeek = true) }; Thread.sleep(800)
+            if (coverOk("One peek")) {
+                val cur = queue().indexOf(current())
+                val c = bounds("player_cover"); val nx = bounds("cover_${cur + 1}"); val sheet = bounds("full_player")
+                if (cur + 1 < queue().size && (nx == null || c == null || sheet == null || nx.left < c.right || nx.left > sheet.right)) problem("One peek: next cover not peeking at the right edge")
+                shot("cover_one_peek")
+                compose.onAllNodesWithTag("player_cover", useUnmergedTree = true).onFirst().performTouchInput { swipeLeft(durationMillis = 220) }
+                settle(); coverOk("One peek after a swipe")
+            }
+            app.prefs.update { it.copy(carouselPeek = false) }; Thread.sleep(500)
+            if (!playing()) { click("btn_play"); settle() }
+        }
 
         // ---- swipe down to the mini player: slow, in steps (screenshots at 25/50/75 %), fast, short, from different spots
         pullDownInSteps("player_cover", "pull_down_cover")
@@ -441,7 +526,25 @@ class WalkthroughTest {
         click("peek_line"); waitTag("queue_list"); Thread.sleep(700); shot("player_up_next")
         if (compose.onAllNodesWithContentDescription("Remove", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
             problem("a remove (trash) icon is drawn behind Up next rows")
-        if (!has("queue_locate") || !has("queue_menu")) problem("Up next header buttons missing")
+        if (!has("queue_menu")) problem("Up next ⋮ button missing")
+        if (has("queue_locate")) problem("Locate shows although the playing song is in view")
+        run {
+            val m = bounds("queue_menu"); val r0 = bounds("queue_row_0") ?: bounds("queue_list")
+            val dp = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+            if (m != null && r0 != null && (r0.top - m.bottom) / dp < 6f) problem("no gap between the Up next buttons and the first song (${(r0.top - m.bottom) / dp} dp)")
+            if (m != null && kotlin.math.abs(m.width - m.height) > 2f) problem("⋮ alone should be a circle (${m.width} x ${m.height})")
+            // scroll the playing song out of view: Locate slides in; tap it: back to the song, Locate hides
+            val q = queue().size
+            runCatching { compose.onNodeWithTag("queue_list", useUnmergedTree = true).performScrollToIndex(if (queue().indexOf(current()) < q / 2) q - 1 else 0) }
+            Thread.sleep(700)
+            if (!has("queue_locate")) problem("Locate did not appear when the playing song left the screen") else {
+                shot("up_next_locate_shown")
+                val l = bounds("queue_locate"); val m2 = bounds("queue_menu")
+                if (l != null && m2 != null && (m2.left - l.right) / dp > 4f) problem("Locate and ⋮ are not a connected pair")
+                click("queue_locate"); Thread.sleep(900)
+                if (has("queue_locate")) problem("Locate did not hide after jumping to the playing song")
+            }
+        }
         val openTop = bounds("panel")?.top
         back(); settle()
         if (closedTop != null && openTop != null) {
@@ -476,7 +579,7 @@ class WalkthroughTest {
             click("peek_line"); waitTag("queue_list"); Thread.sleep(500)
         }
         if (has("queue_2")) problem("old Queue 2 still shown")
-        click("queue_locate"); click("queue_menu"); waitTag("queue_save"); shot("queue_menu"); back()
+        click("queue_menu"); waitTag("queue_save"); shot("queue_menu"); back()
         back(); settle()
         // ---- Lyrics (button) — a song without lyrics shows the add page
         click("extra_lyrics"); Thread.sleep(1500); shot("player_lyrics")
@@ -578,10 +681,14 @@ class WalkthroughTest {
                 val a = bounds("tile_liked"); val b = bounds("tile_genres"); val c = bounds("tile_shuffle")
                 if (a == null || c == null || b == null || kotlin.math.abs(a.top - b.top) > 2f || kotlin.math.abs(b.top - c.top) > 2f) problem("Liked · Genres · Shuffle all not on one row")
             }
+            if (compose.onAllNodes(hasText("genre", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) problem("Genres card should say 'N genre(s)'")
             clickTo("tile_genres", "genres"); Thread.sleep(600); shot("genres")
             val g = app.repo.library.value.genres.firstOrNull()
             if (g == null) problem("no genres (songs without a genre should be under Unknown)")
             else { click("genre_${g.name}"); waitTag("list_header"); Thread.sleep(600); shot("genre_detail")
+                val dur = com.sushant.tarang.data.formatListen(g.durationMs)
+                val n = compose.onAllNodes(hasText(dur, substring = true) and hasAnyAncestor(hasTestTag("list_header")), useUnmergedTree = true).fetchSemanticsNodes().size
+                if (n > 1) problem("genre page shows its duration $n times")
                 if (compose.onAllNodesWithTag("song_rows", useUnmergedTree = true).fetchSemanticsNodes().isEmpty() && !has("song_list")) problem("genre page shows no songs")
                 back() }
             back(); waitTag("library")
@@ -600,6 +707,7 @@ class WalkthroughTest {
         app.repo.library.value.artists.firstOrNull()?.let { a -> click("artist_${a.name}"); waitTag("list_header"); shot("artist_detail"); back() }
         click("libtab_playlists"); waitTag("playlists"); shot("library_playlists_empty")
         if (!has("create_playlist")) problem("Create playlist card missing")
+        if (com.sushant.tarang.data.formatListen(45_000) != "45 s") problem("45 seconds should read '45 s', not '${com.sushant.tarang.data.formatListen(45_000)}'")
         click("create_playlist"); type("dialog_input", "Road trip"); shot("playlist_create"); click("dialog_ok")
         runCatching { compose.waitUntil(5000) { app.repo.playlists.value.isNotEmpty() } }
         app.repo.playlists.value.firstOrNull()?.let { p ->
@@ -653,12 +761,15 @@ class WalkthroughTest {
         homeNode.performTouchInput { swipeUp(startY = bottom * 0.8f, endY = bottom * 0.2f, durationMillis = 400) }
         Thread.sleep(700); if (!has("collapsed_title")) problem("big title did not collapse into the top bar"); shot("home_scrolled")
         run {
-            val w1 = bounds("greet_word1"); val w2 = bounds("greet_word2"); val pill = bounds("open_search"); val ic = bounds("greeting_icon")
-            if (w1 != null && w2 != null && pill != null && g0 != null && ic != null) {
+            val w1 = bounds("greet_word1"); val w2 = bounds("greet_word2"); val pill = bounds("open_search")
+            if (w1 != null && w2 != null && pill != null && g0 != null) {
+                val sw = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.widthPixels
+                val mid = (w1.left + w2.right) / 2f
+                if (w2.right < pill.left - 20f && kotlin.math.abs(mid - sw / 2f) > 6f) problem("small greeting title is not centred ($mid vs ${sw / 2f})")
                 if (w1.height > g0.height * 0.7f) problem("collapsed greeting is not small")
                 val mid1 = (w1.top + w1.bottom) / 2f; val mid2 = (w2.top + w2.bottom) / 2f
                 if (mid1 !in pill.top..pill.bottom || kotlin.math.abs(mid1 - mid2) > 3f) problem("collapsed greeting is not one line in the top bar")
-                if (ic.left < w2.right - 1f || ic.right > pill.left + 1f) problem("collapsed icon is not right after the title (or touches the pill)")
+                if (has("greeting_icon")) problem("the greeting icon should be gone when the greeting is in the top bar")
                 if (p0 != null && kotlin.math.abs(p0.top - pill.top) > 1f) problem("Search | Settings pill moved when collapsed")
             }
         }

@@ -62,7 +62,7 @@ class PlaybackService : MediaSessionService() {
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
                 DefaultAudioSink.Builder(context)
                     .setAudioProcessors(arrayOf(fx))
-                    .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                    .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
                     .build()
         }
         // MP3s without a length header (common from downloaders) get their real length and exact seeking
@@ -134,7 +134,7 @@ class PlaybackService : MediaSessionService() {
                 listOf(Cmd.LIKE, Cmd.SHUFFLE, Cmd.REPEAT, Cmd.SLEEP, Cmd.END_QUEUE, Cmd.CONTEXT, Cmd.CLEAR_QUEUE, Cmd.SET_SHUFFLE)
                     .forEach { add(SessionCommand(it, Bundle.EMPTY)) }
             }.build()
-            return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+            return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
                 .setAvailableSessionCommands(cmds)
                 .setMediaButtonPreferences(buttons())
                 .build()
@@ -375,7 +375,9 @@ class PlaybackService : MediaSessionService() {
                 NotifButton.REPEAT -> CommandButton.Builder(when (exo.repeatMode) { Player.REPEAT_MODE_ONE -> CommandButton.ICON_REPEAT_ONE; Player.REPEAT_MODE_ALL -> CommandButton.ICON_REPEAT_ALL; else -> CommandButton.ICON_REPEAT_OFF })
                     .setDisplayName("Repeat").setSessionCommand(SessionCommand(Cmd.REPEAT, Bundle.EMPTY))
             }
-            builder.setSlots(if (i == 0) CommandButton.SLOT_BACK_SECONDARY else CommandButton.SLOT_FORWARD_SECONDARY).build()
+            // System media controls (Android 13+) show custom buttons only from SLOT_BACK, SLOT_FORWARD or SLOT_OVERFLOW;
+            // the secondary slots are dropped. Overflow keeps Previous/Next in place and puts these two beside Play/Pause.
+            builder.setSlots(CommandButton.SLOT_OVERFLOW).build()
         }
     }
 

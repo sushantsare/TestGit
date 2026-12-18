@@ -1,4 +1,4 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
 package com.sushant.tarang.ui.sheets
 
@@ -63,7 +63,7 @@ fun shareSong(ctx: android.content.Context, song: Song) {
 @Composable
 fun SheetHost(sheet: Sheet?, vm: MainVm, set: (Sheet?) -> Unit) {
     if (sheet == null) return
-    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val state = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     val scope = rememberCoroutineScope()
     val close: () -> Unit = { scope.launch { state.hide() }.invokeOnCompletion { set(null) } }
     ModalBottomSheet(onDismissRequest = { set(null) }, sheetState = state, modifier = Modifier.testTag("sheet")) {

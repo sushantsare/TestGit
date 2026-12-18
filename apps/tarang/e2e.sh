@@ -70,6 +70,11 @@ if [ -n "$ID" ]; then
   adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 2; S4=$(state)
   adb shell input keyevent KEYCODE_MEDIA_NEXT; sleep 3; S5=$(state)
   echo "playback open=$S1 background=$S2 paused=$S3 resumed=$S4 after_next=$S5 (3=playing 2=paused)" >> $LOG
+  # notification extra buttons (Settings → Extra buttons, default Like · Shuffle) must reach the system media controls
+  CA=$(adb shell dumpsys media_session | tr -d '\r' | grep -A40 "$PKG" | grep -m1 -o "custom actions=\[.*\]" )
+  echo "custom_actions: $CA" >> $LOG
+  echo "$CA" | grep -q "Like" && echo "$CA" | grep -q "Shuffle" && echo "notif_extra_buttons=PASSED" >> $LOG || { echo "notif_extra_buttons=FAILED" >> $LOG; GEST=FAILED; }
+  adb shell cmd statusbar expand-settings >/dev/null 2>&1; sleep 3; shot notification_full; adb shell cmd statusbar collapse >/dev/null 2>&1
   [ "$S1" = "3" ] && [ "$S2" = "3" ] && [ "$S3" = "2" ] && [ "$S4" = "3" ] && PLAY=PASSED
 fi
 echo "playback=$PLAY" >> $LOG

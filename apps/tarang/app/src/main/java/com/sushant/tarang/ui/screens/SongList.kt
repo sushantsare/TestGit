@@ -1,4 +1,4 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
 package com.sushant.tarang.ui.screens
 
@@ -69,7 +69,7 @@ fun SongListScreen(kind: ListKind) {
             }
             is ListKind.PlaylistList -> ListModel(playlist?.name ?: "Playlist", "Playlist", "Playlist", playlist?.songIds?.mapNotNull { lib.byId[it] } ?: emptyList(), true, null)
             is ListKind.GenreList -> lib.genres.firstOrNull { it.name == kind.name }.let { g ->
-                ListModel(kind.name, g?.let { formatListen(it.durationMs) } ?: "", "Genre", g?.songs ?: emptyList(), false, Icons.Rounded.Category)
+                ListModel(kind.name, "Genre", "Genre", g?.songs ?: emptyList(), false, Icons.Rounded.Category)
             }
             is ListKind.Mix -> MixKind.entries.firstOrNull { it.name == kind.kind }.let { m ->
                 ListModel(m?.title ?: "Mix", m?.subtitle ?: "", "Mix", m?.let { vm.repo.mix(it, lib) } ?: emptyList(), false, Icons.Rounded.AutoAwesome)

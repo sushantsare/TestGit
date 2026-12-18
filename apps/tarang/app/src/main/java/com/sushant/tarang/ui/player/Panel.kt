@@ -1,4 +1,4 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+@file:androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 
 package com.sushant.tarang.ui.player
 
@@ -31,6 +31,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.pointer.pointerInput
@@ -183,15 +185,24 @@ private fun UpNext(c: CoverColors, ui: PlayerUi) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = ui.index.coerceAtLeast(0))
     val scope = rememberCoroutineScope()
     Column {
-        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        // the playing song is "in view" while at least half of its row shows; Locate appears only when it isn't
+        val nowVisible by remember(listState) {
+            derivedStateOf {
+                val info = listState.layoutInfo
+                val it = info.visibleItemsInfo.firstOrNull { v -> v.index == ui.index } ?: return@derivedStateOf ui.queueIds.isEmpty()
+                val shown = minOf(it.offset + it.size, info.viewportEndOffset) - maxOf(it.offset, info.viewportStartOffset)
+                shown >= it.size / 2
+            }
+        }
+        // a small gap under the buttons so they never touch the first song card
+        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 4.dp, top = 2.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 if (ui.queueIds.isEmpty()) "The queue is empty" else "Playing from ${ctxLabel.ifEmpty { "your music" }} · ${ui.index + 1} of ${ui.queueIds.size}" +
                     if (ui.shuffle) " · shuffled" else "",
                 color = c.onPanelVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Box {
-                TopActions(TopAction(Icons.Rounded.MyLocation, "Jump to the song playing now", "queue_locate") { scope.launch { listState.animateScrollToItem((ui.index - 1).coerceAtLeast(0)) } },
-                    TopAction(Icons.Rounded.MoreVert, "Queue options", "queue_menu") { menu = true },
-                    container = c.chip.compositeOver(c.panel), content = c.onPanel)
+                QueueActions(!nowVisible, c.chip.compositeOver(c.panel), c.onPanel,
+                    onLocate = { scope.launch { listState.animateScrollToItem((ui.index - 1).coerceAtLeast(0)) } }, onMenu = { menu = true })
                 DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem(text = { Text("Save as playlist") }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null) },
                         onClick = { menu = false; act.saveQueueAsPlaylist() }, modifier = Modifier.testTag("queue_save"))
@@ -372,3 +383,32 @@ fun InfoRows(song: Song, color: androidx.compose.ui.graphics.Color, variant: and
     }
 }
 
+
+/**
+ * Up next's header buttons. ⋮ alone is a full circle; when the playing song is scrolled out of view, Locate slides in
+ * on its left and the two join as a connected pair (⋮ morphs to the pair's right-hand shape), and back again.
+ */
+@Composable
+private fun QueueActions(showLocate: Boolean, bg: Color, fg: Color, onLocate: () -> Unit, onMenu: () -> Unit) {
+    val v by androidx.compose.animation.core.animateFloatAsState(if (showLocate) 1f else 0f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 500f), label = "locate")
+    val outer = 22.dp; val inner = 6.dp
+    Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (v > 0.01f) {
+            Box(Modifier.width(52.dp * v).height(44.dp).graphicsLayer { alpha = v; val k = 0.7f + 0.3f * v; scaleX = k; scaleY = k }
+                .clip(RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner)).background(bg)
+                .clickable(onClickLabel = "Jump to the song playing now", onClick = onLocate)
+                .semantics { contentDescription = "Jump to the song playing now" }.testTag("queue_locate"), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.MyLocation, null, tint = fg, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.width(3.dp * v))
+        }
+        val start = outer + (inner - outer) * v
+        Box(Modifier.width(44.dp + 8.dp * v).height(44.dp)
+            .clip(RoundedCornerShape(topStart = start, bottomStart = start, topEnd = outer, bottomEnd = outer)).background(bg)
+            .clickable(onClickLabel = "Queue options", onClick = onMenu)
+            .semantics { contentDescription = "Queue options" }.testTag("queue_menu"), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.MoreVert, null, tint = fg, modifier = Modifier.size(22.dp))
+        }
+    }
+}
