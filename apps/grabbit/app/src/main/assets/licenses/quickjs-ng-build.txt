@@ -1,0 +1,1 @@
+QuickJS-ng 97251ae built with: zig cc -O2 -s -static -Wl,-z,max-page-size=16384 -D_GNU_SOURCE -DQJS_BUILD_LIBC dtoa.c libregexp.c libunicode.c quickjs.c quickjs-libc.c gen/repl.c gen/standalone.c qjs.c -lm (targets aarch64-linux-musl, arm-linux-musleabihf, x86_64-linux-musl)

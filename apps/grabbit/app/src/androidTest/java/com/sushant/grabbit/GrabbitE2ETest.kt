@@ -35,6 +35,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -397,6 +398,65 @@ class GrabbitE2ETest {
             log("V37 restart -> saved ${Library.items.value.size - before} runCleared=$gone")
             "plRestart=true"
         }.getOrElse { log("V37 restart failed: ${it.message}"); "plRestart=false" }
+        return out.joinToString(" ")
+    }
+
+    /** 3.8: JavaScript runtime on the phone, PO tokens, format check, Premium switch greyed out without a login. */
+    private fun v38Flow(): String {
+        val out = mutableListOf<String>()
+        val qjs = com.sushant.grabbit.engine.YtEngine.qjs(ctx)
+        // 1) The QuickJS-ng program runs on this phone
+        val ver = qjs?.let { com.sushant.grabbit.engine.FormatCheck.runtimeVersion(it.absolutePath) } ?: "missing"
+        log("V38 qjs -> path=${qjs?.absolutePath} version=$ver")
+        out += "qjsRuns=${ver.contains("QuickJS-ng")}"
+        // 2) It solves JavaScript (a real script through the program)
+        out += runCatching {
+            val f = java.io.File(ctx.cacheDir, "qjs_test.js").apply { writeText("var a=[3,1,2].sort().join('');console.log('qjs-ok-'+a)") }
+            val p = ProcessBuilder(qjs!!.absolutePath, "--script", f.absolutePath).redirectErrorStream(true).start()
+            val o = p.inputStream.bufferedReader().readText(); p.waitFor()
+            log("V38 qjs script -> ${o.trim()}")
+            "qjsScript=${o.contains("qjs-ok-123")}"
+        }.getOrElse { log("V38 qjs script failed: ${it.message}"); "qjsScript=false" }
+        // 3) The engine finds it
+        out += runCatching {
+            val req = com.yausername.youtubedl_android.YoutubeDLRequest("https://www.w3schools.com/html/mov_bbb.mp4").apply {
+                addOption("-v"); addOption("--simulate"); addOption("--js-runtimes", "quickjs:${qjs!!.absolutePath}")
+            }
+            val r = com.yausername.youtubedl_android.YoutubeDL.getInstance().execute(req, processId = "v38js", callback = null)
+            val line = (r.err + "\n" + r.out).lines().firstOrNull { "JS runtimes" in it }.orEmpty()
+            log("V38 engine -> $line")
+            "engineRuntime=${line.contains("quickjs")}"
+        }.getOrElse { log("V38 engine failed: ${it.message?.takeLast(300)}"); "engineRuntime=false" }
+        // 4) PO token made on the phone (YouTube may refuse the test servers: logged, not required)
+        runCatching {
+            val t0 = android.os.SystemClock.elapsedRealtime()
+            val t = runBlocking { com.sushant.grabbit.engine.YtPot.tokens(ctx, "dQw4w9WgXcQ") }
+            log("RESULT [pot] ${android.os.SystemClock.elapsedRealtime() - t0} ms -> ${if (t != null) "made" else "none"} · ${com.sushant.grabbit.engine.YtPot.lastDiag}")
+        }
+        // 5) Premium switch greyed out with no YouTube login; format check from Settings
+        out += runCatching {
+            clearMainScreen()
+            compose.onNodeWithTag("nav_settings").performClick()
+            compose.onNodeWithTag("settingsList").performScrollToNode(hasTestTag("premiumSwitch"))
+            compose.onNodeWithText("Log in to YouTube to use this").assertIsDisplayed()
+            shot("v38_1_premium_greyed")
+            "premiumGreyed=true"
+        }.getOrElse { log("V38 premium failed: ${it.message}"); shot("v38_fail_premium"); "premiumGreyed=false" }
+        out += runCatching {
+            compose.onNodeWithTag("settingsList").performScrollToNode(hasTestTag("formatCheckRow"))
+            compose.onNodeWithTag("formatCheckRow").performClick()
+            compose.onNodeWithTag("fcLink").performTextInput("https://music.youtube.com/watch?v=dQw4w9WgXcQ")
+            shot("v38_2_check_dialog")
+            compose.onNodeWithTag("fcRun").performClick()
+            compose.waitUntil(400_000) { exists("fcReport") }
+            shot("v38_3_check_report")
+            val text = compose.onNodeWithTag("fcReport").fetchSemanticsNode().config
+                .getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString("") { it.text }.orEmpty()
+            text.lines().forEach { log("V38 REPORT $it") }
+            compose.onNodeWithText("Close").performClick()
+            compose.onNodeWithTag("nav_home").performClick()
+            "formatCheck=${text.contains("JavaScript runtime: QuickJS-ng")}"
+        }.getOrElse { log("V38 check failed: ${it.message}"); shot("v38_fail_check"); "formatCheck=false" }
         return out.joinToString(" ")
     }
 
@@ -1306,10 +1366,11 @@ class GrabbitE2ETest {
         val albumArt = albumArtFlow()
         val v36 = v36Flow()
         val v37 = v37Flow()
+        val v38 = v38Flow()
         val engine = "engine=${Prefs.engineChannel}/${Prefs.engineChannelInstalled}"
         log("ENGINE channel=${Prefs.engineChannel} installed=${Prefs.engineChannelInstalled} version=${com.sushant.grabbit.engine.Engine.version.value}")
 
-        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $v351 $shareFloat $albumArt $v36 $v37 $engine")
+        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $v351 $shareFloat $albumArt $v36 $v37 $v38 $engine")
         results.forEach { Log.i("GrabbitE2E", "RESULT $it") }
         assertTrue("Downloads failed", direct && x)
         assertTrue("Share sheet download failed", share)

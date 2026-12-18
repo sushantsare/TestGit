@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><script>
+// Grabbit: runs YouTube's BotGuard program the way YouTube's web player does, then mints PO tokens with it.
+var grabbit = { signals: [], token: null };
+
+// challenge = { script, program, globalName } from YouTube's Create reply
+function grabbitRun(challenge) {
+  try {
+    (new Function(challenge.script))();
+    var vm = window[challenge.globalName];
+    if (!vm || typeof vm.a !== 'function') throw new Error('BotGuard VM missing');
+    var snapshot = null;
+    vm.a(challenge.program, function (asyncSnapshot) { snapshot = asyncSnapshot; }, true, undefined, function () {}, [[], []]);
+    var waited = 0;
+    var timer = setInterval(function () {
+      if (snapshot) {
+        clearInterval(timer);
+        snapshot(function (response) { GrabbitPot.done(String(response)); }, [undefined, undefined, grabbit.signals, undefined]);
+      } else if ((waited += 5) > 15000) {
+        clearInterval(timer);
+        GrabbitPot.fail('BotGuard did not start');
+      }
+    }, 5);
+  } catch (e) {
+    GrabbitPot.fail(String(e) + (e && e.stack ? ' ' + e.stack : ''));
+  }
+}
+
+function grabbitSetToken(bytes) { grabbit.token = bytes; return 'ok'; }
+
+// id bytes -> "1,2,3" (the PO token's bytes), or "ERR ..."
+function grabbitMint(idBytes) {
+  try {
+    var getMinter = grabbit.signals[0];
+    if (typeof getMinter !== 'function') return 'ERR no minter';
+    var mint = getMinter(grabbit.token);
+    if (typeof mint !== 'function') return 'ERR minter not ready';
+    var out = mint(idBytes);
+    if (!(out instanceof Uint8Array)) return 'ERR bad token';
+    return Array.prototype.join.call(out, ',');
+  } catch (e) {
+    return 'ERR ' + String(e);
+  }
+}
+</script></head><body></body></html>

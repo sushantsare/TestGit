@@ -242,9 +242,12 @@ object Cookies {
      * So YouTube gets its login only when [youtubeLogin] is true — used as a retry when a video needs it —
      * and never the phone browser's user agent.
      */
-    fun apply(@Suppress("UNUSED_PARAMETER") ctx: Context, req: YoutubeDLRequest, url: String, youtubeLogin: Boolean = false) {
+    fun apply(ctx: Context, req: YoutubeDLRequest, url: String, youtubeLogin: Boolean = false,
+              pot: com.sushant.grabbit.engine.YtPot.Tokens? = null) {
         if (Sites.siteName(url) == "YouTube") {
-            if (youtubeLogin && youtubeLoggedIn()) {
+            // JavaScript runtime, YouTube Music's own client for music links, PO tokens when given
+            com.sushant.grabbit.engine.YtEngine.apply(ctx, req, url, pot)
+            if (youtubeLogin && youtubeLoggedIn() && pot == null) {
                 val f = File(app.noBackupFilesDir, "youtube_cookies.txt")
                 f.writeText("# Netscape HTTP Cookie File\n" + siteFile(youtube).readText())
                 req.addOption("--cookies", f.absolutePath)

@@ -12,6 +12,7 @@ import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.rounded.Close
@@ -163,8 +164,19 @@ fun SettingsScreen(vm: MainViewModel, modifier: Modifier) {
                     onClick = { sheet = "audio" }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 SettingsDivider()
                 var premiumAudio by remember { mutableStateOf(Prefs.premiumAudio) }
-                SettingsSwitch("YouTube Premium audio", "With a Premium login: about 256 kbps where YouTube has it, 160 kbps otherwise",
-                    Icons.Rounded.GraphicEq, premiumAudio) { premiumAudio = it; Prefs.premiumAudio = it }
+                // Only means anything with a YouTube login: greyed out (and shown off) until there is one
+                val ytIn = com.sushant.grabbit.data.Cookies.youtubeLoggedIn()
+                SettingsSwitch("YouTube Premium audio",
+                    if (ytIn) "With a Premium login: about 256 kbps where YouTube has it, 160 kbps otherwise"
+                    else "Log in to YouTube to use this",
+                    Icons.Rounded.GraphicEq, premiumAudio && ytIn, enabled = ytIn, modifier = Modifier.testTag("premiumSwitch"),
+                ) { premiumAudio = it; Prefs.premiumAudio = it }
+                SettingsDivider()
+                var formatCheck by remember { mutableStateOf(false) }
+                SettingsItem("Check YouTube formats", "See which audio and video formats YouTube offers for a link, and share the report",
+                    Icons.Rounded.Search, onClick = { formatCheck = true }, modifier = Modifier.testTag("formatCheckRow"),
+                ) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                if (formatCheck) FormatCheckDialog { formatCheck = false }
                 SettingsDivider()
                 SettingsItem("Image format", IMAGE_FORMATS.first { it.first == imageFormat }.second, Icons.Rounded.Image,
                     onClick = { sheet = "image" }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }

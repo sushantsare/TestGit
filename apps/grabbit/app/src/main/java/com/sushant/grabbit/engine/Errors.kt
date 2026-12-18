@@ -27,6 +27,14 @@ object Errors {
         ).none { it in l }
     }
 
+    /** YouTube refused the streams in a way a PO token can fix (403s, missing formats, bot checks). */
+    fun potMayHelp(raw: String?): Boolean {
+        val l = raw.orEmpty().lowercase()
+        return listOf("http error 403", "403: forbidden", "requested format is not available", "only images are available",
+            "not a bot", "po token", "no video formats found", "missing a url").any { it in l } &&
+            listOf("private video", "video unavailable", "has been removed", "not available in your country", "members-only").none { it in l }
+    }
+
     fun friendly(raw: String?): String {
         val m = raw?.trim().orEmpty()
         if (m.isEmpty()) return "Something went wrong. Please try again."

@@ -50,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -328,9 +329,11 @@ fun SettingsItem(
 
 @Composable
 fun SettingsSwitch(
-    title: String, subtitle: String?, icon: ImageVector, checked: Boolean, onChange: (Boolean) -> Unit,
-) = SettingsItem(title, subtitle, icon, onClick = { onChange(!checked) }) {
-    Switch(checked = checked, onCheckedChange = onChange)
+    title: String, subtitle: String?, icon: ImageVector, checked: Boolean, enabled: Boolean = true,
+    modifier: Modifier = Modifier, onChange: (Boolean) -> Unit,
+) = SettingsItem(title, subtitle, icon, onClick = if (enabled) ({ onChange(!checked) }) else null,
+    modifier = modifier.then(if (enabled) Modifier else Modifier.alpha(0.38f))) {
+    Switch(checked = checked, onCheckedChange = if (enabled) onChange else null, enabled = enabled)
 }
 
 /** Initial-letter avatar for account rows. */

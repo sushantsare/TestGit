@@ -59,7 +59,7 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         fun buildRequest(
             ctx: Context, url: String, quality: String, playlist: Boolean, dir: File, opts: DlOpts,
             multiConnAllowed: Boolean = true, youtubeLogin: Boolean = false, premiumAudio: Boolean = false,
-            noAlbumArt: Boolean = false, gentle: Boolean = false,
+            noAlbumArt: Boolean = false, gentle: Boolean = false, pot: com.sushant.grabbit.engine.YtPot.Tokens? = null,
         ): YoutubeDLRequest {
             val r = YoutubeDLRequest(url)
             val g = GlobalOpts(if (opts.videoFormat >= 0) opts.videoFormat else Prefs.videoFormat, Prefs.fasterDownloads, Prefs.embedThumb && !noAlbumArt, Prefs.sponsorCats,
@@ -68,7 +68,7 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             DownloadArgs.build(quality, playlist, dir.absolutePath, opts, g, yt, premiumAudio).forEach { (k, v) ->
                 if (v == null) r.addOption(k) else r.addOption(k, v)
             }
-            Cookies.apply(ctx, r, url, youtubeLogin)
+            Cookies.apply(ctx, r, url, youtubeLogin, pot)
             return r
         }
     }
@@ -278,11 +278,13 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         var ytLogin = false
         // Album art that can't be added (an odd picture or file type) must never cost the song itself
         var noAlbumArt = false
+        // PO tokens made on the phone: only set for a second try when YouTube refused (see grabYt)
+        var pot: com.sushant.grabbit.engine.YtPot.Tokens? = null
         // YouTube Premium audio: the best audio download, logged in, asks for the ~256 kbps stream first
         var premium = Prefs.premiumAudio && quality == "audio" && !playlist && Sites.siteName(source) == "YouTube" && Cookies.youtubeLoggedIn()
         suspend fun grabOnce(o: DlOpts) = withContext(Dispatchers.IO) {
             val tStart = SystemClock.elapsedRealtime()
-            YoutubeDL.getInstance().execute(buildRequest(ctx, source, quality, playlist, tmp, o, multi, ytLogin || premium, premium, noAlbumArt, ytPlaylistItem), processId = id.toString(), callback = { p, eta, line ->
+            YoutubeDL.getInstance().execute(buildRequest(ctx, source, quality, playlist, tmp, o, multi, ytLogin || premium, premium, noAlbumArt, ytPlaylistItem, pot), processId = id.toString(), callback = { p, eta, line ->
                 if (line.contains("esuming") || line.contains("already been downloaded")) timing("RESUMED $line")
                 val work = Stages.statusFor(line)
                 val item = ITEM.find(line)
@@ -343,15 +345,50 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             }
         }
 
-        suspend fun grab(o: DlOpts) {
+        /**
+         * YouTube only: when YouTube refuses the streams, or a song still came out of the video file, one more try
+         * with PO tokens made on the phone (logged out, the way YouTube's web player asks). Never the first try.
+         */
+        suspend fun grabYt(o: DlOpts) {
+            val yt = Sites.siteName(source) == "YouTube"
             try { grabSound(o) } catch (e: Exception) {
+                val raw = e.message ?: e.toString()
+                if (isStopped || !yt || pot != null || !Errors.potMayHelp(raw)) throw e
+                val t = com.sushant.grabbit.engine.YtPot.tokens(ctx, com.sushant.grabbit.engine.YtEngine.videoId(source)) ?: throw e
+                timing("YouTube refused (${raw.take(160)}), trying again with a PO token")
+                pot = t; premium = false; ytLogin = false
+                tmp.listFiles()?.forEach { it.deleteRecursively() }
+                grabOnce(o)
+                return
+            }
+            if (yt && isAudioQuality(quality) && !playlist && pot == null && !isStopped && AudioLabel.fromVideo(tmp)) {
+                val t = com.sushant.grabbit.engine.YtPot.tokens(ctx, com.sushant.grabbit.engine.YtEngine.videoId(source)) ?: return
+                timing("Still the video's sound, trying again with a PO token")
+                // Keep what we have, in case the second try does no better
+                val keep = File(tmp.parentFile, tmp.name + "-keep").apply { deleteRecursively(); mkdirs() }
+                tmp.listFiles()?.forEach { it.renameTo(File(keep, it.name)) }
+                val before = Triple(pot, premium, ytLogin)
+                pot = t; premium = false; ytLogin = false
+                val better = runCatching { grabOnce(o) }.isSuccess && !AudioLabel.fromVideo(tmp)
+                if (better) keep.deleteRecursively() else {
+                    tmp.listFiles()?.forEach { it.deleteRecursively() }
+                    keep.listFiles()?.forEach { it.renameTo(File(tmp, it.name)) }
+                    keep.deleteRecursively()
+                    pot = before.first; premium = before.second; ytLogin = before.third
+                    timing("The PO-token try was no better, keeping the first file")
+                }
+            }
+        }
+
+        suspend fun grab(o: DlOpts) {
+            try { grabYt(o) } catch (e: Exception) {
                 val raw = (e.message ?: e.toString()).lowercase()
                 val artFailed = listOf("embedthumbnail", "thumbnailsconvertor", "embed thumbnail", "mutagen", "atomicparsley", "thumbnail").any { it in raw }
                 if (isStopped || noAlbumArt || !Prefs.embedThumb || !artFailed) throw e
                 noAlbumArt = true
                 timing("Album art failed, saving the song without it: ${raw.take(200)}")
                 tmp.listFiles()?.forEach { it.deleteRecursively() }
-                grabSound(o)
+                grabYt(o)
             }
         }
 
