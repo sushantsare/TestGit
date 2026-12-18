@@ -15,7 +15,7 @@ object PlaylistStart {
             Downloads.Job(
                 url = e.url, title = e.title, thumb = e.thumb, site = info.site, quality = quality, playlist = false,
                 opts = opts.copy(
-                    name = FileNames.clean(PlaylistPick.fileName(e.index, total, e.title)),
+                    name = FileNames.clean(PlaylistPick.fileName(e.index, total, TitleCase.apply(e.title))),
                     plId = info.playlistId, gt = title, gi = e.index, vid = e.id,
                     // Trim, chapters and a per-video name don't apply to a whole playlist
                     trimStart = -1, trimEnd = -1, splitChapters = false,

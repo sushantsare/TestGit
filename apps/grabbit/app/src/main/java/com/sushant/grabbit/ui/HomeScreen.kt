@@ -355,7 +355,7 @@ private fun MediaSkeleton() {
     }
 }
 
-private data class QOpt(val key: String, val label: String, val size: Long)
+private data class QOpt(val key: String, val label: String, val size: Long, val sub: String? = null)
 
 private fun videoOptions(info: MediaInfo): List<QOpt> = buildList {
     add(QOpt("best", "Best", 0))
@@ -364,7 +364,11 @@ private fun videoOptions(info: MediaInfo): List<QOpt> = buildList {
 
 /** Best + each audio bitrate the site offers; size is the estimated MP3 at that bitrate. */
 private fun audioOptions(info: MediaInfo): List<QOpt> = buildList {
-    add(QOpt("audio", "Best", 0))
+    // Once a download with this YouTube login really got Premium audio, say so on Best
+    val premium = info.site == "YouTube" && com.sushant.grabbit.data.Prefs.premiumAudio &&
+        com.sushant.grabbit.data.Cookies.youtubeLoggedIn() &&
+        com.sushant.grabbit.data.PremiumState.state == com.sushant.grabbit.data.PremiumState.State.FOUND
+    add(QOpt("audio", "Best", 0, if (premium) "Premium ~256 kbps" else null))
     info.audios.forEach { a ->
         val est = if (info.duration > 0) info.duration * a.kbps * 1000L / 8 else a.size
         add(QOpt("a${a.kbps}", "${a.kbps} kbps", est))
@@ -377,7 +381,7 @@ private fun QualityChips(options: List<QOpt>, selected: String, onSelect: (Strin
     // Connected, sideways-scrolling row: equal widths, the chosen one fills and widens (Expressive)
     if (options.isEmpty()) return
     com.sushant.grabbit.ui.components.ConnectedGroup(
-        options.map { com.sushant.grabbit.ui.components.SegOption(it.key, it.label, sub = fmtSize(it.size), tag = "q_${it.key}") },
+        options.map { com.sushant.grabbit.ui.components.SegOption(it.key, it.label, sub = it.sub ?: fmtSize(it.size), tag = "q_${it.key}") },
         selected, onSelect, height = 56.dp, scroll = options.size > 4, itemWidth = 84.dp,
         color = MaterialTheme.colorScheme.surfaceContainerHigh, onColor = MaterialTheme.colorScheme.onSurface,
     )

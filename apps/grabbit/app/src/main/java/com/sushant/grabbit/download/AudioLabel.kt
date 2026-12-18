@@ -36,6 +36,12 @@ object AudioLabel {
         return if (target == codec) src else "${if (outFormat == "m4a") "M4A" else target} (from $codec$kbps${if (premium) " Premium" else ""})$note"
     }
 
+    /** The source stream's format id ("774", "251-drc"…) from the engine's notes, or "". */
+    fun formatId(dir: File): String = runCatching {
+        val f = dir.walkTopDown().firstOrNull { it.isFile && it.name.endsWith(".info.json") } ?: return ""
+        JSONObject(f.readText()).optString("format_id")
+    }.getOrDefault("")
+
     /** True when the saved audio was taken out of a video file (YouTube gave no separate audio stream). */
     fun fromVideo(dir: File): Boolean = runCatching {
         val f = dir.walkTopDown().firstOrNull { it.isFile && it.name.endsWith(".info.json") } ?: return false

@@ -12,6 +12,7 @@ class GrabbitApp : Application() {
         super.onCreate()
         Prefs.init(this)
         Cookies.init(this)
+        com.sushant.grabbit.data.PremiumState.init(this)
         Library.init(this)
         com.sushant.grabbit.data.Paused.init(this)
         com.sushant.grabbit.data.Folders.init(this)

@@ -166,11 +166,27 @@ fun SettingsScreen(vm: MainViewModel, modifier: Modifier) {
                 var premiumAudio by remember { mutableStateOf(Prefs.premiumAudio) }
                 // Only means anything with a YouTube login: greyed out (and shown off) until there is one
                 val ytIn = com.sushant.grabbit.data.Cookies.youtubeLoggedIn()
+                var pState by remember { mutableStateOf(com.sushant.grabbit.data.PremiumState.state) }
                 SettingsSwitch("YouTube Premium audio",
-                    if (ytIn) "With a Premium login: about 256 kbps where YouTube has it, 160 kbps otherwise"
-                    else "Log in to YouTube to use this",
+                    when {
+                        !ytIn -> "Log in to YouTube to use this"
+                        !premiumAudio -> "Off · normal quality (about 160 kbps)"
+                        pState == com.sushant.grabbit.data.PremiumState.State.FOUND -> "Premium found ✓ · about 256 kbps"
+                        pState == com.sushant.grabbit.data.PremiumState.State.NONE -> "This account has no Premium; normal quality is used"
+                        else -> "With a Premium login: about 256 kbps where YouTube has it, 160 kbps otherwise"
+                    },
                     Icons.Rounded.GraphicEq, premiumAudio && ytIn, enabled = ytIn, modifier = Modifier.testTag("premiumSwitch"),
                 ) { premiumAudio = it; Prefs.premiumAudio = it }
+                if (ytIn && premiumAudio && pState == com.sushant.grabbit.data.PremiumState.State.NONE) {
+                    // Subscribed since? The next download tries Premium again
+                    SettingsItem("Just got Premium?", "Grabbit checks again on the next download", null,
+                        modifier = Modifier.testTag("premiumCheckRow"),
+                    ) {
+                        com.sushant.grabbit.ui.components.RowButton("Check again", {
+                            com.sushant.grabbit.data.PremiumState.reset(); pState = com.sushant.grabbit.data.PremiumState.state
+                        })
+                    }
+                }
                 SettingsDivider()
                 var formatCheck by remember { mutableStateOf(false) }
                 SettingsItem("Check YouTube formats", "See which audio and video formats YouTube offers for a link, and share the report",

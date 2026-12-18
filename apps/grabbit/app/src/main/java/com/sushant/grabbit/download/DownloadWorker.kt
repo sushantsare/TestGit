@@ -60,15 +60,19 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             ctx: Context, url: String, quality: String, playlist: Boolean, dir: File, opts: DlOpts,
             multiConnAllowed: Boolean = true, youtubeLogin: Boolean = false, premiumAudio: Boolean = false,
             noAlbumArt: Boolean = false, gentle: Boolean = false, pot: com.sushant.grabbit.engine.YtPot.Tokens? = null,
+            premiumQuick: Boolean = false, titleCase: Boolean = true,
         ): YoutubeDLRequest {
             val r = YoutubeDLRequest(url)
             val g = GlobalOpts(if (opts.videoFormat >= 0) opts.videoFormat else Prefs.videoFormat, Prefs.fasterDownloads, Prefs.embedThumb && !noAlbumArt, Prefs.sponsorCats,
                 multiConn = Engine.aria2Ready && multiConnAllowed, gentle = gentle)
             val yt = Sites.siteName(url) == "YouTube"
-            DownloadArgs.build(quality, playlist, dir.absolutePath, opts, g, yt, premiumAudio).forEach { (k, v) ->
+            DownloadArgs.build(quality, playlist, dir.absolutePath, opts, g, yt, premiumAudio, premiumStrict = premiumAudio && premiumQuick,
+                titleCaseDir = if (titleCase) TitleCase.pluginDir(ctx) else null).forEach { (k, v) ->
                 if (v == null) r.addOption(k) else r.addOption(k, v)
             }
-            Cookies.apply(ctx, r, url, youtubeLogin, pot)
+            // The quick Premium try asks only the web players (one challenge to solve instead of three)
+            Cookies.apply(ctx, r, url, youtubeLogin, pot,
+                clients = if (premiumAudio && premiumQuick && pot == null) com.sushant.grabbit.engine.YtEngine.premiumClients(url) else null)
             return r
         }
     }
@@ -281,10 +285,17 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         // PO tokens made on the phone: only set for a second try when YouTube refused (see grabYt)
         var pot: com.sushant.grabbit.engine.YtPot.Tokens? = null
         // YouTube Premium audio: the best audio download, logged in, asks for the ~256 kbps stream first
-        var premium = Prefs.premiumAudio && quality == "audio" && !playlist && Sites.siteName(source) == "YouTube" && Cookies.youtubeLoggedIn()
+        var premium = Prefs.premiumAudio && quality == "audio" && !playlist && Sites.siteName(source) == "YouTube" && Cookies.youtubeLoggedIn() &&
+            com.sushant.grabbit.data.PremiumState.worthTrying()
+        // Was the Premium route tried at all (to learn whether this login has Premium)
+        val premiumTried = premium
+        // First Premium try: only the web players and only the Premium streams; a miss falls back to the full route
+        var premiumQuick = premium
+        // Title Case plugin in the engine; switched off for this download if the engine can't load it
+        var titleCase = true
         suspend fun grabOnce(o: DlOpts) = withContext(Dispatchers.IO) {
             val tStart = SystemClock.elapsedRealtime()
-            YoutubeDL.getInstance().execute(buildRequest(ctx, source, quality, playlist, tmp, o, multi, ytLogin || premium, premium, noAlbumArt, ytPlaylistItem, pot), processId = id.toString(), callback = { p, eta, line ->
+            YoutubeDL.getInstance().execute(buildRequest(ctx, source, quality, playlist, tmp, o, multi, ytLogin || premium, premium, noAlbumArt, ytPlaylistItem, pot, premiumQuick, titleCase), processId = id.toString(), callback = { p, eta, line ->
                 if (line.contains("esuming") || line.contains("already been downloaded")) timing("RESUMED $line")
                 val work = Stages.statusFor(line)
                 val item = ITEM.find(line)
@@ -309,6 +320,16 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
 
         /** YouTube downloads go logged out first; only if YouTube asks for a login is the saved one used. */
         suspend fun grabArt(o: DlOpts) {
+            if (premium && premiumQuick) {
+                try {
+                    grabOnce(o); return
+                } catch (e: Exception) {
+                    if (isStopped) throw e
+                    timing("Quick Premium try missed, asking every way: ${(e.message ?: e.toString()).take(200)}")
+                    premiumQuick = false
+                    tmp.listFiles()?.forEach { it.deleteRecursively() }
+                }
+            }
             if (premium) {
                 try {
                     grabOnce(o); return
@@ -383,6 +404,14 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         suspend fun grab(o: DlOpts) {
             try { grabYt(o) } catch (e: Exception) {
                 val raw = (e.message ?: e.toString()).lowercase()
+                // The Title Case plugin must never cost a download: without it, names stay as the site gives them
+                if (!isStopped && titleCase && ("grabbittitlecase" in raw || "yt_dlp_plugins" in raw)) {
+                    titleCase = false
+                    timing("Title Case plugin failed, downloading without it: ${raw.take(200)}")
+                    tmp.listFiles()?.forEach { it.deleteRecursively() }
+                    grab(o)
+                    return
+                }
                 val artFailed = listOf("embedthumbnail", "thumbnailsconvertor", "embed thumbnail", "mutagen", "atomicparsley", "thumbnail").any { it in raw }
                 if (isStopped || noAlbumArt || !Prefs.embedThumb || !artFailed) throw e
                 noAlbumArt = true
@@ -425,6 +454,12 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
                 tmp.deleteRecursively()
                 return fail(Errors.friendly(raw), raw)
             }
+        }
+
+        // Learn whether this YouTube login has Premium (music links decide a miss; a hit counts from any link)
+        if (premiumTried) runCatching {
+            val got = AudioLabel.formatId(tmp).substringBefore('-') in setOf("774", "141")
+            if (got || com.sushant.grabbit.engine.YtEngine.isMusic(source)) com.sushant.grabbit.data.PremiumState.record(got)
         }
 
         stage = Stages.WORK

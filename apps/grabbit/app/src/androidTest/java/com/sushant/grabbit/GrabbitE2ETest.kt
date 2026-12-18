@@ -460,6 +460,71 @@ class GrabbitE2ETest {
         return out.joinToString(" ")
     }
 
+    /** 3.9: Title Case in the engine and file names, learning whether a login has Premium, the Best chip. */
+    private fun v39Flow(): String {
+        val out = mutableListOf<String>()
+        val vm = ViewModelProvider(compose.activity)[MainViewModel::class.java]
+        // 1) The engine loads Grabbit's Title Case plugin on this phone
+        out += runCatching {
+            val dir = com.sushant.grabbit.download.TitleCase.pluginDir(ctx)!!
+            val req = com.yausername.youtubedl_android.YoutubeDLRequest("https://www.w3schools.com/html/mov_bbb.mp4").apply {
+                addOption("--plugin-dirs", dir); addOption("--use-postprocessor", "GrabbitTitleCase:when=pre_process")
+                addOption("--print", "%(title)s")
+            }
+            val r = com.yausername.youtubedl_android.YoutubeDL.getInstance().execute(req, processId = "v39tc", callback = null)
+            log("V39 plugin title -> '${r.out.trim()}'")
+            "tcPlugin=${r.out.trim() == "Mov_Bbb"}"
+        }.getOrElse { log("V39 plugin failed: ${it.message?.takeLast(300)}"); "tcPlugin=false" }
+        // 2) A real download: the saved name is in Title Case, the song still downloads
+        out += runCatching {
+            val info = runBlocking { com.sushant.grabbit.engine.Media.fetchInfo(ctx, "https://www.w3schools.com/html/mov_bbb.mp4?tc=39") }
+            val before = Library.items.value.size
+            compose.activity.runOnUiThread { vm.download(info, "audio", com.sushant.grabbit.download.DlOpts()) }
+            compose.waitUntil(240_000) { Library.items.value.size > before }
+            val newest = Library.items.value.maxByOrNull { it.time }!!
+            log("V39 saved -> ${newest.fileName} · ${newest.quality}")
+            "tcSaved=${newest.fileName.startsWith("Mov_Bbb")}"
+        }.getOrElse { log("V39 saved failed: ${it.message}"); "tcSaved=false" }
+        // 3) A normal account: after two music downloads without Premium, Settings says so and offers Check again
+        out += runCatching {
+            com.sushant.grabbit.data.Cookies.testLogin("youtube",
+                ".youtube.com\tTRUE\t/\tTRUE\t9999999999\tLOGIN_INFO\tx\n.youtube.com\tTRUE\t/\tTRUE\t9999999999\tSAPISID\tx\n", "")
+            com.sushant.grabbit.data.PremiumState.reset()
+            com.sushant.grabbit.data.PremiumState.record(false); com.sushant.grabbit.data.PremiumState.record(false)
+            clearMainScreen()
+            compose.onNodeWithTag("nav_settings").performClick()
+            compose.onNodeWithTag("settingsList").performScrollToNode(hasTestTag("premiumSwitch"))
+            compose.waitForIdle()
+            val none = exists("premiumCheckRow")
+            shot("v39_1_no_premium")
+            if (none) compose.onNodeWithTag("row_Check again").performClick()
+            compose.waitForIdle()
+            val cleared = com.sushant.grabbit.data.PremiumState.state == com.sushant.grabbit.data.PremiumState.State.UNKNOWN && !exists("premiumCheckRow")
+            shot("v39_2_checked_again")
+            log("V39 premium none=$none cleared=$cleared loggedIn=${com.sushant.grabbit.data.Cookies.youtubeLoggedIn()}")
+            "noPremium=${none && cleared}"
+        }.getOrElse { log("V39 premium failed: ${it.message}"); shot("v39_fail_premium"); "noPremium=false" }
+        // 4) Premium found: the Best audio chip says so
+        out += runCatching {
+            com.sushant.grabbit.data.PremiumState.record(true)
+            compose.onNodeWithTag("nav_home").performClick()
+            val info = com.sushant.grabbit.engine.MediaInfo("https://music.youtube.com/watch?v=dQw4w9WgXcQ", "AYE MERE HUMSAFAR", "Udit Narayan",
+                "", 356, "YouTube", false, 1, listOf(720, 360), emptyMap(), true,
+                audios = listOf(com.sushant.grabbit.engine.AudioOpt(160, 0), com.sushant.grabbit.engine.AudioOpt(128, 0)))
+            compose.activity.runOnUiThread { vm.show(info) }
+            compose.waitUntil(10_000) { compose.onAllNodesWithText("Audio").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Audio").performClick()
+            compose.waitForIdle()
+            val chip = compose.onAllNodesWithText("Premium ~256 kbps").fetchSemanticsNodes().isNotEmpty()
+            shot("v39_3_best_premium")
+            compose.activity.runOnUiThread { vm.show(null) }
+            "bestChip=$chip"
+        }.getOrElse { log("V39 chip failed: ${it.message}"); shot("v39_fail_chip"); "bestChip=false" }
+        com.sushant.grabbit.data.Cookies.testLogin("youtube", "", "")
+        com.sushant.grabbit.data.PremiumState.reset()
+        return out.joinToString(" ")
+    }
+
     /** 3.5.4: album art in every audio format, cropped square. */
     private fun albumArtFlow(): String = runCatching {
         val vm = ViewModelProvider(compose.activity)[MainViewModel::class.java]
@@ -1325,7 +1390,7 @@ class GrabbitE2ETest {
         assertTrue("Missing file not detected", missingOk)
 
         // Delete must really remove the file, not just the list entry
-        val target = Library.items.value.firstOrNull { it.fileName.startsWith("mov_bbb") }
+        val target = Library.items.value.firstOrNull { it.fileName.startsWith("mov_bbb", ignoreCase = true) }
         if (target != null) {
             val r = vm.deleteNow(target)
             val gone = !vm.fileExists(target)
@@ -1367,10 +1432,11 @@ class GrabbitE2ETest {
         val v36 = v36Flow()
         val v37 = v37Flow()
         val v38 = v38Flow()
+        val v39 = v39Flow()
         val engine = "engine=${Prefs.engineChannel}/${Prefs.engineChannelInstalled}"
         log("ENGINE channel=${Prefs.engineChannel} installed=${Prefs.engineChannelInstalled} version=${com.sushant.grabbit.engine.Engine.version.value}")
 
-        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $v351 $shareFloat $albumArt $v36 $v37 $v38 $engine")
+        log("SUMMARY direct=$direct x=$x dailymotion=$dm facebook=$fb youtube=$youtube share=$share threads=$threads $options $renamed $speed $pause $folder $images $onboarding $upgrade $playlist $ytPlaylist $fbStory $v35 $v351 $shareFloat $albumArt $v36 $v37 $v38 $v39 $engine")
         results.forEach { Log.i("GrabbitE2E", "RESULT $it") }
         assertTrue("Downloads failed", direct && x)
         assertTrue("Share sheet download failed", share)

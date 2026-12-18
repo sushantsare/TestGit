@@ -104,10 +104,25 @@ object DownloadArgs {
         quality: String, playlist: Boolean, outDir: String, opts: DlOpts, g: GlobalOpts, isYouTube: Boolean,
         /** YouTube Premium: ask for the ~256 kbps streams first (Opus 774, AAC 141). */
         premiumAudio: Boolean = false,
+        /** The quick Premium try: only the Premium streams, nothing else (a miss falls back to the full route). */
+        premiumStrict: Boolean = false,
+        /** Folder holding Grabbit's Title Case plugin for the engine (null = names as the site gives them). */
+        titleCaseDir: String? = null,
     ): List<Pair<String, String?>> {
         val a = mutableListOf<Pair<String, String?>>()
         fun o(k: String, v: String? = null) { a += k to v }
         o("--no-mtime"); o("--no-warnings")
+        // Names in Title Case (song tags, file names); a name typed with the pencil is used exactly as typed
+        // (playlist songs carry an automatic name, "001 - Title", which is not one the user typed)
+        val typedName = opts.name.isNotBlank() && opts.grp.isBlank()
+        if (titleCaseDir != null) {
+            o("--plugin-dirs", titleCaseDir)
+            o("--use-postprocessor", if (typedName) "GrabbitTitleCase:when=pre_process;skip=title,track" else "GrabbitTitleCase:when=pre_process")
+        }
+        if (typedName) {
+            o("--replace-in-metadata", "title,track")
+            o("(?s)^.*$", opts.name.replace("\\", "\\\\"))
+        }
         o(if (playlist) "--yes-playlist" else "--no-playlist")
         if (playlist) o("--ignore-errors")
         val template = if (playlist) "%(playlist_index)03d - %(title).70B [%(id).30B].%(ext)s" else "%(title).80B [%(id).40B].%(ext)s"
@@ -129,6 +144,7 @@ object DownloadArgs {
             val nd = if (isYouTube) "[format_id!*=-drc]" else ""
             o("-f", when {
                 kbps != null -> if (isYouTube) "ba[abr>=${kbps - 8}]$nd/ba$nd/ba[abr>=${kbps - 8}]/ba/b" else "ba[abr>=${kbps - 8}]/ba/b"
+                premiumAudio && premiumStrict -> "774/141"
                 premiumAudio -> "774/141/ba$nd/ba/b"
                 isYouTube -> "ba$nd/ba/b"
                 else -> "ba/b"

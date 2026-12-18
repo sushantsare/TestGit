@@ -60,6 +60,8 @@ object Cookies {
 
     /** Saves the WebView's cookies for this site. Returns how many cookies were found. */
     fun save(site: LoginSite, userAgent: String): Int {
+        // A (new) YouTube login: what was learnt about Premium belongs to the old one
+        if (site.key == "youtube") PremiumState.reset()
         val cm = CookieManager.getInstance()
         cm.flush()
         val expiry = System.currentTimeMillis() / 1000 + 60L * 60 * 24 * 365
@@ -113,6 +115,7 @@ object Cookies {
     fun reset(site: LoginSite) = clear(site, keepDevice = false)
 
     private fun clear(site: LoginSite, keepDevice: Boolean) {
+        if (site.key == "youtube") PremiumState.reset()
         siteFile(site).delete()
         status.edit().remove(site.key).apply()
         rebuild()
@@ -243,10 +246,10 @@ object Cookies {
      * and never the phone browser's user agent.
      */
     fun apply(ctx: Context, req: YoutubeDLRequest, url: String, youtubeLogin: Boolean = false,
-              pot: com.sushant.grabbit.engine.YtPot.Tokens? = null) {
+              pot: com.sushant.grabbit.engine.YtPot.Tokens? = null, clients: String? = null) {
         if (Sites.siteName(url) == "YouTube") {
             // JavaScript runtime, YouTube Music's own client for music links, PO tokens when given
-            com.sushant.grabbit.engine.YtEngine.apply(ctx, req, url, pot)
+            com.sushant.grabbit.engine.YtEngine.apply(ctx, req, url, pot, clients)
             if (youtubeLogin && youtubeLoggedIn() && pot == null) {
                 val f = File(app.noBackupFilesDir, "youtube_cookies.txt")
                 f.writeText("# Netscape HTTP Cookie File\n" + siteFile(youtube).readText())

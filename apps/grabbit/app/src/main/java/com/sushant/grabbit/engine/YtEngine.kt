@@ -20,11 +20,12 @@ object YtEngine {
     fun isMusic(url: String) = Regex("""^https?://music\.youtube\.com/""", RegexOption.IGNORE_CASE).containsMatchIn(url)
 
     /** The options to add (pure, unit-tested). [qjsPath] null = no runtime available. */
-    fun args(url: String, qjsPath: String?, pot: YtPot.Tokens? = null): List<Pair<String, String?>> {
+    fun args(url: String, qjsPath: String?, pot: YtPot.Tokens? = null, clientsOverride: String? = null): List<Pair<String, String?>> {
         val out = mutableListOf<Pair<String, String?>>()
         if (qjsPath != null) out += "--js-runtimes" to "quickjs:$qjsPath"
         val ex = mutableListOf<String>()
         val clients = when {
+            clientsOverride != null -> clientsOverride
             pot != null && isMusic(url) -> "web_music,web,default"
             pot != null -> "web,default"
             isMusic(url) -> "web_music,default"
@@ -43,9 +44,15 @@ object YtEngine {
         return out
     }
 
-    fun apply(ctx: Context, req: YoutubeDLRequest, url: String, pot: YtPot.Tokens? = null) {
-        args(url, qjs(ctx)?.absolutePath, pot).forEach { (k, v) -> if (v == null) req.addOption(k) else req.addOption(k, v) }
+    fun apply(ctx: Context, req: YoutubeDLRequest, url: String, pot: YtPot.Tokens? = null, clients: String? = null) {
+        args(url, qjs(ctx)?.absolutePath, pot, clients).forEach { (k, v) -> if (v == null) req.addOption(k) else req.addOption(k, v) }
     }
+
+    /**
+     * The quick Premium try: only the web players (YouTube Music's first for music links), which share one
+     * challenge, instead of every player the engine would ask when logged in.
+     */
+    fun premiumClients(url: String) = if (isMusic(url)) "web_music,web" else "web,web_music"
 
     /** The video id in a YouTube link (watch?v=, youtu.be/, shorts/, music), or null. */
     fun videoId(url: String): String? =

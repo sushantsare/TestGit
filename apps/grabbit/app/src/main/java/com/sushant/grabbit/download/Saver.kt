@@ -73,15 +73,16 @@ object Saver {
         val grand = files.sumOf { it.length() }.coerceAtLeast(1)
         var before = 0L
         val custom = FileNames.clean(name)
-        val mainBase = custom.ifBlank { FileNames.clean(title) }.ifBlank { "Grabbit" }
+        // Names in Title Case unless the user typed one (then exactly as typed)
+        val mainBase = custom.ifBlank { FileNames.clean(TitleCase.apply(title)) }.ifBlank { "Grabbit" }
         val items = files.mapIndexed { i, f ->
             val base = when {
                 single -> mainBase
                 images -> FileNames.numbered(custom.ifBlank { mainBase }, i + 1, files.size)
                 custom.isNotBlank() -> FileNames.numbered(custom, i + 1, files.size)
-                else -> FileNames.clean(
+                else -> FileNames.clean(TitleCase.apply(
                     f.nameWithoutExtension.replace(Regex("""\s*\[[^\]]+]$"""), "").removePrefix(DownloadArgs.CHAPTER_PREFIX)
-                ).ifBlank { FileNames.numbered(mainBase, i + 1, files.size) }
+                )).ifBlank { FileNames.numbered(mainBase, i + 1, files.size) }
             }
             val len = f.length()
             val report: (Long) -> Unit = { d -> onProgress(before + d, grand) }
