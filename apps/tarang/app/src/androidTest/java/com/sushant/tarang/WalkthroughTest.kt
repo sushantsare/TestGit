@@ -109,7 +109,7 @@ class WalkthroughTest {
         val want = app.repo.library.value.byId[id]?.title ?: return true
         val node = runCatching { compose.onAllNodesWithTag("player_cover", useUnmergedTree = true).fetchSemanticsNodes().firstOrNull() }.getOrNull()
         if (node == null) { problem("$where: no cover in the full player"); return false }
-        val desc = node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.joinToString().orEmpty()
+        val desc = runCatching { node.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].joinToString() }.getOrDefault("")
         var ok = true
         if (!desc.endsWith(want)) { problem("$where: cover shows '$desc' but '$want' is playing"); ok = false }
         val sheet = bounds("full_player")
