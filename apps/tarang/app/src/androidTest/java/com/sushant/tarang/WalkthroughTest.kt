@@ -553,6 +553,10 @@ class WalkthroughTest {
             if (m != null && r0 != null && (r0.top - m.bottom) / dp < 6f) problem("no gap between the Up next buttons and the first song (${(r0.top - m.bottom) / dp} dp)")
             if (m != null && kotlin.math.abs(m.width - m.height) > 2f) problem("⋮ alone should be a circle (${m.width} x ${m.height})")
             // scroll the playing song out of view: Locate slides in; tap it: back to the song, Locate hides
+            // (the test queue fits on one screen, so songs are added for this check and removed afterwards)
+            val n0 = queue().size
+            scenario.onActivity { it.vm.player.addToQueue(app.repo.library.value.songs + app.repo.library.value.songs) }
+            Thread.sleep(1200)
             val q = queue().size
             runCatching { compose.onNodeWithTag("queue_list", useUnmergedTree = true).performScrollToIndex(if (queue().indexOf(current()) < q / 2) q - 1 else 0) }
             Thread.sleep(700)
@@ -563,6 +567,9 @@ class WalkthroughTest {
                 click("queue_locate"); Thread.sleep(900)
                 if (has("queue_locate")) problem("Locate did not hide after jumping to the playing song")
             }
+            scenario.onActivity { a -> for (k in queue().size - 1 downTo n0) a.vm.player.removeAt(k) }
+            Thread.sleep(1000)
+            if (queue().size != n0) problem("could not restore the queue after the Locate check (${queue().size} vs $n0)")
         }
         val openTop = bounds("panel")?.top
         back(); settle()
