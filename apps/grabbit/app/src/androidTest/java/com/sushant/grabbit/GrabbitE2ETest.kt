@@ -451,7 +451,7 @@ class GrabbitE2ETest {
             compose.waitUntil(400_000) { exists("fcReport") }
             shot("v38_3_check_report")
             val text = compose.onNodeWithTag("fcReport").fetchSemanticsNode().config
-                .getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString("") { it.text }.orEmpty()
+                .getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Text) { emptyList() }.joinToString("") { it.text }
             text.lines().forEach { log("V38 REPORT $it") }
             compose.onNodeWithText("Close").performClick()
             compose.onNodeWithTag("nav_home").performClick()
