@@ -372,7 +372,10 @@ class WalkthroughTest {
             click("shuffle"); Thread.sleep(400)
             // full-player messages show at the top, under "Now playing": never over the cover's controls, the seek bar,
             // Sleep · Lyrics · Playlist or the Up next strip, whatever their length
-            vm().snack.tryEmit("A long test message that wraps onto two lines · it must not cover any of the player's controls"); Thread.sleep(700)
+            vm().snack.tryEmit("A long test message that wraps onto two lines · it must not cover any of the player's controls")
+            // an earlier message may still be showing; this one comes right after it
+            runCatching { compose.waitUntil(10_000) { compose.onAllNodes(hasText("A long test message", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() } }
+            Thread.sleep(500)
             val msg = compose.onAllNodes(hasText("A long test message", substring = true), useUnmergedTree = true)
                 .fetchSemanticsNodes().map { it.boundsInRoot }.filter { it.height > 0f }.maxByOrNull { it.bottom }
             shot("player_message_position")
