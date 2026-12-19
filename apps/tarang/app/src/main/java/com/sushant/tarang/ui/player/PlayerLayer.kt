@@ -268,11 +268,24 @@ fun PlayerLayer(
     // ---------- record-style spin of the round cover (mini player and the bar at the top)
     val spin = remember { Animatable(0f) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val canSpin = remember {
-        val scale = android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-        val pm = ctx.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
-        scale > 0f && !pm.isPowerSaveMode
+    // "Remove animations" and Battery Saver are followed live (switching either while the app is open applies at once)
+    fun animScale() = android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+    val pm = remember { ctx.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager }
+    var animOn by remember { mutableStateOf(animScale() > 0f) }
+    var powerSave by remember { mutableStateOf(pm.isPowerSaveMode) }
+    DisposableEffect(Unit) {
+        val obs = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) { animOn = animScale() > 0f }
+        }
+        ctx.contentResolver.registerContentObserver(android.provider.Settings.Global.getUriFor(android.provider.Settings.Global.ANIMATOR_DURATION_SCALE), false, obs)
+        val rcv = object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: android.content.Context?, i: android.content.Intent?) { powerSave = pm.isPowerSaveMode }
+        }
+        androidx.core.content.ContextCompat.registerReceiver(ctx, rcv, android.content.IntentFilter(android.os.PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        onDispose { ctx.contentResolver.unregisterContentObserver(obs); runCatching { ctx.unregisterReceiver(rcv) } }
     }
+    val canSpin = animOn && !powerSave
     LaunchedEffect(ui.isPlaying, canSpin) {
         if (!canSpin) { spin.snapTo(0f); return@LaunchedEffect }
         if (ui.isPlaying) {
@@ -289,7 +302,6 @@ fun PlayerLayer(
     // comes in from the other, and the round cover rolls like a disc (it turns exactly as far as it travels).
     // Next song (ended, ⏭ or a swipe left): out to the left, in from the right; previous: the other way round.
     // A finger swipe hands over to the same push from where the finger let go. "Remove animations": a plain change.
-    val animOn = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f }
     val push = remember { Animatable(1f) }
     var pushDir by remember { mutableIntStateOf(-1) }
     var ghost by remember { mutableStateOf<Song?>(null) }

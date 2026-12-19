@@ -364,12 +364,16 @@ class WalkthroughTest {
             fun far(a: androidx.compose.ui.graphics.Color?, b: androidx.compose.ui.graphics.Color?) =
                 a != null && b != null && maxOf(kotlin.math.abs(a.red - b.red), kotlin.math.abs(a.green - b.green), kotlin.math.abs(a.blue - b.blue)) > 0.004f
             if (!playing()) { click("btn_play"); settle() }
+            // the test phones run with animations switched off (= "Remove animations", where the background rightly
+            // stays still), so they are switched on just for this check
+            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("settings put global animator_duration_scale 1.0").close(); Thread.sleep(1500)
             val c1 = edge(); Thread.sleep(4000); val c2 = edge()
             if (!far(c1, c2)) problem("the full player's background did not move while playing ($c1 → $c2)")
             click("btn_play"); Thread.sleep(1500)
             val c3 = edge(); Thread.sleep(3000); val c4 = edge()
             if (far(c3, c4)) problem("the full player's background kept moving while paused")
             shot("player_moving_background_paused")
+            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("settings put global animator_duration_scale 0").close(); Thread.sleep(800)
             click("btn_play"); settle()
         }
         // pause: the cookie becomes a circle and the cover breathes in to 88%
