@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.tarang.LogicTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-19T11:35:29.732Z" hostname="runnervmee2he" time="0.264">
+  <properties/>
+  <testcase name="unshuffleBringsBackTheOldOrder" classname="com.sushant.tarang.LogicTest" time="0.009"/>
+  <testcase name="levellingBringsLoudAndQuietSongsTogether" classname="com.sushant.tarang.LogicTest" time="0.129"/>
+  <testcase name="lrcRepeatedStampsAndPlainText" classname="com.sushant.tarang.LogicTest" time="0.017"/>
+  <testcase name="levellingOffLeavesSoundAlone" classname="com.sushant.tarang.LogicTest" time="0.015"/>
+  <testcase name="levellingUsesCachedLoudnessAtOnce" classname="com.sushant.tarang.LogicTest" time="0.058"/>
+  <testcase name="formatting" classname="com.sushant.tarang.LogicTest" time="0.011"/>
+  <testcase name="lrcSyncedLinesSortedWithOffset" classname="com.sushant.tarang.LogicTest" time="0.002"/>
+  <testcase name="artistsSplit" classname="com.sushant.tarang.LogicTest" time="0.0"/>
+  <testcase name="streakCountsDaysInARow" classname="com.sushant.tarang.LogicTest" time="0.004"/>
+  <testcase name="statsSumRealListeningAndRankSongs" classname="com.sushant.tarang.LogicTest" time="0.005"/>
+  <testcase name="shortDurationsInSeconds" classname="com.sushant.tarang.LogicTest" time="0.001"/>
+  <testcase name="genresSplitAndUnknown" classname="com.sushant.tarang.LogicTest" time="0.002"/>
+  <testcase name="yearStoryCountsOnlyThisYear" classname="com.sushant.tarang.LogicTest" time="0.003"/>
+  <testcase name="playPauseMorphEndsOnBothIcons" classname="com.sushant.tarang.LogicTest" time="0.0"/>
+  <testcase name="biquadPeakingHitsGainAtCentre" classname="com.sushant.tarang.LogicTest" time="0.0"/>
+  <testcase name="newDefaults" classname="com.sushant.tarang.LogicTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

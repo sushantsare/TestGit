@@ -1,0 +1,357 @@
+12-19 11:40:14.220   503   503 I adbd    : adbd service requested 'shell,v2,raw:am instrument -w -r com.sushant.tarang.test/androidx.test.runner.AndroidJUnitRunner'
+12-19 11:40:29.382  2834  2834 I AndroidJUnitRunner: newApplication com.sushant.tarang.TarangApp
+12-19 11:40:30.605  2834  2834 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-19 11:40:30.605  2834  2834 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-19 11:40:31.981  2834  3599 D AndroidJUnitRunner: onStart is called.
+12-19 11:40:33.711  2834  3599 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-19 11:40:33.711  2834  3599 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-19 11:40:33.711  2834  3599 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-19 11:40:33.711  2834  3599 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-19 11:40:33.711  2834  3599 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-19 11:40:33.711  2834  3599 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-19 11:40:33.711  2834  3599 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~F26mLZwdDE3HlzRjwZxUsA==/com.sushant.tarang.test-vaN7pTZ24nmEmmH64m-3QA==/base.apk", zip file "/data/app/~~9izWRQdEOPHwUgMhK-Q1JA==/com.sushant.tarang-v5-03CHyhXcYgBTRAwvZSA==/base.apk"],nativeLibraryDirectories=[/data/app/~~F26mLZwdDE3HlzRjwZxUsA==/com.sushant.tarang.test-vaN7pTZ24nmEmmH64m-3QA==/lib/x86_64, /data/app/~~9izWRQdEOPHwUgMhK-Q1JA==/com.sushant.tarang-v5-03CHyhXcYgBTRAwvZSA==/lib/x86_64, /data/app/~~F26mLZwdDE3HlzRjwZxUsA==/com.sushant.tarang.test-vaN7pTZ24nmEmmH64m-3QA==/base.apk!/lib/x86_64, /data/app/~~9izWRQdEOPHwUgMhK-Q1JA==/com.sushant.tarang-v5-03CHyhXcYgBTRAwvZSA==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-19 11:40:33.717  2834  3599 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-19 11:40:33.717  2834  3599 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-19 11:40:34.695  2834  3599 I TestRunner: run started: 1 tests
+12-19 11:40:34.712  2834  3599 I TestRunner: started: walkthroughEveryScreen(com.sushant.tarang.WalkthroughTest)
+12-19 11:40:36.190  2834  3599 W Walk    : seed media/Bollywood/Raataan Lambiyan.lrc failed: Primary directory Music not allowed for content://media/external/file; allowed directories are [Download, Documents]
+12-19 11:40:40.508  2834  3599 I Walk    : media seeded: 14 new files
+12-19 11:40:46.740  2834  3599 I Walk    : shot 01_setup_welcome.png
+12-19 11:40:46.981  2834  3599 I Walk    : click setup_next
+12-19 11:40:50.972  2834  3599 I Walk    : shot 02_setup_step_1.png
+12-19 11:40:51.045  2834  3599 I Walk    : click setup_next
+12-19 11:40:54.889  2834  3599 I Walk    : shot 03_setup_step_2.png
+12-19 11:40:54.958  2834  3599 I Walk    : click setup_next
+12-19 11:40:58.111  2834  3599 I Walk    : shot 04_setup_step_3.png
+12-19 11:40:58.168  2834  3599 I Walk    : click setup_next
+12-19 11:41:01.268  2834  3599 I Walk    : shot 05_setup_step_4.png
+12-19 11:41:01.368  2834  3599 I Walk    : click setup_next
+12-19 11:41:10.076  2834  3599 I Walk    : shot 06_home_greeting_morning.png
+12-19 11:41:12.478  2834  3599 I Walk    : shot 07_home_greeting_afternoon.png
+12-19 11:41:15.268  2834  3599 I Walk    : shot 08_home_greeting_evening.png
+12-19 11:41:18.136  2834  3599 I Walk    : shot 09_home_greeting_night.png
+12-19 11:41:19.843  2834  3599 I Walk    : shot 10_home_fresh.png
+12-19 11:41:19.985  2834  3599 I Walk    : click tab_folders
+12-19 11:41:23.498  2834  3599 I Walk    : shot 11_folders.png
+12-19 11:41:26.500  2834  3599 I Walk    : shot 12_folders_swiped_to_songs.png
+12-19 11:41:28.262  2834  3599 I Walk    : click chip_Songs
+12-19 11:41:29.717  2834  3599 I Walk    : shot 13_folders_most_songs.png
+12-19 11:41:29.911  2834  3599 I Walk    : click chip_Recent
+12-19 11:41:31.356  2834  3599 I Walk    : shot 14_folders_recent.png
+12-19 11:41:31.593  2834  3599 I Walk    : click chip_Name
+12-19 11:41:32.346  2834  3599 I Walk    : click folders_view
+12-19 11:41:34.452  2834  3599 I Walk    : shot 15_folders_grid.png
+12-19 11:41:34.461  2834  3599 I Walk    : click folders_view
+12-19 11:41:37.298  2834  3599 I Walk    : shot 16_folder_menu.png
+12-19 11:41:37.676  2834  3599 I Walk    : click fmenu_pin
+12-19 11:41:39.918  2834  3599 I Walk    : shot 17_folders_pinned.png
+12-19 11:41:40.880  2834  3599 I Walk    : click fmenu_pin
+12-19 11:41:42.965  2834  3599 I Walk    : click fmenu_hide
+12-19 11:41:44.760  2834  3599 I Walk    : opened scan_folders
+12-19 11:41:44.795  2834  3599 I Walk    : click scanf_Download
+12-19 11:41:46.924  2834  3599 I Walk    : click tab_folders
+12-19 11:41:47.943  2834  3599 I Walk    : click folder_Bollywood
+12-19 11:41:50.310  2834  3599 I Walk    : shot 18_folder_detail.png
+12-19 11:41:50.359  2834  3599 I Walk    : click play_all
+12-19 11:41:55.227  2834  3599 I Walk    : shot 19_folder_playing_mini.png
+12-19 11:41:56.700  2834  3599 I Walk    : shot 20_marked_in_folder.png
+12-19 11:41:56.777  2834  3599 I Walk    : click more_24
+12-19 11:41:58.807  2834  3599 I Walk    : shot 21_song_menu.png
+12-19 11:42:00.668  2834  3599 I Walk    : click mini_player
+12-19 11:42:04.217  2834  3599 I Walk    : shot 22_player_full.png
+12-19 11:42:04.442  2834  3599 I Walk    : click player_menu
+12-19 11:42:07.033  2834  3599 I Walk    : shot 23_player_menu.png
+12-19 11:42:10.234  2834  3599 I Walk    : shot 24_player_strip_up_next.png
+12-19 11:42:12.387  2834  3599 I Walk    : shot 25_buttons_pressing_next.png
+12-19 11:42:22.470  2834  3599 I Walk    : shot 26_player_moving_background.png
+12-19 11:42:22.480  2834  3599 I Walk    : click btn_play
+12-19 11:42:26.718  2834  3599 I Walk    : shot 27_player_paused_breath.png
+12-19 11:42:26.722  2834  3599 I Walk    : click btn_play
+12-19 11:42:29.756  2834  3599 I Walk    : click shuffle
+12-19 11:42:31.673  2834  3599 I Walk    : click shuffle
+12-19 11:42:34.732  2834  3599 I Walk    : shot 28_player_message_position.png
+12-19 11:42:43.205  2834  3599 I Walk    : shot 29_carousel_after_swipe_left.png
+12-19 11:42:48.776  2834  3599 I Walk    : shot 30_carousel_mid_swipe.png
+12-19 11:43:03.332  2834  3599 I Walk    : click btn_next
+12-19 11:43:04.371  2834  3599 I Walk    : click btn_next
+12-19 11:43:05.543  2834  3599 I Walk    : click btn_next
+12-19 11:43:10.181  2834  3599 I Walk    : shot 31_cover_after_quick_next.png
+12-19 11:43:17.944  2834  3599 I Walk    : shot 32_cover_after_crossed_swipe.png
+12-19 11:43:19.823  2834  3599 I Walk    : click mini_player
+12-19 11:43:31.138  2834  3599 I Walk    : shot 33_cover_after_recents.png
+12-19 11:43:31.145  2834  3599 I Walk    : click collapse
+12-19 11:43:37.391  2834  3599 I Walk    : shot 34_cover_opened_from_notification.png
+12-19 11:43:41.371  2834  3599 I Walk    : shot 35_cover_one_peek.png
+12-19 11:43:47.599  2834  3599 I Walk    : shot 36_pull_down_cover_25.png
+12-19 11:43:49.359  2834  3599 I Walk    : shot 37_pull_down_cover_50.png
+12-19 11:43:51.201  2834  3599 I Walk    : shot 38_pull_down_cover_75.png
+12-19 11:43:54.061  2834  3599 I Walk    : shot 39_after_pull_down.png
+12-19 11:43:54.069  2834  3599 I Walk    : click mini_player
+12-19 11:43:57.657  2834  3599 I Walk    : click mini_player
+12-19 11:44:01.292  2834  3599 I Walk    : click mini_player
+12-19 11:44:06.769  2834  3599 I Walk    : shot 40_mini_swipe_in_progress.png
+12-19 11:44:10.180  2834  3599 I Walk    : click collapse
+12-19 11:44:14.229  2834  3599 I Walk    : click mini_player
+12-19 11:44:16.131  2834  3599 I Walk    : click shuffle
+12-19 11:44:20.021  2834  3599 I Walk    : shot 41_player_shuffle_on.png
+12-19 11:44:20.025  2834  3599 I Walk    : click peek_line
+12-19 11:44:22.445  2834  3599 I Walk    : shot 42_up_next_shuffled.png
+12-19 11:44:24.831  2834  3599 I Walk    : click shuffle
+12-19 11:44:28.188  2834  3599 I Walk    : click repeat
+12-19 11:44:29.613  2834  3599 I Walk    : click repeat
+12-19 11:44:32.584  2834  3599 I Walk    : shot 43_player_repeat_one.png
+12-19 11:44:32.592  2834  3599 I Walk    : click repeat
+12-19 11:44:33.960  2834  3599 I Walk    : click btn_next
+12-19 11:44:37.817  2834  3599 I Walk    : shot 44_player_next_song.png
+12-19 11:44:38.059  2834  3599 I Walk    : click peek_line
+12-19 11:44:40.468  2834  3599 I Walk    : shot 45_player_up_next.png
+12-19 11:44:44.085  2834  3599 I Walk    : shot 46_up_next_locate_shown.png
+12-19 11:44:44.324  2834  3599 I Walk    : click queue_locate
+12-19 11:44:48.734  2834  3599 I Walk    : shot 47_up_next_locate_after_song_change.png
+12-19 11:44:56.449  2834  3599 I Walk    : shot 48_panel_after_short_pull_up.png
+12-19 11:45:01.086  2834  3599 I Walk    : shot 49_panel_half_way.png
+12-19 11:45:06.026  2834  3599 I Walk    : shot 50_panel_after_short_pull_down.png
+12-19 11:45:07.410  2834  3599 I Walk    : click peek_line
+12-19 11:45:08.538  2834  3599 I Walk    : click queue_menu
+12-19 11:45:10.447  2834  3599 I Walk    : shot 51_queue_menu.png
+12-19 11:45:14.490  2834  3599 I Walk    : click extra_lyrics
+12-19 11:45:17.756  2834  3599 I Walk    : shot 52_player_lyrics.png
+12-19 11:45:20.044  2834  3599 I Walk    : click extra_sleep
+12-19 11:45:22.736  2834  3599 I Walk    : shot 53_sheet_sleep.png
+12-19 11:45:23.307  2834  3599 I Walk    : click sleep_30
+12-19 11:45:26.499  2834  3599 I Walk    : shot 54_player_sleep_countdown.png
+12-19 11:45:26.505  2834  3599 I Walk    : click extra_sleep
+12-19 11:45:27.974  2834  3599 I Walk    : click sleep_off
+12-19 11:45:29.238  2834  3599 I Walk    : click player_menu
+12-19 11:45:31.113  2834  3599 I Walk    : click menu_speed
+12-19 11:45:32.825  2834  3599 I Walk    : shot 55_sheet_speed.png
+12-19 11:45:34.618  2834  3599 I Walk    : click player_menu
+12-19 11:45:36.085  2834  3599 I Walk    : click menu_sound
+12-19 11:45:37.653  2834  3599 I Walk    : shot 56_sheet_sound.png
+12-19 11:45:37.659  2834  3599 I Walk    : click eq_switch
+12-19 11:45:38.585  2834  3599 I Walk    : click preset_Bollywood
+12-19 11:45:41.316  2834  3599 I Walk    : shot 57_sheet_sound_eq_on.png
+12-19 11:45:42.893  2834  3599 I Walk    : click player_menu
+12-19 11:45:44.142  2834  3599 I Walk    : click menu_info
+12-19 11:45:45.751  2834  3599 I Walk    : shot 58_sheet_info.png
+12-19 11:45:46.994  2834  3599 I Walk    : click extra_playlist
+12-19 11:45:49.170  2834  3599 I Walk    : shot 59_sheet_add_to_playlist.png
+12-19 11:45:50.701  2834  3599 I Walk    : click like
+12-19 11:45:53.547  2834  3599 I Walk    : shot 60_player_liked.png
+12-19 11:45:53.561  2834  3599 I Walk    : click collapse
+12-19 11:45:55.103  2834  3599 I Walk    : opened folder?path=Music%2FBollywood
+12-19 11:45:55.176  2834  3599 I Walk    : click song_27
+12-19 11:45:58.500  2834  3599 I Walk    : shot 61_queue_replaced_undo.png
+12-19 11:45:58.507  2834  3599 I Walk    : click mini_player
+12-19 11:46:03.018  2834  3599 I Walk    : shot 62_player_live_lyric.png
+12-19 11:46:03.027  2834  3599 I Walk    : click extra_lyrics
+12-19 11:46:06.676  2834  3599 I Walk    : shot 63_player_lyrics_embedded.png
+12-19 11:46:07.745  2834  3599 I Walk    : click collapse
+12-19 11:46:09.270  2834  3599 I Walk    : opened folder?path=Music%2FBollywood
+12-19 11:46:09.364  2834  3599 I Walk    : click song_25
+12-19 11:46:11.092  2834  3599 I Walk    : click mini_player
+12-19 11:46:15.580  2834  3599 I Walk    : shot 64_player_live_lyric_synced.png
+12-19 11:46:15.592  2834  3599 I Walk    : click collapse
+12-19 11:46:17.336  2834  3599 I Walk    : click tab_library
+12-19 11:46:19.100  2834  3599 I Walk    : shot 65_library_songs.png
+12-19 11:46:20.989  2834  3599 I Walk    : shot 66_marked_in_library.png
+12-19 11:46:21.344  2834  3599 I Walk    : opened album/8145793718158852486
+12-19 11:46:23.691  2834  3599 I Walk    : shot 67_marked_in_album.png
+12-19 11:46:25.021  2834  3599 I Walk    : opened artist?name=Asees%20Kaur
+12-19 11:46:27.461  2834  3599 I Walk    : shot 68_marked_in_artist.png
+12-19 11:46:28.560  2834  3599 I Walk    : click tab_library
+12-19 11:46:29.004  2834  3599 I Walk    : click sort
+12-19 11:46:30.884  2834  3599 I Walk    : shot 69_library_sort_sheet.png
+12-19 11:46:31.220  2834  3599 I Walk    : click sort_sheet_Newest
+12-19 11:46:32.491  2834  3599 I Walk    : click sort
+12-19 11:46:33.498  2834  3599 I Walk    : click sort_sheet_Name
+12-19 11:46:34.647  2834  3599 I Walk    : click select
+12-19 11:46:36.491  2834  3599 I Walk    : shot 70_library_select.png
+12-19 11:46:36.502  2834  3599 I Walk    : click select_all
+12-19 11:46:38.748  2834  3599 I Walk    : shot 71_library_select_all.png
+12-19 11:46:38.827  2834  3599 I Walk    : click sel_delete
+12-19 11:46:40.719  2834  3599 I Walk    : shot 72_library_delete_confirm.png
+12-19 11:46:46.868  2834  3599 I Walk    : shot 73_library_swiped_to_albums.png
+12-19 11:46:48.545  2834  3599 I Walk    : click tile_genres
+12-19 11:46:50.826  2834  3599 I Walk    : shot 74_genres.png
+12-19 11:46:50.833  2834  3599 I Walk    : click genre_Bollywood
+12-19 11:46:52.994  2834  3599 I Walk    : shot 75_genre_detail.png
+12-19 11:46:55.299  2834  3599 I Walk    : click libtab_albums
+12-19 11:46:57.039  2834  3599 I Walk    : shot 76_library_albums.png
+12-19 11:46:57.087  2834  3599 I Walk    : click album_9064647426248412220
+12-19 11:46:58.610  2834  3599 I Walk    : shot 77_album_detail.png
+12-19 11:46:59.678  2834  3599 I Walk    : click libtab_artists
+12-19 11:47:01.491  2834  3599 I Walk    : shot 78_library_artists.png
+12-19 11:47:02.810  2834  3599 I Walk    : shot 79_library_artist_playing.png
+12-19 11:47:02.888  2834  3599 I Walk    : click artist_A. R. Rahman
+12-19 11:47:05.046  2834  3599 I Walk    : shot 80_artist_detail.png
+12-19 11:47:06.221  2834  3599 I Walk    : click libtab_playlists
+12-19 11:47:07.746  2834  3599 I Walk    : shot 81_library_playlists_empty.png
+12-19 11:47:07.815  2834  3599 I Walk    : click create_playlist
+12-19 11:47:11.089  2834  3599 I Walk    : shot 82_playlist_create.png
+12-19 11:47:11.461  2834  3599 I Walk    : click dialog_ok
+12-19 11:47:12.843  2834  3599 I Walk    : click playlist_1
+12-19 11:47:15.427  2834  3599 I Walk    : shot 83_playlist_detail.png
+12-19 11:47:15.434  2834  3599 I Walk    : click list_menu
+12-19 11:47:17.088  2834  3599 I Walk    : shot 84_playlist_menu.png
+12-19 11:47:19.651  2834  3599 I Walk    : click libtab_songs
+12-19 11:47:20.158  2834  3599 I Walk    : click tile_liked
+12-19 11:47:21.691  2834  3599 I Walk    : shot 85_liked_songs.png
+12-19 11:47:25.558  2834  3599 I Walk    : shot 86_mini_fill_under_prev.png
+12-19 11:47:28.354  2834  3599 I Walk    : shot 87_stop_pull_short.png
+12-19 11:47:31.283  2834  3599 I Walk    : shot 88_stop_pull_armed.png
+12-19 11:47:34.187  2834  3599 I Walk    : shot 89_stop_armed_released.png
+12-19 11:47:36.043  2834  3599 I Walk    : shot 90_undo_rising.png
+12-19 11:47:40.995  2834  3599 I Walk    : shot 91_mini_swiped_away.png
+12-19 11:47:44.627  2834  3599 I Walk    : shot 92_mini_after_undo.png
+12-19 11:47:46.637  2834  3599 I Walk    : click tab_home
+12-19 11:47:48.322  2834  3599 I Walk    : shot 93_home_playing.png
+12-19 11:47:49.702  2834  3599 I Walk    : shot 94_home_greeting_mid_morph.png
+12-19 11:47:53.118  2834  3599 I Walk    : shot 95_home_scrolled.png
+12-19 11:47:56.507  2834  3599 I Walk    : shot 96_home_after_tab_reselect.png
+12-19 11:47:56.516  2834  3599 I Walk    : click tab_home
+12-19 11:47:58.210  2834  3599 I Walk    : click tab_folders
+12-19 11:48:01.782  2834  3599 I Walk    : click tab_library
+12-19 11:48:05.857  2834  3599 I Walk    : click tab_home
+12-19 11:48:06.412  2834  3599 I Walk    : click open_settings
+12-19 11:48:08.134  2834  3599 I Walk    : shot 97_nav_to_settings_mid.png
+12-19 11:48:11.891  2834  3599 I Walk    : click open_search
+12-19 11:48:13.466  2834  3599 I Walk    : shot 98_search_empty.png
+12-19 11:48:15.882  2834  3599 I Walk    : shot 99_search_results.png
+12-19 11:48:18.764  2834  3599 I Walk    : shot 100_marked_in_search.png
+12-19 11:48:21.357  2834  3599 I Walk    : shot 101_search_nothing.png
+12-19 11:48:23.787  2834  3599 I Walk    : opened settings
+12-19 11:48:24.954  2834  3599 I Walk    : shot 102_settings.png
+12-19 11:48:25.058  2834  3599 I Walk    : click set_stats
+12-19 11:48:27.772  2834  3599 I Walk    : shot 103_stats.png
+12-19 11:48:28.175  2834  3599 I Walk    : click chip_All time
+12-19 11:48:30.852  2834  3599 I Walk    : shot 104_stats_all_time.png
+12-19 11:48:31.589  2834  3599 I Walk    : opened stats
+12-19 11:48:34.337  2834  3599 I Walk    : shot 105_stats_year_card.png
+12-19 11:48:34.341  2834  3599 I Walk    : click year_card
+12-19 11:48:36.992  2834  3599 I Walk    : shot 106_year_story_0.png
+12-19 11:48:39.050  2834  3599 I Walk    : shot 107_year_story_1.png
+12-19 11:48:41.126  2834  3599 I Walk    : shot 108_year_story_2.png
+12-19 11:48:43.071  2834  3599 I Walk    : shot 109_year_story_3.png
+12-19 11:48:45.085  2834  3599 I Walk    : shot 110_year_story_4.png
+12-19 11:48:47.178  2834  3599 I Walk    : shot 111_year_story_trophy.png
+12-19 11:48:47.938  2834  3599 I Walk    : click story_close
+12-19 11:48:49.655  2834  3599 I Walk    : click set_theme_dark
+12-19 11:48:52.640  2834  3599 I Walk    : shot 112_settings_theme_dark.png
+12-19 11:48:52.655  2834  3599 I Walk    : click set_theme_light
+12-19 11:48:55.685  2834  3599 I Walk    : shot 113_settings_theme_light.png
+12-19 11:48:56.695  2834  3599 I Walk    : click set_buttons
+12-19 11:48:58.792  2834  3599 I Walk    : shot 114_settings_notif_buttons.png
+12-19 11:49:01.259  2834  3599 I Walk    : shot 115_settings_moving_background.png
+12-19 11:49:02.418  2834  3599 I Walk    : shot 116_settings_playback_new.png
+12-19 11:49:03.718  2834  3599 I Walk    : shot 117_settings_bottom.png
+12-19 11:49:03.871  2834  3599 I Walk    : click set_folders
+12-19 11:49:05.389  2834  3599 I Walk    : shot 118_scan_folders.png
+12-19 11:49:06.301  2834  3599 I Walk    : click set_about
+12-19 11:49:07.672  2834  3599 I Walk    : shot 119_about.png
+12-19 11:49:10.772  2834  3599 I Walk    : shot 120_diagnostics.png
+12-19 11:49:12.591  2834  3599 I Walk    : opened edit/24
+12-19 11:49:14.608  2834  3599 I Walk    : shot 121_edit_details.png
+12-19 11:49:19.340  2834  3599 I Walk    : shot 122_edit_discard_prompt.png
+12-19 11:49:19.694  2834  3599 I Walk    : click confirm
+12-19 11:49:20.511  2834  3599 I Walk    : opened lyrics/24
+12-19 11:49:22.464  2834  3599 I Walk    : shot 123_lyrics_edit.png
+12-19 11:49:23.620  2834  3599 I Walk    : opened settings
+12-19 11:49:26.799  2834  3599 I Walk    : shot 124_settings_card_contrast.png
+12-19 11:49:28.176  2834  3599 I Walk    : click tab_library
+12-19 11:49:31.314  2834  3599 I Walk    : cards light level=0 card=Color(0.9137255, 0.9411765, 0.90588236, 1.0, sRGB IEC61966-2.1) page=Color(0.96862745, 0.98039216, 0.95686275, 1.0, sRGB IEC61966-2.1) dL=3.8432083
+12-19 11:49:32.581  2834  3599 I Walk    : shot 125_cards_level_0.png
+12-19 11:49:33.816  2834  3599 I Walk    : cards light level=1 card=Color(0.8901961, 0.91764706, 0.88235295, 1.0, sRGB IEC61966-2.1) page=Color(0.96862745, 0.98039216, 0.95686275, 1.0, sRGB IEC61966-2.1) dL=5.945038
+12-19 11:49:34.992  2834  3599 I Walk    : shot 126_cards_level_1.png
+12-19 11:49:36.211  2834  3599 I Walk    : cards light level=2 card=Color(0.8627451, 0.8980392, 0.85882354, 1.0, sRGB IEC61966-2.1) page=Color(0.96862745, 0.98039216, 0.95686275, 1.0, sRGB IEC61966-2.1) dL=7.8738785
+12-19 11:49:37.364  2834  3599 I Walk    : shot 127_cards_level_2.png
+12-19 11:49:38.344  2834  3599 I Walk    : opened folder?path=Music%2FOld%20Hindi
+12-19 11:49:38.950  2834  3599 I Walk    : click song_32
+12-19 11:49:40.167  2834  3599 I Walk    : undo light bg=Color(0.043137256, 0.05882353, 0.047058824, 1.0, sRGB IEC61966-2.1) contrast=16.573801
+12-19 11:49:41.319  2834  3599 I Walk    : shot 128_undo_message.png
+12-19 11:49:47.478  2834  3599 I Walk    : click tab_home
+12-19 11:49:49.525  2834  3599 I Walk    : click mini_player
+12-19 11:49:51.614  2834  3599 I Walk    : click player_menu
+12-19 11:49:54.397  2834  3599 I Walk    : click menu_folder
+12-19 11:49:58.633  2834  3599 I Walk    : shot 129_go_to_folder_mid.png
+12-19 11:50:03.687  2834  3599 I Walk    : go_to_folder pageAt=0 tops=0, 248, 838, 1336, 1690, 1912, 2037, 2099, 2120, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122
+12-19 11:50:04.871  2834  3599 I Walk    : shot 130_go_to_folder_end.png
+12-19 11:50:08.374  2834  3599 I Walk    : click tab_home
+12-19 11:50:10.421  2834  3599 I Walk    : click mini_player
+12-19 11:50:14.315  2834  3599 I Walk    : shot 131_landscape_player.png
+12-19 11:50:14.704  2834  3599 I Walk    : click tab_lyrics
+12-19 11:50:18.656  2834  3599 I Walk    : shot 132_landscape_lyrics_tab.png
+12-19 11:50:19.393  2834  3599 I Walk    : click tab_up_next
+12-19 11:50:21.814  2834  3599 I Walk    : click collapse
+12-19 11:50:28.531  2834  3599 I Walk    : quick mid=Rect.fromLTRB(121.7, 1054.9, 958.3, 1346.1) end=Rect.fromLTRB(79.0, 1040.0, 1001.0, 1361.0)
+12-19 11:50:28.696  2834  3599 I Walk    : quick backdrop pixel=Color(0.0, 0.0, 0.0, 0.101960786, sRGB IEC61966-2.1) alpha=0.101960786
+12-19 11:50:32.154  2834  3599 I Walk    : opened home
+12-19 11:50:34.304  2834  3599 I Walk    : shot 134_home_dark.png
+12-19 11:50:34.483  2834  3599 I Walk    : click tab_folders
+12-19 11:50:36.041  2834  3599 I Walk    : shot 135_folders_dark.png
+12-19 11:50:36.141  2834  3599 I Walk    : click tab_library
+12-19 11:50:37.721  2834  3599 I Walk    : shot 136_library_dark.png
+12-19 11:50:37.728  2834  3599 I Walk    : click mini_player
+12-19 11:50:40.314  2834  3599 I Walk    : shot 137_player_full_dark.png
+12-19 11:50:40.322  2834  3599 I Walk    : click peek_line
+12-19 11:50:41.760  2834  3599 I Walk    : shot 138_player_up_next_dark.png
+12-19 11:50:42.606  2834  3599 I Walk    : click collapse
+12-19 11:50:43.321  2834  3599 I Walk    : opened settings
+12-19 11:50:44.481  2834  3599 I Walk    : shot 139_settings_dark.png
+12-19 11:50:44.687  2834  3599 I Walk    : opened stats
+12-19 11:50:46.874  2834  3599 I Walk    : shot 140_stats_dark.png
+12-19 11:50:48.731  2834  3599 I Walk    : click tab_library
+12-19 11:50:51.483  2834  3599 I Walk    : cards dark level=0 card=Color(0.08235294, 0.105882354, 0.08627451, 1.0, sRGB IEC61966-2.1) page=Color(0.043137256, 0.05882353, 0.047058824, 1.0, sRGB IEC61966-2.1) dL=5.0331078
+12-19 11:50:52.670  2834  3599 I Walk    : shot 141_cards_level_0_dark.png
+12-19 11:50:53.828  2834  3599 I Walk    : cards dark level=1 card=Color(0.101960786, 0.12941177, 0.10980392, 1.0, sRGB IEC61966-2.1) page=Color(0.043137256, 0.05882353, 0.047058824, 1.0, sRGB IEC61966-2.1) dL=7.9302006
+12-19 11:50:55.038  2834  3599 I Walk    : shot 142_cards_level_1_dark.png
+12-19 11:50:56.172  2834  3599 I Walk    : cards dark level=2 card=Color(0.1254902, 0.15686275, 0.12941177, 1.0, sRGB IEC61966-2.1) page=Color(0.043137256, 0.05882353, 0.047058824, 1.0, sRGB IEC61966-2.1) dL=11.170982
+12-19 11:50:57.328  2834  3599 I Walk    : shot 143_cards_level_2_dark.png
+12-19 11:50:58.224  2834  3599 I Walk    : opened folder?path=Music%2FBollywood
+12-19 11:50:58.861  2834  3599 I Walk    : click song_20
+12-19 11:51:00.241  2834  3599 I Walk    : undo dark bg=Color(0.96862745, 0.98039216, 0.95686275, 1.0, sRGB IEC61966-2.1) contrast=6.0926776
+12-19 11:51:01.415  2834  3599 I Walk    : shot 144_undo_message_dark.png
+12-19 11:51:06.653  2834  3599 I Walk    : opened settings
+12-19 11:51:06.723  2834  3599 I Walk    : click set_pure_black
+12-19 11:51:08.209  2834  3599 I Walk    : shot 145_settings_pureblack.png
+12-19 11:51:08.587  2834  3599 I Walk    : opened home
+12-19 11:51:09.837  2834  3599 I Walk    : shot 146_home_pureblack.png
+12-19 11:51:09.929  2834  3599 I Walk    : click tab_library
+12-19 11:51:12.957  2834  3599 I Walk    : cards pure black level=0 card=Color(0.101960786, 0.101960786, 0.101960786, 1.0, sRGB IEC61966-2.1) page=Color(0.0, 0.0, 0.0, 1.0, sRGB IEC61966-2.1) dL=9.263237
+12-19 11:51:14.179  2834  3599 I Walk    : shot 147_cards_level_0_pureblack.png
+12-19 11:51:15.400  2834  3599 I Walk    : cards pure black level=1 card=Color(0.14901961, 0.14901961, 0.14901961, 1.0, sRGB IEC61966-2.1) page=Color(0.0, 0.0, 0.0, 1.0, sRGB IEC61966-2.1) dL=15.159725
+12-19 11:51:16.596  2834  3599 I Walk    : shot 148_cards_level_1_pureblack.png
+12-19 11:51:17.762  2834  3599 I Walk    : cards pure black level=2 card=Color(0.1882353, 0.1882353, 0.1882353, 1.0, sRGB IEC61966-2.1) page=Color(0.0, 0.0, 0.0, 1.0, sRGB IEC61966-2.1) dL=19.865536
+12-19 11:51:19.003  2834  3599 I Walk    : shot 149_cards_level_2_pureblack.png
+12-19 11:51:20.003  2834  3599 I Walk    : opened folder?path=Music%2FOld%20Hindi
+12-19 11:51:20.615  2834  3599 I Walk    : click song_32
+12-19 11:51:21.871  2834  3599 I Walk    : undo pure black bg=Color(0.96862745, 0.98039216, 0.95686275, 1.0, sRGB IEC61966-2.1) contrast=6.0926776
+12-19 11:51:23.035  2834  3599 I Walk    : shot 150_undo_message_pureblack.png
+12-19 11:51:28.070  2834  3599 I Walk    : click mini_player
+12-19 11:51:30.800  2834  3599 I Walk    : shot 151_player_full_pureblack.png
+12-19 11:51:30.807  2834  3599 I Walk    : click collapse
+12-19 11:51:31.943  2834  3599 I Walk    : opened settings
+12-19 11:51:33.104  2834  3599 I Walk    : opened home
+12-19 11:51:41.271  2834  3599 I Walk    : shot 152_home_font150.png
+12-19 11:51:41.603  2834  3599 I Walk    : opened folders
+12-19 11:51:43.610  2834  3599 I Walk    : shot 153_folders_font150.png
+12-19 11:51:44.137  2834  3599 I Walk    : opened library
+12-19 11:51:46.196  2834  3599 I Walk    : shot 154_library_font150.png
+12-19 11:51:46.529  2834  3599 I Walk    : click mini_player
+12-19 11:51:50.028  2834  3599 I Walk    : shot 155_player_full_font150.png
+12-19 11:51:50.275  2834  3599 I Walk    : click collapse
+12-19 11:51:51.192  2834  3599 I Walk    : opened stats
+12-19 11:51:53.323  2834  3599 I Walk    : shot 156_stats_font150.png
+12-19 11:52:45.385  2834  3599 I Walk    : shot 157_home_font200.png
+12-19 11:52:45.620  2834  3599 I Walk    : opened folders
+12-19 11:52:47.618  2834  3599 I Walk    : shot 158_folders_font200.png
+12-19 11:52:48.006  2834  3599 I Walk    : opened library
+12-19 11:52:50.015  2834  3599 I Walk    : shot 159_library_font200.png
+12-19 11:52:50.276  2834  3599 I Walk    : click mini_player
+12-19 11:52:53.288  2834  3599 I Walk    : shot 160_player_full_font200.png
+12-19 11:52:53.378  2834  3599 I Walk    : click collapse
+12-19 11:52:54.001  2834  3599 I Walk    : opened stats
+12-19 11:52:56.026  2834  3599 I Walk    : shot 161_stats_font200.png
+12-19 11:53:41.504  2834  3599 I Walk    : problems=0
+12-19 11:53:41.509  2834  3599 I TestRunner: finished: walkthroughEveryScreen(com.sushant.tarang.WalkthroughTest)
+12-19 11:53:41.511  2834  3599 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored

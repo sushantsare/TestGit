@@ -1,0 +1,12 @@
+
+T3 crashes=0
+T5 denied_crashes=0
+T6 cold_median=1432 warm_median=238
+T7 frames=103 Janky frames: 95 (92.23%)
+T8 before= TOTAL PSS: 61389 TOTAL RSS: 177180 TOTAL SWAP PSS: 294 after= TOTAL PSS: 70943 TOTAL RSS: 187952 TOTAL SWAP PSS: 183
+T10 offline_crashes=0
+T11 crashes=0
+T14 crashes=0
+T15 apk_bytes=5127790 signature_v2=1 native_libs=4
+T15 zipalign16_exit=0
+T15 internet_permission=0

@@ -1,0 +1,339 @@
+E6 app/src/main/java/com/sushant/tarang/data/Prefs.kt:55  SharedPreferences in app code; use Preferences DataStore
+E6 app/src/main/java/com/sushant/tarang/data/Prefs.kt:57  SharedPreferences in app code; use Preferences DataStore
+E6 app/src/main/java/com/sushant/tarang/playback/PlaybackService.kt:277  SharedPreferences in app code; use Preferences DataStore
+E7 app/src/main/java/com/sushant/tarang/ui/player/Panel.kt:273  privacy/offline claim line: "Everything except the song playing now is removed from the queue. Your"
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:80  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:82  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:84  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:86  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:88  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:91  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:96  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:98  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:100  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:101  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:102  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:108  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:136  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:138  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:140  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:141  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:142  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:71  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:82  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:111  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:116  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:122  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:131  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:150  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:167  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:169  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:170  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:181  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:185  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:186  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:187  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:192  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:193  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:197  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:198  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:209  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:210  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:214  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:215  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:217  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:228  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:229  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:231  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:232  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:232  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:233  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:233  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:235  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:237  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:246  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:266  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:273  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:274  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:276  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:277  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:278  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:287  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:55  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:58  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:59  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:61  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:66  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:67  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:68  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:103  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:122  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:131  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:137  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:140  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:141  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:142  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:177  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:189  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:191  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:202  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:203  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:220  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:229  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:239  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:240  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:244  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:248  fontSize in a screen; use MaterialTheme.typography
+E1 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:280  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E1 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:281  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E1 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:282  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E1 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:283  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E4 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:286  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:287  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:289  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:308  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:309  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:310  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:311  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:312  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:314  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:326  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:327  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:328  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:329  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:331  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:332  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E7 app/src/main/java/com/sushant/tarang/ui/screens/Home.kt:64  privacy/offline claim line: "To play the songs on your phone, Tarang needs to see your music and au"
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:80  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:104  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:105  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:107  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:108  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:127  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:128  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:130  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:160  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:170  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:181  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:194  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:196  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:210  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:211  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:213  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:216  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:217  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:218  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:241  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:246  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:248  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:250  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:251  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:298  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:299  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:300  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:301  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:302  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:306  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:310  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:312  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:313  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:314  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:338  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:342  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:344  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:345  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Library.kt:346  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Search.kt:52  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Search.kt:53  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Search.kt:65  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Search.kt:67  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Search.kt:68  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Search.kt:69  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Search.kt:86  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Search.kt:87  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Search.kt:95  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Search.kt:96  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:85  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:86  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:90  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:96  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:97  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:164  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:168  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:200  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:202  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:203  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:205  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:209  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:227  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:228  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:229  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:231  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:271  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:279  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:281  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:282  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:283  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:285  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:290  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:303  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:304  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:305  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:306  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:309  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:321  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:324  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:327  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:328  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:333  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:335  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:346  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:348  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:349  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:354  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:105  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E4 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:106  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:114  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:134  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E4 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:135  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:136  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:137  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:138  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:139  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:143  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:144  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:146  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:147  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:148  fontSize in a screen; use MaterialTheme.typography
+E3 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:149  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:150  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:160  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:161  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:162  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:163  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:167  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:174  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:177  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:180  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:183  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:186  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:195  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:197  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:211  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:212  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:213  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:214  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:217  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:220  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:223  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:224  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:225  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:227  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:244  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:245  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:246  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:247  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:249  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:254  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:255  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:257  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:259  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:264  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:265  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:266  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:268  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:298  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:299  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:300  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:304  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:307  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:313  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E7 app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:110  privacy/offline claim line: "Tarang plays the songs on your phone, so it needs to see your music an"
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:100  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:111  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:118  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:121  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:122  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:123  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:124  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:125  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:126  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:134  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:138  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:148  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:149  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:151  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:153  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E7 app/src/main/java/com/sushant/tarang/ui/screens/SongList.kt:175  privacy/offline claim line: "Only the playlist is deleted. The songs stay on your phone."
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Sound.kt:36  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Sound.kt:47  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Sound.kt:57  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Sound.kt:60  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Sound.kt:61  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Sound.kt:64  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Sound.kt:68  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Sound.kt:69  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Sound.kt:75  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Sound.kt:85  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:110  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:113  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:118  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:121  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:127  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:139  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:145  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:151  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:161  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:162  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:171  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:176  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:183  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:185  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:189  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:198  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:200  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/tarang/ui/screens/Stats.kt:210  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E4 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:102  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:111  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:113  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:116  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:119  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:123  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:124  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:128  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:130  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:134  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E3 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:135  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:141  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:143  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:144  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:144  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:145  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:146  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:157  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:159  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:160  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:160  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:161  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:162  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:173  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:175  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:180  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:182  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:183  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:189  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:190  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:192  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:193  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:194  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:200  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:201  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:212  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:225  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:231  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:253  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/tarang/ui/screens/YearStory.kt:261  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E6 app/src/main/java/com/sushant/tarang/widget/Widget.kt:40  SharedPreferences in app code; use Preferences DataStore
+E6 app/src/main/java/com/sushant/tarang/widget/Widget.kt:51  SharedPreferences in app code; use Preferences DataStore
+
+check_design_tokens: 337 error(s), 0 warning(s) to review
