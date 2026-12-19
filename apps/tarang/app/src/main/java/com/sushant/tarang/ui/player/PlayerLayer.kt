@@ -44,6 +44,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
+import androidx.graphics.shapes.rectangle
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -156,7 +158,7 @@ fun PlayerLayer(
     sleepEndsAt: Long = 0L, sleepAfterSong: Boolean = false,
     onOpenMenu: () -> Unit,
     onSleep: () -> Unit, onPlaylist: () -> Unit,
-    navBar: @Composable (Modifier, Color?) -> Unit,
+    navBar: @Composable (Modifier, Color?, Float) -> Unit,
 ) {
     val act = LocalPlayerActions.current
     val vm = LocalVm.current
@@ -189,6 +191,12 @@ fun PlayerLayer(
     // how far the finger has pulled the mini player down, added up right away (the animated value above lags
     // behind fast moves, and reading it lost distance, so a quick swipe sometimes did not count)
     val stopAcc = remember { floatArrayOf(0f) }
+    // past this pull the swipe counts as "stop" (a tick tells the finger); the mini player is fully tucked behind the
+    // bottom bar at stopExit
+    val stopArm = with(density) { 64.dp.toPx() }
+    val stopExit = with(density) { 100.dp.toPx() }
+    var stopArmed by remember { mutableStateOf(false) }
+    val songNow = rememberUpdatedState(song)
     val swipeToStop = settings.swipeToStop
     fun dragStart() {
         drag.start = state.progress.value; drag.pos = drag.start; drag.active = true; stopAcc[0] = 0f
@@ -197,7 +205,9 @@ fun PlayerLayer(
         if (swipeToStop && drag.start < 0.05f && (stopAcc[0] > 0f || (drag.pos <= 0f && d > 0f))) {
             stopAcc[0] = (stopAcc[0] + d).coerceAtLeast(0f)
             val v = stopAcc[0]
-            drag.job = scope.launch { stopDrag.snapTo(v) }
+            val armed = v > stopArm
+            if (armed != stopArmed) { stopArmed = armed; if (armed) haptic(HapticFeedbackType.GestureThresholdActivate) }
+            drag.job = scope.launch { stopDrag.snapTo(v.coerceAtMost(stopExit)) }
             return
         }
         drag.pos = clamp01(drag.pos - d / range)
@@ -209,14 +219,19 @@ fun PlayerLayer(
         drag.job?.join()                                      // no late finger update can stop the move midway
         drag.active = false
         if (stopAcc[0] > 0f) {
-            val far = with(density) { 56.dp.toPx() }
             val pulled = stopAcc[0]; stopAcc[0] = 0f
-            if (pulled > far || v > 1200f) {
-                stopDrag.animateTo(with(density) { 160.dp.toPx() }, tween(160))
+            stopArmed = false
+            if (pulled > stopArm || v > 1200f) {
+                // carries on with the finger's own speed until it is tucked behind the bottom bar (no fixed timer)
+                stopDrag.updateBounds(upperBound = stopExit)
+                stopDrag.animateTo(stopExit, spring(dampingRatio = 1f, stiffness = 420f), initialVelocity = v.coerceAtLeast(600f))
+                stopDrag.updateBounds(upperBound = null)
                 haptic(HapticFeedbackType.Confirm)
                 act.stop()
-                stopDrag.snapTo(0f)
-            } else stopDrag.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = 500f))
+                // it stays tucked away until the song comes back (Undo); if stopping did not work, it comes straight back
+                if (kotlinx.coroutines.withTimeoutOrNull(1500) { snapshotFlow { songNow.value }.first { it == null } } == null)
+                    stopDrag.animateTo(0f, spring(dampingRatio = 0.75f, stiffness = 380f))
+            } else stopDrag.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = 500f))   // let go early: springs back
             return@settle
         }
         val moved = drag.pos - drag.start                     // + = towards full, - = towards mini
@@ -230,6 +245,18 @@ fun PlayerLayer(
         }
         state.progress.animateTo(if (goFull) 1f else 0f, snapSpec(), initialVelocity = -v / range)
     }
+    // the mini player came back (Undo) while tucked behind the bar: it rises back up with a spring
+    LaunchedEffect(song != null) {
+        if (song != null && stopDrag.value > 0f && !drag.active && stopAcc[0] == 0f) stopDrag.animateTo(0f, spring(dampingRatio = 0.75f, stiffness = 380f))
+    }
+    // the bottom bar's shape and colour follow the mini player: 0 = mini player sits on it, 1 = no mini player
+    val noSong = song == null
+    val barGone = remember { Animatable(if (noSong) 1f else 0f) }
+    LaunchedEffect(noSong) {
+        if (stopDrag.value > 0f) barGone.snapTo(if (noSong) 1f else 0f)
+        else barGone.animateTo(if (noSong) 1f else 0f, spring(dampingRatio = 0.85f, stiffness = 320f))
+    }
+    var lastMini by remember { mutableStateOf<Color?>(null) }
     val collapse = PlayerDrag(onStart = { dragStart() }, onDelta = { d -> dragBy(d) }, onStop = { v -> scope.launch { settle(v) } })
     val currentId = rememberUpdatedState(ui.currentId)
     val currentIndex = rememberUpdatedState(ui.index)
@@ -320,18 +347,29 @@ fun PlayerLayer(
         range = (g.mini.top - g.full.top).coerceAtLeast(1f)
 
         // ---------- the dock (compact screens): slides away as the player opens; same colour as the mini player
+        val down = stopDrag.value
+        if (song != null) SideEffect { lastMini = colors.mini }
         if (navVisible) {
             val navShift = (dp(68f) + dp(8f) + navBottom) * p
-            navBar(Modifier.align(Alignment.BottomCenter).graphicsLayer { translationY = navShift; alpha = 1f - p }, if (song != null) colors.mini else null)
+            // while the mini player is pulled down it slides behind the bar (the bar is drawn on top)
+            val gone = if (down > 0f) clamp01(down / stopExit) else barGone.value
+            navBar(Modifier.align(Alignment.BottomCenter).zIndex(if (down > 0f) 1f else 0f).graphicsLayer { translationY = navShift; alpha = 1f - p },
+                if (song != null) colors.mini else lastMini, gone)
         }
         if (song == null) return@BoxWithConstraints
-
-        val down = stopDrag.value
         // (the swipe-down-to-stop move is only drawn lower: moving the sheet itself would move the finger's reference
         // point with it, so the drag would measure almost nothing and a normal swipe would not count)
         val box = lerpR(g.mini, g.full, t)
-        val bottomR = if (navVisible) 10f else 24f
-        val r1 = lerpF(24f, 0f, t); val r2 = lerpF(bottomR, 0f, t)
+        // pulling down to stop: a little resistance up to the stop point, then it follows the finger fully; it shrinks
+        // to 92%, fades, its corners round out, and it dims more once the stop point is passed
+        val sPull = clamp01(down / stopArm)
+        val beyond = clamp01((down - stopArm) / (stopExit - stopArm))
+        val shownDown = if (down <= stopArm) down * 0.8f else stopArm * 0.8f + (down - stopArm) * 1.6f
+        val pullScale = 1f - 0.08f * sPull
+        val pullAlpha = (1f - 0.3f * sPull) * (if (stopArmed || beyond > 0f) 0.75f else 1f) * (1f - beyond)
+        val bottomR0 = if (navVisible) 10f else 24f
+        val bottomR = lerpF(bottomR0, 34f, sPull)
+        val r1 = lerpF(lerpF(24f, 34f, sPull), 0f, t); val r2 = lerpF(bottomR, 0f, t)
         val sheetShape = RoundedCornerShape(r1.dp, r1.dp, r2.dp, r2.dp)
         val bg = lerp(colors.mini, colors.full, t)
         val swipeW = g.mini.width
@@ -352,8 +390,8 @@ fun PlayerLayer(
             Modifier
                 .offset { IntOffset(box.left.roundToInt(), box.top.roundToInt()) }
                 .size(with(density) { box.width.toDp() }, with(density) { box.height.toDp() })
-                .then(if (down > 0f) Modifier.drawWithContent { translate(top = down) { this@drawWithContent.drawContent() } }
-                    .alpha(1f - clamp01(down / dp(140f))) else Modifier)
+                .then(if (down > 0f) Modifier.drawWithContent { translate(top = shownDown) { this@drawWithContent.drawContent() } }
+                    .graphicsLayer { scaleX = pullScale; scaleY = pullScale; alpha = pullAlpha } else Modifier)
                 .shadow(lerpF(3f, 0f, clamp01(t / 0.3f)).dp, sheetShape, clip = false)
                 .clip(sheetShape)
                 .background(bg)
@@ -429,8 +467,9 @@ fun PlayerLayer(
                 val title = at(g.titleMini, g.titleFull, g.titleBar)
                 val big = t * (1f - inBar)
                 val fs = density.fontScale       // mini player and top bar: fixed size; full player: phone's font size
-                // the full player's title block has a fixed height, so its text grows at most to 130% (no overlap with the seek bar)
-                fun fit(mini: Float, full: Float) = lerpF(mini / fs, full * min(fs, 1.3f) / fs, big).sp
+                // the full player's title block has a fixed height, so title and artist grow at most to 120% (no overlap
+                // with the seek bar at any font size); both lines have a set line height
+                fun fit(mini: Float, full: Float) = lerpF(mini / fs, full * min(fs, 1.2f) / fs, big).sp
                 Column(Modifier.offset { IntOffset(title.left.roundToInt(), title.top.roundToInt()) }.width(with(density) { title.width.toDp() })
                     .inMini(title.left, title.top).graphicsLayer { translationX = sx * 0.6f; alpha = swipeAlpha }) {
                     Crossfade(song, animationSpec = tween(160), label = "songText") { s ->
@@ -440,7 +479,7 @@ fun PlayerLayer(
                                 modifier = Modifier.testTag("player_title"))
                             val artistColor = lerp(colors.onMiniVariant, colors.onFull.copy(alpha = 0.8f), t)
                             val albumA = clamp01((big - 0.3f) / 0.7f)
-                            Text(artistLine(s, artistColor, colors.onFull.copy(alpha = 0.8f * albumA), showAlbum = albumA > 0f), fontSize = fit(13f, 16f),
+                            Text(artistLine(s, artistColor, colors.onFull.copy(alpha = 0.8f * albumA), showAlbum = albumA > 0f), fontSize = fit(13f, 16f), lineHeight = fit(17f, 21f),
                                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("player_artist"))
                         }
                     }
@@ -456,8 +495,17 @@ fun PlayerLayer(
                 val playPressed by playInt.collectIsPressedAsState()
                 val nextPressed by nextInt.collectIsPressedAsState()
                 val full = t * (1f - inBar)
-                // cookies only once the player is fully open (and not while the bar is showing); circles before that
-                val cookieIn by androidx.compose.animation.core.animateFloatAsState(if (full > 0.98f) 1f else 0f, tween(260), label = "cookieIn")
+                // the shapes follow the finger (no timer): while the player opens, Play/Pause (playing) steps up from the
+                // mini player's rounded square through 4-, 6- and 7-sided cookies to the 9-sided one; Previous/Next go
+                // from circles to 4-sided cookies. Closing runs the same steps backwards. Paused, Play stays a circle.
+                val circlePoly = remember { MaterialShapes.Circle.normalized() }
+                val playStages = remember {
+                    listOf(androidx.graphics.shapes.RoundedPolygon.rectangle(width = 2f, height = 2f, rounding = androidx.graphics.shapes.CornerRounding(2f / 3f)),
+                        MaterialShapes.Cookie4Sided, MaterialShapes.Cookie6Sided, MaterialShapes.Cookie7Sided, MaterialShapes.Cookie9Sided).map { it.normalized() }
+                }
+                val playSteps = remember { playStages.zipWithNext { a, b -> androidx.graphics.shapes.Morph(a, b) } }
+                val playToCircle = remember { playStages.map { androidx.graphics.shapes.Morph(circlePoly, it) } }
+                val sideMorph = remember { androidx.graphics.shapes.Morph(circlePoly, MaterialShapes.Cookie4Sided.normalized()) }
                 val squishSpec = spring<Float>(dampingRatio = 0.45f, stiffness = 600f)
                 val prevSq by androidx.compose.animation.core.animateFloatAsState(if (prevPressed) 0.86f else 1f, squishSpec, label = "sqPrev")
                 val playSq by androidx.compose.animation.core.animateFloatAsState(if (playPressed) 0.86f else 1f, squishSpec, label = "sqPlay")
@@ -470,8 +518,8 @@ fun PlayerLayer(
                 val (morph, round) = rememberPlayMorph(ui.isPlaying)
                 // the play cookie turns slowly while playing (one turn every 24 s) and stops when paused
                 val cookieTurn = remember { Animatable(0f) }
-                LaunchedEffect(ui.isPlaying, canSpin, cookieIn > 0f) {
-                    if (!ui.isPlaying || !canSpin || cookieIn <= 0f) return@LaunchedEffect
+                LaunchedEffect(ui.isPlaying, canSpin, full > 0.001f) {
+                    if (!ui.isPlaying || !canSpin || full <= 0.001f) return@LaunchedEffect
                     var last = withFrameNanos { it }
                     while (true) {
                         val now = withFrameNanos { it }
@@ -479,19 +527,31 @@ fun PlayerLayer(
                         last = now
                     }
                 }
+                val sideShape: Shape? = if (full <= 0.001f) null else com.sushant.tarang.ui.components.PolygonMorphShape(sideMorph, full)
+                val playShape: Shape? = when {
+                    full <= 0.001f || round >= 0.999f -> null
+                    round <= 0.001f -> {
+                        val x = full * 4f; val i = min(x.toInt(), 3)
+                        com.sushant.tarang.ui.components.PolygonMorphShape(playSteps[i], x - i)
+                    }
+                    else -> com.sushant.tarang.ui.components.PolygonMorphShape(playToCircle[(full * 4f).roundToInt().coerceIn(0, 4)], 1f - round)
+                }
+                // the slow turn eases back to upright as the cookie loses sides (the 9-sided cookie repeats every 40°)
+                val turnA = ((cookieTurn.value % 40f) + 40f) % 40f
+                val playTurn = (if (turnA > 20f) turnA - 40f else turnA) * clamp01((full - 0.5f) / 0.5f)
                 CookieBtn(prev, colors.chip, lerp(colors.onMini, colors.onChip, t), Icons.Rounded.SkipPrevious, "Previous", lerpF(20f, 30f, big), "btn_prev",
-                    outerR(prev), lerpF(outerR(prev), innerR, inBar), MaterialShapes.Cookie4Sided, cookieIn, 0f, prevSq, prevInt) {
+                    outerR(prev), lerpF(outerR(prev), innerR, inBar), sideShape, 0f, prevSq, prevInt) {
                     haptic(HapticFeedbackType.ContextClick); act.previous()
                 }
                 CookieBtn(play, colors.accent, colors.onAccent, null, if (ui.isPlaying) "Pause" else "Play", lerpF(24f, 38f, big), "btn_play",
-                    // paused: round; playing: rounded square in the mini player and the bar, a cookie in the full player
-                    lerpF(lerpF(dp(16f), outerR(play), round), outerR(play), cookieIn), lerpF(lerpF(dp(16f), outerR(play), round), outerR(play), cookieIn),
-                    MaterialShapes.Cookie9Sided, cookieIn * (1f - round), cookieTurn.value, playSq, playInt,
+                    // paused: round; playing: rounded square in the mini player and the bar, cookies on the way to the full player
+                    lerpF(dp(16f), outerR(play), round), lerpF(dp(16f), outerR(play), round),
+                    playShape, playTurn, playSq, playInt,
                     glyph = { size -> PlayPauseGlyph(morph, colors.onAccent, size) }) {
                     haptic(HapticFeedbackType.ContextClick); act.togglePlay()
                 }
                 CookieBtn(next, colors.chip, lerp(colors.onMini, colors.onChip, t), Icons.Rounded.SkipNext, "Next", lerpF(20f, 30f, big), "btn_next",
-                    lerpF(outerR(next), innerR, inBar), outerR(next), MaterialShapes.Cookie4Sided, cookieIn, 0f, nextSq, nextInt) {
+                    lerpF(outerR(next), innerR, inBar), outerR(next), sideShape, 0f, nextSq, nextInt) {
                     haptic(HapticFeedbackType.ContextClick); act.next()
                 }
 
@@ -618,19 +678,17 @@ private fun CoverCarousel(pager: PagerState, queue: List<Long>, g: Geometry, pee
 }
 
 /**
- * One transport button. [cookie] 0 = rounded rectangle with [leftR]/[rightR] corners (mini player, bar);
- * 1 = the [polygon] cookie shape (full player), which can [turn] while the icon stays upright. Pressing squishes it
+ * One transport button. With no [shape]: a rounded rectangle with [leftR]/[rightR] corners (mini player, bar);
+ * otherwise that cookie [shape], which can [turn] while the icon stays upright. Pressing squishes it
  * ([squish] < 1) and it springs back.
  */
 @Composable
 private fun CookieBtn(r: Rect, bg: Color, fg: Color, icon: androidx.compose.ui.graphics.vector.ImageVector?, desc: String, iconSize: Float, tag: String,
-                      leftR: Float, rightR: Float, polygon: androidx.graphics.shapes.RoundedPolygon, cookie: Float, turn: Float, squish: Float,
+                      leftR: Float, rightR: Float, shape: Shape?, turn: Float, squish: Float,
                       interaction: MutableInteractionSource, glyph: (@Composable (Dp) -> Unit)? = null, onClick: () -> Unit) {
     val d = LocalDensity.current
     val roundShape = with(d) { RoundedCornerShape(leftR.toDp(), rightR.toDp(), rightR.toDp(), leftR.toDp()) }
-    val morph = remember(polygon) { androidx.graphics.shapes.Morph(MaterialShapes.Circle.normalized(), polygon.normalized()) }
-    val cookieShape = com.sushant.tarang.ui.components.PolygonMorphShape(morph, cookie)
-    val useCookie = cookie > 0.001f
+    val useCookie = shape != null
     Box(
         Modifier.offset { IntOffset(r.left.roundToInt(), r.top.roundToInt()) }
             .size(with(d) { r.width.toDp() }, with(d) { r.height.toDp() })
@@ -640,7 +698,7 @@ private fun CookieBtn(r: Rect, bg: Color, fg: Color, icon: androidx.compose.ui.g
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.fillMaxSize().graphicsLayer { if (useCookie) rotationZ = turn }
-            .clip(if (useCookie) cookieShape else roundShape).background(bg)
+            .clip(shape ?: roundShape).background(bg)
             .then(if (useCookie) Modifier.testTag("${tag}_cookie") else Modifier))
         if (glyph != null) glyph(iconSize.dp) else if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(iconSize.dp))
     }
@@ -758,7 +816,7 @@ private fun FullChrome(
         Box(g.shuffle.pos()) {
             ToggleCircle(Icons.Rounded.Shuffle, ui.shuffle, if (ui.shuffle) "Shuffle on" else "Shuffle off", c, "shuffle") {
                 haptic(if (ui.shuffle) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
-                act.toggleShuffle(); act.toast(if (ui.shuffle) "Shuffle off" else "Shuffle on")
+                act.toggleShuffle()
             }
         }
         Box(g.repeat.pos()) {
@@ -767,7 +825,6 @@ private fun FullChrome(
                 when (ui.repeat) { Player.REPEAT_MODE_ONE -> "Repeat this song"; Player.REPEAT_MODE_ALL -> "Repeat all"; else -> "Repeat off" }, c, "repeat") {
                 haptic(HapticFeedbackType.ToggleOn)
                 act.cycleRepeat()
-                act.toast(when (ui.repeat) { Player.REPEAT_MODE_OFF -> "Repeat all"; Player.REPEAT_MODE_ALL -> "Repeat this song"; else -> "Repeat off" })
             }
         }
         // Sleep · Lyrics · Playlist as a connected pill group; while a sleep timer runs, Sleep is filled and counts down

@@ -117,11 +117,16 @@ private fun FolderSection(title: String, right: String = "") {
     }
 }
 
-/** 2×2 mosaic of the covers in a folder (fewer albums repeat to fill it). */
+/** 2×2 mosaic of the covers in a folder (fewer than 4 albums: the first cover fills it). */
 @Composable
-fun CoverMosaic(songs: List<Song>, size: androidx.compose.ui.unit.Dp, radius: androidx.compose.ui.unit.Dp) {
+fun CoverMosaic(songs: List<Song>, size: androidx.compose.ui.unit.Dp, radius: androidx.compose.ui.unit.Dp) =
+    CoverMosaic(songs, size, androidx.compose.foundation.shape.RoundedCornerShape(radius))
+
+/** The same mosaic in any outline (a circle for artists). */
+@Composable
+fun CoverMosaic(songs: List<Song>, size: androidx.compose.ui.unit.Dp, shape: androidx.compose.ui.graphics.Shape) {
     val picks = remember(songs) { songs.distinctBy { it.albumId }.take(4) }
-    Box(Modifier.size(size).clip(androidx.compose.foundation.shape.RoundedCornerShape(radius))) {
+    Box(Modifier.size(size).clip(shape)) {
         if (picks.size < 4) { Cover(picks.firstOrNull(), size, androidx.compose.foundation.shape.RoundedCornerShape(0.dp)); return@Box }
         val cell = (size - 2.dp) / 2
         picks.forEachIndexed { k, sng ->

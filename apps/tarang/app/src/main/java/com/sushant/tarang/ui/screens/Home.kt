@@ -135,7 +135,7 @@ fun HomeScreen() {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(lib.folders.sortedByDescending { it.songs.size }.take(10), key = { it.path }) { f ->
                         Column(Modifier.width(132.dp).clip(RoundedCornerShape(20.dp)).clickable { nav.go(R0.folder(f.path)) }.padding(4.dp)) {
-                            CoverStack(f.songs, 124.dp)
+                            CoverMosaic(f.songs, 124.dp, 22.dp)
                             Spacer(Modifier.height(8.dp))
                             Text(f.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(plural(f.songs.size, "song"), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)

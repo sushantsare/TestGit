@@ -159,7 +159,7 @@ fun StatsScreen() {
             item { SectionLabel("Top artists") }
             items(data.topArtists, key = { "ta${it.first}" }) { (a, ms) ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    LetterAvatar(a, 48.dp); Spacer(Modifier.width(14.dp))
+                    ArtistAvatar(a, 48.dp); Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(a, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(formatListen(ms), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)

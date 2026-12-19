@@ -245,7 +245,7 @@ private fun ArtistsTab(artists: List<Artist>, sort: Int) {
                 .clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(if (playingHere) cs.primaryContainer else cs.surfaceContainerLow)
                 .clickable { nav.go(R0.artist(a.name)) }.padding(horizontal = 14.dp, vertical = 10.dp)
                 .semantics { if (playingHere) stateDescription = "Playing now" }, verticalAlignment = Alignment.CenterVertically) {
-                LetterAvatar(a.name, 48.dp)
+                ArtistAvatar(a.name, 48.dp)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(a.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -257,6 +257,19 @@ private fun ArtistsTab(artists: List<Artist>, sort: Int) {
             }
         }
     }
+}
+
+/**
+ * An artist's picture: a round 2×2 mosaic of their album covers (one cover when they have fewer than 4 albums).
+ * The letter circle is kept only for an artist with no songs in the library.
+ */
+@Composable
+fun ArtistAvatar(name: String, size: androidx.compose.ui.unit.Dp) {
+    val vm = LocalVm.current
+    val lib by vm.library.collectAsState()
+    val songs = remember(name, lib) { lib.artists.firstOrNull { it.name == name }?.songs.orEmpty() }
+    if (songs.isEmpty()) LetterAvatar(name, size)
+    else Box(Modifier.testTag("artist_mosaic")) { com.sushant.tarang.ui.screens.CoverMosaic(songs, size, CircleShape) }
 }
 
 @Composable

@@ -78,7 +78,7 @@ fun SearchScreen() {
                 item { SectionLabel("Artists") }
                 items(res.artists, key = { "a${it.name}" }) { a ->
                     Row(Modifier.fillMaxWidth().clickable { vm.rememberSearch(q); nav.go(R0.artist(a.name)) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        LetterAvatar(a.name, 52.dp); Spacer(Modifier.width(14.dp))
+                        ArtistAvatar(a.name, 52.dp); Spacer(Modifier.width(14.dp))
                         Column { Text(a.name, style = MaterialTheme.typography.bodyLarge); Text(plural(a.songs.size, "song"), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant) }
                     }
                 }

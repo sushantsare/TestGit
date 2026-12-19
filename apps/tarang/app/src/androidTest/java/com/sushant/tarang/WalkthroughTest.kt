@@ -208,6 +208,9 @@ class WalkthroughTest {
         listOf(25, 50, 75).forEach { pct ->
             node.performTouchInput { repeat(8) { moveBy(Offset(0f, h * 0.19f / 8f), delayMillis = 16) } }
             compose.waitForIdle(); checkCoverInside("$pct%"); shot("${name}_$pct")
+            // the buttons change shape with the finger: halfway down, Play (playing) is still a cookie on its way to the
+            // mini player's rounded square (it no longer jumps to a circle the moment the pull starts)
+            if (pct == 50 && vm().player.ui.value.isPlaying && !has("btn_play_cookie")) problem("Play/Pause does not step through cookie shapes while the player closes")
         }
         node.performTouchInput { up() }
         settle()
@@ -362,15 +365,25 @@ class WalkthroughTest {
         if (cover0 > 0f && kotlin.math.abs(cover2 - cover0) > cover0 * 0.02f) problem("cover did not grow back when playing ($cover1 → $cover2)")
         if (!has("btn_play_cookie")) problem("Play/Pause did not turn back into a cookie")
         run {
+            // shuffle and repeat show no message (the buttons themselves show the state)
             click("shuffle"); Thread.sleep(600)
-            val msg = compose.onAllNodes(hasText("Shuffle on") or hasText("Shuffle off"), useUnmergedTree = true)
-                .fetchSemanticsNodes().map { it.boundsInRoot }.filter { it.height > 0f }.maxByOrNull { it.bottom }
-            val tb = bounds("extra_sleep")
-            shot("player_message_position")
-            if (msg != null && tb != null && msg.top < tb.bottom - 1f && msg.bottom > tb.top) problem("a message covers Sleep · Lyrics · Playlist")
-            val strip = bounds("peek_line")
-            if (msg != null && strip != null && msg.bottom > strip.top + 1f && msg.top < strip.bottom) problem("a message covers the Up next strip")
+            if (compose.onAllNodes(hasText("Shuffle on") or hasText("Shuffle off"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+                problem("shuffle still shows a message")
             click("shuffle"); Thread.sleep(400)
+            // full-player messages show at the top, under "Now playing": never over the cover's controls, the seek bar,
+            // Sleep · Lyrics · Playlist or the Up next strip, whatever their length
+            vm().snack.tryEmit("A long test message that wraps onto two lines · it must not cover any of the player's controls"); Thread.sleep(700)
+            val msg = compose.onAllNodes(hasText("A long test message", substring = true), useUnmergedTree = true)
+                .fetchSemanticsNodes().map { it.boundsInRoot }.filter { it.height > 0f }.maxByOrNull { it.bottom }
+            shot("player_message_position")
+            if (msg == null) problem("full-player message not shown")
+            else {
+                listOf("extra_sleep", "peek_line", "seek", "btn_play", "shuffle", "repeat", "like", "collapse", "player_menu").forEach { t ->
+                    val b = bounds(t)
+                    if (b != null && msg.top < b.bottom - 1f && msg.bottom > b.top + 1f && msg.left < b.right && msg.right > b.left) problem("a message covers $t in the full player")
+                }
+            }
+            Thread.sleep(4500)
         }
         if (!playing()) { click("btn_play"); settle() }
 
@@ -630,6 +643,8 @@ class WalkthroughTest {
             }
         }
         click("extra_sleep"); waitTag("sleep_30"); shot("sheet_sleep")
+        checkPills(listOf("sleep_15", "sleep_30", "sleep_45"), "Sleep timer first row")
+        checkPills(listOf("sleep_60", "sleep_90", "sleep_end"), "Sleep timer second row")
         click("sleep_30"); Thread.sleep(1500)
         run {
             val label = runCatching { compose.onNodeWithTag("extra_sleep_label", useUnmergedTree = true).fetchSemanticsNode()
@@ -639,9 +654,13 @@ class WalkthroughTest {
         }
         click("extra_sleep"); if (waitTag("sleep_off", 4000)) click("sleep_off") else back()
         Thread.sleep(800)
-        click("player_menu"); click("menu_speed"); waitTag("speed_slider"); shot("sheet_speed"); back()
+        click("player_menu"); click("menu_speed"); waitTag("speed_slider"); shot("sheet_speed")
+        checkPills(listOf("speed_0.75", "speed_1.0", "speed_1.25", "speed_1.5"), "Speed quick choices")
+        back()
         click("player_menu"); click("menu_sound"); waitTag("sound"); shot("sheet_sound"); click("eq_switch"); click("preset_Bollywood"); shot("sheet_sound_eq_on"); back()
-        click("player_menu"); click("menu_info"); waitTag("info"); shot("sheet_info"); back()
+        click("player_menu"); click("menu_info"); waitTag("info"); shot("sheet_info")
+        if (compose.onAllNodes(hasText("Close"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) problem("Info sheet still has a stray Close button")
+        back()
         click("extra_playlist"); waitTag("new_playlist"); shot("sheet_add_to_playlist"); back()
         click("like"); Thread.sleep(500); shot("player_liked")
         click("collapse"); waitTag("mini_player"); Thread.sleep(600)
@@ -713,6 +732,7 @@ class WalkthroughTest {
             val g = app.repo.library.value.genres.firstOrNull()
             if (g == null) problem("no genres (songs without a genre should be under Unknown)")
             else { click("genre_${g.name}"); waitTag("list_header"); Thread.sleep(600); shot("genre_detail")
+                if (!has("header_mosaic")) problem("genre page header has no cover mosaic")
                 val dur = com.sushant.tarang.data.formatListen(g.durationMs)
                 val n = compose.onAllNodes(hasText(dur, substring = true) and hasAnyAncestor(hasTestTag("list_header")), useUnmergedTree = true).fetchSemanticsNodes().size
                 if (n > 1) problem("genre page shows its duration $n times")
@@ -723,6 +743,7 @@ class WalkthroughTest {
         click("libtab_albums"); waitTag("albums_grid"); shot("library_albums")
         app.repo.library.value.albums.firstOrNull()?.let { a -> click("album_${a.id}"); waitTag("list_header"); shot("album_detail"); back() }
         click("libtab_artists"); waitTag("artists_list"); shot("library_artists")
+        if (!has("artist_mosaic")) problem("artists show letter circles instead of their cover mosaics")
         // the artist of the song playing now is highlighted
         app.repo.library.value.byId[current()]?.artists?.firstOrNull()?.let { a ->
             runCatching { compose.onNodeWithTag("artists_list", useUnmergedTree = true).performScrollToNode(hasTestTag("artist_$a")) }
@@ -731,7 +752,8 @@ class WalkthroughTest {
             else shot("library_artist_playing")
             runCatching { compose.onNodeWithTag("artists_list", useUnmergedTree = true).performScrollToIndex(0) }
         }
-        app.repo.library.value.artists.firstOrNull()?.let { a -> click("artist_${a.name}"); waitTag("list_header"); shot("artist_detail"); back() }
+        app.repo.library.value.artists.firstOrNull()?.let { a -> click("artist_${a.name}"); waitTag("list_header"); Thread.sleep(600); shot("artist_detail")
+            if (!has("header_mosaic")) problem("artist page header has no cover mosaic"); back() }
         click("libtab_playlists"); waitTag("playlists"); shot("library_playlists_empty")
         if (!has("create_playlist")) problem("Create playlist card missing")
         if (com.sushant.tarang.data.formatListen(45_000) != "45 s") problem("45 seconds should read '45 s', not '${com.sushant.tarang.data.formatListen(45_000)}'")
@@ -749,6 +771,42 @@ class WalkthroughTest {
         run {
             if (vm().player.ui.value.isPlaying) { scenario.onActivity { it.vm.player.togglePlay() }; settle() }
             val before = current(); val pos = vm().player.ui.value.positionMs
+            val dp = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+            val mini0 = bounds("mini_player"); val nav0 = bounds("nav_bar")
+            // a short pull (before the stop point) springs back: nothing stops
+            compose.onNodeWithTag("mini_player", useUnmergedTree = true).performTouchInput {
+                down(Offset(width * 0.3f, top + 8f)); repeat(6) { moveBy(Offset(0f, 30f * dp / 6f), delayMillis = 20) }
+            }
+            Thread.sleep(150); shot("stop_pull_short")
+            compose.onNodeWithTag("mini_player", useUnmergedTree = true).performTouchInput { up() }
+            settle()
+            if (!has("mini_player")) { problem("a short pull down stopped playback (it should spring back)"); runCatching { compose.onNodeWithText("Undo", useUnmergedTree = true).performClick() }; settle() }
+            else {
+                val m1 = bounds("mini_player")
+                if (mini0 != null && m1 != null && kotlin.math.abs(m1.top - mini0.top) > 2f) problem("mini player did not spring back to its place (${mini0.top} → ${m1.top})")
+            }
+            // past the stop point it dims and slides behind the bottom bar; the bar's top corners start rounding
+            compose.onNodeWithTag("mini_player", useUnmergedTree = true).performTouchInput {
+                down(Offset(width * 0.3f, top + 8f)); repeat(10) { moveBy(Offset(0f, 80f * dp / 10f), delayMillis = 20) }
+            }
+            Thread.sleep(200); shot("stop_pull_armed")
+            val navMid = bounds("nav_bar")
+            if (nav0 != null && navMid != null && kotlin.math.abs(navMid.top - nav0.top) > 2f) problem("the bottom bar moved while the mini player was pulled down")
+            compose.onNodeWithTag("mini_player", useUnmergedTree = true).performTouchInput { up() }
+            settle()
+            if (has("mini_player")) problem("pulling past the stop point and letting go did not stop playback")
+            else {
+                shot("stop_armed_released")
+                compose.mainClock.autoAdvance = false
+                runCatching { compose.onNodeWithText("Undo", useUnmergedTree = true).performClick() }
+                compose.mainClock.advanceTimeBy(500); Thread.sleep(300); compose.mainClock.advanceTimeBy(120)
+                shot("undo_rising")
+                compose.mainClock.autoAdvance = true
+                settle(); Thread.sleep(800)
+                if (!has("mini_player") || current() != before) problem("Undo after a pull did not bring back the same song")
+                val m2 = bounds("mini_player")
+                if (mini0 != null && m2 != null && kotlin.math.abs(m2.top - mini0.top) > 2f) problem("mini player did not rise back to its place after Undo")
+            }
             compose.onNodeWithTag("mini_player", useUnmergedTree = true).performTouchInput { swipeDown(startY = top + 4f, endY = top + height * 3f, durationMillis = 250) }
             settle()
             if (has("mini_player")) problem("swiping the mini player down did not stop playback")
@@ -950,6 +1008,10 @@ class WalkthroughTest {
                 run {
                     val a = bounds("extra_sleep"); val c = bounds("extra_playlist"); val w = bounds("full_player")
                     if (a != null && c != null && w != null && (a.left < w.left || c.right > w.right)) problem("player toolbar spills off screen at $pct% font")
+                    // title and artist stay clear of the seek bar at every font size
+                    val ar = compose.onAllNodesWithTag("player_artist", useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }.maxByOrNull { it.bottom }
+                    val sk = bounds("seek")
+                    if (ar != null && sk != null && ar.bottom > sk.top + 6f) problem("artist line touches the seek bar at $pct% font (${ar.bottom} vs ${sk.top})")
                 }
                 click("collapse"); waitTag("mini_player")
                 go(com.sushant.tarang.ui.R0.STATS, "stats"); Thread.sleep(800); shot("stats")

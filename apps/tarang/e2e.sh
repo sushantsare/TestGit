@@ -169,7 +169,7 @@ if [ -n "$B" ]; then
   shot before_swipe_stop
   # a real finger pull, step by step (a one-shot "input swipe" on a busy emulator drops most of its points)
   Y=$MY; adb shell input motionevent DOWN $MX $Y
-  for k in 1 2 3 4 5 6 7 8 9 10; do Y=$(( Y + 24 )); adb shell input motionevent MOVE $MX $Y; done
+  for k in 1 2 3 4 5 6 7 8 9 10 11 12; do Y=$(( Y + 26 )); adb shell input motionevent MOVE $MX $Y; done
   adb shell input motionevent UP $MX $Y; sleep 1
   shot after_swipe_stop
   if ! hasid mini_player; then

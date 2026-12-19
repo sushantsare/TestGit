@@ -280,7 +280,11 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
 
     val density = LocalDensity.current
     val sysBottom = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
-    val dock: Dp = sysBottom + (if (navVisible) 76.dp else 0.dp) + (if (miniVisible) (if (navVisible) 76.dp else 86.dp) else 0.dp) + 12.dp
+    // the space kept free for the floating bars glides open/closed when the mini player comes or goes
+    val miniSpace by androidx.compose.animation.core.animateDpAsState(if (miniVisible) (if (navVisible) 76.dp else 86.dp) else 0.dp,
+        androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow), label = "dock")
+    val dock: Dp = sysBottom + (if (navVisible) 76.dp else 0.dp) + miniSpace + 12.dp
+    val statusTop = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
 
     CompositionLocalProvider(LocalNav provides appNav, LocalPlayerActions provides actions, LocalDockPadding provides dock,
         com.sushant.tarang.ui.components.LocalNowPlaying provides com.sushant.tarang.ui.components.NowPlaying(if (miniVisible) ui.currentId else null, ui.isPlaying)) {
@@ -292,6 +296,14 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
                 if (wide) Rail(route) { appNav.tab(it) }
                 Box(Modifier.weight(1f).fillMaxHeight()) { Routes(nav, vm) }
             }
+            // a soft fade behind the floating bars, so lists don't show through around them near the gesture line
+            // (drawn only: touches pass through to the list underneath)
+            if ((navVisible || miniVisible) && !com.sushant.tarang.ui.screens.SelectionBarState.shown && p < 0.999f) {
+                val bgc = MaterialTheme.colorScheme.background
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(dock).graphicsLayer { alpha = 1f - p }
+                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to bgc.copy(alpha = 0f), 0.4f to bgc.copy(alpha = 0.92f), 1f to bgc))
+                    .testTag("dock_fade"))
+            }
             PlayerLayer(
                 state = sheetState, ui = ui, song = if (miniVisible) song else if (sheetState.progress.value > 0f) (song ?: lastSong) else null,
                 liked = song?.id?.let { it in liked } == true, navVisible = navVisible, wide = wide,
@@ -300,11 +312,13 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
                 onOpenMenu = { (song ?: lastSong)?.let { sheet = Sheet.PlayerMenu(it) } },
                 onSleep = { sheet = Sheet.Sleep },
                 onPlaylist = { song?.let { sheet = Sheet.AddToPlaylist(listOf(it.id)) } },
-                navBar = { m, tint -> BottomBar(route, miniVisible, m, if (miniVisible) tint else null) { appNav.tab(it) } },
+                navBar = { m, tint, gone -> BottomBar(route, gone, m, tint) { appNav.tab(it) } },
             )
-            // full player: messages sit in the gap between Sleep · Lyrics · Playlist and the "Up next" strip (covering neither)
-            SnackbarHost(snackHost, Modifier.align(Alignment.BottomCenter).padding(bottom = if (sheetState.progress.value > 0.5f) sysBottom + 68.dp
-                else dock + (if (com.sushant.tarang.ui.screens.SelectionBarState.shown) 68.dp else 0.dp)))
+            // full player: messages show at the top, under "Now playing" (or under the bar while Up next / Lyrics is open),
+            // so a long message never covers the controls; elsewhere they sit just above the floating bars
+            if (sheetState.progress.value > 0.5f)
+                SnackbarHost(snackHost, Modifier.align(Alignment.TopCenter).padding(top = statusTop + (if (sheetState.panel.value > 0.5f) 92.dp else 60.dp)))
+            else SnackbarHost(snackHost, Modifier.align(Alignment.BottomCenter).padding(bottom = dock + (if (com.sushant.tarang.ui.screens.SelectionBarState.shown) 68.dp else 0.dp)))
             SheetHost(sheet, vm) { sheet = it }
             if (saveQueue) com.sushant.tarang.ui.components.TextInputDialog("Save queue as playlist", "", "Save", { saveQueue = false },
                 onConfirm = { name -> vm.saveQueueAsPlaylist(name) }, label = "Playlist name")
@@ -358,12 +372,18 @@ private fun legacyDo(vm: MainVm, a: SystemAsk.LegacyWrite) {
     }
 }
 
-/** Bottom part of the capsule dock (old-Tarang shape): flat-ish top that meets the mini player, round bottom. */
+/**
+ * Bottom part of the capsule dock (old-Tarang shape): flat-ish top that meets the mini player, round bottom.
+ * [gone] says how far the mini player has left it (0 = sitting on it, 1 = no mini player): the top corners round out from
+ * 10 to 34 dp and the colour turns from the song's [tint] to the normal bar colour, frame by frame with no jump.
+ */
 @Composable
-private fun BottomBar(route: String, miniVisible: Boolean, modifier: Modifier, tint: androidx.compose.ui.graphics.Color?, onTab: (String) -> Unit) {
+private fun BottomBar(route: String, gone: Float, modifier: Modifier, tint: androidx.compose.ui.graphics.Color?, onTab: (String) -> Unit) {
     val cs = MaterialTheme.colorScheme
     val sysBottom = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
-    val top = if (miniVisible) 10.dp else 34.dp
+    val g = gone.coerceIn(0f, 1f)
+    val top = 10.dp + 24.dp * g
+    val barColor = androidx.compose.ui.graphics.lerp(tint ?: cs.surfaceContainerHigh, cs.surfaceContainerHigh, g)
     // tight control: labels keep their size whatever the phone's font size
     com.sushant.tarang.ui.components.FixedFontScale {
     Box(modifier.fillMaxWidth().padding(bottom = sysBottom + 4.dp, start = 16.dp, end = 16.dp), contentAlignment = Alignment.BottomCenter) {
@@ -371,7 +391,7 @@ private fun BottomBar(route: String, miniVisible: Boolean, modifier: Modifier, t
             Modifier.widthIn(max = 580.dp).fillMaxWidth().height(68.dp)
                 // same height as the mini player: its own shadow, the same base colour (picks up the song's colour)
                 .shadow(3.dp, RoundedCornerShape(top, top, 34.dp, 34.dp), clip = false)
-                .clip(RoundedCornerShape(top, top, 34.dp, 34.dp)).background(tint ?: cs.surfaceContainerHigh).testTag("nav_bar"),
+                .clip(RoundedCornerShape(top, top, 34.dp, 34.dp)).background(barColor).testTag("nav_bar"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TAB_ITEMS.forEach { t ->

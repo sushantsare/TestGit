@@ -149,7 +149,7 @@ fun YearStoryScreen() {
                             story.topArtists.forEachIndexed { i, (a, ms) ->
                                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text("${i + 1}", style = RoundTitle, fontSize = 28.sp, color = fg, modifier = Modifier.width(36.dp))
-                                    LetterAvatar(a, 48.dp)
+                                    ArtistAvatar(a, 48.dp)
                                     Spacer(Modifier.width(12.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(a, color = fg, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)

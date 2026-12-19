@@ -1,5 +1,15 @@
 # Tarang changelog
 
+## 1.5.2 · 19 Dec 2026
+- Swipe down to stop, redone: the mini player resists a little, shrinks, fades and rounds out as you pull; a tick marks the stop point; let go and it slides behind the bottom bar at your finger's speed. Let go early and it springs back. Undo brings it back up from behind the bar.
+- The bottom bar follows along: its top corners round out and it turns from the song's colour to its normal colour as the mini player leaves (and back on Undo), with no jump.
+- Play/Pause changes shape with your finger as the player opens or closes: rounded square → 4 → 6 → 7 → 9-sided cookie, turning upright on the way; Previous/Next go between circles and 4-sided cookies.
+- Full player messages now show at the top, under "Now playing", so they never cover the controls. Shuffle and Repeat no longer show a message.
+- At very big font sizes the artist line no longer touches the seek bar.
+- Artists show a round mosaic of their album covers (Library, artist page, Search, Stats, Year in music); genre pages and Home's "Your folders" use cover mosaics too.
+- A soft fade behind the floating bars, so lists don't show through near the bottom edge.
+- Sleep timer and Playback speed choices are connected pill groups; the Info sheet's extra "Close" button is gone.
+
 ## 1.5.1 · 18 Dec 2026
 - Full player cover rebuilt: the cover always belongs to the song playing and sits exactly in the middle. No more half-swiped cover, wrong cover, or a flash of an old cover when coming back from Recents. Only a real swipe changes the song.
 - One peek (Settings → Cover swipe): the playing cover stays a full square in the centre; the next one peeks in at the right edge.

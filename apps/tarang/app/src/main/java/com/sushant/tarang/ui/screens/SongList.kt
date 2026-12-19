@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -115,7 +116,10 @@ fun SongListScreen(kind: ListKind) {
                 // same side edges as the song cards below (12dp), and a clear 16dp gap before the first song
                 Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(28.dp)).background(cs.surfaceContainer).padding(20.dp).testTag("list_header")) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (model.icon != null && kind !is ListKind.Mix) GrowIn { Box(Modifier.size(112.dp).clip(RoundedCornerShape(24.dp)).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
+                        // artists: a round mosaic of their covers; genres: a mosaic of the genre's covers
+                        if (kind is ListKind.ArtistList && model.songs.isNotEmpty()) GrowIn { Box(Modifier.testTag("header_mosaic")) { CoverMosaic(model.songs, 112.dp, CircleShape) } }
+                        else if (kind is ListKind.GenreList && model.songs.isNotEmpty()) GrowIn { Box(Modifier.testTag("header_mosaic")) { CoverMosaic(model.songs, 112.dp, 24.dp) } }
+                        else if (model.icon != null && kind !is ListKind.Mix) GrowIn { Box(Modifier.size(112.dp).clip(RoundedCornerShape(24.dp)).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
                             if (kind is ListKind.ArtistList) LetterAvatar(model.title, 96.dp) else Icon(model.icon, null, tint = cs.onPrimaryContainer, modifier = Modifier.size(48.dp))
                         } } else GrowIn { CoverStack(model.songs, 112.dp) }
                         Spacer(Modifier.width(18.dp))

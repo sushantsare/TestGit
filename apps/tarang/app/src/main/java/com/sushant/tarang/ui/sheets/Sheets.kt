@@ -193,7 +193,6 @@ private fun SongMenu(song: Song, playlistId: Long?, vm: MainVm, close: () -> Uni
 }
 
 @Composable
-@OptIn(ExperimentalLayoutApi::class)
 private fun SleepSheet(vm: MainVm, close: () -> Unit) {
     val endsAt by vm.hub.sleepEndsAt.collectAsState()
     val afterSong by vm.hub.sleepAfterSong.collectAsState()
@@ -206,12 +205,16 @@ private fun SleepSheet(vm: MainVm, close: () -> Unit) {
         when { afterSong -> "Music stops when this song ends"; endsAt > now -> "Music stops in ${((endsAt - now) / 60000) + 1} min"; else -> "Stop the music after a while" },
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp))
     Spacer(Modifier.height(12.dp))
-    FlowRow(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(15, 30, 45, 60, 90).forEach { m ->
-            AssistChip(onClick = { vm.player.sleep(m, false, fade); close() }, label = { Text("$m min") }, modifier = Modifier.testTag("sleep_$m"))
-        }
-        AssistChip(onClick = { vm.player.sleep(0, true, fade); close() }, label = { Text("End of song") }, modifier = Modifier.testTag("sleep_end"))
-    }
+    // two connected pill groups (Material 3 Expressive); a tap starts the timer and closes the sheet
+    val first = listOf(15, 30, 45); val second = listOf(60, 90)
+    com.sushant.tarang.ui.components.SegmentedRow(first.map { "$it min" }, -1, { i -> vm.player.sleep(first[i], false, fade); close() },
+        check = false, tagPrefix = "sleep_", tags = first.map { "$it" }, height = 48.dp, descriptions = first.map { "Stop the music in $it minutes" })
+    Spacer(Modifier.height(6.dp))
+    com.sushant.tarang.ui.components.SegmentedRow(second.map { "$it min" } + "End of song", -1, { i ->
+        if (i < second.size) vm.player.sleep(second[i], false, fade) else vm.player.sleep(0, true, fade); close()
+    }, check = false, tagPrefix = "sleep_", tags = second.map { "$it" } + "end", height = 48.dp,
+        descriptions = second.map { "Stop the music in $it minutes" } + "Stop the music when this song ends")
+    Spacer(Modifier.height(8.dp))
     Row(Modifier.fillMaxWidth().clickable { fade = !fade }.padding(horizontal = 24.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("Fade out", style = MaterialTheme.typography.bodyLarge)
@@ -237,11 +240,10 @@ private fun SpeedSheet(vm: MainVm) {
     }
     Slider(speed, { speed = (it * 20).roundToInt() / 20f }, valueRange = 0.5f..2f, steps = 29, onValueChangeFinished = { apply(speed) },
         modifier = Modifier.padding(horizontal = 24.dp).testTag("speed_slider"))
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-        listOf(0.75f, 1f, 1.25f, 1.5f).forEach { v ->
-            FilterChip(selected = speed == v, onClick = { apply(v) }, label = { Text(if (v == 1f) "Normal" else "${v}x") })
-        }
-    }
+    // quick speeds as a connected pill group; the one in use is filled
+    val quick = listOf(0.75f, 1f, 1.25f, 1.5f)
+    com.sushant.tarang.ui.components.SegmentedRow(quick.map { if (it == 1f) "Normal" else "${it}x" }, quick.indexOf(speed), { i -> apply(quick[i]) },
+        tagPrefix = "speed_", tags = quick.map { "$it" }, height = 48.dp)
     Row(Modifier.fillMaxWidth().clickable { apply(speed, !s.keepPitch) }.padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("Keep voice natural", style = MaterialTheme.typography.bodyLarge)
@@ -257,7 +259,7 @@ private fun InfoSheet(song: Song, @Suppress("UNUSED_PARAMETER") vm: MainVm, clos
     Text(song.title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp))
     Spacer(Modifier.height(8.dp))
     com.sushant.tarang.ui.player.InfoRows(song, MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.onSurfaceVariant, MaterialTheme.colorScheme.outlineVariant)
-    TextButton(onClick = close, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) { Text("Close") }
+    Spacer(Modifier.height(16.dp))      // swipe down (or tap outside) to close
 }
 
 @Composable
