@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -82,7 +83,7 @@ fun PageHeader(title: String, modifier: Modifier = Modifier, onBack: (() -> Unit
                inlineTitle: Boolean = false, actions: @Composable RowScope.() -> Unit = {}) {
     if (inlineTitle) {
         // big title and the top-bar buttons share one row (no empty band above the title)
-        Row(modifier.fillMaxWidth().heightIn(min = 72.dp).padding(start = 20.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier.fillMaxWidth().padding(start = 20.dp, bottom = 10.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.text.BasicText(title, Modifier.weight(1f).semantics { heading() }.testTag("page_title"),
                 style = PageTitle.copy(color = MaterialTheme.colorScheme.onSurface), maxLines = 1,
                 autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = PageTitle.fontSize))
@@ -140,23 +141,25 @@ fun ScrollTopOnReselect(route: String, toTop: suspend () -> Unit) {
  * never fades it: Search stays still and the right-hand button rolls to the new tab's icon.
  */
 class TabPill {
-    class Entry(val actions: List<TopAction>, val pos: androidx.compose.ui.geometry.Offset)
+    class Entry(val actions: List<TopAction>, val pos: androidx.compose.ui.geometry.Offset, val w: Float)
     val entries = androidx.compose.runtime.mutableStateMapOf<String, Entry>()
 }
 val LocalTabPill = staticCompositionLocalOf<TabPill?> { null }
 
 @Composable
-fun TabTopActions(route: String, vararg actions: TopAction?) {
+fun TabTopActions(route: String, vararg actions: TopAction?, keepWhenScrolledAway: Boolean = false) {
     val host = LocalTabPill.current
     if (host == null) { TopActions(*actions); return }
     val list = actions.filterNotNull()
     val latest by rememberUpdatedState(list)
-    androidx.compose.runtime.DisposableEffect(route) { onDispose { host.entries.remove(route) } }
+    // (a page inside a scrolling list, like Folders, keeps its entry when the list drops the header off screen: the
+    // pill is fixed and must not vanish while scrolling)
+    androidx.compose.runtime.DisposableEffect(route) { onDispose { if (!keepWhenScrolledAway) host.entries.remove(route) } }
     val w = if (list.size == 1) 44.dp else 52.dp * list.size + 3.dp * (list.size - 1)
     Box(Modifier.padding(end = 8.dp).size(w, 44.dp).onGloballyPositioned { c ->
-        host.entries[route] = TabPill.Entry(latest, c.positionInRoot())
+        host.entries[route] = TabPill.Entry(latest, c.positionInRoot(), c.size.width.toFloat())
     })
-    SideEffect { host.entries[route]?.let { e -> host.entries[route] = TabPill.Entry(list, e.pos) } }
+    SideEffect { host.entries[route]?.let { e -> host.entries[route] = TabPill.Entry(list, e.pos, e.w) } }
 }
 
 /** One icon button in a page's top bar. */
@@ -484,3 +487,27 @@ fun SegmentedRow(options: List<String>, selected: Int, onSelect: (Int) -> Unit, 
 }
 
 fun Modifier.describe(text: String) = semantics { contentDescription = text }
+
+
+/**
+ * A small bottom sheet to pick one choice: a title and the choices as connected pill groups (up to 3 per row), the
+ * current one filled. Picking closes it. Used for sorting.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun <T> PickerSheet(title: String, options: List<T>, selected: T, label: (T) -> String, tag: String, onDismiss: () -> Unit, onPick: (T) -> Unit) {
+    val state = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val scope = rememberCoroutineScope()
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, modifier = Modifier.testTag(tag)) {
+        Column(Modifier.navigationBarsPadding().padding(bottom = 20.dp)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp))
+            options.chunked(3).forEachIndexed { row, chunk ->
+                if (row > 0) Spacer(Modifier.height(6.dp))
+                SegmentedRow(chunk.map(label), chunk.indexOf(selected), { i ->
+                    val v = chunk[i]
+                    scope.launch { state.hide() }.invokeOnCompletion { onPick(v) }
+                }, tagPrefix = "${tag}_", tags = chunk.map { label(it) }, height = 48.dp)
+            }
+        }
+    }
+}

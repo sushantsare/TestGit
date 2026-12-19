@@ -115,7 +115,8 @@ class PlaybackService : MediaSessionService() {
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         // Keep playing when the app is swiped away; stop the service if nothing is playing.
-        if (!exo.playWhenReady || exo.mediaItemCount == 0) { saveQueueNow(); stopSelf() }
+        // ("Resume on headphones" needs the player to stay loaded while paused, so it keeps watching for headphones)
+        if (exo.mediaItemCount == 0 || (!exo.playWhenReady && !app.prefs.now.resumeOnConnect)) { saveQueueNow(); stopSelf() }
     }
 
     override fun onDestroy() {
@@ -298,7 +299,7 @@ class PlaybackService : MediaSessionService() {
         override fun onRepeatModeChanged(repeatMode: Int) { app.prefs.repeatMode = repeatMode; updateButtons() }
         override fun onPlayerError(error: PlaybackException) {
             val title = exo.currentMediaItem?.mediaMetadata?.title ?: "this song"
-            hub.error.value = "Couldn't play $title. Skipping to the next song."
+            hub.error.value = "Couldn't play $title · skipped"
             if (exo.hasNextMediaItem()) { exo.seekToNextMediaItem(); exo.prepare(); exo.play() } else exo.stop()
         }
     }
@@ -405,8 +406,10 @@ class PlaybackService : MediaSessionService() {
             override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
                 if (SystemClock.elapsedRealtime() - deviceCbAt < 1500) return   // first call lists devices already connected
                 if (!app.prefs.now.resumeOnConnect || exo.isPlaying || exo.mediaItemCount == 0) return
+                // USB-C earphones (like Samsung's) often report as a plain USB device or accessory, not a "USB headset"
                 val outs = setOf(AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
-                    AudioDeviceInfo.TYPE_USB_HEADSET, 26 /* BLE headset */, 27 /* BLE speaker */)
+                    AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_ACCESSORY,
+                    AudioDeviceInfo.TYPE_HEARING_AID, 26 /* BLE headset */, 27 /* BLE speaker */)
                 if (addedDevices.any { it.isSink && it.type in outs }) exo.play()
             }
         }

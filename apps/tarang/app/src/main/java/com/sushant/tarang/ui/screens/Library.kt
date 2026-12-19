@@ -59,9 +59,10 @@ fun LibraryScreen() {
     val tab = pager.currentPage
     val scope = rememberCoroutineScope()
     LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { savedTab = it; selected = emptySet() } }
-    var songSort by rememberSaveable { mutableStateOf(s.defaultSort) }
-    var albumSort by rememberSaveable { mutableIntStateOf(0) }
-    var artistSort by rememberSaveable { mutableIntStateOf(0) }
+    // the sort you pick is remembered (it is the same order the next time Library opens)
+    val songSort = s.defaultSort
+    val albumSort = s.albumSort
+    val artistSort = s.artistSort
     var sortDialog by remember { mutableStateOf(false) }
     val selecting = selected.isNotEmpty()
     BackHandler(selecting) { selected = emptySet() }
@@ -90,10 +91,11 @@ fun LibraryScreen() {
     if (selecting) SelectionToolbar(selected, lib.songs.map { it.id }, onClear = { selected = emptySet() }, onAll = { selected = lib.songs.map { it.id }.toSet() },
         modifier = Modifier.align(Alignment.BottomCenter))
     }
+    // sorting: a small bottom sheet with pill buttons
     if (sortDialog) when (tab) {
-        0 -> ChoiceDialog("Sort songs", SongSort.entries, songSort, { it.label }, { sortDialog = false }) { songSort = it; sortDialog = false }
-        1 -> ChoiceDialog("Sort albums", listOf(0, 1, 2), albumSort, { listOf("Name A–Z", "Artist", "Newest year first")[it] }, { sortDialog = false }) { albumSort = it; sortDialog = false }
-        2 -> ChoiceDialog("Sort artists", listOf(0, 1), artistSort, { listOf("Name A–Z", "Most songs")[it] }, { sortDialog = false }) { artistSort = it; sortDialog = false }
+        0 -> PickerSheet("Sort songs", SongSort.entries, songSort, { it.short }, "sort_sheet", { sortDialog = false }) { v -> vm.setSettings { it.copy(defaultSort = v) }; sortDialog = false }
+        1 -> PickerSheet("Sort albums", listOf(0, 1, 2), albumSort, { listOf("Name", "Artist", "Newest")[it] }, "sort_sheet", { sortDialog = false }) { v -> vm.setSettings { it.copy(albumSort = v) }; sortDialog = false }
+        2 -> PickerSheet("Sort artists", listOf(0, 1), artistSort, { listOf("Name", "Most songs")[it] }, "sort_sheet", { sortDialog = false }) { v -> vm.setSettings { it.copy(artistSort = v) }; sortDialog = false }
     }
 }
 

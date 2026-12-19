@@ -154,7 +154,7 @@ fun PlayerLayer(
     ui: PlayerUi,
     song: Song?,
     liked: Boolean,
-    navVisible: Boolean,
+    navShown: Float,      // how far the bottom bar is shown: 1 on the tabs, 0 elsewhere; glides between them
     wide: Boolean,
     sleepActive: Boolean,
     sleepEndsAt: Long = 0L, sleepAfterSong: Boolean = false,
@@ -329,7 +329,19 @@ fun PlayerLayer(
     }
     // the mini player's progress fill drains back smoothly when a new song starts (no jump to empty)
     val fill = remember { Animatable(ui.progress) }
-    LaunchedEffect(ui.progress) { if (ui.progress < fill.value - 0.05f) fill.animateTo(ui.progress, tween(320)) else fill.snapTo(ui.progress) }
+    // tied to the song change itself (⏭ ⏮, a swipe or a song ending): the fill sweeps quickly back to the left, then
+    // grows again from there with the new song
+    var fillSong by remember { mutableStateOf(song?.id) }
+    var sweeping by remember { mutableStateOf(false) }
+    LaunchedEffect(song?.id) {
+        val before = fillSong; fillSong = song?.id
+        if (before != null && song != null && before != song.id && fill.value > 0.01f) {
+            sweeping = true
+            fill.animateTo(0f, tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            sweeping = false
+        }
+    }
+    LaunchedEffect(ui.progress, sweeping) { if (!sweeping) fill.snapTo(ui.progress) }
 
     // ---------- the full player's moving background: soft blobs of the album's colours drift slowly behind everything
     // while a song plays (frozen when paused, carries on from there). Settings → Moving background sets the speed;
@@ -403,7 +415,12 @@ fun PlayerLayer(
         val statusTop = with(density) { insets.calculateTopPadding().toPx() }
         val navBottom = with(density) { insets.calculateBottomPadding().toPx() }
         fun dp(v: Float) = with(density) { v.dp.toPx() }
-        val g = remember(W, H, statusTop, navBottom, navVisible, wide) { geometry(W, H, statusTop, navBottom, navVisible, wide, ::dp) }
+        // the mini player sits on the bottom bar on the tabs and lower down elsewhere; going to a page without the bar,
+        // it glides down while the bar slides away (and back), instead of jumping in one frame
+        val gOn = remember(W, H, statusTop, navBottom, wide) { geometry(W, H, statusTop, navBottom, true, wide, ::dp) }
+        val gOff = remember(W, H, statusTop, navBottom, wide) { geometry(W, H, statusTop, navBottom, false, wide, ::dp) }
+        val g = if (navShown >= 0.999f) gOn else if (navShown <= 0.001f) gOff else gOff.withMini(gOn, navShown)
+        val navVisible = navShown > 0.001f
         val p = state.progress.value
         val q = state.panel.value
         val t = clamp01(p / 0.85f)                    // pieces land on their spots before the end
@@ -417,7 +434,8 @@ fun PlayerLayer(
             val navShift = (dp(68f) + dp(8f) + navBottom) * p
             // while the mini player is pulled down it slides behind the bar (the bar is drawn on top)
             val gone = if (down > 0f) clamp01(down / stopExit) else barGone.value
-            navBar(Modifier.align(Alignment.BottomCenter).zIndex(if (down > 0f) 1f else 0f).graphicsLayer { translationY = navShift; alpha = 1f - p },
+            val navAway = (dp(68f) + dp(8f) + navBottom) * (1f - navShown)
+            navBar(Modifier.align(Alignment.BottomCenter).zIndex(if (down > 0f) 1f else 0f).graphicsLayer { translationY = navShift + navAway; alpha = (1f - p) * clamp01(navShown * 1.5f) },
                 if (song != null) colors.mini else lastMini, gone)
         }
         if (song == null) return@BoxWithConstraints
@@ -431,7 +449,7 @@ fun PlayerLayer(
         val shownDown = if (down <= stopArm) down * 0.8f else stopArm * 0.8f + (down - stopArm) * 1.6f
         val pullScale = 1f - 0.08f * sPull
         val pullAlpha = (1f - 0.3f * sPull) * (if (stopArmed || beyond > 0f) 0.75f else 1f) * (1f - beyond)
-        val bottomR0 = if (navVisible) 10f else 34f
+        val bottomR0 = lerpF(34f, 10f, navShown)          // alone: fully round; on the bar: small corners
         val bottomR = lerpF(bottomR0, 34f, sPull)
         val r1 = lerpF(34f, 0f, t); val r2 = lerpF(bottomR, 0f, t)
         val sheetShape = RoundedCornerShape(r1.dp, r1.dp, r2.dp, r2.dp)
@@ -441,7 +459,7 @@ fun PlayerLayer(
             val before = currentId.value
             swipeHandoff[0] = frac; swipeHandoff[1] = dir.toFloat()
             val changed = if (dir < 0) act.swipeNext() else act.swipePrevious()
-            if (!changed) { swipeHandoff[0] = -1f; act.toast(if (dir < 0) "This is the last song in the queue" else "This is the first song in the queue"); false }
+            if (!changed) { swipeHandoff[0] = -1f; act.toast(if (dir < 0) "Last song in the queue" else "First song in the queue"); false }
             else {
                 haptic(HapticFeedbackType.SegmentTick)
                 kotlinx.coroutines.withTimeoutOrNull(2500) { snapshotFlow { currentId.value }.first { it != before } }
@@ -826,7 +844,9 @@ private fun CookieBtn(r: Rect, bg: Color, fg: Color, icon: androidx.compose.ui.g
         Modifier.offset { IntOffset(r.left.roundToInt(), r.top.roundToInt()) }
             .size(with(d) { r.width.toDp() }, with(d) { r.height.toDp() })
             .graphicsLayer { scaleX = squish; scaleY = squish }
-            .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(bounded = !useCookie), onClickLabel = desc, onClick = onClick)
+            // the press ripple is clipped to the button's own shape, so no square shadow shows around it
+            .clip(if (shape != null) CircleShape else roundShape)      // a turning cookie stays inside its circle
+            .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), onClickLabel = desc, onClick = onClick)
             .semantics { contentDescription = desc }.testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
@@ -836,6 +856,15 @@ private fun CookieBtn(r: Rect, bg: Color, fg: Color, icon: androidx.compose.ui.g
         if (glyph != null) glyph(iconSize.dp) else if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(iconSize.dp))
     }
 }
+
+/** This geometry with the mini player's pieces moved [f] of the way to [o]'s (everything else stays). */
+private fun Geometry.withMini(o: Geometry, f: Float) = Geometry(
+    lerpR(mini, o.mini, f), full, lerpR(coverMini, o.coverMini, f), coverFull, coverBar,
+    lerpR(titleMini, o.titleMini, f), titleFull, titleBar,
+    lerpR(prevMini, o.prevMini, f), prevFull, prevBar, lerpR(playMini, o.playMini, f), playFull, playBar,
+    lerpR(nextMini, o.nextMini, f), nextFull, nextBar,
+    bar, topY, seekY, controlsY, toolbarY, lyricY, shuffle, repeat, heart, paneW, twoPane, peekH,
+)
 
 private fun geometry(W: Float, H: Float, statusTop: Float, navBottom: Float, navVisible: Boolean, wide: Boolean, dp: (Float) -> Float): Geometry {
     val miniW = min(W - dp(32f), dp(580f))

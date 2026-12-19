@@ -260,10 +260,26 @@ class WalkthroughTest {
         if (has("continue_card")) problem("the Continue listening banner should be gone")
         if (!has("open_search") || !has("open_settings")) problem("Home: Search / Settings buttons missing")
         shot("home_fresh")
+        // Made for you: Liked songs and Shuffle all carry their icon in a solid contrasting circle over a blurred mosaic
+        if (!has("mix_liked_icon") || !has("mix_shuffle_icon")) problem("Home: Liked songs / Shuffle all icons missing on their mosaic")
+        val pillHome = bounds("open_search")
 
         // ---- Folders → folder → play all
         tab("folders", "folders"); shot("folders")
         checkInlineTitle("Folders", "open_search")
+        // the Search | … pill sits in exactly the same spot on every tab
+        bounds("open_search")?.let { b -> if (pillHome != null && (kotlin.math.abs(b.top - pillHome.top) > 2f || kotlin.math.abs(b.right - pillHome.right) > 60f)) problem("Folders: the Search pill is not where it is on Home (${b.top} vs ${pillHome.top})") }
+        // swiping the folder list moves between Name · Songs · Recent
+        run {
+            val sel = SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Selected, true)
+            compose.onNodeWithTag("folders", useUnmergedTree = true).performTouchInput { swipeLeft(startX = right * 0.85f, endX = right * 0.15f, durationMillis = 250) }
+            settle()
+            if (compose.onAllNodes(hasTestTag("chip_Songs") and sel, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) problem("Folders: swiping left did not move to Songs")
+            else shot("folders_swiped_to_songs")
+            compose.onNodeWithTag("folders", useUnmergedTree = true).performTouchInput { swipeRight(startX = right * 0.15f, endX = right * 0.85f, durationMillis = 250) }
+            settle()
+            if (compose.onAllNodes(hasTestTag("chip_Name") and sel, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) problem("Folders: swiping right did not go back to Name")
+        }
         if (!has("folders_summary")) problem("Folders: summary line missing")
         checkPills(listOf("chip_Name", "chip_Songs", "chip_Recent"), "Folders sort")
         click("chip_Songs"); shot("folders_most_songs"); checkPills(listOf("chip_Name", "chip_Songs", "chip_Recent"), "Folders sort (Songs)")
@@ -327,6 +343,7 @@ class WalkthroughTest {
         val wasPlaying = playing()
         click("player_menu"); if (!waitTag("menu_speed", 4000)) problem("⋮ did not open the menu with Speed"); shot("player_menu")
         if (!has("menu_sound") || !has("menu_info") || !has("menu_edit")) problem("⋮ menu is missing Sound / Info / Edit details")
+        if (has("menu_end_queue")) problem("the player ⋮ menu still has 'End the queue' (Clear queue lives in Up next)")
         back(); Thread.sleep(500)
         if (wasPlaying && !playing()) problem("⋮ paused the music")
         if (has("panel_header")) problem("ghost bar visible while Up next / Lyrics is closed")
@@ -696,7 +713,9 @@ class WalkthroughTest {
         click("player_menu"); click("menu_speed"); waitTag("speed_slider"); shot("sheet_speed")
         checkPills(listOf("speed_0.75", "speed_1.0", "speed_1.25", "speed_1.5"), "Speed quick choices")
         back()
-        click("player_menu"); click("menu_sound"); waitTag("sound"); shot("sheet_sound"); click("eq_switch"); click("preset_Bollywood"); shot("sheet_sound_eq_on"); back()
+        click("player_menu"); click("menu_sound"); waitTag("sound"); shot("sheet_sound"); click("eq_switch"); click("preset_Bollywood"); shot("sheet_sound_eq_on")
+        checkPills(listOf("preset_Flat", "preset_Bass", "preset_Vocal"), "Sound presets")
+        back()
         click("player_menu"); click("menu_info"); waitTag("info"); shot("sheet_info")
         if (compose.onAllNodes(hasText("Close"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) problem("Info sheet still has a stray Close button")
         back()
@@ -741,7 +760,13 @@ class WalkthroughTest {
                 go(com.sushant.tarang.ui.R0.artist(a.name), "song_list"); Thread.sleep(800); checkMarked("song_rows", "artist"); back() }
             tab("library", "library")
         }
-        click("sort"); waitTag("dialog_ok", 2000, soft = true); shot("library_sort_dialog"); back()
+        bounds("open_search")?.let { b -> if (pillHome != null && kotlin.math.abs(b.top - pillHome.top) > 2f) problem("Library: the Search pill is not where it is on Home") }
+        click("sort"); if (!waitTag("sort_sheet", 3000, soft = true)) problem("Library: Sort did not open the sort sheet") else {
+            shot("library_sort_sheet")
+            click("sort_sheet_Newest"); Thread.sleep(800)
+            if (app.prefs.now.defaultSort != com.sushant.tarang.data.SongSort.DATE_ADDED) problem("Library: the chosen sort is not remembered")
+            click("sort"); if (waitTag("sort_sheet_Name", 3000, soft = true)) click("sort_sheet_Name"); Thread.sleep(800)
+        }
         click("select"); waitTag("selection_toolbar"); shot("library_select"); click("select_all"); Thread.sleep(400); shot("library_select_all")
         if (!has("selected_count_${app.repo.library.value.songs.size}") && compose.onAllNodesWithText("${app.repo.library.value.songs.size} selected", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) problem("Select all did not select every song")
         click("sel_delete")
@@ -962,7 +987,23 @@ class WalkthroughTest {
         if (most > 1) problem("tapping Library on Library reloaded the page")
         if (!has("tile_liked")) problem("tapping Library on Library did not scroll back to the top")
         tab("home", "home")
+        // going to a page without the bottom bar: the bar slides away and the mini player glides down (no jump)
+        run {
+            compose.mainClock.autoAdvance = false
+            click("open_settings"); compose.mainClock.advanceTimeBy(160)
+            val mid = bounds("mini_player"); shot("nav_to_settings_mid")
+            compose.mainClock.advanceTimeBy(1200); val end = bounds("mini_player")
+            compose.mainClock.autoAdvance = true; settle()
+            val dp = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+            if (mid != null && end != null && end.top - mid.top < 4f * dp) problem("the mini player jumped instead of gliding down when leaving the tabs")
+            back(); settle()
+        }
         clickTo("open_search", "search"); shot("search_empty")
+        // one rounded search pill: the back arrow is inside it
+        run {
+            val f = bounds("search_field"); val b = bounds("back")
+            if (f == null || b == null || b.left < f.left - 1f || b.right > f.right + 1f) problem("Search: the back arrow is not inside the search pill")
+        }
         type("search_field", "kes"); Thread.sleep(800); shot("search_results")
         // pause first (the test songs are under a minute, so the song could change mid-check); the mark must stay while paused
         if (vm().player.ui.value.isPlaying) { scenario.onActivity { it.vm.player.togglePlay() }; Thread.sleep(800) }
@@ -1005,10 +1046,23 @@ class WalkthroughTest {
             click("story_close"); waitTag("stats")
         }
         back()
-        click("set_theme"); shot("settings_theme_dialog"); back()
-        click("set_buttons"); shot("settings_notif_buttons"); back()
-        click("set_crossfade"); shot("settings_crossfade"); back()
-        click("set_carousel"); shot("settings_carousel"); back()
+        // Appearance sits at the top: Theme as three connected buttons; Pure black only in dark (it folds away in Light)
+        run {
+            val st = bounds("set_stats"); val th = bounds("set_theme"); val pb = bounds("set_gapless")
+            if (st == null || th == null || (pb != null && th.top > pb.top)) problem("Settings: Appearance is not at the top under Your stats")
+            checkPills(listOf("set_theme_system", "set_theme_light", "set_theme_dark"), "Settings theme")
+            val before = app.prefs.now.themeMode
+            click("set_theme_dark"); Thread.sleep(1200)
+            if (!has("set_pure_black")) problem("Settings: Pure black did not appear in Dark")
+            shot("settings_theme_dark")
+            click("set_theme_light"); Thread.sleep(1200)
+            if (has("set_pure_black")) problem("Settings: Pure black did not fold away in Light")
+            shot("settings_theme_light")
+            app.prefs.update { it.copy(themeMode = before) }; Thread.sleep(800)
+            checkPills(listOf("set_carousel_no_peek", "set_carousel_one_peek"), "Settings cover swipe")
+            if (!has("set_crossfade_slider")) problem("Settings: Crossfade is not a slider")
+        }
+        click("set_buttons"); if (!waitTag("buttons_sheet", 3000, soft = true)) problem("Settings: Extra buttons did not open its sheet") else { shot("settings_notif_buttons"); back() }
         listOf("set_levelling", "set_swipe_stop").forEach { t ->
             runCatching { compose.onNodeWithTag("settings", useUnmergedTree = true).performScrollToNode(hasTestTag(t)) }
             if (!has(t)) problem("Settings → Playback: $t missing")

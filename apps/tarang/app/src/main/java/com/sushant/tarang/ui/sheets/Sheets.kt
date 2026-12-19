@@ -115,7 +115,7 @@ private fun FolderMenu(f: com.sushant.tarang.data.Folder, vm: MainVm, close: () 
             val all = lib.all.groupBy { it.folderPath }.map { (p, l) -> com.sushant.tarang.data.Folder(p, l.first().folderName, l) }
             com.sushant.tarang.ui.screens.toggleFolder(vm, f.path, true, all)
             vm.setSettings { st -> st.copy(pinnedFolders = st.pinnedFolders - f.path) }
-            vm.snack.tryEmit("${f.name} hidden · bring it back in Settings → Folders to scan"); close()
+            vm.snack.tryEmit("${f.name} hidden"); close()
         }
     }
 }
@@ -169,19 +169,18 @@ private fun SongMenu(song: Song, playlistId: Long?, vm: MainVm, close: () -> Uni
         MenuItem(if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (isLiked) "Remove from Liked" else "Like", "menu_like") { vm.toggleLike(song.id); close() }
         MenuItem(Icons.Rounded.Edit, "Edit details", "menu_edit") { go(R0.edit(song.id)) }
     }
+    // go to · share together; then removing and deleting at the bottom. (Clearing the queue lives in Up next's ⋮
+    // menu and the mini player's swipe down, so it is not repeated here.)
     MenuGroup {
         MenuItem(Icons.Rounded.Folder, "Go to folder", "menu_folder") { go(R0.folder(song.folderPath)) }
         MenuItem(Icons.Rounded.Album, "Go to album", "menu_album") { go(R0.album(song.albumId)) }
         MenuItem(Icons.Rounded.Person, if (song.artists.size > 1) "Go to artist…" else "Go to artist", "menu_artist") {
             if (song.artists.size > 1) pickArtist = true else go(R0.artist(song.artists.firstOrNull() ?: song.artist))
         }
+        MenuItem(Icons.Rounded.Share, "Share", "menu_share") { close(); shareSong(ctx, song) }
     }
     MenuGroup {
-        MenuItem(Icons.Rounded.Share, "Share", "menu_share") { close(); shareSong(ctx, song) }
         if (playlistId != null) MenuItem(Icons.Rounded.RemoveCircleOutline, "Remove from this playlist", "menu_remove_pl") { vm.removeFromPlaylist(playlistId, song.id); close() }
-        if (fromPlayer) MenuItem(Icons.Rounded.StopCircle, "End the queue", "menu_end_queue") {
-            vm.player.endQueue(); close(); nav.collapsePlayer()
-        }
         MenuItem(Icons.Rounded.DeleteOutline, "Delete from phone", "menu_delete", danger = true) { confirmDelete = true }
     }
 

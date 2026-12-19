@@ -212,7 +212,8 @@ private fun UpNext(c: CoverColors, ui: PlayerUi) {
             Box {
                 QueueActions(showLocate, c.chip.compositeOver(c.panel), c.onPanel,
                     onLocate = { scope.launch { listState.animateScrollToItem((ui.index - 1).coerceAtLeast(0)) } }, onMenu = { menu = true })
-                DropdownMenu(menu, { menu = false }) {
+                // rounded Expressive menu: soft container colour, round corners, an icon on every item
+                DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(20.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     DropdownMenuItem(text = { Text("Save as playlist") }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null) },
                         onClick = { menu = false; act.saveQueueAsPlaylist() }, modifier = Modifier.testTag("queue_save"))
                     DropdownMenuItem(text = { Text("Clear queue") }, leadingIcon = { Icon(Icons.Rounded.ClearAll, null) },
@@ -303,7 +304,10 @@ private fun LyricsPage(c: CoverColors, ui: PlayerUi, song: Song, lyrics: Lyrics?
     }
     val cur = l.indexAt(ui.positionMs)
     val ls = rememberLazyListState()
-    LaunchedEffect(cur) { if (l.synced && cur >= 0) ls.animateScrollToItem((cur - 2).coerceAtLeast(0)) }
+    // the current line is kept in view, a third of the way down the page (it glides along as the song plays)
+    LaunchedEffect(cur) {
+        if (l.synced && cur >= 0) ls.animateScrollToItem(cur, -(ls.layoutInfo.viewportSize.height / 3))
+    }
     val inFile = l.source.contains("inside the song")
     Column(Modifier.fillMaxSize()) {
         LazyColumn(state = ls, modifier = Modifier.weight(1f).testTag("lyrics"), contentPadding = PaddingValues(horizontal = 28.dp, vertical = 16.dp)) {
@@ -311,8 +315,10 @@ private fun LyricsPage(c: CoverColors, ui: PlayerUi, song: Song, lyrics: Lyrics?
                 val on = l.synced && i == cur
                 val dist = if (l.synced && cur >= 0) kotlin.math.abs(i - cur) else 0
                 Text(line.text.ifBlank { "♪" },
-                    color = when { !l.synced -> c.onPanel; on -> c.onPanel; i < cur -> c.onPanelVariant.copy(alpha = 0.5f); else -> c.onPanelVariant },
-                    style = RoundTitle, fontSize = if (on) 26.sp else if (l.synced) 21.sp else 18.sp, lineHeight = if (l.synced) 38.sp else 28.sp,
+                    // bigger, centred lines; the current line is highlighted in the song's colour, the others dimmed
+                    color = when { !l.synced -> c.onPanel; on -> c.accent; i < cur -> c.onPanelVariant.copy(alpha = 0.5f); else -> c.onPanelVariant },
+                    textAlign = TextAlign.Center,
+                    style = RoundTitle, fontSize = if (on) 28.sp else if (l.synced) 22.sp else 22.sp, lineHeight = if (l.synced) 40.sp else 34.sp,
                     fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold,
                     modifier = Modifier.fillMaxWidth()
                         // lyrics focus: lines around the current one are softly blurred (Android 12+)

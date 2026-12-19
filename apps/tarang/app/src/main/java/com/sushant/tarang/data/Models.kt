@@ -61,7 +61,9 @@ enum class MixKind(val title: String, val subtitle: String) {
     RECENT("Recently added", "New on your phone"),
 }
 
-enum class SongSort(val label: String) { NAME("Name A–Z"), DATE_ADDED("Newest added first"), FILE_NAME("File name"), MOST_PLAYED("Most played"), DURATION("Length") }
+enum class SongSort(val label: String, val short: String) {
+    NAME("Name A–Z", "Name"), DATE_ADDED("Newest added first", "Newest"), FILE_NAME("File name", "File name"), MOST_PLAYED("Most played", "Most played"), DURATION("Length", "Length")
+}
 
 fun formatDuration(ms: Long): String {
     val s = (ms / 1000).coerceAtLeast(0)

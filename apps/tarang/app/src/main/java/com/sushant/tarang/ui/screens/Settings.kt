@@ -8,6 +8,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -96,16 +97,33 @@ fun SettingsScreen() {
                 Icon(Icons.Rounded.ChevronRight, null, tint = cs.onPrimaryContainer, modifier = Modifier.padding(start = 8.dp))
             }
 
+            // ---- Appearance first: Theme as three connected buttons, wallpaper colours, Pure black (only in dark: it
+            // folds away in Light and the card above takes the group's round bottom corners), the moving background,
+            // and Cover swipe
+            SectionLabel("Appearance")
+            SettingsGroup {
+                GroupChoice("Theme", Icons.Rounded.Contrast, Tone.PINK, ThemeMode.entries.map { it.label }, ThemeMode.entries.indexOf(s.themeMode), "set_theme",
+                    tags = listOf("system", "light", "dark")) { i -> vm.setSettings { it.copy(themeMode = ThemeMode.entries[i]) } }
+                if (Build.VERSION.SDK_INT >= 31) GroupSwitch("Use wallpaper colours", "The app takes its colours from your wallpaper", s.wallpaperColors, "set_wallpaper", Icons.Rounded.Palette, Tone.PINK) { v -> vm.setSettings { it.copy(wallpaperColors = v) } }
+                androidx.compose.animation.AnimatedVisibility(dark, enter = androidx.compose.animation.expandVertically(spring(dampingRatio = 0.9f, stiffness = 500f)) + androidx.compose.animation.fadeIn(),
+                    exit = androidx.compose.animation.shrinkVertically(spring(dampingRatio = 0.9f, stiffness = 500f)) + androidx.compose.animation.fadeOut()) {
+                    GroupSwitch("Pure black", "Darker dark mode for OLED screens", s.pureBlack, "set_pure_black", Icons.Rounded.DarkMode, Tone.PINK) { v -> vm.setSettings { it.copy(pureBlack = v) } }
+                }
+                // the full player's background drifts in the song's colours while it plays
+                GroupSlider("Moving background", BG_MOTION_LABELS, s.bgMotion, "set_bg_motion", Icons.Rounded.BlurOn, Tone.PINK) { v -> vm.setSettings { it.copy(bgMotion = v) } }
+                GroupChoice("Cover swipe", Icons.Rounded.ViewCarousel, Tone.PINK, listOf("No peek", "One peek"), if (s.carouselPeek) 1 else 0, "set_carousel",
+                    tags = listOf("no_peek", "one_peek")) { i -> vm.setSettings { it.copy(carouselPeek = i == 1) } }
+            }
+
             SectionLabel("Playback")
             SettingsGroup {
                 GroupSwitch("Gapless playback", "No silence between songs of the same album", s.gapless, "set_gapless", Icons.Rounded.LinearScale, Tone.BLUE) { v -> vm.setSettings { it.copy(gapless = v, crossfadeSec = if (v) 0 else it.crossfadeSec) } }
-                GroupRow("Crossfade", if (s.crossfadeSec == 0) "Off" else "Fade out and in over ${s.crossfadeSec} s", Icons.Rounded.Gradient, Tone.BLUE, "set_crossfade") { dialog = "crossfade" }
+                GroupSlider("Crossfade", listOf("Off", "2 s", "4 s", "6 s", "8 s", "10 s"), s.crossfadeSec / 2, "set_crossfade", Icons.Rounded.Gradient, Tone.BLUE) { v ->
+                    vm.setSettings { it.copy(crossfadeSec = v * 2, gapless = if (v > 0) false else it.gapless) } }
                 GroupSwitch("Resume on headphones", "Start playing when headphones or Bluetooth connect", s.resumeOnConnect, "set_resume", Icons.Rounded.Headphones, Tone.BLUE) { v -> vm.setSettings { it.copy(resumeOnConnect = v) } }
                 GroupSwitch("Keep shuffle on", "Shuffle stays on for new lists and after closing the app", s.persistentShuffle, "set_persistent_shuffle", Icons.Rounded.Shuffle, Tone.BLUE) { v -> vm.setSettings { it.copy(persistentShuffle = v) } }
                 GroupSwitch("Even out loud and quiet songs", "Songs play at about the same loudness", s.volumeLevelling, "set_levelling", Icons.Rounded.Equalizer, Tone.BLUE) { v -> vm.setSettings { it.copy(volumeLevelling = v) } }
                 GroupSwitch("Swipe down to clear queue", "Swipe the mini player down to stop the music and clear the queue", s.swipeToStop, "set_swipe_stop", Icons.Rounded.SwipeDown, Tone.BLUE) { v -> vm.setSettings { it.copy(swipeToStop = v) } }
-                // the full player's background drifts in the song's colours while it plays (moves to Appearance in 1.5.4)
-                GroupSlider("Moving background", BG_MOTION_LABELS, s.bgMotion, "set_bg_motion", Icons.Rounded.BlurOn, Tone.BLUE) { v -> vm.setSettings { it.copy(bgMotion = v) } }
             }
 
             SectionLabel("Lyrics")
@@ -116,19 +134,10 @@ fun SettingsScreen() {
                     trailing = if (s.lyricsTree != null) { { IconButton(onClick = { vm.setSettings { it.copy(lyricsTree = null) } }) { Icon(Icons.Rounded.Close, "Forget lyrics folder") } } } else null) { treePicker.launch(null) }
             }
 
-            SectionLabel("Appearance")
-            SettingsGroup {
-                GroupRow("Theme", s.themeMode.label, Icons.Rounded.Contrast, Tone.PINK, "set_theme") { dialog = "theme" }
-                if (dark) GroupSwitch("Pure black", "Darker dark mode for OLED screens", s.pureBlack, "set_pure_black", Icons.Rounded.DarkMode, Tone.PINK) { v -> vm.setSettings { it.copy(pureBlack = v) } }
-                if (Build.VERSION.SDK_INT >= 31) GroupSwitch("Use wallpaper colours", "The app takes its colours from your wallpaper", s.wallpaperColors, "set_wallpaper", Icons.Rounded.Palette, Tone.PINK) { v -> vm.setSettings { it.copy(wallpaperColors = v) } }
-                GroupRow("Cover swipe", if (s.carouselPeek) "One peek: the next cover shows at the edge" else "No peek: one cover at a time", Icons.Rounded.ViewCarousel, Tone.PINK, "set_carousel") { dialog = "carousel" }
-            }
-
             SectionLabel("Library & folders")
             SettingsGroup {
                 GroupRow("Folders to scan", "${plural(lib.folders.size, "folder")} shown", Icons.Rounded.FolderOpen, Tone.GREEN, "set_folders") { nav.go(R0.SCAN_FOLDERS) }
                 GroupRow("Skip short audio", if (s.skipShortSec == 0) "Show every file" else "Hide files shorter than ${s.skipShortSec} s", Icons.Rounded.ContentCut, Tone.GREEN, "set_short") { dialog = "short" }
-                GroupRow("Default sort", s.defaultSort.label, Icons.AutoMirrored.Rounded.Sort, Tone.GREEN, "set_sort") { dialog = "sort" }
                 GroupRow("Rescan now", if (scanning) "Scanning…" else vm.prefs.lastScanAt.takeIf { it > 0 }?.let { "Last scan ${fmt.format(Date(it))} · ${plural(lib.songs.size, "song")}" } ?: "Look for new songs",
                     Icons.Rounded.Refresh, Tone.GREEN, "set_rescan", enabled = !scanning) { vm.rescan() }
             }
@@ -159,31 +168,9 @@ fun SettingsScreen() {
     }
 
     when (dialog) {
-        "theme" -> ChoiceDialog("Theme", ThemeMode.entries, s.themeMode, { it.label }, { dialog = "" }) { m -> vm.setSettings { it.copy(themeMode = m) }; dialog = "" }
-        "crossfade" -> ChoiceDialog("Crossfade", listOf(0, 2, 4, 6, 8, 10), s.crossfadeSec, { if (it == 0) "Off" else "$it seconds" }, { dialog = "" }) { v ->
-            vm.setSettings { it.copy(crossfadeSec = v, gapless = if (v > 0) false else it.gapless) }; dialog = ""
-        }
         "short" -> ChoiceDialog("Skip short audio", listOf(0, 10, 30, 60), s.skipShortSec, { if (it == 0) "Show every file" else "Shorter than $it seconds" }, { dialog = "" }) { v -> vm.setSettings { it.copy(skipShortSec = v) }; dialog = "" }
-        "sort" -> ChoiceDialog("Default sort", SongSort.entries, s.defaultSort, { it.label }, { dialog = "" }) { v -> vm.setSettings { it.copy(defaultSort = v) }; dialog = "" }
-        "carousel" -> ChoiceDialog("Cover swipe", listOf(false, true), s.carouselPeek, { if (it) "One peek (next cover at the edge)" else "No peek (one cover at a time)" }, { dialog = "" }) { v -> vm.setSettings { it.copy(carouselPeek = v) }; dialog = "" }
         "reset" -> ConfirmDialog("Reset stats?", "All listening history, play counts and streaks are cleared. Your songs and playlists stay.", "Reset", { dialog = "" }, { dialog = ""; vm.resetStats() })
-        "buttons" -> {
-            var pick by remember { mutableStateOf(s.notifButtons.toSet()) }
-            AlertDialog(onDismissRequest = { dialog = "" }, title = { Text("Extra buttons") }, text = {
-                Column {
-                    Text("Choose 2 buttons to show next to play, previous and next.", style = MaterialTheme.typography.bodyMedium)
-                    NotifButton.entries.forEach { b ->
-                        val on = b in pick
-                        Row(Modifier.fillMaxWidth().clickable(enabled = on || pick.size < 2) { pick = if (on) pick - b else pick + b }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(on, { pick = if (on) pick - b else pick + b }, enabled = on || pick.size < 2)
-                            Text(b.label)
-                        }
-                    }
-                }
-            }, confirmButton = {
-                TextButton(enabled = pick.size == 2, onClick = { vm.setSettings { it.copy(notifButtons = NotifButton.entries.filter { b -> b in pick }) }; dialog = "" }) { Text("Save") }
-            }, dismissButton = { TextButton(onClick = { dialog = "" }) { Text("Cancel") } })
-        }
+        "buttons" -> ExtraButtonsSheet(s.notifButtons, { dialog = "" }) { picked -> vm.setSettings { it.copy(notifButtons = picked) }; dialog = "" }
     }
 }
 
@@ -303,6 +290,49 @@ private fun GroupRow(title: String, sub: String?, icon: androidx.compose.ui.grap
 }
 
 val BG_MOTION_LABELS = listOf("Off", "Slow", "Calm", "Medium", "Lively")
+
+/** A settings card whose choices sit right in the card as a connected pill group (no pop-up). */
+@Composable
+private fun GroupChoice(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tone: Tone, options: List<String>, selected: Int, tag: String,
+                        tags: List<String>, onPick: (Int) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val (bg, fg) = toneColors(tone)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(cs.surfaceContainer).padding(top = 12.dp, bottom = 14.dp).testTag(tag)) {
+        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) { Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp)) }
+            Spacer(Modifier.width(16.dp))
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+        }
+        Spacer(Modifier.height(10.dp))
+        SegmentedRow(options, selected, { if (it != selected) onPick(it) }, tagPrefix = "${tag}_", tags = tags)
+    }
+}
+
+/** Notification extra buttons: a small bottom sheet; pick exactly 2, then Save. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExtraButtonsSheet(current: List<NotifButton>, onDismiss: () -> Unit, onSave: (List<NotifButton>) -> Unit) {
+    val state = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    var pick by remember { mutableStateOf(current.toSet()) }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, modifier = Modifier.testTag("buttons_sheet")) {
+        Column(Modifier.navigationBarsPadding().padding(horizontal = 24.dp).padding(bottom = 20.dp)) {
+            Text("Extra buttons", style = MaterialTheme.typography.titleLarge)
+            Text("Choose 2 buttons to show next to play, previous and next.", style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+            NotifButton.entries.forEach { b ->
+                val on = b in pick
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(enabled = on || pick.size < 2) { pick = if (on) pick - b else pick + b }
+                    .padding(vertical = 4.dp).testTag("button_${b.name.lowercase()}"), verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(on, { pick = if (on) pick - b else pick + b }, enabled = on || pick.size < 2)
+                    Text(b.label, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = { onSave(NotifButton.entries.filter { it in pick }) }, enabled = pick.size == 2,
+                modifier = Modifier.fillMaxWidth().height(52.dp).testTag("buttons_save")) { Text("Save") }
+        }
+    }
+}
 
 /** A settings card with a stepped slider; the current step's name shows on the right. */
 @Composable

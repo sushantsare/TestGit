@@ -2,6 +2,10 @@
 
 package com.sushant.tarang.ui.screens
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
@@ -20,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import com.sushant.tarang.data.*
@@ -54,13 +59,44 @@ fun FoldersScreen() {
     ScrollTopOnReselect(R0.FOLDERS) { listState.animateScrollToItem(0) }
     val collapse = rememberCollapse(listState)
     val openMenu: (Folder) -> Unit = { f -> nav.sheet(com.sushant.tarang.ui.sheets.Sheet.FolderMenu(f)) }
+    // swipe left / right on the list to move between Name · Songs · Recent (like Library's pages): the folders follow
+    // the finger a little, then slide out and the next order slides in from that side; the pill moves with it
+    val scope = rememberCoroutineScope()
+    val slide = remember { androidx.compose.animation.core.Animatable(0f) }
+    val dragX = remember { floatArrayOf(0f) }
+    val widthPx = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.toPx() }
+    fun changeOrder(to: Int) {
+        val dir = if (to > order) -1f else 1f
+        scope.launch {
+            slide.animateTo(dir * widthPx * 0.5f, androidx.compose.animation.core.tween(120))
+            order = to
+            slide.snapTo(-dir * widthPx * 0.5f)
+            slide.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 500f))
+        }
+    }
+    val swipeSort = Modifier.pointerInput(order) {
+        detectHorizontalDragGestures(
+            onDragStart = { dragX[0] = 0f },
+            onDragEnd = {
+                val dx = dragX[0]; dragX[0] = 0f
+                val far = 72.dp.toPx()
+                when {
+                    dx < -far && order < 2 -> changeOrder(order + 1)
+                    dx > far && order > 0 -> changeOrder(order - 1)
+                    else -> scope.launch { slide.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 600f)) }
+                }
+            },
+            onDragCancel = { dragX[0] = 0f; scope.launch { slide.animateTo(0f) } },
+        ) { change, d -> change.consume(); dragX[0] += d; scope.launch { slide.snapTo((dragX[0] * 0.35f).coerceIn(-widthPx * 0.3f, widthPx * 0.3f)) } }
+    }
+    val slid = Modifier.graphicsLayer { translationX = slide.value; alpha = 1f - (kotlin.math.abs(slide.value) / (widthPx * 0.5f)).coerceIn(0f, 1f) * 0.8f }
     Box(Modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize().testTag("folders"), state = listState, contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
+    LazyColumn(Modifier.fillMaxSize().then(swipeSort).testTag("folders"), state = listState, contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
         item {
             PageHeader("Folders", Modifier.statusBarsPadding(), inlineTitle = true) {
                 TabTopActions(R0.FOLDERS, TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
                     TopAction(if (grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView, if (grid) "Show as list" else "Show as grid", "folders_view") {
-                        vm.setSettings { it.copy(foldersGrid = !grid) } })
+                        vm.setSettings { it.copy(foldersGrid = !grid) } }, keepWhenScrolledAway = true)
             }
         }
         if (!lib.loaded) { items(6) { ShimmerRow(cs.surfaceContainerHigh) }; return@LazyColumn }
@@ -86,13 +122,13 @@ fun FoldersScreen() {
             item { Spacer(Modifier.height(14.dp)) }
         }
         item {
-            SegmentedRow(listOf("Name", "Songs", "Recent"), order, { order = it },
+            SegmentedRow(listOf("Name", "Songs", "Recent"), order, { if (it != order) changeOrder(it) },
                 descriptions = listOf("Sort by name", "Most songs first", "Recently played first"))
         }
         item { FolderSection("All folders", "${folders.size}") }
         if (grid) {
             items(folders.chunked(2), key = { row -> "g" + row.first().path }) { row ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth().then(slid).padding(horizontal = 12.dp).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { f -> FolderGridCard(f, Modifier.weight(1f), { nav.go(R0.folder(f.path)) }, { openMenu(f) }) {
                         vm.player.playList(f.songs, kind = "Folder", label = f.name) } }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -100,7 +136,7 @@ fun FoldersScreen() {
             }
         } else {
             itemsIndexed(folders, key = { _, f -> f.path }) { i, f ->
-                FolderCard(f, i, folders.size, { nav.go(R0.folder(f.path)) }, { openMenu(f) }) { vm.player.playList(f.songs, kind = "Folder", label = f.name) }
+                Box(slid) { FolderCard(f, i, folders.size, { nav.go(R0.folder(f.path)) }, { openMenu(f) }) { vm.player.playList(f.songs, kind = "Folder", label = f.name) } }
             }
         }
     }
@@ -229,14 +265,26 @@ fun ScanFoldersScreen() {
                 Text("Songs in switched-off folders are hidden everywhere in Tarang. Folders like WhatsApp audio and call recordings start switched off.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
             }
-            items(all, key = { it.path }) { f ->
+            // connected cards, like the rest of Settings
+            itemsIndexed(all, key = { _, f -> f.path }) { i, f ->
                 val on = visible(f.path)
-                ListItemRow(f.name, "${plural(f.songs.size, "file")} · ${f.path}", Icons.Rounded.Folder,
-                    onClick = { toggleFolder(vm, f.path, on, all) }, modifier = Modifier.testTag("scanf_${f.name}"),
-                    trailing = { Switch(on, { toggleFolder(vm, f.path, on, all) }) })
+                val c = groupCorners(i, all.size)
+                val cs = MaterialTheme.colorScheme
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 3.dp).clip(RoundedCornerShape(c[0], c[1], c[3], c[2]))
+                    .background(cs.surfaceContainer).clickable { toggleFolder(vm, f.path, on, all) }.padding(horizontal = 16.dp, vertical = 12.dp)
+                    .testTag("scanf_${f.name}"), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (on) cs.primaryContainer else cs.surfaceContainerHighest),
+                        contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Folder, null, tint = if (on) cs.onPrimaryContainer else cs.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(f.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("${plural(f.songs.size, "file")} · ${f.path}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Switch(on, { toggleFolder(vm, f.path, on, all) })
+                }
             }
             item {
-                TextButton(onClick = { vm.rescan() }, Modifier.padding(16.dp)) { Icon(Icons.Rounded.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Rescan now") }
+                FilledTonalButton(onClick = { vm.rescan() }, Modifier.padding(16.dp).testTag("scan_rescan")) { Icon(Icons.Rounded.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Rescan now") }
             }
         }
     }

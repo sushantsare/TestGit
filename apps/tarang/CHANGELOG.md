@@ -1,5 +1,19 @@
 # Tarang changelog
 
+## 1.5.4 · 19 Dec 2026
+- Settings: Appearance is now at the top: Theme as three buttons (Follow phone · Light · Dark), wallpaper colours, Pure black (folds away in Light), Moving background and Cover swipe right on the page. Crossfade is a slider, Extra buttons a small sheet, Folders to scan uses connected cards.
+- Home: Liked songs and Shuffle all show a blurred cover mosaic with their icon; On repeat and Recently added show their top 4 covers. "Your folders" shows four.
+- Tabs: the Search pill sits in one spot on all three tabs, and folds smoothly when Sort goes away on Playlists.
+- Folders: swipe left/right to move between Name · Songs · Recent.
+- Library: sorting is a small sheet with pill buttons and is remembered.
+- Search: one rounded search pill with the back arrow inside; recent searches as chips.
+- Player: lyrics are bigger and centred, the current line highlighted and kept in view; the ⋮ menu is tidier; Clear queue lives in Up next.
+- Mini player: the progress colour sweeps back when the song changes; no square shadow when pressing its buttons; it glides down smoothly when you leave the tabs, while the bottom bar slides away.
+- Messages always show at the bottom, one line each.
+- Resume on headphones now recognises USB-C earphones and keeps watching while paused.
+- Year in music: hours count up, covers slide in, a soft collage of your covers, confetti at the end.
+- Edit details and lyrics have a proper Save button; the Sound presets are a pill group.
+
 ## 1.5.3 · 19 Dec 2026
 - Mini player: now exactly the bottom bar's other half (same height, same round corners); ⏮ ⏯ ⏭ are one connected group like the bar at the top, and the pressed button stretches a little wider.
 - Song change in the mini player: the old song slides out to one side while the new one pushes in from the other, and the round cover rolls like a disc. The same for swipes, ⏮ ⏭ and songs ending on their own. The progress fill drains back smoothly.

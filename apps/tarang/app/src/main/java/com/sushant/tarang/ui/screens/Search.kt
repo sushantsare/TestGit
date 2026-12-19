@@ -32,6 +32,7 @@ import com.sushant.tarang.ui.LocalVm
 import com.sushant.tarang.ui.R0
 import com.sushant.tarang.ui.components.*
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun SearchScreen() {
     val vm = LocalVm.current
@@ -47,22 +48,27 @@ fun SearchScreen() {
     val cs = MaterialTheme.colorScheme
 
     Column(Modifier.fillMaxSize().statusBarsPadding().testTag("search")) {
-        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TopActions(TopAction(Icons.AutoMirrored.Rounded.ArrowBack, "Back", "back", nav::back))
-            TextField(q, { q = it }, Modifier.weight(1f).focusRequester(focus).testTag("search_field"),
-                placeholder = { Text("Songs, artists, albums, folders") }, singleLine = true, shape = RoundedCornerShape(28.dp),
-                colors = TextFieldDefaults.colors(focusedIndicatorColor = cs.surfaceContainerHigh.copy(alpha = 0f), unfocusedIndicatorColor = cs.surfaceContainerHigh.copy(alpha = 0f)),
-                trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Icons.Rounded.Close, "Clear search") } },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { vm.rememberSearch(q); kb?.hide() }))
-        }
+        // one rounded search pill (Material 3 Expressive): ← back inside on the left, the text, × clear on the right
+        TextField(q, { q = it }, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).heightIn(min = 56.dp).focusRequester(focus).testTag("search_field"),
+            placeholder = { Text("Songs, artists, albums, folders") }, singleLine = true, shape = RoundedCornerShape(28.dp),
+            colors = TextFieldDefaults.colors(focusedContainerColor = cs.surfaceContainerHigh, unfocusedContainerColor = cs.surfaceContainerHigh,
+                focusedIndicatorColor = cs.surfaceContainerHigh.copy(alpha = 0f), unfocusedIndicatorColor = cs.surfaceContainerHigh.copy(alpha = 0f)),
+            leadingIcon = { IconButton(onClick = nav::back, modifier = Modifier.testTag("back")) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+            trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { q = "" }, modifier = Modifier.testTag("search_clear")) { Icon(Icons.Rounded.Close, "Clear search") } },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { vm.rememberSearch(q); kb?.hide() }))
         LazyColumn(Modifier.fillMaxSize().testTag("search_list"), contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
             if (q.isBlank()) {
                 if (recent.isNotEmpty()) {
                     item { SectionLabel("Recent searches") }
-                    items(recent) { r ->
-                        ListItemRow(r, icon = Icons.Rounded.History, onClick = { q = r }, trailing = {
-                            IconButton(onClick = { vm.forgetSearch(r) }) { Icon(Icons.Rounded.Close, "Remove $r from recent searches") }
-                        })
+                    // recent searches as rounded chips: tap to search again, × to forget
+                    item {
+                        FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("recent_chips"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            recent.forEach { r ->
+                                InputChip(selected = false, onClick = { q = r }, label = { Text(r, maxLines = 1) }, shape = RoundedCornerShape(16.dp),
+                                    leadingIcon = { Icon(Icons.Rounded.History, null, Modifier.size(18.dp)) },
+                                    trailingIcon = { Icon(Icons.Rounded.Close, "Remove $r from recent searches", Modifier.size(18.dp).clickable { vm.forgetSearch(r) }) })
+                            }
+                        }
                     }
                 } else item { EmptyState(Icons.Rounded.Search, "Search your music", "Find any song, artist, album or folder on your phone.") }
                 return@LazyColumn

@@ -96,7 +96,8 @@ fun SongListScreen(kind: ListKind) {
             if (reorder) TextButton(onClick = { playlist?.let { vm.reorderPlaylist(it.id, order.map { s -> s.id }) }; reorder = false }, Modifier.testTag("reorder_done")) { Text("Done") }
             else if (kind is ListKind.PlaylistList || kind is ListKind.FolderList) Box {
                 TopActions(TopAction(Icons.Rounded.MoreVert, "More options", "list_menu") { menu = true })
-                DropdownMenu(menu, { menu = false }) {
+                // rounded Expressive menu: soft container colour, round corners, an icon on every item
+                DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(20.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     if (kind is ListKind.PlaylistList) {
                         DropdownMenuItem(text = { Text("Rename") }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; renaming = true })
                         if (model.songs.size > 1) DropdownMenuItem(text = { Text("Reorder songs") }, leadingIcon = { Icon(Icons.Rounded.SwapVert, null) }, onClick = { menu = false; order = model.songs; reorder = true })

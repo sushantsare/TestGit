@@ -17,6 +17,7 @@ import androidx.media3.common.util.UnstableApi
 import com.sushant.tarang.data.Prefs
 import com.sushant.tarang.ui.LocalVm
 import com.sushant.tarang.ui.components.*
+import androidx.compose.ui.draw.alpha
 import kotlin.math.roundToInt
 
 private fun hz(f: Int) = if (f >= 1000) "${f / 1000}k" else "$f"
@@ -40,12 +41,17 @@ fun SoundSheetContent() {
             ListItemRow("Equalizer", if (s.eqEnabled) "On · ${s.eqPreset}" else "Off", Icons.Rounded.Equalizer, iconTone = 0,
                 onClick = { vm.setSettings { it.copy(eqEnabled = !it.eqEnabled) } }, modifier = Modifier.testTag("eq_switch"),
                 trailing = { Switch(s.eqEnabled, { v -> vm.setSettings { it.copy(eqEnabled = v) } }) })
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                presets.forEach { p ->
-                    FilterChip(selected = s.eqPreset == p, enabled = s.eqEnabled, onClick = {
-                        val bands = if (p == "My preset") s.myPreset!! else Prefs.PRESETS.getValue(p)
-                        vm.setSettings { it.copy(eqPreset = p, eqBands = bands) }
-                    }, label = { Text(p) }, modifier = Modifier.testTag("preset_$p"))
+            // presets as connected pill groups (three per row); dimmed while the equalizer is off
+            Column(Modifier.alpha(if (s.eqEnabled) 1f else 0.45f)) {
+                presets.chunked(3).forEachIndexed { row, chunk ->
+                    if (row > 0) Spacer(Modifier.height(6.dp))
+                    SegmentedRow(chunk, chunk.indexOf(s.eqPreset), { i ->
+                        if (s.eqEnabled) {
+                            val p = chunk[i]
+                            val bands = if (p == "My preset") s.myPreset!! else Prefs.PRESETS.getValue(p)
+                            vm.setSettings { it.copy(eqPreset = p, eqBands = bands) }
+                        }
+                    }, tagPrefix = "preset_", tags = chunk)
                 }
             }
             Spacer(Modifier.height(8.dp))

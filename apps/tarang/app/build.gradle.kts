@@ -13,8 +13,8 @@ android {
         applicationId = "com.sushant.tarang"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.5.3"
+        versionCode = 11
+        versionName = "1.5.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

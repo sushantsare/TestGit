@@ -236,7 +236,7 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
                 kotlinx.coroutines.withTimeoutOrNull(5000) { vm.player.ui.first { it.connected } }
                 vm.player.tapSong(s, listOf(s), "Folder", s.folderName); openPlayer()
             }
-            else vm.snack.tryEmit("Tarang can only open songs that are in your music library")
+            else vm.snack.tryEmit("This song isn't in your library")
             activity.pendingIntent.value = null
         } else if (i.action != Intent.ACTION_VIEW) activity.pendingIntent.value = null
     }
@@ -256,7 +256,7 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
     val legacyLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         val a = vm.systemAsk.value as? SystemAsk.LegacyWrite
         if (a != null) {
-            if (!ok) vm.snack.tryEmit("Tarang needs storage access to change files on this Android version")
+            if (!ok) vm.snack.tryEmit("Storage access is needed for this")
             else legacyDo(vm, a)
         }
         vm.systemAsk.value = null
@@ -294,7 +294,10 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
     // the space kept free for the floating bars glides open/closed when the mini player comes or goes
     val miniSpace by androidx.compose.animation.core.animateDpAsState(if (miniVisible) (if (navVisible) 72.dp else 82.dp) else 0.dp,
         androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow), label = "dock")
-    val dock: Dp = sysBottom + (if (navVisible) 76.dp else 0.dp) + miniSpace + 12.dp
+    // the bottom bar slides away (and back) when leaving (returning to) the tabs; the mini player glides with it
+    val navShown by androidx.compose.animation.core.animateFloatAsState(if (navVisible) 1f else 0f,
+        spring(dampingRatio = 0.9f, stiffness = 420f), label = "navShown")
+    val dock: Dp = sysBottom + 76.dp * navShown + miniSpace + 12.dp
     val statusTop = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
 
     val tabPill = remember { com.sushant.tarang.ui.components.TabPill() }
@@ -321,7 +324,7 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
             TabPillOverlay(tabPill, route, p)
             PlayerLayer(
                 state = sheetState, ui = ui, song = if (miniVisible) song else if (sheetState.progress.value > 0f) (song ?: lastSong) else null,
-                liked = song?.id?.let { it in liked } == true, navVisible = navVisible, wide = wide,
+                liked = song?.id?.let { it in liked } == true, navShown = navShown, wide = wide,
                 sleepActive = sleepEnds > System.currentTimeMillis() || sleepAfter,
                 sleepEndsAt = sleepEnds, sleepAfterSong = sleepAfter,
                 onOpenMenu = { (song ?: lastSong)?.let { sheet = Sheet.PlayerMenu(it) } },
@@ -331,9 +334,10 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
             )
             // full player: messages show at the top, under "Now playing" (or under the bar while Up next / Lyrics is open),
             // so a long message never covers the controls; elsewhere they sit just above the floating bars
-            if (sheetState.progress.value > 0.5f)
-                SnackbarHost(snackHost, Modifier.align(Alignment.TopCenter).padding(top = statusTop + (if (sheetState.panel.value > 0.5f) 92.dp else 60.dp))) { SwipeSnackbar(it) }
-            else SnackbarHost(snackHost, Modifier.align(Alignment.BottomCenter).padding(bottom = dock + (if (com.sushant.tarang.ui.screens.SelectionBarState.shown) 68.dp else 0.dp))) { SwipeSnackbar(it) }
+            // messages always show at the bottom, one line each (long ones end with …): in the full player in the gap
+            // above the "Up next" strip, elsewhere just above the floating bars
+            SnackbarHost(snackHost, Modifier.align(Alignment.BottomCenter).padding(bottom = if (sheetState.progress.value > 0.5f) sysBottom + 68.dp
+                else dock + (if (com.sushant.tarang.ui.screens.SelectionBarState.shown) 68.dp else 0.dp))) { SwipeSnackbar(it) }
             SheetHost(sheet, vm) { sheet = it }
             if (saveQueue) com.sushant.tarang.ui.components.TextInputDialog("Save queue as playlist", "", "Save", { saveQueue = false },
                 onConfirm = { name -> vm.saveQueueAsPlaylist(name) }, label = "Playlist name")
@@ -350,7 +354,11 @@ private fun SwipeSnackbar(data: SnackbarData) {
     key(data) {
         val st = rememberSwipeToDismissBoxState()
         LaunchedEffect(st.currentValue) { if (st.currentValue != SwipeToDismissBoxValue.Settled) data.dismiss() }
-        SwipeToDismissBox(st, backgroundContent = {}, modifier = Modifier.testTag("snackbar")) { Snackbar(data) }
+        SwipeToDismissBox(st, backgroundContent = {}, modifier = Modifier.testTag("snackbar")) {
+            Snackbar(Modifier.padding(12.dp), action = data.visuals.actionLabel?.let { label -> { TextButton(onClick = { data.performAction() }) { Text(label) } } }) {
+                Text(data.visuals.message, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+        }
     }
 }
 
@@ -373,8 +381,8 @@ private fun TabPillOverlay(host: com.sushant.tarang.ui.components.TabPill, route
     if (vis <= 0.01f || playerOpen >= 0.999f) return
     var shownRoute by remember { mutableStateOf(r) }
     var rollUp by remember { mutableStateOf(true) }
-    var fromPos by remember { mutableStateOf(e.pos) }
-    var lastPos by remember { mutableStateOf(e.pos) }
+    var fromPos by remember { mutableStateOf(androidx.compose.ui.geometry.Offset(e.pos.x + e.w, e.pos.y)) }
+    var lastPos by remember { mutableStateOf(androidx.compose.ui.geometry.Offset(e.pos.x + e.w, e.pos.y)) }
     val move = remember { androidx.compose.animation.core.Animatable(1f) }
     LaunchedEffect(r) {
         if (r != shownRoute) {
@@ -383,25 +391,28 @@ private fun TabPillOverlay(host: com.sushant.tarang.ui.components.TabPill, route
             move.snapTo(0f); move.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = 500f))
         }
     }
-    val k = move.value
-    val pos = androidx.compose.ui.geometry.Offset(fromPos.x + (e.pos.x - fromPos.x) * k, fromPos.y + (e.pos.y - fromPos.y) * k)
-    SideEffect { lastPos = pos }
     val d = LocalDensity.current
-    val pillH = with(d) { 44.dp.toPx() }
     val statusTop = with(d) { WindowInsets.statusBars.asPaddingValues().calculateTopPadding().toPx() }
-    // scrolled up under the status bar (Folders): fades out as it goes
-    val under = ((pos.y - statusTop + pillH) / pillH).coerceIn(0f, 1f)
+    // one fixed spot on all three tabs (where it sits on Home); it never scrolls away. It is anchored by its right
+    // edge, so when the right-hand button folds away (Library → Playlists) the pill shrinks into Search smoothly.
+    val right0 = e.pos.x + e.w
+    val y0 = if (r == R0.HOME) e.pos.y else statusTop + with(d) { 6.dp.toPx() }
+    val k = move.value
+    val anchor = androidx.compose.ui.geometry.Offset(fromPos.x + (right0 - fromPos.x) * k, fromPos.y + (y0 - fromPos.y) * k)
+    SideEffect { lastPos = anchor }
     val cs = MaterialTheme.colorScheme
     val search = e.actions.firstOrNull() ?: return
     val right = e.actions.getOrNull(1)
     var lastRight by remember { mutableStateOf<com.sushant.tarang.ui.components.TopAction?>(null) }
     val rightW by androidx.compose.animation.core.animateDpAsState(if (right != null) 52.dp else 0.dp, spring(dampingRatio = 0.8f, stiffness = 600f), label = "pillRight")
+    val searchW by androidx.compose.animation.core.animateDpAsState(if (right != null) 52.dp else 44.dp, spring(dampingRatio = 0.8f, stiffness = 600f), label = "pillSearch")
     val pair = rightW > 0.5.dp
     if (right != null) SideEffect { lastRight = right }
-    Row(Modifier.offset { androidx.compose.ui.unit.IntOffset(pos.x.toInt(), pos.y.toInt()) }
-        .graphicsLayer { alpha = vis * under * (1f - playerOpen) }.testTag("tab_pill"),
+    val totalPx = with(d) { (searchW + (if (pair) 3.dp + rightW else 0.dp)).toPx() }
+    Row(Modifier.offset { androidx.compose.ui.unit.IntOffset((anchor.x - totalPx).toInt(), anchor.y.toInt()) }
+        .graphicsLayer { alpha = vis * (1f - playerOpen) }.testTag("tab_pill"),
         horizontalArrangement = Arrangement.spacedBy(if (pair) 3.dp else 0.dp)) {
-        PillPart(search, if (pair) 52.dp else 44.dp, first = true, last = !pair, cs) { Icon(search.icon, null, tint = cs.onSurface, modifier = Modifier.size(22.dp)) }
+        PillPart(search, searchW, first = true, last = !pair, cs) { Icon(search.icon, null, tint = cs.onSurface, modifier = Modifier.size(22.dp)) }
         if (pair) {
             val shown = right ?: lastRight
             if (shown != null) PillPart(shown, rightW, first = false, last = true, cs) {

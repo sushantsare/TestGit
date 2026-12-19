@@ -2,6 +2,10 @@
 
 package com.sushant.tarang.ui.screens
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.foundation.Canvas
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -100,6 +104,8 @@ fun YearStoryScreen() {
         .pointerInput(Unit) {
             detectTapGestures { o -> if (o.x > size.width / 3f) { if (page < pages - 1) page++ } else if (page > 0) page-- }
         }) {
+        // a soft, blurred collage of your top covers behind every page
+        story?.let { st -> StoryCollage(st.topSongs.map { it.first }, fg) }
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             // story progress: one segment per page
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -123,7 +129,10 @@ fun YearStoryScreen() {
                             Small("in music", fg)
                             Spacer(Modifier.height(40.dp))
                             Small("You listened for", fg)
-                            Text(formatListen(story.totalMs), style = RoundTitle, fontSize = 52.sp, lineHeight = 58.sp, color = fg, fontWeight = FontWeight.ExtraBold,
+                            // the hours count up when the page opens
+                            val k = remember { androidx.compose.animation.core.Animatable(0f) }
+                            LaunchedEffect(Unit) { k.animateTo(1f, tween(1400, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+                            Text(formatListen((story.totalMs * k.value).toLong()), style = RoundTitle, fontSize = 52.sp, lineHeight = 58.sp, color = fg, fontWeight = FontWeight.ExtraBold,
                                 modifier = Modifier.testTag("story_hours"))
                             Small(plural(story.plays, "play"), fg)
                         }
@@ -131,7 +140,7 @@ fun YearStoryScreen() {
                             Small("Your top songs", fg)
                             Spacer(Modifier.height(16.dp))
                             story.topSongs.forEachIndexed { i, (s, n) ->
-                                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(Modifier.fillMaxWidth().slideInAt(i).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text("${i + 1}", style = RoundTitle, fontSize = 28.sp, color = fg, modifier = Modifier.width(36.dp))
                                     Cover(s, 52.dp, RoundedCornerShape(14.dp))
                                     Spacer(Modifier.width(12.dp))
@@ -147,7 +156,7 @@ fun YearStoryScreen() {
                             Small("Your top artists", fg)
                             Spacer(Modifier.height(16.dp))
                             story.topArtists.forEachIndexed { i, (a, ms) ->
-                                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(Modifier.fillMaxWidth().slideInAt(i).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text("${i + 1}", style = RoundTitle, fontSize = 28.sp, color = fg, modifier = Modifier.width(36.dp))
                                     ArtistAvatar(a, 48.dp)
                                     Spacer(Modifier.width(12.dp))
@@ -175,7 +184,7 @@ fun YearStoryScreen() {
                             Big(story.partOfDay ?: "—", fg)
                         }
                         else -> {
-                            // trophy page
+                            // trophy page (a short burst of confetti falls over it, drawn above the page)
                             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(Modifier.size(120.dp).clip(CircleShape).background(fg.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
                                     Icon(Icons.Rounded.EmojiEvents, null, tint = fg, modifier = Modifier.size(72.dp))
@@ -208,6 +217,7 @@ fun YearStoryScreen() {
                 }
             }
         }
+        if (story != null && page == pages - 1) Confetti(fg)
     }
 }
 
@@ -222,5 +232,46 @@ fun YearStoryScreen() {
         Text(label, color = c.copy(alpha = 0.8f), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Text(value, color = c, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1.4f), textAlign = TextAlign.End)
+    }
+}
+
+
+/** Rows slide in from the right one after another (a short delay each) when a page opens. */
+@Composable
+private fun Modifier.slideInAt(i: Int): Modifier {
+    val k = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(90L * i); k.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = 300f)) }
+    return this.graphicsLayer { translationX = (1f - k.value) * 160f * density; alpha = k.value.coerceIn(0f, 1f) }
+}
+
+/** Your top covers as a big, soft, blurred collage behind the story (blur needs Android 12+; older phones just see it faint). */
+@Composable
+private fun StoryCollage(songs: List<com.sushant.tarang.data.Song>, fg: Color) {
+    if (songs.isEmpty()) return
+    BoxWithConstraints(Modifier.fillMaxSize().testTag("story_collage")) {
+        val side = maxOf(maxWidth, maxHeight)
+        Box(Modifier.requiredSize(side).align(Alignment.Center).graphicsLayer { alpha = 0.28f }.blur(48.dp)) { CoverMosaic(songs, side, 0.dp) }
+    }
+}
+
+/** A short burst of confetti in the page's colours (falls once; nothing with "Remove animations"). */
+@Composable
+private fun Confetti(fg: Color) {
+    val t = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) { t.animateTo(1f, tween(2600, easing = androidx.compose.animation.core.LinearEasing)) }
+    if (t.value >= 1f) return
+    val cs = MaterialTheme.colorScheme
+    val cols = listOf(fg, cs.primary, cs.tertiary, cs.secondary, cs.primaryContainer)
+    val bits = remember { List(70) { i -> val r = java.util.Random(i * 7919L); floatArrayOf(r.nextFloat(), r.nextFloat() * 0.35f, 0.6f + r.nextFloat() * 0.8f, r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 0.3f) } }
+    Canvas(Modifier.fillMaxSize().testTag("story_confetti")) {
+        val p = t.value
+        bits.forEachIndexed { i, b ->
+            val x = size.width * (b[0] + b[4] * p)
+            val y = size.height * (-0.1f + (b[1] + b[2] * p) * 1.1f)
+            rotate(b[3] + p * 540f * (if (i % 2 == 0) 1 else -1), androidx.compose.ui.geometry.Offset(x, y)) {
+                drawRect(cols[i % cols.size].copy(alpha = (1f - p).coerceIn(0f, 1f)), topLeft = androidx.compose.ui.geometry.Offset(x - 6f, y - 3f),
+                    size = androidx.compose.ui.geometry.Size(12f, 6f))
+            }
+        }
     }
 }

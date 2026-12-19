@@ -20,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -118,9 +119,10 @@ fun HomeScreen() {
         item {
             val mixes = MixKind.entries.map { it to vm.repo.mix(it, lib) }.filter { it.second.isNotEmpty() }
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { MixCard("Liked songs", plural(liked.size, "song"), Icons.Rounded.Favorite, 0, null, "mix_liked") { nav.go(R0.LIKED) } }
-                items(mixes) { (k, l) -> MixCard(k.title, k.subtitle, null, k.ordinal + 1, l.firstOrNull(), "mix_${k.name.lowercase()}") { nav.go(R0.mix(k.name)) } }
-                item { MixCard("Shuffle all", plural(lib.songs.size, "song"), Icons.Rounded.Shuffle, 2, null, "mix_shuffle") { vm.player.playList(lib.songs, shuffle = true, kind = "Library", label = "All songs") } }
+                val likedSongs = remember(lib, liked) { lib.songs.filter { it.id in liked } }
+                item { MixCard("Liked songs", plural(liked.size, "song"), Icons.Rounded.Favorite, 0, likedSongs, "mix_liked") { nav.go(R0.LIKED) } }
+                items(mixes) { (k, l) -> MixCard(k.title, k.subtitle, null, k.ordinal + 1, l, "mix_${k.name.lowercase()}") { nav.go(R0.mix(k.name)) } }
+                item { MixCard("Shuffle all", plural(lib.songs.size, "song"), Icons.Rounded.Shuffle, 2, lib.songs, "mix_shuffle") { vm.player.playList(lib.songs, shuffle = true, kind = "Library", label = "All songs") } }
             }
         }
         // folders
@@ -133,7 +135,8 @@ fun HomeScreen() {
             }
             item {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(lib.folders.sortedByDescending { it.songs.size }.take(10), key = { it.path }) { f ->
+                    // four folders here; "See all" (or the Folders tab) has the rest
+                    items(lib.folders.sortedByDescending { it.songs.size }.take(4), key = { it.path }) { f ->
                         Column(Modifier.width(132.dp).clip(RoundedCornerShape(20.dp)).clickable { nav.go(R0.folder(f.path)) }.padding(4.dp)) {
                             CoverMosaic(f.songs, 124.dp, 22.dp)
                             Spacer(Modifier.height(8.dp))
@@ -295,13 +298,18 @@ fun PixelLoader(size: androidx.compose.ui.unit.Dp) {
 }
 
 @Composable
-private fun MixCard(title: String, sub: String, icon: ImageVector?, tone: Int, cover: Song?, tag: String, onClick: () -> Unit) {
+/**
+ * A "Made for you" card. Mixes (On repeat, Recently added…) show a cover mosaic of their top 4 songs; Liked songs and
+ * Shuffle all show a blurred mosaic of their songs with their icon on top in a solid, contrasting circle.
+ */
+private fun MixCard(title: String, sub: String, icon: ImageVector?, tone: Int, songs: List<Song>, tag: String, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val (bg, fg) = listOf(cs.primaryContainer to cs.onPrimaryContainer, cs.secondaryContainer to cs.onSecondaryContainer, cs.tertiaryContainer to cs.onTertiaryContainer)[tone % 3]
     Column(Modifier.width(156.dp).clip(RoundedCornerShape(24.dp)).background(bg).clickable(onClick = onClick).padding(12.dp).testTag(tag)) {
         Box(Modifier.size(132.dp).clip(RoundedCornerShape(18.dp)).background(fg.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
-            if (cover != null) Cover(cover, 132.dp, RoundedCornerShape(18.dp))
-            else if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(48.dp))
+            if (songs.isNotEmpty()) Box(if (icon != null) Modifier.blur(10.dp) else Modifier) { CoverMosaic(songs, 132.dp, 18.dp) }
+            if (icon != null) Box(Modifier.size(58.dp).clip(androidx.compose.foundation.shape.CircleShape).background(fg).testTag("${tag}_icon"),
+                contentAlignment = Alignment.Center) { Icon(icon, null, tint = bg, modifier = Modifier.size(30.dp)) }
         }
         Spacer(Modifier.height(10.dp))
         Text(title, color = fg, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)

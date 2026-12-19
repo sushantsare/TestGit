@@ -74,9 +74,10 @@ fun EditDetailsScreen(songId: Long) {
 
     Column(Modifier.fillMaxSize().imePadding().testTag("edit_details")) {
         InnerTopBar("Edit details", { if (changed) leave = true else nav.back() }) {
-            TextButton(onClick = {
+            // a real filled Save button: it lights up once something has changed
+            Button(onClick = {
                 vm.requestEdit(song, TagEdit(title.ifBlank { song.title }, artist, album, albumArtist, year, genre ?: "", cover?.let(Uri::parse))); nav.back()
-            }, enabled = changed && genreOrig != null && title.isNotBlank() && yearOk, modifier = Modifier.testTag("edit_save")) { Text("Save") }
+            }, enabled = changed && genreOrig != null && title.isNotBlank() && yearOk, modifier = Modifier.padding(end = 8.dp).testTag("edit_save")) { Text("Save") }
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = LocalDockPadding.current)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -132,7 +133,7 @@ fun LyricsEditScreen(songId: Long) {
     Column(Modifier.fillMaxSize().imePadding().testTag("lyrics_edit")) {
         InnerTopBar("Lyrics", { if (changed) leave = true else nav.back() }) {
             if (!original.isNullOrBlank()) TopActions(TopAction(Icons.Rounded.DeleteOutline, "Remove lyrics", "lyrics_remove") { remove = true })
-            TextButton(onClick = { vm.saveLyrics(song.id, text.orEmpty(), "Typed in Tarang"); nav.back() }, enabled = changed, modifier = Modifier.testTag("lyrics_save")) { Text("Save") }
+            Button(onClick = { vm.saveLyrics(song.id, text.orEmpty(), "Typed in Tarang"); nav.back() }, enabled = changed, modifier = Modifier.padding(end = 8.dp).testTag("lyrics_save")) { Text("Save") }
         }
         Text(song.title + " · " + song.artist, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 20.dp))
         Text("Plain text is fine. Lines starting with a time like [01:23.45] scroll along with the song.", style = MaterialTheme.typography.bodySmall,
