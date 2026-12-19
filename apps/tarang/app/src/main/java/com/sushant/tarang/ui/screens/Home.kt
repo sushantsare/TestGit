@@ -118,8 +118,8 @@ fun HomeScreen() {
         item { SectionLabel("Made for you") }
         item {
             val mixes = MixKind.entries.map { it to vm.repo.mix(it, lib) }.filter { it.second.isNotEmpty() }
+            val likedSongs = remember(lib, liked) { lib.songs.filter { it.id in liked } }
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                val likedSongs = remember(lib, liked) { lib.songs.filter { it.id in liked } }
                 item { MixCard("Liked songs", plural(liked.size, "song"), Icons.Rounded.Favorite, 0, likedSongs, "mix_liked") { nav.go(R0.LIKED) } }
                 items(mixes) { (k, l) -> MixCard(k.title, k.subtitle, null, k.ordinal + 1, l, "mix_${k.name.lowercase()}") { nav.go(R0.mix(k.name)) } }
                 item { MixCard("Shuffle all", plural(lib.songs.size, "song"), Icons.Rounded.Shuffle, 2, lib.songs, "mix_shuffle") { vm.player.playList(lib.songs, shuffle = true, kind = "Library", label = "All songs") } }
