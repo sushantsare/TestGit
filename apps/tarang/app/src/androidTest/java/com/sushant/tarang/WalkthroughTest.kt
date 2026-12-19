@@ -1102,7 +1102,7 @@ class WalkthroughTest {
         fun lum(c: androidx.compose.ui.graphics.Color) = 0.2126f * lin(c.red) + 0.7152f * lin(c.green) + 0.0722f * lin(c.blue)
         fun lstar(c: androidx.compose.ui.graphics.Color): Float { val y = lum(c); val f = if (y > 0.008856f) Math.cbrt(y.toDouble()).toFloat() else 7.787f * y + 16f / 116f; return 116f * f - 16f }
         fun ratio(a: androidx.compose.ui.graphics.Color, b: androidx.compose.ui.graphics.Color): Float { val la = lum(a); val lb = lum(b); return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f) }
-        val songRow = SemanticsMatcher("song row") { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("song_") == true }
+        val songRow = SemanticsMatcher("song row") { n -> androidx.compose.ui.semantics.SemanticsProperties.TestTag in n.config && n.config[androidx.compose.ui.semantics.SemanticsProperties.TestTag].startsWith("song_") }
         // cards vs page on the Library song list, for Normal · Strong · Stronger (each must stand out more than the last)
         fun checkCards(mode: String, minNormal: Float, minStrong: Float, pureBlack: Boolean) {
             val before = app.prefs.now.cardContrast
