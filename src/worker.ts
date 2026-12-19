@@ -19,6 +19,9 @@ export interface Env {
   CHANNEL_ID?: string;
   GROUP_ID?: string;
   TG_API?: string; // only changed for local tests
+  FB_PAGE_TOKEN?: string; // Facebook Page access token (secret)
+  FB_PAGE_ID?: string;
+  FB_API?: string; // only changed for local tests
 }
 
 // deno-lint-ignore no-explicit-any
@@ -135,7 +138,7 @@ class Bot {
   async sendQuizzes(text: string): Promise<number> {
     const qs = parseQuizzes(text);
     if (qs.length > MAX_QUIZZES_AT_ONCE) throw new Error(`एक बार में ज़्यादा से ज़्यादा ${MAX_QUIZZES_AT_ONCE} क्विज़ भेजें (अभी ${qs.length} हैं)`);
-    for (const q of qs) await this.sendQuiz(q);
+    for (const q of qs) await this.mirror(await this.sendQuiz(q));
     return qs.length;
   }
   channelMessageId(msg: Any, arg: string | undefined): number | null {
@@ -185,13 +188,13 @@ class Bot {
           if (msg.reply_to_message && !arg) {
             const r = msg.reply_to_message;
             if ((r.text ?? "").startsWith("/quiz")) await this.sendQuizzes(r.text);
-            else await this.tg("copyMessage", { chat_id: ch, from_chat_id: chatId, message_id: r.message_id });
+            else await this.chCopy(chatId, r.message_id);
             await this.reply(chatId, "✅ चैनल पर भेज दिया");
             return;
           }
           const body = textAfterCommand(text, entities);
           if (!body.text.trim()) { await this.reply(chatId, "लिखें: /post आपका टेक्स्ट\nया किसी मैसेज पर reply करके /post"); return; }
-          await this.tg("sendMessage", { chat_id: ch, text: body.text, entities: body.entities, disable_web_page_preview: true });
+          await this.chSend({ text: body.text, entities: body.entities, disable_web_page_preview: true });
           await this.reply(chatId, "✅ चैनल पर भेज दिया");
           return;
         }
@@ -327,6 +330,31 @@ class Bot {
           return;
         }
 
+        case "fb": {
+          if (!this.fbReady()) { await this.reply(chatId, "Facebook पेज अभी जुड़ा नहीं है।"); return; }
+          if (arg === "on" || arg === "off") {
+            await this.cacheSet("fb:auto", arg === "on");
+            await this.reply(chatId, arg === "on" ? "✅ हर चैनल पोस्ट अब Facebook पेज पर भी जाएगी" : "⏸️ Facebook पर अपने-आप पोस्ट बंद");
+            return;
+          }
+          await this.reply(chatId, `Facebook पेज: जुड़ा हुआ ✅\nअपने-आप पोस्ट: ${(await this.fbAuto()) ? "चालू" : "बंद"}\n\n/fb on या /fb off\n/fbpost टेक्स्ट → सिर्फ़ Facebook पर`);
+          return;
+        }
+
+        case "fbpost": {
+          if (!this.fbReady()) { await this.reply(chatId, "Facebook पेज अभी जुड़ा नहीं है।"); return; }
+          const r = msg.reply_to_message;
+          if (r && !arg) {
+            await this.crossPost(r);
+          } else {
+            const body = textAfterCommand(text).text.trim();
+            if (!body) { await this.reply(chatId, "लिखें: /fbpost आपका टेक्स्ट\nया किसी मैसेज/फोटो पर reply करके /fbpost"); return; }
+            await this.fb(`${this.env.FB_PAGE_ID}/feed`, { message: this.withFooter(body) });
+          }
+          await this.reply(chatId, "✅ Facebook पेज पर पोस्ट हो गई");
+          return;
+        }
+
         default:
           await this.reply(chatId, "यह कमांड नहीं पहचानी। /help देखें");
       }
@@ -350,7 +378,7 @@ class Bot {
       }
       const m = String(cb.data).match(/^post:(\d+)$/);
       if (m) {
-        await this.tg("copyMessage", { chat_id: this.channel, from_chat_id: chatId, message_id: Number(m[1]) });
+        await this.chCopy(chatId, Number(m[1]));
         await this.tg("editMessageText", { chat_id: chatId, message_id: cb.message.message_id, text: "✅ चैनल पर भेज दिया" });
         await this.tg("answerCallbackQuery", { callback_query_id: cb.id, text: "भेज दिया" });
       }
@@ -459,8 +487,8 @@ class Bot {
       const job = JSON.parse(row.data) as Job;
       try {
         if (job.kind === "quiz") await this.sendQuizzes(job.text!);
-        else if (job.kind === "text") await this.tg("sendMessage", { chat_id: this.channel, text: job.text, disable_web_page_preview: true, ...(job.parseMode ? { parse_mode: job.parseMode } : {}) });
-        else await this.tg("copyMessage", { chat_id: this.channel, from_chat_id: job.fromChat, message_id: job.msgId });
+        else if (job.kind === "text") await this.chSend({ text: job.text, disable_web_page_preview: true, ...(job.parseMode ? { parse_mode: job.parseMode } : {}) });
+        else await this.chCopy(job.fromChat!, job.msgId!);
       } catch (err) {
         await this.reply(job.ownerChat, `⚠️ शेड्यूल्ड पोस्ट #${id} नहीं जा पाई: ${(err as Error).message}\n${job.preview}`).catch(() => {});
       }
@@ -468,6 +496,99 @@ class Bot {
     const dels = await this.env.DB.prepare("DELETE FROM dels WHERE at <= ? RETURNING chat, msg").bind(now).all<{ chat: number; msg: number }>();
     for (const d of dels.results.slice(0, 20)) await this.tg("deleteMessage", { chat_id: d.chat, message_id: d.msg }).catch(() => {});
     await this.env.DB.prepare("DELETE FROM cache WHERE exp <= ?").bind(now).run();
+  }
+
+  // ---------- Facebook Page ----------
+  fbReady(): boolean { return !!(this.env.FB_PAGE_TOKEN && this.env.FB_PAGE_ID); }
+  async fbAuto(): Promise<boolean> { return (await this.cacheGet<boolean>("fb:auto")) ?? true; }
+
+  async fb(path: string, params: Record<string, string> | FormData): Promise<Any> {
+    const api = this.env.FB_API ?? "https://graph.facebook.com";
+    let body: BodyInit;
+    if (params instanceof FormData) { params.append("access_token", this.env.FB_PAGE_TOKEN!); body = params; }
+    else body = new URLSearchParams({ ...params, access_token: this.env.FB_PAGE_TOKEN! });
+    const res = await fetch(`${api}/${path}`, { method: "POST", body });
+    const j: Any = await res.json();
+    if (j.error) throw new Error("Facebook: " + (j.error.message ?? "error"));
+    return j;
+  }
+
+  withFooter(text: string): string {
+    const t = text.trim();
+    return t.includes("t.me/bpsctrestet") ? t : `${t}${t ? "\n\n" : ""}📢 टेलीग्राम चैनल: ${CHANNEL_LINK}`;
+  }
+
+  async fbPhoto(fileId: string, caption: string): Promise<string> {
+    const f = await this.tg("getFile", { file_id: fileId });
+    const bytes = await (await fetch(`${this.api}/file/bot${this.env.BOT_TOKEN}/${f.file_path}`)).arrayBuffer();
+    const form = new FormData();
+    form.append("caption", caption);
+    form.append("source", new Blob([bytes]), "photo.jpg");
+    return (await this.fb(`${this.env.FB_PAGE_ID}/photos`, form)).post_id ?? "";
+  }
+
+  /** Copy one Telegram message (channel post) to the Facebook Page. Returns the Facebook post id. */
+  async crossPost(msg: Any, link?: string): Promise<string> {
+    const page = this.env.FB_PAGE_ID!;
+    const text: string = msg.text ?? msg.caption ?? "";
+    if (msg.poll) {
+      const letters = "ABCDEFGHIJ";
+      const q = msg.poll;
+      const body = `📊 ${q.question}\n\n${q.options.map((o: Any, i: number) => `${letters[i]}) ${o.text}`).join("\n")}\n\nअपना उत्तर कमेंट करें 👇`;
+      const post = await this.fb(`${page}/feed`, { message: this.withFooter(body) });
+      if (typeof q.correct_option_id === "number") {
+        const ans = `✅ सही उत्तर: ${letters[q.correct_option_id]}) ${q.options[q.correct_option_id].text}${q.explanation ? "\n💡 " + q.explanation : ""}`;
+        await this.fb(`${post.id}/comments`, { message: ans });
+      }
+      return post.id;
+    }
+    if (msg.photo) return await this.fbPhoto(msg.photo[msg.photo.length - 1].file_id, this.withFooter(text));
+    if (msg.document || msg.video || msg.audio || msg.voice || msg.animation) {
+      const name = msg.document?.file_name ? `📄 ${msg.document.file_name}\n` : "";
+      const where = link ? `\n\n📥 टेलीग्राम पर देखें/डाउनलोड करें: ${link}` : "";
+      return (await this.fb(`${page}/feed`, { message: this.withFooter(`${text ? text + "\n\n" : ""}${name}`.trim() + where) })).id;
+    }
+    if (!text.trim()) return "";
+    return (await this.fb(`${page}/feed`, { message: this.withFooter(text) })).id;
+  }
+
+  /** Mirror one channel post to Facebook. Accepts a full message, or a message id the bot just posted. */
+  async mirror(m: Any): Promise<void> {
+    if (!this.fbReady() || !(await this.fbAuto())) return;
+    let msg = m;
+    try {
+      if (typeof m === "number") {
+        // copyMessage only returns an id: forward the new post to the owner quietly to read it, then remove the copy
+        const owner = await this.ownerChatId();
+        msg = await this.tg("forwardMessage", { chat_id: owner, from_chat_id: this.channel, message_id: m, disable_notification: true });
+        await this.tg("deleteMessage", { chat_id: owner, message_id: msg.message_id }).catch(() => {});
+        msg = { ...msg, message_id: m };
+      }
+      if (!(msg.text || msg.caption || msg.photo || msg.poll || msg.document || msg.video || msg.audio)) return;
+      const link = `${CHANNEL_LINK}/${msg.message_id}`;
+      const id = await this.crossPost(msg, link);
+      if (id) await this.cacheSet(`fbpost:${msg.message_id}`, id, 90 * DAY);
+    } catch (err) {
+      const link = `${CHANNEL_LINK}/${typeof m === "number" ? m : m?.message_id}`;
+      await this.reply(await this.ownerChatId(), `⚠️ Facebook पर पोस्ट नहीं हो पाई (${link}): ${(err as Error).message}`).catch(() => {});
+    }
+  }
+
+  async handleChannelPost(msg: Any) {
+    if (msg.chat?.id !== this.channel) return;
+    await this.mirror(msg);
+  }
+
+  /** Post to the channel through these helpers so Facebook gets a copy too. */
+  async chSend(params: Record<string, unknown>): Promise<Any> {
+    const m = await this.tg("sendMessage", { chat_id: this.channel, ...params });
+    await this.mirror(m);
+    return m;
+  }
+  async chCopy(fromChat: number, messageId: number): Promise<number> {
+    const r = await this.tg("copyMessage", { chat_id: this.channel, from_chat_id: fromChat, message_id: messageId });
+    await this.mirror(r.message_id);
+    return r.message_id;
   }
 
   // ---------- Claude's private entry point (/agent) ----------
@@ -497,9 +618,9 @@ class Bot {
     const opt = (pm?: string) => (pm ? { parse_mode: pm } : {});
     switch (a.action) {
       case "post": {
-        if (a.fromChat && a.msgId) return (await this.tg("copyMessage", { chat_id: ch, from_chat_id: a.fromChat, message_id: a.msgId })).message_id;
+        if (a.fromChat && a.msgId) return await this.chCopy(a.fromChat, a.msgId);
         if (!a.text) throw new Error("text needed");
-        return (await this.tg("sendMessage", { chat_id: ch, text: a.text, disable_web_page_preview: a.preview !== true, ...opt(a.parseMode) })).message_id;
+        return (await this.chSend({ text: a.text, disable_web_page_preview: a.preview !== true, ...opt(a.parseMode) })).message_id;
       }
       case "quiz":
         return await this.sendQuizzes(String(a.text ?? "").startsWith("/quiz") ? a.text : "/quiz\n" + a.text);
@@ -556,6 +677,17 @@ class Bot {
         return { channel: c, group: g };
       }
       case "notify": return (await this.reply(await this.ownerChatId(), String(a.text))).message_id;
+      case "fb": {
+        if (!this.fbReady()) throw new Error("Facebook is not connected yet (FB_PAGE_TOKEN / FB_PAGE_ID)");
+        if (a.fileId && a.fromChat) {
+          // an uploaded file: photos go up as photos, other files as text with the Telegram link if given
+          const photoLike = /\.(jpe?g|png|webp)$/i.test(String(a.preview ?? "")) || a.isPhoto;
+          if (photoLike) return await this.fbPhoto(a.fileId, this.withFooter(String(a.caption ?? a.text ?? "")));
+        }
+        if (!a.text) throw new Error("text needed");
+        return (await this.fb(`${this.env.FB_PAGE_ID}/feed`, { message: a.footer === false ? String(a.text) : this.withFooter(String(a.text)) })).id;
+      }
+      case "fbauto": await this.cacheSet("fb:auto", a.on !== false); return a.on !== false;
       default: throw new Error(`unknown action: ${a.action}`);
     }
   }
@@ -611,6 +743,11 @@ D) विकल्प 4
 • /invite नाम → नया इनवाइट लिंक
 • /stats → सब्सक्राइबर संख्या
 
+📘 Facebook पेज
+• हर चैनल पोस्ट अपने-आप Facebook पेज पर भी (क्विज़ का उत्तर पहले कमेंट में)
+• /fb → स्थिति   • /fb on / /fb off
+• /fbpost टेक्स्ट → सिर्फ़ Facebook पर (या किसी मैसेज पर reply करके)
+
 🛡️ ग्रुप (ग्रुप में किसी के मैसेज पर reply करके)
 • /mute [घंटे]  • /unmute  • /ban  • /unban  • /del
 • लिंक, दूसरे चैनल का प्रचार और स्पैम अपने-आप डिलीट; ${WARN_LIMIT} चेतावनी के बाद ${MUTE_HOURS_ON_LIMIT} घंटे म्यूट
@@ -629,7 +766,7 @@ export default {
       await bot.tg("setWebhook", {
         url: `${url.origin}/hook/${secret}`,
         secret_token: secret,
-        allowed_updates: ["message", "callback_query"],
+        allowed_updates: ["message", "callback_query", "channel_post"],
         drop_pending_updates: true,
       });
       const me = await bot.tg("getMe");
@@ -657,6 +794,7 @@ export default {
         await bot.schema();
         if (update.callback_query) await bot.handleCallback(update.callback_query);
         const msg = update.message;
+        if (update.channel_post) await bot.handleChannelPost(update.channel_post);
         if (msg?.chat?.type === "private") await bot.handlePrivate(msg);
         else if (msg?.chat?.id === bot.group) await bot.handleGroup(msg);
       } catch (err) {

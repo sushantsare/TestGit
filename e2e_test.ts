@@ -3,10 +3,21 @@
 const CH = -1003935993266, GR = -1003904564608, OWNER = 111, STRANGER = 222, MEMBER = 333;
 const calls: { method: string; body: any }[] = [];
 let msgSeq = 1000;
+let fbFail = false;
 
 const mock = Deno.serve({ port: 8099, onListen() {} }, async (req) => {
   const url = new URL(req.url);
   if (url.pathname.startsWith("/file/")) return new Response(new Uint8Array([1, 2, 3]));
+  if (url.pathname.startsWith("/graph/")) {
+    const rest = url.pathname.slice(7);
+    const ct0 = req.headers.get("content-type") ?? "";
+    let b: any = {};
+    if (ct0.includes("multipart")) { const f = await req.formData(); b = Object.fromEntries([...f.keys()].map((k) => [k, String(f.get(k)).slice(0, 300)])); }
+    else b = Object.fromEntries(new URLSearchParams(await req.text()));
+    calls.push({ method: "fb:" + rest, body: b });
+    if (fbFail) return Response.json({ error: { message: "Invalid token" } });
+    return Response.json(rest.endsWith("/photos") ? { id: "ph1", post_id: "123_ph1" } : { id: "123_" + (++msgSeq) });
+  }
   const method = url.pathname.split("/").pop()!;
   let body: any = {};
   const ct = req.headers.get("content-type") ?? "";
@@ -20,11 +31,14 @@ const mock = Deno.serve({ port: 8099, onListen() {} }, async (req) => {
       return ok({ status });
     }
     case "getChatMemberCount": return ok(body.chat_id === CH ? 15 : 2);
-    case "sendMessage": case "sendPoll": case "copyMessage": return ok({ message_id: ++msgSeq });
+    case "sendMessage": return ok({ message_id: ++msgSeq, chat: { id: body.chat_id }, text: body.text });
+    case "sendPoll": return ok({ message_id: ++msgSeq, chat: { id: body.chat_id }, poll: { question: body.question, options: body.options, correct_option_id: body.correct_option_id, explanation: body.explanation } });
+    case "copyMessage": return ok({ message_id: ++msgSeq });
     case "createChatInviteLink": return ok({ invite_link: "https://t.me/+fake" });
     case "getFile": return ok({ file_path: "photos/x.jpg" });
     case "getMe": return ok({ username: "bpsctre4_admin_bot" });
     case "getChatAdministrators": return ok([{ status: "creator", user: { id: OWNER } }]);
+    case "forwardMessage": return ok({ message_id: ++msgSeq, chat: { id: body.chat_id }, photo: [{ file_id: "small" }, { file_id: "fwdbig" }], caption: "फोटो कैप्शन" });
     case "editMessageText": if (body.message_id === 77) return Response.json({ ok: false, description: "Bad Request: there is no text in the message to edit" }); return ok(true);
     default: return ok(true);
   }
@@ -33,7 +47,8 @@ const mock = Deno.serve({ port: 8099, onListen() {} }, async (req) => {
 const persist = await Deno.makeTempDir();
 const proc = new Deno.Command("npx", {
   args: ["wrangler", "dev", "--local", "--test-scheduled", "--port", "8787", "--persist-to", persist,
-    "--var", "TG_API:http://localhost:8099", "--var", "BOT_TOKEN:TEST:TOKEN"],
+    "--var", "TG_API:http://localhost:8099", "--var", "BOT_TOKEN:TEST:TOKEN",
+    "--var", "FB_PAGE_TOKEN:FBTOKEN", "--var", "FB_PAGE_ID:123", "--var", "FB_API:http://localhost:8099/graph"],
   stdout: "piped", stderr: "piped", env: { WRANGLER_SEND_METRICS: "false" },
 }).spawn();
 for (let i = 0; i < 60; i++) { try { const r = await fetch("http://localhost:8787/"); await r.text(); if (r.ok) break; } catch { /* starting */ } await new Promise((r) => setTimeout(r, 1000)); }
@@ -186,6 +201,33 @@ check("agent reports errors per action", ag.body.ok === false && ag.body.results
 ag = await agent([{ action: "notify", text: "test" }]); c = take();
 check("agent notify goes to owner", c.some((x) => x.method === "getChatAdministrators") || c.some((x) => x.method === "sendMessage"), JSON.stringify(c.map((x) => x.method)));
 
+// Facebook mirroring
+const fbCalls = (cs: any[]) => cs.filter((x) => x.method.startsWith("fb:"));
+await send(pm(OWNER, "/post फेसबुक टेस्ट")); c = take();
+let f = fbCalls(c);
+check("fb: /post mirrors with footer", f.length === 1 && f[0].method === "fb:123/feed" && f[0].body.message.includes("फेसबुक टेस्ट") && f[0].body.message.includes("t.me/bpsctrestet") && f[0].body.access_token === "FBTOKEN", JSON.stringify(f));
+await send(pm(OWNER, "/quiz\n2+2?\nA) 3\nB) 4\nउत्तर: B\nव्याख्या: सरल जोड़")); c = take(); f = fbCalls(c);
+check("fb: quiz -> post + answer comment", f.length === 2 && f[0].body.message.includes("A) 3") && f[1].method.endsWith("/comments") && f[1].body.message.includes("B) 4") && f[1].body.message.includes("सरल जोड़"), JSON.stringify(f));
+await send(pm(OWNER, "/post", { reply_to_message: { message_id: 56, photo: [{ file_id: "p" }] } })); c = take(); f = fbCalls(c);
+check("fb: copied photo -> photo upload", c.some((x) => x.method === "forwardMessage") && c.some((x) => x.method === "getFile" && x.body.file_id === "fwdbig") && f.some((x) => x.method === "fb:123/photos" && x.body.caption.includes("फोटो कैप्शन")), JSON.stringify(f));
+await send({ channel_post: { message_id: 300, chat: { id: CH, type: "channel" }, document: { file_name: "notes.pdf" }, caption: "आज के नोट्स" } }); c = take(); f = fbCalls(c);
+check("fb: manual channel PDF -> text + telegram link", f.length === 1 && f[0].body.message.includes("notes.pdf") && f[0].body.message.includes("t.me/bpsctrestet/300"), JSON.stringify(f));
+await send({ channel_post: { message_id: 301, chat: { id: CH, type: "channel" }, pinned_message: { message_id: 1 } } }); c = take();
+check("fb: service posts ignored", fbCalls(c).length === 0);
+await send(pm(OWNER, "/fb off")); take();
+await send(pm(OWNER, "/post बंद होने पर")); c = take();
+check("fb: /fb off stops mirroring", fbCalls(c).length === 0);
+await send(pm(OWNER, "/fbpost सिर्फ़ फेसबुक")); c = take(); f = fbCalls(c);
+check("fb: /fbpost works even when auto is off", f.length === 1 && !c.some((x) => x.body.chat_id === CH && x.method === "sendMessage"), JSON.stringify(c.map((x) => x.method)));
+await send(pm(OWNER, "/fb on")); take();
+await send(pm(OWNER, "/fb")); c = take();
+check("fb: status", replies(c).includes("चालू"), replies(c));
+ag = await agent([{ action: "fb", text: "एजेंट से फेसबुक" }, { action: "fbauto", on: true }]); c = take();
+check("fb: agent fb + fbauto", ag.body.ok && fbCalls(c).length === 1, JSON.stringify(ag.body));
+fbFail = true;
+await send(pm(OWNER, "/post गलत टोकन")); c = take(); fbFail = false;
+check("fb: failure tells the owner, channel post still made", c.some((x) => x.method === "sendMessage" && x.body.chat_id === CH) && c.some((x) => x.method === "sendMessage" && x.body.chat_id === OWNER && String(x.body.text).includes("Facebook")), JSON.stringify(c.map((x) => [x.method, x.body.chat_id])));
+
 // Scheduler: put due jobs straight into D1, then fire the cron handler
 const now = Date.now();
 const j = (o: any) => JSON.stringify(o).replace(/'/g, "''");
@@ -202,6 +244,7 @@ take();
 await send(pm(OWNER, "/queue")); c = take();
 check("future job still queued, done ones gone", replies(c).includes("#52") && !replies(c).includes("#50"), replies(c));
 proc.kill(); await mock.shutdown();
+await new Deno.Command("pkill", { args: ["-f", "workerd"] }).output().catch(() => {});
 const out = null as any;
 if (out) console.log("--- bot log ---\n" + new TextDecoder().decode(out.stderr).slice(-2000) + new TextDecoder().decode(out.stdout).slice(-1000));
 let fails = 0;

@@ -25,7 +25,7 @@ Only the channel's owner (checked live with Telegram) can command the bot.
 Optional variables: `CHANNEL_ID` (default -1003935993266), `GROUP_ID` (default -1003904564608).
 
 ## Tests
-`npm test` — parser unit tests plus 48 end-to-end checks that run the Worker locally (`wrangler dev`)
+`npm test` — parser unit tests plus 66 end-to-end checks that run the Worker locally (`wrangler dev`)
 against a fake Telegram server, including the every-minute scheduler.
 
 ## Claude's command queue (works with your laptop off)
@@ -44,3 +44,9 @@ variables → Actions). Example:
 ```
 Actions: post, quiz, group, schedule, queue, unschedule, pin, unpin, delete, edit, settitle, setdesc,
 setphoto, invite, stats, notify.
+
+## Facebook Page (BPSC TRE 4.0)
+Every channel post (yours or the bot's) is copied to the Facebook Page: text as a post, photos as photos,
+PDFs/videos as text with the Telegram link, quizzes as a text question with the answer in the first comment.
+Needs Worker secret `FB_PAGE_TOKEN` and variable `FB_PAGE_ID`. Owner commands: `/fb`, `/fb on|off`, `/fbpost`.
+Agent actions: `fb` {text | file}, `fbauto` {on}.
