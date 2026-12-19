@@ -522,7 +522,7 @@ fun PlayerLayer(
                 val circle = if (inBar > 0f) clamp01(inBar / 0.8f) else 1f - clamp01((t - 0.2f) / 0.8f)
                 val rot = if (inBar > 0f) clamp01((inBar - 0.8f) / 0.2f) else 1f - clamp01(t / 0.2f)
                 val angle = ((spin.value % 360f) + 540f) % 360f - 180f
-                val coverR = lerpF(dp(32f), cover.width / 2f, circle)
+                val coverR = lerpF(min(dp(32f), g.coverFull.width * 0.1f), cover.width / 2f, circle)   // same corner look as portrait at any cover size
                 // song change push (see above): the old song moves out by pushW while the new one comes in
                 val pushW = (g.prevMini.left - dp(4f)) - box.left
                 val pushing = ghost != null && t < 0.01f

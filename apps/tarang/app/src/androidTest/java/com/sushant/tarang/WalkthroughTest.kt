@@ -1152,7 +1152,8 @@ class WalkthroughTest {
         // Card contrast slider in Settings → Appearance
         go(com.sushant.tarang.ui.R0.SETTINGS, "settings"); Thread.sleep(500)
         if (!has("set_card_contrast")) problem("Settings: the Card contrast slider is missing")
-        else { val th = bounds("set_theme"); val cc = bounds("set_card_contrast"); val bg = bounds("set_bg_motion")
+        else { runCatching { compose.onAllNodesWithTag("set_theme", useUnmergedTree = true).onFirst().performScrollTo() }; settle()
+            val th = bounds("set_theme"); val cc = bounds("set_card_contrast"); val bg = bounds("set_bg_motion")
             if (th != null && cc != null && bg != null && !(cc.top > th.top && cc.top < bg.top)) problem("Settings: Card contrast is not under Theme")
             if (app.prefs.now.cardContrast != 1) problem("Card contrast should default to Strong") }
         shot("settings_card_contrast")
@@ -1233,8 +1234,6 @@ class WalkthroughTest {
                 }
                 compose.mainClock.advanceTimeBy(1000)
                 val end = bounds("quick_player")
-                compose.mainClock.autoAdvance = true
-                auto.executeShellCommand("settings put global animator_duration_scale 0").close(); Thread.sleep(1200)
                 log("quick mid=$mid end=$end")
                 if (mid == null || end == null) problem("quick player: card not shown")
                 else {
@@ -1242,16 +1241,23 @@ class WalkthroughTest {
                     if (kotlin.math.abs(mid.center.x - end.center.x) > end.width * 0.02f || kotlin.math.abs(mid.center.y - end.center.y) > end.height * 0.05f)
                         problem("quick player: the card did not grow from the centre (mid centre ${mid.center} vs ${end.center})")
                 }
-                // the backdrop: a light shade only (no heavy tint); corner pixel of the card's window
+                // the backdrop: a light shade only (no heavy tint), sampled above the card
                 runCatching {
                     val img = compose.onAllNodesWithTag("quick_backdrop", useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
                     val px = img[img.width / 2, (img.height * 0.06f).toInt()]
                     log("quick backdrop pixel=$px alpha=${px.alpha}")
                     if (px.alpha > 0.25f) problem("quick player: the shade behind the card is too heavy (alpha ${px.alpha})")
                     if (px.alpha < 0.05f) problem("quick player: no shade behind the card at all (alpha ${px.alpha})")
+                }.onFailure { log("quick backdrop capture failed: $it") }
+                // screenshot without waiting for idle (the spinning cover never lets Compose go idle)
+                InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let { bmp ->
+                    val cv = ContentValues().apply { put(MediaStore.Images.Media.DISPLAY_NAME, "%02d_quick_player_card%s.png".format(++shots, suffix)); put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                        if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/AppShots") }
+                    app.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv)?.let { u -> app.contentResolver.openOutputStream(u)?.use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) } }
                 }
-                shot("quick_player_card")
                 qs.close(); Thread.sleep(1000)
+                compose.mainClock.autoAdvance = true
+                auto.executeShellCommand("settings put global animator_duration_scale 0").close(); Thread.sleep(1200)
             }
         }
 
