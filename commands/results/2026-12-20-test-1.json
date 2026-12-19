@@ -1,0 +1,25 @@
+{
+  "file": "commands/2026-12-20-test-1.json",
+  "at": "2026-12-19T23:09:50.665Z",
+  "ok": true,
+  "results": [
+    {
+      "action": "notify",
+      "ok": true,
+      "result": 15
+    },
+    {
+      "action": "stats",
+      "ok": true,
+      "result": {
+        "channel": 15,
+        "group": 2
+      }
+    },
+    {
+      "action": "queue",
+      "ok": true,
+      "result": []
+    }
+  ]
+}
