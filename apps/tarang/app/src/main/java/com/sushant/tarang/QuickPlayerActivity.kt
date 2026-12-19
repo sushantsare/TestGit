@@ -84,7 +84,7 @@ class QuickPlayerActivity : AppCompatActivity() {
         val app = application as TarangApp
         setContent {
             val s by app.prefs.settings.collectAsState()
-            TarangTheme(s.themeMode, s.pureBlack, s.wallpaperColors, s.cardContrast) {
+            TarangTheme(s.themeMode, s.pureBlack, s.wallpaperColors, s.cardContrast, transparent = true) {
                 val u = uri.value
                 if (u != null) key(u) { QuickPlayer(u, s.pureBlack, blurOn.value, ::setBlur, onClose = { finish() }) { openApp() } }
             }

@@ -209,9 +209,33 @@ QID=$(adb shell content query --uri content://media/external/audio/media --proje
 if [ -n "$QID" ]; then
   adb shell am start -n $ACT >/dev/null 2>&1; sleep 3
   QD0=$(desc)
+  adb exec-out screencap > /tmp/qp_before.raw
   # the way a file manager opens a song (no Tarang component named: Android picks the quick player)
   adb shell am start -a android.intent.action.VIEW -d "content://media/external/audio/media/$QID" -t audio/mpeg -p $PKG >/dev/null 2>&1; sleep 5
   shot quick_player
+  # the app behind must show through (light shade + blur), not a solid white/black page: compare a busy area of
+  # Tarang's Home (cards) before and with the quick player open
+  adb exec-out screencap > /tmp/qp_after.raw
+  QSEE=$(python3 - /tmp/qp_before.raw /tmp/qp_after.raw <<'PY'
+import sys, struct
+def load(p):
+    b = open(p, 'rb').read(); w, h = struct.unpack('<II', b[:8]); off = len(b) - w * h * 4
+    return w, h, b[off:]
+def stats(img):
+    w, h, px = img; ys = range(int(h * 0.22), int(h * 0.40), 4); xs = range(0, w, 4); v = []
+    for y in ys:
+        for x in xs:
+            i = (y * w + x) * 4; v.append(0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2])
+    m = sum(v) / len(v); return m, (sum((a - m) ** 2 for a in v) / len(v)) ** 0.5
+try:
+    m0, s0 = stats(load(sys.argv[1])); m1, s1 = stats(load(sys.argv[2]))
+    print("mean %.0f->%.0f spread %.1f->%.1f %s" % (m0, m1, s0, s1, "yes" if s0 > 5 and s1 > 0.25 * s0 else "no"))
+except Exception as e:
+    print("error %s no" % e)
+PY
+)
+  echo "quick_see_through $QSEE" >> $LOG
+  QSEEOK=no; echo "$QSEE" | grep -q " yes$" && QSEEOK=yes
   QSHOWN=no; hasid quick_player && QSHOWN=yes
   QPLAYING=no; adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr '>' '\n' | grep 'resource-id="quick_play"' | grep -q 'content-desc="Pause"' && QPLAYING=yes
   # tap outside the card (top of the screen): nothing happens
@@ -220,8 +244,8 @@ if [ -n "$QID" ]; then
   adb shell input keyevent KEYCODE_BACK; sleep 2
   QGONE=no; hasid quick_player || QGONE=yes
   QD1=$(desc)
-  echo "quick_player shown=$QSHOWN playing=$QPLAYING stays_on_outside_tap=$QOUT back_closes=$QGONE song_before='$QD0' song_after='$QD1'" >> $LOG
-  [ "$QSHOWN" = yes ] && [ "$QPLAYING" = yes ] && [ "$QOUT" = yes ] && [ "$QGONE" = yes ] && [ "$QD0" = "$QD1" ] && QP=PASSED
+  echo "quick_player see_through=$QSEEOK shown=$QSHOWN playing=$QPLAYING stays_on_outside_tap=$QOUT back_closes=$QGONE song_before='$QD0' song_after='$QD1'" >> $LOG
+  [ "$QSEEOK" = yes ] && [ "$QSHOWN" = yes ] && [ "$QPLAYING" = yes ] && [ "$QOUT" = yes ] && [ "$QGONE" = yes ] && [ "$QD0" = "$QD1" ] && QP=PASSED
 fi
 echo "quick_player=$QP" >> $LOG
 

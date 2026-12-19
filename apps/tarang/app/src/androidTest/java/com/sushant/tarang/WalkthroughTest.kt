@@ -1260,11 +1260,10 @@ class WalkthroughTest {
                 runCatching {
                     val img = compose.onAllNodesWithTag("quick_backdrop", useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
                     val px = img[img.width / 2, (img.height * 0.06f).toInt()]
-                    // the page behind is Tarang's light background (#F7FAF4): a light shade keeps 75–95% of its brightness
-                    val k = px.green / 0.98f
-                    log("quick backdrop pixel=$px kept=$k")
-                    if (k < 0.72f) problem("quick player: the shade behind the card is too heavy (keeps ${"%.0f".format(k * 100)}% of the brightness)")
-                    if (k > 0.97f) problem("quick player: no shade behind the card at all")
+                    // the quick player's own pixels above the card: only the light shade (10–20%), the rest see-through
+                    log("quick backdrop pixel=$px alpha=${px.alpha}")
+                    if (px.alpha > 0.3f) problem("quick player: the area behind the card is solid (alpha ${px.alpha}), the app behind doesn't show through")
+                    if (px.alpha < 0.05f) problem("quick player: no shade behind the card at all (alpha ${px.alpha})")
                 }.onFailure { log("quick backdrop capture failed: $it") }
                 // screenshot without waiting for idle (the spinning cover never lets Compose go idle)
                 InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let { bmp ->
