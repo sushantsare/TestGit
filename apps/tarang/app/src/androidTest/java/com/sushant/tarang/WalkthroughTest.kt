@@ -356,22 +356,24 @@ class WalkthroughTest {
         if (bn != null && !(squished < bn.width * 0.95f)) problem("pressing Next did not squish it (${bn.width} → $squished)")
         settle()
         // the background drifts while playing and stands still when paused. The test phones run with animations off
-        // (= "Remove animations", where it rightly stays still), so they are switched on just for this check; while
-        // anything moves the Compose test tools wait forever, so this check uses plain screenshots and the player's
-        // own controls only, and switches animations off again before touching the screen
+        // (= "Remove animations", where it rightly stays still), so they are switched on for this check. The test tool
+        // drives the app's frame clock, so time is moved forward with it (real waiting would freeze the frames).
         run {
             val auto = InstrumentationRegistry.getInstrumentation().uiAutomation
-            fun edge(): Int? = runCatching {
-                val b = auto.takeScreenshot()!!
-                val px = b.getPixel((b.width * 0.03f).toInt(), (b.height * 0.45f).toInt()); b.recycle(); px
+            fun edge(): androidx.compose.ui.graphics.Color? = runCatching {
+                val img = compose.onAllNodesWithTag("full_player", useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
+                img[(img.width * 0.03f).toInt(), (img.height * 0.45f).toInt()]
             }.getOrNull()
-            fun far(a: Int?, b: Int?) = a != null && b != null && maxOf(kotlin.math.abs(android.graphics.Color.red(a) - android.graphics.Color.red(b)),
-                kotlin.math.abs(android.graphics.Color.green(a) - android.graphics.Color.green(b)), kotlin.math.abs(android.graphics.Color.blue(a) - android.graphics.Color.blue(b))) > 1
+            fun far(a: androidx.compose.ui.graphics.Color?, b: androidx.compose.ui.graphics.Color?) =
+                a != null && b != null && maxOf(kotlin.math.abs(a.red - b.red), kotlin.math.abs(a.green - b.green), kotlin.math.abs(a.blue - b.blue)) > 0.004f
             if (!vm().player.ui.value.isPlaying) { scenario.onActivity { it.vm.player.togglePlay() }; Thread.sleep(1200) }
             auto.executeShellCommand("settings put global animator_duration_scale 1.0").close(); Thread.sleep(1500)
-            val c1 = edge(); Thread.sleep(4000); val c2 = edge()
-            scenario.onActivity { it.vm.player.togglePlay() }; Thread.sleep(1800)
-            val c3 = edge(); Thread.sleep(3000); val c4 = edge()
+            compose.mainClock.autoAdvance = false
+            compose.mainClock.advanceTimeBy(500)
+            val c1 = edge(); compose.mainClock.advanceTimeBy(4000); val c2 = edge()
+            scenario.onActivity { it.vm.player.togglePlay() }; Thread.sleep(800); compose.mainClock.advanceTimeBy(1500)
+            val c3 = edge(); compose.mainClock.advanceTimeBy(3000); val c4 = edge()
+            compose.mainClock.autoAdvance = true
             auto.executeShellCommand("settings put global animator_duration_scale 0").close(); Thread.sleep(1200)
             if (!far(c1, c2)) problem("the full player's background did not move while playing ($c1 → $c2)")
             if (far(c3, c4)) problem("the full player's background kept moving while paused ($c3 → $c4)")
