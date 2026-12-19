@@ -14,6 +14,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -65,7 +68,9 @@ fun CoverPlaceholder(title: String, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     val pairs = listOf(cs.primaryContainer to cs.onPrimaryContainer, cs.secondaryContainer to cs.onSecondaryContainer, cs.tertiaryContainer to cs.onTertiaryContainer)
     val (bg, fg) = pairs[(title.hashCode() and 0x7fffffff) % pairs.size]
-    BoxWithConstraints(modifier.background(Brush.linearGradient(listOf(bg, bg.copy(alpha = 0.75f)))), contentAlignment = Alignment.Center) {
+    // fully solid (the lighter end is mixed onto the surface, never see-through): a see-through placeholder let the
+    // cover's shadow show through as a dark frame
+    BoxWithConstraints(modifier.background(Brush.linearGradient(listOf(bg, bg.copy(alpha = 0.75f).compositeOver(cs.surface)))), contentAlignment = Alignment.Center) {
         if (maxWidth >= 40.dp) Text(title.trim().take(1).uppercase().ifEmpty { "♪" }, color = fg, fontWeight = FontWeight.Bold,
             fontSize = (maxWidth.value * 0.38f).sp)
         else Icon(Icons.Rounded.MusicNote, null, tint = fg, modifier = Modifier.size(maxWidth * 0.5f))
@@ -127,6 +132,31 @@ fun UserFontScale(content: @Composable () -> Unit) {
 fun ScrollTopOnReselect(route: String, toTop: suspend () -> Unit) {
     val nav = com.sushant.tarang.ui.LocalNav.current
     LaunchedEffect(nav) { nav.reselect.collect { if (it == route) toTop() } }
+}
+
+/**
+ * The Search | … pill of the three tabs. Each tab keeps an empty spot of the same size where the pill sits (so the
+ * page lays out exactly as before); the pill itself is drawn once, above all three tabs, by AppRoot. So switching tabs
+ * never fades it: Search stays still and the right-hand button rolls to the new tab's icon.
+ */
+class TabPill {
+    class Entry(val actions: List<TopAction>, val pos: androidx.compose.ui.geometry.Offset)
+    val entries = androidx.compose.runtime.mutableStateMapOf<String, Entry>()
+}
+val LocalTabPill = staticCompositionLocalOf<TabPill?> { null }
+
+@Composable
+fun TabTopActions(route: String, vararg actions: TopAction?) {
+    val host = LocalTabPill.current
+    if (host == null) { TopActions(*actions); return }
+    val list = actions.filterNotNull()
+    val latest by rememberUpdatedState(list)
+    androidx.compose.runtime.DisposableEffect(route) { onDispose { host.entries.remove(route) } }
+    val w = if (list.size == 1) 44.dp else 52.dp * list.size + 3.dp * (list.size - 1)
+    Box(Modifier.padding(end = 8.dp).size(w, 44.dp).onGloballyPositioned { c ->
+        host.entries[route] = TabPill.Entry(latest, c.positionInRoot())
+    })
+    SideEffect { host.entries[route]?.let { e -> host.entries[route] = TabPill.Entry(list, e.pos) } }
 }
 
 /** One icon button in a page's top bar. */

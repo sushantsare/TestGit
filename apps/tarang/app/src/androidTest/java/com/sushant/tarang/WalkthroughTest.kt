@@ -11,6 +11,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import androidx.compose.ui.test.*
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.media3.common.util.UnstableApi
@@ -583,6 +584,16 @@ class WalkthroughTest {
                 click("queue_locate"); Thread.sleep(900)
                 if (has("queue_locate")) problem("Locate did not hide after jumping to the playing song")
             }
+            // the song changes while Up next is open: Locate must follow the NEW playing song (it used to watch the old one)
+            run {
+                val orig = queue().indexOf(current())
+                if (has("queue_locate")) problem("Locate shows before the song change although the playing song is in view")
+                val far = if (orig < q / 2) q - 1 else 0
+                scenario.onActivity { it.vm.player.playAt(far) }; Thread.sleep(1500)
+                if (!has("queue_locate")) problem("Locate did not appear when the song changed to one off screen (it watched the old song)")
+                else shot("up_next_locate_after_song_change")
+                scenario.onActivity { it.vm.player.playAt(orig) }; Thread.sleep(1200)
+            }
             val total = queue().size
             scenario.onActivity { a -> for (k in total - 1 downTo n0) a.vm.player.removeAt(k) }
             Thread.sleep(1000)
@@ -770,6 +781,42 @@ class WalkthroughTest {
         }
         click("libtab_songs"); click("tile_liked"); waitTag("list_header"); shot("liked_songs"); back()
 
+        // ---- the mini player and the bottom bar are two halves of one capsule; ⏮ ⏯ ⏭ are one connected group
+        run {
+            val dp = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+            val m = bounds("mini_player"); val nb = bounds("nav_bar")
+            if (m != null && nb != null && kotlin.math.abs(m.height - nb.height) > 2f * dp) problem("mini player (${m.height / dp} dp) and bottom bar (${nb.height / dp} dp) are not the same height")
+            val a = bounds("btn_prev"); val b = bounds("btn_play"); val c = bounds("btn_next")
+            if (a != null && b != null && c != null) {
+                if ((b.left - a.right) / dp > 5f || (c.left - b.right) / dp > 5f) problem("mini player ⏮ ⏯ ⏭ are not a connected group")
+                if (kotlin.math.abs(a.height - b.height) > 2f || kotlin.math.abs(c.height - b.height) > 2f) problem("mini player buttons are not the same height")
+            }
+            // the progress fill passing behind ⏮ must not show through it: put the fill's edge in the middle of ⏮
+            if (m != null && a != null) {
+                if (vm().player.ui.value.isPlaying) { scenario.onActivity { it.vm.player.togglePlay() }; Thread.sleep(600) }
+                val dur = vm().player.ui.value.durationMs
+                if (dur > 0) {
+                    val frac = (((a.left + a.right) / 2f) - m.left) / m.width
+                    scenario.onActivity { it.vm.player.seekTo((dur * frac).toLong()) }; Thread.sleep(900); compose.waitForIdle()
+                    shot("mini_fill_under_prev")
+                    runCatching {
+                        val img = compose.onNodeWithTag("btn_prev", useUnmergedTree = true).captureToImage().toPixelMap()
+                        val y = img.height / 2
+                        val l = img[(img.width * 0.15f).toInt(), y]; val r = img[(img.width * 0.85f).toInt(), y]
+                        val diff = maxOf(kotlin.math.abs(l.red - r.red), kotlin.math.abs(l.green - r.green), kotlin.math.abs(l.blue - r.blue))
+                        if (diff > 0.03f) problem("the progress fill shows through ⏮ (left and right halves differ by ${(diff * 255).toInt()}/255)")
+                    }.onFailure { problem("could not check ⏮ colour: ${it.message}") }
+                }
+            }
+            // every message can be swiped away sideways, and swiping does not press its button
+            vm().snack.tryEmit("Swipe me away")
+            if (waitTag("snackbar", 4000, soft = true)) {
+                compose.onAllNodesWithTag("snackbar", useUnmergedTree = true).onFirst().performTouchInput { swipeLeft(startX = right * 0.8f, endX = left - 400f, durationMillis = 250) }
+                Thread.sleep(1200)
+                if (compose.onAllNodesWithText("Swipe me away", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) problem("a message could not be swiped away")
+            } else problem("message not shown for the swipe check")
+        }
+
         // ---- swipe the mini player down to stop, with Undo (Settings → Playback → Swipe down to stop)
         run {
             if (vm().player.ui.value.isPlaying) { scenario.onActivity { it.vm.player.togglePlay() }; settle() }
@@ -815,7 +862,7 @@ class WalkthroughTest {
             if (has("mini_player")) problem("swiping the mini player down did not stop playback")
             else {
                 shot("mini_swiped_away")
-                if (compose.onAllNodesWithText("Playback stopped", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) problem("no 'Playback stopped' message after the swipe")
+                if (compose.onAllNodesWithText("Queue cleared", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) problem("no 'Queue cleared' message after the swipe")
                 runCatching { compose.onNodeWithText("Undo", useUnmergedTree = true).performClick() }.onFailure { problem("no Undo after stopping") }
                 settle(); Thread.sleep(800)
                 if (!has("mini_player") || current() != before) problem("Undo did not bring back the same song")
@@ -941,7 +988,15 @@ class WalkthroughTest {
             runCatching { compose.onNodeWithTag("settings", useUnmergedTree = true).performScrollToNode(hasTestTag(t)) }
             if (!has(t)) problem("Settings → Playback: $t missing")
         }
-        if (!app.prefs.now.volumeLevelling || !app.prefs.now.swipeToStop) problem("levelling / swipe to stop should be on by default")
+        if (app.prefs.now.volumeLevelling) problem("'Even out loud and quiet songs' should be off by default")
+        if (!app.prefs.now.swipeToStop) problem("swipe down to clear queue should be on by default")
+        runCatching { compose.onNodeWithTag("settings", useUnmergedTree = true).performScrollToNode(hasTestTag("set_bg_motion")) }
+        if (!has("set_bg_motion_slider")) problem("Settings → Moving background slider missing")
+        else {
+            val v = runCatching { compose.onNodeWithTag("set_bg_motion_value", useUnmergedTree = true).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text } }.getOrDefault("")
+            if (v != "Calm") problem("Moving background should start on Calm (shows '$v')")
+            shot("settings_moving_background")
+        }
         shot("settings_playback_new")
         compose.onNodeWithTag("set_about").performScrollTo(); shot("settings_bottom")
         if (compose.onAllNodesWithText("no internet access", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) problem("the no-internet card should be gone from Settings")

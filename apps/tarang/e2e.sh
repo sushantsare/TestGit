@@ -181,6 +181,40 @@ if [ -n "$B" ]; then
 fi
 echo "swipe_to_stop=$STOP" >> $LOG
 
+# ---------- quick player: a song opened from a file manager plays in a floating card over that app;
+# the queue and the current song stay as they were, a tap outside does nothing, Back closes it and stops the music
+QP=FAILED
+QID=$(adb shell content query --uri content://media/external/audio/media --projection _id:_display_name 2>/dev/null | grep "Iktara" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
+if [ -n "$QID" ]; then
+  adb shell am start -n $ACT >/dev/null 2>&1; sleep 3
+  QD0=$(desc)
+  # the way a file manager opens a song (no Tarang component named: Android picks the quick player)
+  adb shell am start -a android.intent.action.VIEW -d "content://media/external/audio/media/$QID" -t audio/mpeg -p $PKG >/dev/null 2>&1; sleep 5
+  shot quick_player
+  QSHOWN=no; hasid quick_player && QSHOWN=yes
+  QPLAYING=no; adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr '>' '\n' | grep 'resource-id="quick_play"' | grep -q 'content-desc="Pause"' && QPLAYING=yes
+  # tap outside the card (top of the screen): nothing happens
+  adb shell input tap 300 200; sleep 1
+  QOUT=no; hasid quick_player && QOUT=yes
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+  QGONE=no; hasid quick_player || QGONE=yes
+  QD1=$(desc)
+  echo "quick_player shown=$QSHOWN playing=$QPLAYING stays_on_outside_tap=$QOUT back_closes=$QGONE song_before='$QD0' song_after='$QD1'" >> $LOG
+  [ "$QSHOWN" = yes ] && [ "$QPLAYING" = yes ] && [ "$QOUT" = yes ] && [ "$QGONE" = yes ] && [ "$QD0" = "$QD1" ] && QP=PASSED
+fi
+echo "quick_player=$QP" >> $LOG
+
+# ---------- home-screen shortcuts: Shuffle all · Liked songs · Search
+SC=$(adb shell dumpsys shortcut 2>/dev/null | tr -d '\r' | grep -A200 "Package: $PKG" | grep -cE "id=(shuffle_all|liked|search),")
+adb shell am start -a android.intent.action.VIEW -n $ACT --es route search >/dev/null 2>&1; sleep 3
+SCS=no; hasid search_field && SCS=yes
+adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell am start -a android.intent.action.VIEW -n $ACT --es shortcut shuffle >/dev/null 2>&1; sleep 4
+SCP=$(state)
+shot shortcut_shuffle
+echo "shortcuts found=$SC search_opens=$SCS shuffle_state=$SCP" >> $LOG
+[ "$SCS" = yes ] && [ "$SCP" = "3" ] && echo "shortcuts=PASSED" >> $LOG || echo "shortcuts=FAILED" >> $LOG
+
 # ---------- monkey (random taps everywhere)
 adb logcat -c
 adb shell monkey -p $PKG -s 7 --throttle 80 --pct-syskeys 0 --pct-appswitch 0 -v 1500 > $A/monkey_$TAG.txt 2>&1
@@ -244,5 +278,5 @@ if [ $MAIN = 1 ]; then
   $BT/aapt dump badging $REL | head -3 > $A/badging.txt 2>&1
   cat $A/summary.txt >> $LOG
 fi
-grep -q "launch=PASSED" $LOG && grep -q "playback=PASSED" $LOG && grep -q "gestures=PASSED" $LOG && grep -q "resume=PASSED" $LOG && grep -q "setup_guide=PASSED" $LOG && grep -q "monkey_crashes_$TAG=0" $LOG && echo PASSED > $OUT/E2E || echo FAILED > $OUT/E2E
+grep -q "launch=PASSED" $LOG && grep -q "quick_player=PASSED" $LOG && grep -q "shortcuts=PASSED" $LOG && grep -q "playback=PASSED" $LOG && grep -q "gestures=PASSED" $LOG && grep -q "resume=PASSED" $LOG && grep -q "setup_guide=PASSED" $LOG && grep -q "monkey_crashes_$TAG=0" $LOG && echo PASSED > $OUT/E2E || echo FAILED > $OUT/E2E
 exit 0

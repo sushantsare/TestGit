@@ -3,4 +3,9 @@
     <string name="widget_name">Tarang player</string>
     <string name="widget_desc">Play, pause and skip songs from your home screen</string>
     <string name="channel_playback">Playing music</string>
+    <string name="shortcut_shuffle">Shuffle all</string>
+    <string name="shortcut_shuffle_long">Shuffle all songs</string>
+    <string name="shortcut_liked">Liked songs</string>
+    <string name="shortcut_search">Search</string>
+    <string name="shortcut_search_long">Search your music</string>
 </resources>

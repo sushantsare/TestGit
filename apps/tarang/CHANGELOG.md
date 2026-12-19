@@ -1,5 +1,18 @@
 # Tarang changelog
 
+## 1.5.3 · 19 Dec 2026
+- Mini player: now exactly the bottom bar's other half (same height, same round corners); ⏮ ⏯ ⏭ are one connected group like the bar at the top, and the pressed button stretches a little wider.
+- Song change in the mini player: the old song slides out to one side while the new one pushes in from the other, and the round cover rolls like a disc. The same for swipes, ⏮ ⏭ and songs ending on their own. The progress fill drains back smoothly.
+- ⏮ and ⏭ are solid, so the progress fill no longer shows through them.
+- Full player: a softly moving background in the song's colours while it plays (Settings → Moving background: Off · Slow · Calm · Medium · Lively).
+- Quick player: a song opened from a file manager plays in a small floating card over that app. Your queue stays as it was; Back closes it.
+- Home-screen shortcuts: long-press the app icon for Shuffle all, Liked songs and Search.
+- Tabs: Search stays still and the right-hand button rolls to the next icon when you switch tabs.
+- Swipe down now says "Queue cleared" (the setting is "Swipe down to clear queue"). Every message can be swiped away sideways.
+- Up next: the Locate button always follows the song playing now, and appears sooner.
+- Songs without art: the letter cover no longer shows a dark frame.
+- "Even out loud and quiet songs" is off for new installs.
+
 ## 1.5.2 · 19 Dec 2026
 - Swipe down to stop, redone: the mini player resists a little, shrinks, fades and rounds out as you pull; a tick marks the stop point; let go and it slides behind the bottom bar at your finger's speed. Let go early and it springs back. Undo brings it back up from behind the bar.
 - The bottom bar follows along: its top corners round out and it turns from the song's colour to its normal colour as the mini player leaves (and back on Undo), with no jump.

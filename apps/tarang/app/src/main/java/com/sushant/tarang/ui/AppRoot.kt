@@ -22,6 +22,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.foundation.layout.*
@@ -195,7 +198,7 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
     LaunchedEffect(Unit) {
         vm.player.stopped.collect { snap ->
             snackHost.currentSnackbarData?.dismiss()
-            val r = snackHost.showSnackbar("Playback stopped", actionLabel = "Undo", duration = SnackbarDuration.Long)
+            val r = snackHost.showSnackbar("Queue cleared", actionLabel = "Undo", duration = SnackbarDuration.Long)
             if (r == SnackbarResult.ActionPerformed) vm.player.undoReplace(snap) { id -> vm.library.value.byId[id] }
         }
     }
@@ -207,7 +210,15 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
     LaunchedEffect(pending, lib.loaded) {
         val i = pending ?: return@LaunchedEffect
         val r = i.getStringExtra(MainActivity.EXTRA_ROUTE)
-        if (r != null) {
+        val shortcut = i.getStringExtra(MainActivity.EXTRA_SHORTCUT)
+        if (shortcut == "shuffle") {
+            // home-screen shortcut "Shuffle all": waits for the library and the player, then shuffles every song
+            if (!lib.loaded) return@LaunchedEffect
+            kotlinx.coroutines.withTimeoutOrNull(5000) { vm.player.ui.first { it.connected } }
+            if (lib.songs.isNotEmpty()) vm.player.playList(lib.songs, shuffle = true, kind = "Library", label = "All songs")
+            else vm.snack.tryEmit("No songs to shuffle yet")
+            activity.pendingIntent.value = null
+        } else if (r != null) {
             sheetState.progress.snapTo(0f)
             if (r in R0.TABS) appNav.tab(r) else nav.navigate(r) { launchSingleTop = true }
             activity.pendingIntent.value = null
@@ -281,12 +292,14 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
     val density = LocalDensity.current
     val sysBottom = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
     // the space kept free for the floating bars glides open/closed when the mini player comes or goes
-    val miniSpace by androidx.compose.animation.core.animateDpAsState(if (miniVisible) (if (navVisible) 76.dp else 86.dp) else 0.dp,
+    val miniSpace by androidx.compose.animation.core.animateDpAsState(if (miniVisible) (if (navVisible) 72.dp else 82.dp) else 0.dp,
         androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow), label = "dock")
     val dock: Dp = sysBottom + (if (navVisible) 76.dp else 0.dp) + miniSpace + 12.dp
     val statusTop = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
 
+    val tabPill = remember { com.sushant.tarang.ui.components.TabPill() }
     CompositionLocalProvider(LocalNav provides appNav, LocalPlayerActions provides actions, LocalDockPadding provides dock,
+        com.sushant.tarang.ui.components.LocalTabPill provides tabPill,
         com.sushant.tarang.ui.components.LocalNowPlaying provides com.sushant.tarang.ui.components.NowPlaying(if (miniVisible) ui.currentId else null, ui.isPlaying)) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             // the screen behind shrinks a little while the player opens (finished by 70% of the way)
@@ -304,6 +317,8 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
                     .background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to bgc.copy(alpha = 0f), 0.4f to bgc.copy(alpha = 0.92f), 1f to bgc))
                     .testTag("dock_fade"))
             }
+            // the tabs' Search | … pill, drawn once above all three tabs (see TabPill)
+            TabPillOverlay(tabPill, route, p)
             PlayerLayer(
                 state = sheetState, ui = ui, song = if (miniVisible) song else if (sheetState.progress.value > 0f) (song ?: lastSong) else null,
                 liked = song?.id?.let { it in liked } == true, navVisible = navVisible, wide = wide,
@@ -317,13 +332,102 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
             // full player: messages show at the top, under "Now playing" (or under the bar while Up next / Lyrics is open),
             // so a long message never covers the controls; elsewhere they sit just above the floating bars
             if (sheetState.progress.value > 0.5f)
-                SnackbarHost(snackHost, Modifier.align(Alignment.TopCenter).padding(top = statusTop + (if (sheetState.panel.value > 0.5f) 92.dp else 60.dp)))
-            else SnackbarHost(snackHost, Modifier.align(Alignment.BottomCenter).padding(bottom = dock + (if (com.sushant.tarang.ui.screens.SelectionBarState.shown) 68.dp else 0.dp)))
+                SnackbarHost(snackHost, Modifier.align(Alignment.TopCenter).padding(top = statusTop + (if (sheetState.panel.value > 0.5f) 92.dp else 60.dp))) { SwipeSnackbar(it) }
+            else SnackbarHost(snackHost, Modifier.align(Alignment.BottomCenter).padding(bottom = dock + (if (com.sushant.tarang.ui.screens.SelectionBarState.shown) 68.dp else 0.dp))) { SwipeSnackbar(it) }
             SheetHost(sheet, vm) { sheet = it }
             if (saveQueue) com.sushant.tarang.ui.components.TextInputDialog("Save queue as playlist", "", "Save", { saveQueue = false },
                 onConfirm = { name -> vm.saveQueueAsPlaylist(name) }, label = "Playlist name")
         }
     }
+}
+
+/**
+ * Every message can be swiped away sideways, left or right: it follows the finger, fades and is dismissed (the next
+ * message then shows). It still times out by itself, and swiping never presses its button (no Undo).
+ */
+@Composable
+private fun SwipeSnackbar(data: SnackbarData) {
+    key(data) {
+        val st = rememberSwipeToDismissBoxState()
+        LaunchedEffect(st.currentValue) { if (st.currentValue != SwipeToDismissBoxValue.Settled) data.dismiss() }
+        SwipeToDismissBox(st, backgroundContent = {}, modifier = Modifier.testTag("snackbar")) { Snackbar(data) }
+    }
+}
+
+private val TAB_ORDER = mapOf(R0.HOME to 0, R0.FOLDERS to 1, R0.LIBRARY to 2)
+
+/**
+ * The three tabs' Search | … pill, drawn once and never faded by tab changes. It sits where the open tab keeps its
+ * empty spot (following it, e.g. when Folders scrolls); on a tab change it glides to the new spot, Search stays still
+ * and the right-hand button rolls to the new icon like an odometer: up when moving right (Home → Folders → Library),
+ * down when moving left. It fades away off the tabs and while the player opens.
+ */
+@Composable
+private fun TabPillOverlay(host: com.sushant.tarang.ui.components.TabPill, route: String, playerOpen: Float) {
+    val entry = host.entries[route]
+    val onTabs = route in R0.TABS && entry != null
+    var last by remember { mutableStateOf<Pair<String, com.sushant.tarang.ui.components.TabPill.Entry>?>(null) }
+    if (onTabs) SideEffect { last = route to entry!! }
+    val vis by androidx.compose.animation.core.animateFloatAsState(if (onTabs) 1f else 0f, tween(if (onTabs) 180 else 120), label = "pillVis")
+    val (r, e) = (if (onTabs) route to entry!! else last) ?: return
+    if (vis <= 0.01f || playerOpen >= 0.999f) return
+    var shownRoute by remember { mutableStateOf(r) }
+    var rollUp by remember { mutableStateOf(true) }
+    var fromPos by remember { mutableStateOf(e.pos) }
+    var lastPos by remember { mutableStateOf(e.pos) }
+    val move = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(r) {
+        if (r != shownRoute) {
+            rollUp = (TAB_ORDER[r] ?: 0) > (TAB_ORDER[shownRoute] ?: 0)
+            fromPos = lastPos; shownRoute = r
+            move.snapTo(0f); move.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = 500f))
+        }
+    }
+    val k = move.value
+    val pos = androidx.compose.ui.geometry.Offset(fromPos.x + (e.pos.x - fromPos.x) * k, fromPos.y + (e.pos.y - fromPos.y) * k)
+    SideEffect { lastPos = pos }
+    val d = LocalDensity.current
+    val pillH = with(d) { 44.dp.toPx() }
+    val statusTop = with(d) { WindowInsets.statusBars.asPaddingValues().calculateTopPadding().toPx() }
+    // scrolled up under the status bar (Folders): fades out as it goes
+    val under = ((pos.y - statusTop + pillH) / pillH).coerceIn(0f, 1f)
+    val cs = MaterialTheme.colorScheme
+    val search = e.actions.firstOrNull() ?: return
+    val right = e.actions.getOrNull(1)
+    var lastRight by remember { mutableStateOf<com.sushant.tarang.ui.components.TopAction?>(null) }
+    val rightW by androidx.compose.animation.core.animateDpAsState(if (right != null) 52.dp else 0.dp, spring(dampingRatio = 0.8f, stiffness = 600f), label = "pillRight")
+    val pair = rightW > 0.5.dp
+    if (right != null) SideEffect { lastRight = right }
+    Row(Modifier.offset { androidx.compose.ui.unit.IntOffset(pos.x.toInt(), pos.y.toInt()) }
+        .graphicsLayer { alpha = vis * under * (1f - playerOpen) }.testTag("tab_pill"),
+        horizontalArrangement = Arrangement.spacedBy(if (pair) 3.dp else 0.dp)) {
+        PillPart(search, if (pair) 52.dp else 44.dp, first = true, last = !pair, cs) { Icon(search.icon, null, tint = cs.onSurface, modifier = Modifier.size(22.dp)) }
+        if (pair) {
+            val shown = right ?: lastRight
+            if (shown != null) PillPart(shown, rightW, first = false, last = true, cs) {
+                androidx.compose.animation.AnimatedContent(shown.icon, transitionSpec = {
+                    val up = rollUp
+                    (androidx.compose.animation.slideInVertically(spring(dampingRatio = 0.8f, stiffness = 700f)) { h -> if (up) h else -h } + fadeIn(tween(120))) togetherWith
+                        (androidx.compose.animation.slideOutVertically(spring(dampingRatio = 0.8f, stiffness = 700f)) { h -> if (up) -h else h } + fadeOut(tween(100)))
+                }, label = "roll") { ic -> Icon(ic, null, tint = cs.onSurface, modifier = Modifier.size(22.dp)) }
+            }
+        }
+    }
+}
+
+/** One part of the tab pill: round outer ends, small inner corners that round out while pressed. */
+@Composable
+private fun PillPart(a: com.sushant.tarang.ui.components.TopAction, width: Dp, first: Boolean, last: Boolean, cs: ColorScheme, content: @Composable () -> Unit) {
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val press by androidx.compose.animation.core.animateFloatAsState(if (pressed) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 600f), label = "pp")
+    val outer = 22.dp; val inner = 6.dp + (22.dp - 6.dp) * press
+    val start = if (first) outer else inner; val end = if (last) outer else inner
+    Box(Modifier.size(width, 44.dp).graphicsLayer { scaleX = 1f - 0.06f * press; scaleY = 1f - 0.03f * press }
+        .clip(RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end)).background(cs.surfaceContainerHigh)
+        .clickable(interactionSource = src, indication = androidx.compose.material3.ripple(), onClickLabel = a.desc, onClick = a.onClick)
+        .semantics { contentDescription = a.desc }.let { m -> if (a.tag != null) m.testTag(a.tag) else m },
+        contentAlignment = Alignment.Center) { content() }
 }
 
 @Composable

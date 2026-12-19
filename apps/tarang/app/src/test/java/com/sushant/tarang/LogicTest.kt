@@ -17,6 +17,13 @@ import org.junit.Test
 import java.util.Calendar
 
 class LogicTest {
+    @Test fun newDefaults() {
+        val d = com.sushant.tarang.data.Settings()
+        assertFalse("'Even out loud and quiet songs' is off by default", d.volumeLevelling)
+        assertEquals("moving background starts on Calm", 2, d.bgMotion)
+        assertTrue(d.swipeToStop)
+    }
+
     // ---------------- lyrics
     @Test fun lrcSyncedLinesSortedWithOffset() {
         val l = LrcParser.parse("[ti:Test]\n[offset:+500]\n[00:12.30]Second\n[00:05.00]First\n[01:00]Third", "x")!!

@@ -42,7 +42,9 @@ data class Settings(
     /** Swipe the mini player down to stop playback. */
     val swipeToStop: Boolean = true,
     /** Even out loud and quiet songs. */
-    val volumeLevelling: Boolean = true,
+    val volumeLevelling: Boolean = false,      // off by default (1.5.3); only fresh installs change
+    /** Full player's moving background: 0 = off (still gradient), 1 slow, 2 calm, 3 medium, 4 lively. */
+    val bgMotion: Int = 2,
 )
 
 /** Settings live in SharedPreferences and are exposed as one StateFlow; every change applies at once. */
@@ -85,7 +87,8 @@ class Prefs(ctx: Context) {
         pinnedFolders = p.getString("pinnedFolders", "")!!.split("\u0001").filter { it.isNotEmpty() },
         foldersGrid = p.getBoolean("foldersGrid", false),
         swipeToStop = p.getBoolean("swipeToStop", true),
-        volumeLevelling = p.getBoolean("volumeLevelling", true),
+        volumeLevelling = p.getBoolean("volumeLevelling", false),
+        bgMotion = p.getInt("bgMotion", 2).coerceIn(0, 4),
     )
 
     fun update(f: (Settings) -> Settings) {
@@ -104,7 +107,7 @@ class Prefs(ctx: Context) {
             .putBoolean("haptics", n.haptics).putBoolean("persistentShuffle", n.persistentShuffle)
             .putBoolean("carouselPeek", n.carouselPeek).putBoolean("alwaysSaveLyrics", n.alwaysSaveLyrics)
             .putString("pinnedFolders", n.pinnedFolders.joinToString("\u0001")).putBoolean("foldersGrid", n.foldersGrid)
-            .putBoolean("swipeToStop", n.swipeToStop).putBoolean("volumeLevelling", n.volumeLevelling)
+            .putBoolean("swipeToStop", n.swipeToStop).putBoolean("volumeLevelling", n.volumeLevelling).putInt("bgMotion", n.bgMotion)
             .apply()
         _s.value = n
     }

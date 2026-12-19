@@ -185,14 +185,23 @@ private fun UpNext(c: CoverColors, ui: PlayerUi) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = ui.index.coerceAtLeast(0))
     val scope = rememberCoroutineScope()
     Column {
-        // the playing song is "in view" while at least half of its row shows; Locate appears only when it isn't
-        val nowVisible by remember(listState) {
+        // how much of the playing song's card shows (1 = all of it). It always follows the song playing right now,
+        // also when the song changes while Up next is open. Locate appears once about a quarter of the card is cut off
+        // and hides again when the card is almost fully back (two points, so it never flickers at the edge).
+        val playingIndex = rememberUpdatedState(ui.index)
+        val queueEmpty = rememberUpdatedState(ui.queueIds.isEmpty())
+        val shownPart by remember(listState) {
             derivedStateOf {
+                if (queueEmpty.value) return@derivedStateOf 1f
                 val info = listState.layoutInfo
-                val it = info.visibleItemsInfo.firstOrNull { v -> v.index == ui.index } ?: return@derivedStateOf ui.queueIds.isEmpty()
+                val it = info.visibleItemsInfo.firstOrNull { v -> v.index == playingIndex.value } ?: return@derivedStateOf 0f
                 val shown = minOf(it.offset + it.size, info.viewportEndOffset) - maxOf(it.offset, info.viewportStartOffset)
-                shown >= it.size / 2
+                (shown.toFloat() / it.size.coerceAtLeast(1)).coerceIn(0f, 1f)
             }
+        }
+        var showLocate by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            snapshotFlow { shownPart }.collect { f -> if (!showLocate && f < 0.75f) showLocate = true else if (showLocate && f > 0.9f) showLocate = false }
         }
         // a small gap under the buttons so they never touch the first song card
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 4.dp, top = 2.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -201,7 +210,7 @@ private fun UpNext(c: CoverColors, ui: PlayerUi) {
                     if (ui.shuffle) " · shuffled" else "",
                 color = c.onPanelVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Box {
-                QueueActions(!nowVisible, c.chip.compositeOver(c.panel), c.onPanel,
+                QueueActions(showLocate, c.chip.compositeOver(c.panel), c.onPanel,
                     onLocate = { scope.launch { listState.animateScrollToItem((ui.index - 1).coerceAtLeast(0)) } }, onMenu = { menu = true })
                 DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem(text = { Text("Save as playlist") }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null) },
@@ -391,7 +400,7 @@ fun InfoRows(song: Song, color: androidx.compose.ui.graphics.Color, variant: and
 @Composable
 private fun QueueActions(showLocate: Boolean, bg: androidx.compose.ui.graphics.Color, fg: androidx.compose.ui.graphics.Color, onLocate: () -> Unit, onMenu: () -> Unit) {
     val v by androidx.compose.animation.core.animateFloatAsState(if (showLocate) 1f else 0f,
-        androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 500f), label = "locate")
+        androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 800f), label = "locate")
     val outer = 22.dp; val inner = 6.dp
     Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (v > 0.01f) {

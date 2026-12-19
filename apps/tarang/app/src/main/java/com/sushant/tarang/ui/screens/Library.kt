@@ -70,7 +70,7 @@ fun LibraryScreen() {
     Column(Modifier.fillMaxSize().testTag("library")) {
         if (selecting) SelectionBar(selected, lib.songs.map { it.id }, onClear = { selected = emptySet() }, onAll = { selected = lib.songs.map { it.id }.toSet() })
         else PageHeader("Library", Modifier.statusBarsPadding(), inlineTitle = true) {
-            TopActions(TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
+            TabTopActions(R0.LIBRARY, TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
                 if (tab != 3) TopAction(Icons.AutoMirrored.Rounded.Sort, "Sort", "sort") { sortDialog = true } else null)
         }
         // connected pill group: the selected section fills and rounds out fully (no tick); swiping the

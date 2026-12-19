@@ -46,5 +46,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_OPEN_PLAYER = "open_player"
         const val EXTRA_ROUTE = "route"
+        /** Home-screen shortcut action ("shuffle" = shuffle all songs). */
+        const val EXTRA_SHORTCUT = "shortcut"
     }
 }

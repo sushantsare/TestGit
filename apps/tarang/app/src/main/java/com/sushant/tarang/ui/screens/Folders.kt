@@ -58,7 +58,7 @@ fun FoldersScreen() {
     LazyColumn(Modifier.fillMaxSize().testTag("folders"), state = listState, contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
         item {
             PageHeader("Folders", Modifier.statusBarsPadding(), inlineTitle = true) {
-                TopActions(TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
+                TabTopActions(R0.FOLDERS, TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
                     TopAction(if (grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView, if (grid) "Show as list" else "Show as grid", "folders_view") {
                         vm.setSettings { it.copy(foldersGrid = !grid) } })
             }

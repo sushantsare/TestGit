@@ -11,7 +11,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import kotlin.math.roundToInt
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
@@ -99,7 +103,9 @@ fun SettingsScreen() {
                 GroupSwitch("Resume on headphones", "Start playing when headphones or Bluetooth connect", s.resumeOnConnect, "set_resume", Icons.Rounded.Headphones, Tone.BLUE) { v -> vm.setSettings { it.copy(resumeOnConnect = v) } }
                 GroupSwitch("Keep shuffle on", "Shuffle stays on for new lists and after closing the app", s.persistentShuffle, "set_persistent_shuffle", Icons.Rounded.Shuffle, Tone.BLUE) { v -> vm.setSettings { it.copy(persistentShuffle = v) } }
                 GroupSwitch("Even out loud and quiet songs", "Songs play at about the same loudness", s.volumeLevelling, "set_levelling", Icons.Rounded.Equalizer, Tone.BLUE) { v -> vm.setSettings { it.copy(volumeLevelling = v) } }
-                GroupSwitch("Swipe down to stop", "Swipe the mini player down to stop playback", s.swipeToStop, "set_swipe_stop", Icons.Rounded.SwipeDown, Tone.BLUE) { v -> vm.setSettings { it.copy(swipeToStop = v) } }
+                GroupSwitch("Swipe down to clear queue", "Swipe the mini player down to stop the music and clear the queue", s.swipeToStop, "set_swipe_stop", Icons.Rounded.SwipeDown, Tone.BLUE) { v -> vm.setSettings { it.copy(swipeToStop = v) } }
+                // the full player's background drifts in the song's colours while it plays (moves to Appearance in 1.5.4)
+                GroupSlider("Moving background", BG_MOTION_LABELS, s.bgMotion, "set_bg_motion", Icons.Rounded.BlurOn, Tone.BLUE) { v -> vm.setSettings { it.copy(bgMotion = v) } }
             }
 
             SectionLabel("Lyrics")
@@ -293,6 +299,26 @@ private fun GroupRow(title: String, sub: String?, icon: androidx.compose.ui.grap
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
         }
         if (trailing != null) { Spacer(Modifier.width(8.dp)); trailing() }
+    }
+}
+
+val BG_MOTION_LABELS = listOf("Off", "Slow", "Calm", "Medium", "Lively")
+
+/** A settings card with a stepped slider; the current step's name shows on the right. */
+@Composable
+private fun GroupSlider(title: String, labels: List<String>, value: Int, tag: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tone: Tone, onChange: (Int) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val (bg, fg) = toneColors(tone)
+    var v by remember(value) { mutableFloatStateOf(value.toFloat()) }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(cs.surfaceContainer).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 6.dp).testTag(tag)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) { Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp)) }
+            Spacer(Modifier.width(16.dp))
+            Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(labels[v.roundToInt().coerceIn(0, labels.lastIndex)], style = MaterialTheme.typography.labelLarge, color = cs.primary, modifier = Modifier.testTag("${tag}_value"))
+        }
+        Slider(v, { v = it; onChange(it.roundToInt()) }, valueRange = 0f..labels.lastIndex.toFloat(), steps = labels.size - 2,
+            modifier = Modifier.padding(start = 56.dp).semantics { stateDescription = labels[v.roundToInt().coerceIn(0, labels.lastIndex)] }.testTag("${tag}_slider"))
     }
 }
 

@@ -155,7 +155,7 @@ fun HomeScreen() {
         }
     }
     GreetingHeader(gl, listState) {
-        TopActions(TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
+        TabTopActions(R0.HOME, TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
             TopAction(Icons.Rounded.Settings, "Settings", "open_settings") { nav.go(R0.SETTINGS) })
     }
     }
