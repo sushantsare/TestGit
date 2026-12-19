@@ -1019,7 +1019,9 @@ private fun FullChrome(
                 Row(Modifier.padding(horizontal = 16.dp).height(52.dp).testTag("player_toolbar"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     ToolItem(Icons.Rounded.Bedtime, sleepLabel, sleepActive, c, "extra_sleep", 0,
                         if (sleepActive) "Sleep timer on, $sleepLabel left" else "Sleep timer", onSleep)
-                    ToolItem(Icons.Rounded.Lyrics, "Lyrics", false, c, "extra_lyrics", 1, "Lyrics") {
+                    // landscape / tablet: Lyrics is already a tab in the panel beside the controls, so no second Lyrics here
+                    // (and the portrait slide-up would fade the controls out)
+                    if (!g.twoPane) ToolItem(Icons.Rounded.Lyrics, "Lyrics", false, c, "extra_lyrics", 1, "Lyrics") {
                         state.tab = 1; scope.launch { state.panel.animateTo(1f, snapSpec()) }
                     }
                     ToolItem(Icons.AutoMirrored.Rounded.PlaylistAdd, "Playlist", false, c, "extra_playlist", 2, "Add to playlist", onPlaylist)

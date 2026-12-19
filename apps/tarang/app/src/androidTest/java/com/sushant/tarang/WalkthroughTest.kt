@@ -1212,6 +1212,16 @@ class WalkthroughTest {
                 val cv = bounds("player_cover"); val ti = bounds("player_title"); val sk = bounds("seek")
                 if (cv != null && ti != null && cv.bottom > ti.top + 1f) problem("landscape: the cover overlaps the title")
                 if (ti != null && sk != null && ti.bottom > sk.top + 1f) problem("landscape: the title overlaps the seek bar")
+                // Lyrics only once on screen (the panel's tab), and choosing it keeps every control visible
+                if (has("extra_lyrics")) problem("landscape: Lyrics appears twice (pill under the controls and the panel tab)")
+                val lyricsCount = compose.onAllNodes(hasText("Lyrics"), useUnmergedTree = true).fetchSemanticsNodes().size
+                if (lyricsCount != 1) problem("landscape: 'Lyrics' is shown $lyricsCount times")
+                click("tab_lyrics"); settle(); shot("landscape_lyrics_tab")
+                listOf("btn_play", "seek", "extra_sleep", "extra_playlist", "player_title").forEach { t ->
+                    if (!has(t)) problem("landscape: $t disappeared after opening the Lyrics tab") }
+                runCatching { val img = compose.onAllNodesWithTag("btn_play", useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
+                    val px = img[img.width / 2, img.height / 4]; if (px.alpha < 0.5f) problem("landscape: the controls faded out after opening the Lyrics tab") }
+                click("tab_up_next"); settle()
                 bounds("side_panel")?.let { if (it.bottom > rootH - navB + 1f) problem("landscape: Up next runs into the gesture bar (${it.bottom} > ${rootH - navB})") } ?: problem("landscape: Up next panel missing")
                 click("collapse"); waitTag("mini_player")
             }

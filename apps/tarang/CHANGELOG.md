@@ -1,5 +1,8 @@
 # Tarang changelog
 
+## 1.5.6 · 19 Dec 2026
+- Landscape: Lyrics shows once — as the tab beside the player. The row under the controls is Sleep · Playlist (portrait keeps Sleep · Lyrics · Playlist).
+
 ## 1.5.5 · 19 Dec 2026
 - Landscape: the full player keeps the same buttons and pills as portrait, all sized down together so everything fits on screen; Up next stops above the gesture bar.
 - Settings → Appearance: new Card contrast slider (Normal · Strong · Stronger, Strong by default). Cards and buttons stand out more in light, dark and pure black; pure black uses brighter cards (#1A1A1A) and buttons (#262626) on true black.
