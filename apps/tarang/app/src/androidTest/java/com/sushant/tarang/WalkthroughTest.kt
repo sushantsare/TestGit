@@ -1154,6 +1154,8 @@ class WalkthroughTest {
 
         // Card contrast slider in Settings → Appearance
         go(com.sushant.tarang.ui.R0.SETTINGS, "settings"); Thread.sleep(500)
+        if (compose.onAllNodes(hasText("Follow phone"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() || compose.onAllNodes(hasText("System"), useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+            problem("Settings: the first Theme option should read System")
         if (!has("set_card_contrast")) problem("Settings: the Card contrast slider is missing")
         else { runCatching { compose.onAllNodesWithTag("set_theme", useUnmergedTree = true).onFirst().performScrollTo() }; settle()
             val th = bounds("set_theme"); val cc = bounds("set_card_contrast"); val bg = bounds("set_bg_motion")

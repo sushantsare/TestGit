@@ -247,7 +247,7 @@ private fun ThemePage() {
         Spacer(Modifier.height(12.dp))
         Text("The player always takes its colours from the song's cover.", style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
-        val opts = listOf(Triple(ThemeMode.SYSTEM, Icons.Rounded.BrightnessAuto, "Follow phone"), Triple(ThemeMode.LIGHT, Icons.Rounded.LightMode, "Light"), Triple(ThemeMode.DARK, Icons.Rounded.DarkMode, "Dark"))
+        val opts = listOf(Triple(ThemeMode.SYSTEM, Icons.Rounded.BrightnessAuto, "System"), Triple(ThemeMode.LIGHT, Icons.Rounded.LightMode, "Light"), Triple(ThemeMode.DARK, Icons.Rounded.DarkMode, "Dark"))
         opts.forEachIndexed { i, (m, icon, label) ->
             val on = s.themeMode == m
             val first = i == 0; val last = i == opts.lastIndex

@@ -2,6 +2,7 @@
 
 ## 1.5.6 · 19 Dec 2026
 - Landscape: Lyrics shows once — as the tab beside the player. The row under the controls is Sleep · Playlist (portrait keeps Sleep · Lyrics · Playlist).
+- Theme: "Follow phone" is now called "System" (Settings and the setup guide).
 
 ## 1.5.5 · 19 Dec 2026
 - Landscape: the full player keeps the same buttons and pills as portrait, all sized down together so everything fits on screen; Up next stops above the gesture bar.
