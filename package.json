@@ -1,0 +1,15 @@
+{
+  "name": "bpsctre4-admin-bot",
+  "description": "Admin bot for the BPSC TRE 4.0 Telegram channel (Cloudflare Workers)",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "deno test src/lib_test.ts && deno run -A e2e_test.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.176.0"
+  },
+  "private": true
+}

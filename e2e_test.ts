@@ -1,5 +1,5 @@
 // End-to-end check: runs main.ts against a fake Telegram server and sends it real-shaped updates.
-// deno run -A --unstable-kv --unstable-cron e2e_test.ts
+// deno run -A e2e_test.ts   (starts `wrangler dev` locally against a fake Telegram server)
 const CH = -1003935993266, GR = -1003904564608, OWNER = 111, STRANGER = 222, MEMBER = 333;
 const calls: { method: string; body: any }[] = [];
 let msgSeq = 1000;
@@ -29,19 +29,22 @@ const mock = Deno.serve({ port: 8099, onListen() {} }, async (req) => {
   }
 });
 
-const kvPath = await Deno.makeTempFile();
-const proc = new Deno.Command(Deno.execPath(), {
-  args: ["run", "-A", "--unstable-kv", "--unstable-cron", "main.ts"],
-  env: { BOT_TOKEN: "TEST:TOKEN", TG_API: "http://localhost:8099", KV_PATH: kvPath },
-  stdout: "piped", stderr: "piped",
+const persist = await Deno.makeTempDir();
+const proc = new Deno.Command("npx", {
+  args: ["wrangler", "dev", "--local", "--test-scheduled", "--port", "8787", "--persist-to", persist,
+    "--var", "TG_API:http://localhost:8099", "--var", "BOT_TOKEN:TEST:TOKEN"],
+  stdout: "piped", stderr: "piped", env: { WRANGLER_SEND_METRICS: "false" },
 }).spawn();
-await new Promise((r) => setTimeout(r, 2500));
-
+for (let i = 0; i < 60; i++) { try { const r = await fetch("http://localhost:8787/"); await r.text(); if (r.ok) break; } catch { /* starting */ } await new Promise((r) => setTimeout(r, 1000)); }
+async function sql(q: string) {
+  const p = new Deno.Command("npx", { args: ["wrangler", "d1", "execute", "DB", "--local", "--persist-to", persist, "--command", q], stdout: "piped", stderr: "piped" });
+  const o = await p.output(); if (!o.success) throw new Error(new TextDecoder().decode(o.stderr));
+}
 const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bpsctre4:TEST:TOKEN"));
 const secret = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48);
 let uid = 1;
 async function send(update: any) {
-  const r = await fetch(`http://localhost:8000/hook/${secret}`, { method: "POST", headers: { "x-telegram-bot-api-secret-token": secret }, body: JSON.stringify({ update_id: uid++, ...update }) });
+  const r = await fetch(`http://localhost:8787/hook/${secret}`, { method: "POST", headers: { "x-telegram-bot-api-secret-token": secret }, body: JSON.stringify({ update_id: uid++, ...update }) });
   await r.text();
 }
 const pm = (from: number, text: string, extra: any = {}) => ({ message: { message_id: ++msgSeq, chat: { id: from, type: "private" }, from: { id: from, first_name: "U" }, text, ...extra } });
@@ -52,9 +55,9 @@ function check(name: string, cond: boolean, detail = "") { results.push([name, c
 const replies = (cs: any[]) => cs.filter((c) => c.method === "sendMessage").map((c) => c.body.text).join(" | ");
 
 // setup page and wrong secret
-let r = await fetch("http://localhost:8000/setup"); const setupJson = await r.json(); take();
+let r = await fetch("http://localhost:8787/setup"); const setupJson = await r.json(); take();
 check("/setup registers webhook", setupJson.webhook === "set");
-r = await fetch(`http://localhost:8000/hook/${secret}`, { method: "POST", body: "{}" }); await r.text();
+r = await fetch(`http://localhost:8787/hook/${secret}`, { method: "POST", body: "{}" }); await r.text();
 check("webhook rejects missing secret header", r.status === 403);
 
 await send(pm(STRANGER, "/post hack")); let c = take();
@@ -156,25 +159,23 @@ check("/ban", c.some((x) => x.method === "banChatMember" && x.body.user_id === M
 await send(gm({ id: MEMBER, first_name: "Ravi" }, "/ban", { reply_to_message: { message_id: 1, from: { id: 444 } } })); c = take();
 check("member cannot /ban", !c.some((x) => x.method === "banChatMember"));
 
-// Scheduler: put a due job straight into KV, then wait for the minute tick
-const kv = await Deno.openKv(kvPath);
-await kv.set(["job", 50], { at: Date.now() - 1000, kind: "copy", fromChat: OWNER, msgId: 60, preview: "x", ownerChat: OWNER });
-await kv.set(["job", 51], { at: Date.now() - 1000, kind: "quiz", text: "/quiz\nQ?\nA) a\nB) b\nउत्तर: A", preview: "q", ownerChat: OWNER });
-await kv.set(["job", 52], { at: Date.now() + 3600_000, kind: "copy", fromChat: OWNER, msgId: 61, preview: "later", ownerChat: OWNER });
-await kv.set(["del", Date.now() - 1000, GR, 777], true);
+// Scheduler: put due jobs straight into D1, then fire the cron handler
+const now = Date.now();
+const j = (o: any) => JSON.stringify(o).replace(/'/g, "''");
+await sql(`INSERT INTO jobs (id, at, data) VALUES (50, ${now - 1000}, '${j({ kind: "copy", fromChat: OWNER, msgId: 60, preview: "x", ownerChat: OWNER })}'), (51, ${now - 1000}, '${j({ kind: "quiz", text: "/quiz\nQ?\nA) a\nB) b\nउत्तर: A", preview: "q", ownerChat: OWNER })}'), (52, ${now + 3600000}, '${j({ kind: "copy", fromChat: OWNER, msgId: 61, preview: "later", ownerChat: OWNER })}'); INSERT INTO dels (at, chat, msg) VALUES (${now - 1000}, ${GR}, 777);`);
 take();
-const deadline = Date.now() + 75_000;
-while (Date.now() < deadline && !calls.some((x) => x.method === "sendPoll")) await new Promise((r) => setTimeout(r, 1000));
-await new Promise((r) => setTimeout(r, 1500));
+r = await fetch("http://localhost:8787/__scheduled?cron=*+*+*+*+*"); await r.text();
+await new Promise((r) => setTimeout(r, 2500));
 c = take();
 check("tick posts due copy job", c.some((x) => x.method === "copyMessage" && x.body.message_id === 60));
 check("tick posts due quiz job", c.some((x) => x.method === "sendPoll"));
-check("tick leaves future job", (await kv.get(["job", 52])).value !== null && (await kv.get(["job", 50])).value === null);
 check("tick runs delayed delete", c.some((x) => x.method === "deleteMessage" && x.body.message_id === 777));
 check("tick does not post future job", !c.some((x) => x.body.message_id === 61));
-kv.close();
-
-proc.kill(); const out = await proc.output().catch(() => null); await mock.shutdown();
+take();
+await send(pm(OWNER, "/queue")); c = take();
+check("future job still queued, done ones gone", replies(c).includes("#52") && !replies(c).includes("#50"), replies(c));
+proc.kill(); await mock.shutdown();
+const out = null as any;
 if (out) console.log("--- bot log ---\n" + new TextDecoder().decode(out.stderr).slice(-2000) + new TextDecoder().decode(out.stdout).slice(-1000));
 let fails = 0;
 for (const [n, okv, d] of results) { console.log(`${okv ? "PASS" : "FAIL"}  ${n}${okv ? "" : "   " + d}`); if (!okv) fails++; }

@@ -1,0 +1,10 @@
+name = "bpsctre4-admin-bot"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bpsctre4-bot"
