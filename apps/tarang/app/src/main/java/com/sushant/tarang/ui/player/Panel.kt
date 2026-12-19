@@ -70,7 +70,7 @@ internal fun Panel(g: Any, c: CoverColors, ui: PlayerUi, song: Song, state: Shee
 }
 
 /** The pieces of the player geometry the panel needs. */
-internal interface PanelGeo { val fullH: Float; val fullW: Float; val panelTopY: Float; val panelPeek: Float; val panelTwoPane: Boolean; val panelPaneW: Float; val panelOpenTop: Float }
+internal interface PanelGeo { val fullH: Float; val fullW: Float; val panelTopY: Float; val panelPeek: Float; val panelTwoPane: Boolean; val panelPaneW: Float; val panelOpenTop: Float; val panelBottomInset: Float get() = 0f }
 
 @Composable
 private fun PanelImpl(g: PanelGeo, c: CoverColors, ui: PlayerUi, song: Song, state: SheetState, alpha: Float, scope: kotlinx.coroutines.CoroutineScope,
@@ -81,7 +81,8 @@ private fun PanelImpl(g: PanelGeo, c: CoverColors, ui: PlayerUi, song: Song, sta
         // tablet / landscape: Up next or Lyrics always shown beside the controls
         Column(
             Modifier.offset { IntOffset((g.panelPaneW + dp(16f)).toInt(), (g.panelTopY + dp(16f)).toInt()) }
-                .size(with(d) { (g.fullW - g.panelPaneW - dp(32f)).toDp() }, with(d) { (g.fullH - g.panelTopY - dp(32f)).toDp() })
+                .size(with(d) { (g.fullW - g.panelPaneW - dp(32f)).toDp() }, with(d) { (g.fullH - g.panelTopY - dp(32f) - g.panelBottomInset).toDp() })   // ends above the gesture bar
+                .testTag("side_panel")
                 .alpha(alpha).clip(RoundedCornerShape(32.dp)).background(c.panel)
         ) {
             Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

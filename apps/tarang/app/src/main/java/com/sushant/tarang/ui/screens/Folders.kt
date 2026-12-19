@@ -180,7 +180,7 @@ private fun FolderCard(f: Folder, index: Int, count: Int, onOpen: () -> Unit, on
     val c = groupCorners(index, count)
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 3.dp)
         .testTag("folder_${f.name}")
-        .clip(androidx.compose.foundation.shape.RoundedCornerShape(c[0], c[1], c[3], c[2])).background(cs.surfaceContainerLow)
+        .clip(androidx.compose.foundation.shape.RoundedCornerShape(c[0], c[1], c[3], c[2])).background(cs.surfaceContainer)
         .combinedClickable(onClick = onOpen, onLongClick = onMenu, onClickLabel = "Open", onLongClickLabel = "Folder options")
         .padding(start = 12.dp, end = 10.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         CoverMosaic(f.songs, 56.dp, 16.dp)
@@ -206,7 +206,7 @@ private fun FolderCard(f: Folder, index: Int, count: Int, onOpen: () -> Unit, on
 @Composable
 private fun FolderGridCard(f: Folder, modifier: Modifier, onOpen: () -> Unit, onMenu: () -> Unit, onPlay: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    BoxWithConstraints(modifier.testTag("folder_${f.name}").clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow)
+    BoxWithConstraints(modifier.testTag("folder_${f.name}").clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(cs.surfaceContainer)
         .combinedClickable(onClick = onOpen, onLongClick = onMenu, onClickLabel = "Open", onLongClickLabel = "Folder options").padding(10.dp)) {
         val w = maxWidth
         Column {
@@ -225,7 +225,7 @@ private fun FolderGridCard(f: Folder, modifier: Modifier, onOpen: () -> Unit, on
 @Composable
 private fun PinnedTile(f: Folder, onOpen: () -> Unit, onMenu: () -> Unit, onPlay: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Column(Modifier.width(150.dp).testTag("pinned_${f.name}").clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow)
+    Column(Modifier.width(150.dp).testTag("pinned_${f.name}").clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(cs.surfaceContainer)
         .combinedClickable(onClick = onOpen, onLongClick = onMenu, onClickLabel = "Open", onLongClickLabel = "Folder options").padding(10.dp)) {
         Box {
             CoverMosaic(f.songs, 130.dp, 18.dp)

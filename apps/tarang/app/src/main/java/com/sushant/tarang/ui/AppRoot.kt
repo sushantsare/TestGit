@@ -94,12 +94,19 @@ class AppNav(
     private val openPlayerFn: () -> Unit,
     private val scope: kotlinx.coroutines.CoroutineScope,
 ) {
-    /** Closes the full player (if open) and then opens [route]; runs in the app's scope so it can't be cut off. */
+    /**
+     * Opens [route] from a menu (Go to folder / album / artist, Edit details…). One motion only: the page opens first,
+     * behind the full player, and then the player shrinks down into the mini player over it (Up next / Lyrics closes
+     * in the same move). Before, the player shrank onto the old page and only then did the page change, so the bottom
+     * bar and the mini player moved a second time. Runs in the app's scope so it can't be cut off.
+     */
     fun goFromPlayer(route: String) {
         scope.launch {
-            if (player.panel.value > 0f) player.panel.snapTo(0f)
-            if (player.progress.value > 0f) player.progress.animateTo(0f, tween(250))
             go(route)
+            if (player.progress.value <= 0f) return@launch
+            val settle = spring<Float>(dampingRatio = 0.86f, stiffness = 380f)
+            if (player.panel.value > 0f) launch { player.panel.animateTo(0f, settle) }
+            player.progress.animateTo(0f, settle)
         }
     }
     fun collapsePlayer() { scope.launch { player.progress.animateTo(0f, spring(dampingRatio = 0.86f, stiffness = 380f)) } }
@@ -355,7 +362,7 @@ private fun SwipeSnackbar(data: SnackbarData) {
         val st = rememberSwipeToDismissBoxState()
         LaunchedEffect(st.currentValue) { if (st.currentValue != SwipeToDismissBoxValue.Settled) data.dismiss() }
         SwipeToDismissBox(st, backgroundContent = {}, modifier = Modifier.testTag("snackbar")) {
-            Snackbar(Modifier.padding(12.dp), action = data.visuals.actionLabel?.let { label -> { TextButton(onClick = { data.performAction() }) { Text(label) } } }) {
+            Snackbar(Modifier.padding(12.dp), action = data.visuals.actionLabel?.let { label -> { TextButton(onClick = { data.performAction() }, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = androidx.compose.material3.SnackbarDefaults.actionColor), modifier = Modifier.testTag("snack_action")) { Text(label) } } }) {
                 Text(data.visuals.message, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }

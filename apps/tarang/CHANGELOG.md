@@ -1,5 +1,12 @@
 # Tarang changelog
 
+## 1.5.5 · 19 Dec 2026
+- Landscape: the full player keeps the same buttons and pills as portrait, all sized down together so everything fits on screen; Up next stops above the gesture bar.
+- Settings → Appearance: new Card contrast slider (Normal · Strong · Stronger, Strong by default). Cards and buttons stand out more in light, dark and pure black; pure black uses brighter cards (#1A1A1A) and buttons (#262626) on true black.
+- The Undo button in messages is now clearly readable.
+- Songs opened from a file manager: the card zooms in from the centre, with a slight blur and a light shade behind it instead of the dark cover.
+- Go to folder / album / artist from a song's ⋮ menu: one smooth move — the page opens and the player shrinks into the mini player over it.
+
 ## 1.5.4 · 19 Dec 2026
 - Settings: Appearance is now at the top: Theme as three buttons (Follow phone · Light · Dark), wallpaper colours, Pure black (folds away in Light), Moving background and Cover swipe right on the page. Crossfade is a slider, Extra buttons a small sheet, Folders to scan uses connected cards.
 - Home: Liked songs and Shuffle all show a blurred cover mosaic with their icon; On repeat and Recently added show their top 4 covers. "Your folders" shows four.

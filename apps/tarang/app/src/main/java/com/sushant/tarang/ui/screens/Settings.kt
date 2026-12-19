@@ -109,6 +109,8 @@ fun SettingsScreen() {
                     exit = androidx.compose.animation.shrinkVertically(spring(dampingRatio = 0.9f, stiffness = 500f)) + androidx.compose.animation.fadeOut()) {
                     GroupSwitch("Pure black", "Darker dark mode for OLED screens", s.pureBlack, "set_pure_black", Icons.Rounded.DarkMode, Tone.PINK) { v -> vm.setSettings { it.copy(pureBlack = v) } }
                 }
+                // how clearly cards and buttons stand out from the background (all three modes); the page shows it live
+                GroupSlider("Card contrast", CARD_CONTRAST_LABELS, s.cardContrast, "set_card_contrast", Icons.Rounded.Layers, Tone.PINK) { v -> vm.setSettings { it.copy(cardContrast = v) } }
                 // the full player's background drifts in the song's colours while it plays
                 GroupSlider("Moving background", BG_MOTION_LABELS, s.bgMotion, "set_bg_motion", Icons.Rounded.BlurOn, Tone.PINK) { v -> vm.setSettings { it.copy(bgMotion = v) } }
                 GroupChoice("Cover swipe", Icons.Rounded.ViewCarousel, Tone.PINK, listOf("No peek", "One peek"), if (s.carouselPeek) 1 else 0, "set_carousel",
@@ -290,6 +292,7 @@ private fun GroupRow(title: String, sub: String?, icon: androidx.compose.ui.grap
 }
 
 val BG_MOTION_LABELS = listOf("Off", "Slow", "Calm", "Medium", "Lively")
+val CARD_CONTRAST_LABELS = listOf("Normal", "Strong", "Stronger")
 
 /** A settings card whose choices sit right in the card as a connected pill group (no pop-up). */
 @Composable

@@ -138,6 +138,7 @@ private class Geometry(
     val topY: Float, val seekY: Float, val controlsY: Float, val toolbarY: Float, val lyricY: Float,
     val shuffle: Rect, val repeat: Rect, val heart: Rect,
     val paneW: Float, val twoPane: Boolean, val peekH: Float,
+    val fullK: Float = 1f, val bottomInset: Float = 0f,   // landscape: the full player's scale; space kept clear at the bottom
 ) : PanelGeo {
     override val fullH get() = full.height
     override val fullW get() = full.width
@@ -146,6 +147,7 @@ private class Geometry(
     override val panelTwoPane get() = twoPane
     override val panelPaneW get() = paneW
     override val panelOpenTop get() = bar.bottom + 12f
+    override val panelBottomInset get() = bottomInset
 }
 
 @Composable
@@ -491,10 +493,13 @@ fun PlayerLayer(
             if (fillAlpha > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(fill.value).alpha(fillAlpha).background(colors.miniFill).testTag("mini_fill"))
 
             // full-size canvas placed so the pieces can use whole-screen positions
+            val kNow = lerpF(1f, g.fullK, t)
+            val scaledDensity = remember(density, kNow) { androidx.compose.ui.unit.Density(density.density * kNow, density.fontScale) }
             Box(Modifier.layout { m, c ->
                 val pl = m.measure(Constraints.fixed(W.roundToInt(), H.roundToInt()))
                 layout(c.maxWidth, c.maxHeight) { pl.place(-box.left.roundToInt(), -box.top.roundToInt()) }
-            }) {
+            }) { androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides scaledDensity) {
+                val density = scaledDensity   // px from the geometry convert back to the same px at this scale
                 // ---------- full-player-only content (fades in late, fades out when Up next / Lyrics opens)
                 if (fullAlpha > 0f) FullChrome(g, colors, ui, song, liked, sleepActive, lyrics, fullAlpha, state, scope, onOpenMenu, onSleep, onPlaylist, haptic, sleepEndsAt, sleepAfterSong)
 
@@ -683,6 +688,7 @@ fun PlayerLayer(
                 }
 
                 // ---------- Up next / Lyrics page
+                }
                 if (p > 0.55f) Panel(g, colors, ui, song, state, clamp01((p - 0.55f) / 0.45f), scope, collapse, lyrics, ::dp)
             }
         }
@@ -863,7 +869,7 @@ private fun Geometry.withMini(o: Geometry, f: Float) = Geometry(
     lerpR(titleMini, o.titleMini, f), titleFull, titleBar,
     lerpR(prevMini, o.prevMini, f), prevFull, prevBar, lerpR(playMini, o.playMini, f), playFull, playBar,
     lerpR(nextMini, o.nextMini, f), nextFull, nextBar,
-    bar, topY, seekY, controlsY, toolbarY, lyricY, shuffle, repeat, heart, paneW, twoPane, peekH,
+    bar, topY, seekY, controlsY, toolbarY, lyricY, shuffle, repeat, heart, paneW, twoPane, peekH, fullK, bottomInset,
 )
 
 private fun geometry(W: Float, H: Float, statusTop: Float, navBottom: Float, navVisible: Boolean, wide: Boolean, dp: (Float) -> Float): Geometry {
@@ -877,33 +883,39 @@ private fun geometry(W: Float, H: Float, statusTop: Float, navBottom: Float, nav
     val paneW = if (twoPane) W * 0.5f else W
     val peekH = if (twoPane) 0f else dp(64f) + navBottom
     // full layout, top to bottom: top bar · cover · title · seek · controls · toolbar · lyric line · (strip)
-    val fixed = dp(56f) + dp(8f) + dp(20f) + dp(60f) + dp(12f) + dp(52f) + dp(88f) + dp(22f) + dp(64f) + dp(8f) + dp(32f) + dp(8f)
-    val avail = H - statusTop - fixed - peekH
-    val coverSize = min(paneW - dp(72f), avail).coerceIn(dp(120f), dp(440f))
+    val fixed0 = dp(56f) + dp(8f) + dp(20f) + dp(60f) + dp(12f) + dp(52f) + dp(88f) + dp(22f) + dp(64f) + dp(8f) + dp(32f) + dp(8f)
+    // landscape on a phone (short screen): the same pieces as portrait (no live lyric line, Lyrics is a tab beside it),
+    // all shrunk together so everything fits above the gesture bar with a cover of at least 88 dp at that scale
+    val usable = H - statusTop - navBottom - dp(8f)
+    val k = if (twoPane) min(1f, usable / (fixed0 - dp(40f) + dp(88f))) else 1f
+    fun s(v: Float) = dp(v) * k
+    val fixed = if (twoPane) (fixed0 - dp(40f)) * k else fixed0
+    val avail = if (twoPane) usable - fixed else H - statusTop - fixed - peekH
+    val coverSize = if (twoPane) min(paneW - s(72f), avail).coerceIn(s(88f), s(440f)) else min(paneW - dp(72f), avail).coerceIn(dp(120f), dp(440f))
     val coverX = (paneW - coverSize) / 2f
     val contentH = fixed + coverSize
     val topY = if (twoPane) statusTop + max(0f, (H - statusTop - navBottom - contentH) / 2f) else statusTop
-    val coverY = topY + dp(56f) + dp(8f)
-    val titleY = coverY + coverSize + dp(20f)
-    val seekY = titleY + dp(60f) + dp(12f)
-    val controlsY = seekY + dp(52f)
-    val toolbarY = controlsY + dp(88f) + dp(22f)
-    val lyricY = toolbarY + dp(64f) + dp(8f)
+    val coverY = topY + s(56f) + s(8f)
+    val titleY = coverY + coverSize + s(20f)
+    val seekY = titleY + s(60f) + s(12f)
+    val controlsY = seekY + s(52f)
+    val toolbarY = controlsY + s(88f) + s(22f)
+    val lyricY = toolbarY + s(64f) + s(8f)
     // controls row: shuffle · [prev | PLAY | next] · repeat
     // ⏮ ⏯ ⏭ in the middle (M3 Expressive cookies)
-    val margin = dp(18f); val toggle = dp(48f); val tgap = dp(10f)
-    val avail2 = min(paneW - 2 * margin - 2 * toggle - 2 * tgap, dp(420f))
+    val margin = s(18f); val toggle = s(48f); val tgap = s(10f)
+    val avail2 = min(paneW - 2 * margin - 2 * toggle - 2 * tgap, s(420f))
     // cookies: big square play in the middle, smaller squares either side
-    val playS = min(dp(88f), avail2 * 0.42f)
-    val sideS = min(dp(64f), (avail2 - playS - 2 * dp(12f)) / 2f)
-    val cy = controlsY + dp(44f)
+    val playS = min(s(88f), avail2 * 0.42f)
+    val sideS = min(s(64f), (avail2 - playS - 2 * s(12f)) / 2f)
+    val cy = controlsY + s(44f)
     val playFull = Rect(paneW / 2f - playS / 2f, cy - playS / 2f, paneW / 2f + playS / 2f, cy + playS / 2f)
-    val prevFull = Rect(playFull.left - dp(12f) - sideS, cy - sideS / 2f, playFull.left - dp(12f), cy + sideS / 2f)
-    val nextFull = Rect(playFull.right + dp(12f), cy - sideS / 2f, playFull.right + dp(12f) + sideS, cy + sideS / 2f)
-    val toggleY = controlsY + dp(20f)
+    val prevFull = Rect(playFull.left - s(12f) - sideS, cy - sideS / 2f, playFull.left - s(12f), cy + sideS / 2f)
+    val nextFull = Rect(playFull.right + s(12f), cy - sideS / 2f, playFull.right + s(12f) + sideS, cy + sideS / 2f)
+    val toggleY = controlsY + s(20f)
     val shuffle = Rect(margin, toggleY, margin + toggle, toggleY + toggle)
     val repeat = Rect(paneW - margin - toggle, toggleY, paneW - margin, toggleY + toggle)
-    val heart = Rect(paneW - dp(24f) - dp(48f), titleY + dp(6f), paneW - dp(24f), titleY + dp(54f))
+    val heart = Rect(paneW - s(24f) - s(48f), titleY + s(6f), paneW - s(24f), titleY + s(54f))
     // mini layout (68 dp, the same height as the bottom bar): round cover 52, title, then ⏮ 40 | ⏯ 56 | ⏭ 40 as one
     // connected group, 48 dp tall with 4 dp gaps (the same design as the bar at the top)
     val right = mini.right - dp(12f)
@@ -923,10 +935,10 @@ private fun geometry(W: Float, H: Float, statusTop: Float, navBottom: Float, nav
         Rect(coverX, coverY, coverX + coverSize, coverY + coverSize),
         coverBar,
         Rect(mini.left + dp(74f), mini.top + dp(11f), prevMini.left - dp(8f), mini.top + dp(57f)),
-        Rect(dp(24f), titleY, paneW - dp(24f) - dp(60f), titleY + dp(60f)),
+        Rect(s(24f), titleY, paneW - s(24f) - s(60f), titleY + s(60f)),
         Rect(coverBar.right + dp(12f), bar.top + dp(16f), prevBar.left - dp(8f), bar.top + dp(62f)),
         prevMini, prevFull, prevBar, playMini, playFull, playBar, nextMini, nextFull, nextBar,
-        bar, topY, seekY, controlsY, toolbarY, lyricY, shuffle, repeat, heart, paneW, twoPane, peekH,
+        bar, topY, seekY, controlsY, toolbarY, lyricY, shuffle, repeat, heart, paneW, twoPane, peekH, k, navBottom,
     )
 }
 

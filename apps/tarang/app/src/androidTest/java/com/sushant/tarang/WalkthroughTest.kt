@@ -1097,6 +1097,164 @@ class WalkthroughTest {
             go(com.sushant.tarang.ui.R0.lyrics(s.id), "lyrics_edit"); Thread.sleep(800); shot("lyrics_edit"); back(); if (has("lyrics_edit")) back()
         }
 
+        // ================= 1.5.5 checks: card contrast, Undo contrast, go-to-folder motion, landscape player, quick player
+        fun lin(c: Float) = if (c <= 0.04045f) c / 12.92f else Math.pow(((c + 0.055f) / 1.055f).toDouble(), 2.4).toFloat()
+        fun lum(c: androidx.compose.ui.graphics.Color) = 0.2126f * lin(c.red) + 0.7152f * lin(c.green) + 0.0722f * lin(c.blue)
+        fun lstar(c: androidx.compose.ui.graphics.Color): Float { val y = lum(c); val f = if (y > 0.008856f) Math.cbrt(y.toDouble()).toFloat() else 7.787f * y + 16f / 116f; return 116f * f - 16f }
+        fun ratio(a: androidx.compose.ui.graphics.Color, b: androidx.compose.ui.graphics.Color): Float { val la = lum(a); val lb = lum(b); return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f) }
+        val songRow = SemanticsMatcher("song row") { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("song_") == true }
+        // cards vs page on the Library song list, for Normal · Strong · Stronger (each must stand out more than the last)
+        fun checkCards(mode: String, minNormal: Float, minStrong: Float, pureBlack: Boolean) {
+            val before = app.prefs.now.cardContrast
+            tab("library", "library"); waitTag("songs_list"); settle()
+            var last = -1f
+            for (lv in 0..2) {
+                app.prefs.update { it.copy(cardContrast = lv) }; Thread.sleep(900); compose.waitForIdle()
+                val row = runCatching { compose.onAllNodes(songRow, useUnmergedTree = true).onFirst().fetchSemanticsNode().boundsInRoot }.getOrNull()
+                if (row == null) { problem("$mode: no song card on Library to measure"); break }
+                val lib = bounds("library") ?: androidx.compose.ui.geometry.Rect(0f, 0f, 0f, 0f)
+                val img = compose.onAllNodesWithTag("library", useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
+                val y = (row.center.y - lib.top).toInt().coerceIn(0, img.height - 1)
+                val card = img[(row.right - 6f - lib.left).toInt().coerceIn(0, img.width - 1), y]
+                val page = img[(row.left - 8f - lib.left).toInt().coerceIn(0, img.width - 1), y]
+                val dl = kotlin.math.abs(lstar(card) - lstar(page))
+                log("cards $mode level=$lv card=$card page=$page dL=$dl")
+                if (lv == 0 && dl < minNormal) problem("$mode: cards barely stand out at Normal (ΔL* ${"%.1f".format(dl)} < $minNormal)")
+                if (lv == 1 && dl < minStrong) problem("$mode: cards don't stand out enough at Strong (ΔL* ${"%.1f".format(dl)} < $minStrong)")
+                if (last >= 0f && dl < last + 0.8f) problem("$mode: card contrast step $lv is not stronger than the one before (${"%.1f".format(last)} → ${"%.1f".format(dl)})")
+                if (pureBlack && (page.red > 0.004f || page.green > 0.004f || page.blue > 0.004f)) problem("$mode: the page is not true black ($page)")
+                last = dl
+                shot("cards_level_$lv")
+            }
+            app.prefs.update { it.copy(cardContrast = before) }; Thread.sleep(600)
+        }
+        // the Undo text in a message must read clearly on the message box (4.5:1)
+        fun checkUndo(mode: String) {
+            val lib = app.repo.library.value.songs
+            val curFolder = lib.firstOrNull { it.id == current() }?.folderPath
+            val s = lib.firstOrNull { it.folderPath != curFolder } ?: return
+            go(com.sushant.tarang.ui.R0.folder(s.folderPath), "song_list"); Thread.sleep(600)
+            click("song_${s.id}")
+            if (!waitTag("snack_action", 6000, soft = true)) { problem("$mode: no Undo message after replacing the queue"); return }
+            Thread.sleep(500)
+            val img = runCatching { compose.onAllNodesWithTag("snack_action", useUnmergedTree = true).onFirst().captureToImage().toPixelMap() }.getOrNull() ?: return
+            val counts = HashMap<Int, Int>()
+            for (x in 0 until img.width) for (y in 0 until img.height) { val c = img[x, y]; val k = (c.red * 255).toInt() shl 16 or ((c.green * 255).toInt() shl 8) or (c.blue * 255).toInt(); counts[k] = (counts[k] ?: 0) + 1 }
+            val bgKey = counts.maxByOrNull { it.value }!!.key
+            val bg = androidx.compose.ui.graphics.Color(bgKey or (0xFF shl 24))
+            var best = 1f
+            for (x in 0 until img.width) for (y in 0 until img.height) best = maxOf(best, ratio(img[x, y], bg))
+            log("undo $mode bg=$bg contrast=$best"); shot("undo_message")
+            if (best < 4.5f) problem("$mode: the Undo text is hard to read on the message (contrast ${"%.1f".format(best)}:1 < 4.5:1)")
+            Thread.sleep(5000)
+        }
+
+        // Card contrast slider in Settings → Appearance
+        go(com.sushant.tarang.ui.R0.SETTINGS, "settings"); Thread.sleep(500)
+        if (!has("set_card_contrast")) problem("Settings: the Card contrast slider is missing")
+        else { val th = bounds("set_theme"); val cc = bounds("set_card_contrast"); val bg = bounds("set_bg_motion")
+            if (th != null && cc != null && bg != null && !(cc.top > th.top && cc.top < bg.top)) problem("Settings: Card contrast is not under Theme")
+            if (app.prefs.now.cardContrast != 1) problem("Card contrast should default to Strong") }
+        shot("settings_card_contrast")
+        checkCards("light", 3.5f, 5.5f, false)
+        checkUndo("light")
+
+        // Go to folder from the full player's ⋮ menu: one motion. The folder opens at once behind the player, then the
+        // player shrinks down into the mini player over it, never moving back up.
+        run {
+            if (!has("mini_player")) { song("Kesariya.mp3")?.let { s -> go(com.sushant.tarang.ui.R0.folder(s.folderPath), "song_list"); click("song_${s.id}"); Thread.sleep(1500) } }
+            tab("home", "home"); settle()
+            clickTo("mini_player", "full_player"); settle()
+            click("player_menu"); if (!waitTag("menu_folder", 4000, soft = true)) { problem("player ⋮ menu has no Go to folder"); back() } else {
+                val auto = InstrumentationRegistry.getInstrumentation().uiAutomation
+                auto.executeShellCommand("settings put global animator_duration_scale 1.0").close(); Thread.sleep(1200)
+                compose.mainClock.autoAdvance = false
+                click("menu_folder")
+                val tops = mutableListOf<Float>(); var pageAt = -1
+                for (i in 0 until 40) {
+                    compose.mainClock.advanceTimeBy(32)
+                    val b = bounds("full_player") ?: bounds("mini_player")
+                    b?.let { tops += it.top }
+                    if (pageAt < 0 && has("song_list")) pageAt = i
+                    if (i == 6) shot("go_to_folder_mid")
+                }
+                compose.mainClock.autoAdvance = true
+                auto.executeShellCommand("settings put global animator_duration_scale 0").close(); Thread.sleep(1200); settle()
+                log("go_to_folder pageAt=$pageAt tops=${tops.joinToString { it.toInt().toString() }}")
+                if (pageAt < 0 || pageAt > 4) problem("Go to folder: the folder page did not open straight away behind the player (frame $pageAt)")
+                val ups = tops.zipWithNext().count { (a, b) -> b < a - 2f }
+                if (ups > 0) problem("Go to folder: the player moved back up during the close ($ups times) — not one smooth motion")
+                if (tops.size >= 2 && tops.last() - tops.first() < 100f) problem("Go to folder: the player did not shrink down into the mini player")
+                if (!has("song_list") || !has("mini_player")) problem("Go to folder: did not end on the folder with the mini player")
+                shot("go_to_folder_end")
+            }
+        }
+
+        // Landscape: the full player has the same pieces as portrait, all on screen above the gesture bar; Up next ends above it
+        run {
+            scenario.onActivity { it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+            Thread.sleep(3000); compose.waitForIdle()
+            tab("home", "home"); settle()
+            if (!waitTag("mini_player", 5000, soft = true)) problem("landscape: no mini player") else {
+                clickTo("mini_player", "full_player"); settle(); shot("landscape_player")
+                var rootW = 0f; var rootH = 0f; var navB = 0f
+                scenario.onActivity { a -> val v = a.window.decorView; rootW = v.width.toFloat(); rootH = v.height.toFloat()
+                    navB = (v.rootWindowInsets?.getInsets(android.view.WindowInsets.Type.systemBars())?.bottom ?: 0).toFloat() }
+                listOf("collapse", "player_menu", "player_cover", "player_title", "like", "seek", "shuffle", "btn_prev", "btn_play", "btn_next", "repeat", "extra_sleep", "extra_playlist").forEach { t ->
+                    val b = bounds(t)
+                    if (b == null) problem("landscape: $t missing from the full player")
+                    else if (b.top < 0f || b.bottom > rootH - navB + 1f || b.left < 0f || b.right > rootW / 2f + 1f) problem("landscape: $t is cut off or off screen ($b, screen ${rootW}x$rootH, gesture bar $navB)")
+                }
+                val cv = bounds("player_cover"); val ti = bounds("player_title"); val sk = bounds("seek")
+                if (cv != null && ti != null && cv.bottom > ti.top + 1f) problem("landscape: the cover overlaps the title")
+                if (ti != null && sk != null && ti.bottom > sk.top + 1f) problem("landscape: the title overlaps the seek bar")
+                bounds("side_panel")?.let { if (it.bottom > rootH - navB + 1f) problem("landscape: Up next runs into the gesture bar (${it.bottom} > ${rootH - navB})") } ?: problem("landscape: Up next panel missing")
+                click("collapse"); waitTag("mini_player")
+            }
+            scenario.onActivity { it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
+            Thread.sleep(2500)
+            scenario.onActivity { it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+            Thread.sleep(1500); compose.waitForIdle()
+        }
+
+        // Quick player: the card zooms in from the centre; behind it only a light shade (plus blur where available)
+        run {
+            val id = app.contentResolver.query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.Audio.Media._ID), null, null, null)?.use { c -> if (c.moveToFirst()) c.getLong(0) else null }
+            if (id == null) problem("quick player: no song in MediaStore") else {
+                val uri = android.content.ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id)
+                val auto = InstrumentationRegistry.getInstrumentation().uiAutomation
+                auto.executeShellCommand("settings put global animator_duration_scale 1.0").close(); Thread.sleep(1200)
+                compose.mainClock.autoAdvance = false
+                val qs = ActivityScenario.launch<QuickPlayerActivity>(Intent(app, QuickPlayerActivity::class.java).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                var mid: androidx.compose.ui.geometry.Rect? = null
+                for (i in 0 until 60) {
+                    compose.mainClock.advanceTimeBy(16)
+                    if (mid == null && has("quick_player")) { compose.mainClock.advanceTimeBy(64); mid = bounds("quick_player"); break }
+                }
+                compose.mainClock.advanceTimeBy(1000)
+                val end = bounds("quick_player")
+                compose.mainClock.autoAdvance = true
+                auto.executeShellCommand("settings put global animator_duration_scale 0").close(); Thread.sleep(1200)
+                log("quick mid=$mid end=$end")
+                if (mid == null || end == null) problem("quick player: card not shown")
+                else {
+                    if (mid.width > end.width * 0.995f) problem("quick player: the card did not zoom in (mid width ${mid.width} vs ${end.width})")
+                    if (kotlin.math.abs(mid.center.x - end.center.x) > end.width * 0.02f || kotlin.math.abs(mid.center.y - end.center.y) > end.height * 0.05f)
+                        problem("quick player: the card did not grow from the centre (mid centre ${mid.center} vs ${end.center})")
+                }
+                // the backdrop: a light shade only (no heavy tint); corner pixel of the card's window
+                runCatching {
+                    val img = compose.onAllNodesWithTag("quick_backdrop", useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
+                    val px = img[img.width / 2, (img.height * 0.06f).toInt()]
+                    log("quick backdrop pixel=$px alpha=${px.alpha}")
+                    if (px.alpha > 0.25f) problem("quick player: the shade behind the card is too heavy (alpha ${px.alpha})")
+                    if (px.alpha < 0.05f) problem("quick player: no shade behind the card at all (alpha ${px.alpha})")
+                }
+                shot("quick_player_card")
+                qs.close(); Thread.sleep(1000)
+            }
+        }
+
         // ---- Dark theme, then pure black
         suffix = "_dark"
         app.prefs.update { it.copy(themeMode = ThemeMode.DARK) }
@@ -1107,9 +1265,13 @@ class WalkthroughTest {
         click("peek_line"); waitTag("queue_list"); shot("player_up_next"); back(); click("collapse"); waitTag("mini_player")
         go(com.sushant.tarang.ui.R0.SETTINGS, "settings"); shot("settings")
         go(com.sushant.tarang.ui.R0.STATS, "stats"); Thread.sleep(1000); shot("stats")
+        checkCards("dark", 3.5f, 5.5f, false)
+        checkUndo("dark")
         go(com.sushant.tarang.ui.R0.SETTINGS, "settings")
         if (!has("set_pure_black")) problem("pure black switch missing in dark mode")
         click("set_pure_black"); suffix = "_pureblack"; shot("settings"); go(com.sushant.tarang.ui.R0.HOME, "home"); shot("home")
+        checkCards("pure black", 8f, 12f, true)
+        checkUndo("pure black")
         clickTo("mini_player", "full_player"); Thread.sleep(800); shot("player_full"); click("collapse")
         // pure black switch must disappear in light mode
         app.prefs.update { it.copy(themeMode = ThemeMode.LIGHT) }; suffix = ""

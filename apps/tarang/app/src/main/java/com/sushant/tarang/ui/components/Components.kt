@@ -279,7 +279,7 @@ fun SongRow(
     val pill = 40.dp
     fun mix(a: Dp, t: Float) = a + (pill - a) * t
     val shape = RoundedCornerShape(mix(corners[0], p), mix(corners[1], p), mix(corners[3], p), mix(corners[2], p))
-    val base = cs.surfaceContainerLow
+    val base = cs.surfaceContainer
     val bg = androidx.compose.ui.graphics.lerp(androidx.compose.ui.graphics.lerp(base, cs.primaryContainer, p), cs.secondaryContainer, sel)
     val fg = androidx.compose.ui.graphics.lerp(cs.onSurface, cs.onPrimaryContainer, p)
     val fg2 = androidx.compose.ui.graphics.lerp(cs.onSurfaceVariant, cs.onPrimaryContainer.copy(alpha = 0.8f), p)

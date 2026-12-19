@@ -244,7 +244,7 @@ private fun ArtistsTab(artists: List<Artist>, sort: Int) {
             val playingHere = nowArtists.any { it == a.name }
             val c = groupCorners(i, artists.size)
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 3.dp).testTag("artist_${a.name}")
-                .clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(if (playingHere) cs.primaryContainer else cs.surfaceContainerLow)
+                .clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(if (playingHere) cs.primaryContainer else cs.surfaceContainer)
                 .clickable { nav.go(R0.artist(a.name)) }.padding(horizontal = 14.dp, vertical = 10.dp)
                 .semantics { if (playingHere) stateDescription = "Playing now" }, verticalAlignment = Alignment.CenterVertically) {
                 ArtistAvatar(a.name, 48.dp)
@@ -308,7 +308,7 @@ private fun PlaylistsTab() {
             val songs = p.songIds.mapNotNull { lib.byId[it] }
             val c = groupCorners(i, lists.size)
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 3.dp).testTag("playlist_${p.id}")
-                .clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(cs.surfaceContainerLow)
+                .clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(cs.surfaceContainer)
                 .clickable { nav.go(R0.playlist(p.id)) }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 CoverStack(songs, 52.dp)
                 Spacer(Modifier.width(14.dp))
@@ -340,7 +340,7 @@ fun GenresScreen() {
             itemsIndexed(lib.genres, key = { _, g -> g.name }) { i, g ->
                 val c = groupCorners(i, lib.genres.size)
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 3.dp).testTag("genre_${g.name}")
-                    .clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(cs.surfaceContainerLow)
+                    .clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(cs.surfaceContainer)
                     .clickable { nav.go(R0.genre(g.name)) }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     CoverStack(g.songs, 52.dp)
                     Spacer(Modifier.width(14.dp))

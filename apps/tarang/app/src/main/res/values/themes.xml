@@ -9,7 +9,8 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
         <item name="postSplashScreenTheme">@style/Theme.Tarang</item>
     </style>
-    <!-- Quick player: a floating card over the app that opened the song (the app behind stays visible, dimmed by the card's own scrim) -->
+    <!-- Quick player: a floating card over the app that opened the song. The app behind stays visible: a slight blur
+         plus a very light shade (drawn by the activity). No system window animation: the card zooms in from the centre itself. -->
     <style name="Theme.Tarang.Quick" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
@@ -17,6 +18,6 @@
         <item name="android:backgroundDimEnabled">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+        <item name="android:windowAnimationStyle">@null</item>
     </style>
 </resources>

@@ -57,6 +57,7 @@ import com.sushant.tarang.ui.theme.TarangTheme
 import com.sushant.tarang.ui.theme.coverColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -67,19 +68,43 @@ import kotlinx.coroutines.withContext
  */
 class QuickPlayerActivity : AppCompatActivity() {
     private val uri = mutableStateOf<Uri?>(null)
+    /** Whether the phone can blur what's behind this window right now (Android 12+, not in Battery Saver etc.). */
+    private val blurOn = mutableStateOf(false)
+    private val blurListener = java.util.function.Consumer<Boolean> { blurOn.value = it }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            window.attributes = window.attributes.apply { blurBehindRadius = 0 }
+            blurOn.value = windowManager.isCrossWindowBlurEnabled
+        }
         uri.value = intent?.data
         val app = application as TarangApp
         setContent {
             val s by app.prefs.settings.collectAsState()
-            TarangTheme(s.themeMode, s.pureBlack, s.wallpaperColors) {
+            TarangTheme(s.themeMode, s.pureBlack, s.wallpaperColors, s.cardContrast) {
                 val u = uri.value
-                if (u != null) key(u) { QuickPlayer(u, s.pureBlack) { openApp() } }
+                if (u != null) key(u) { QuickPlayer(u, s.pureBlack, blurOn.value, ::setBlur, onClose = { finish() }) { openApp() } }
             }
         }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (android.os.Build.VERSION.SDK_INT >= 31) windowManager.addCrossWindowBlurEnabledListener(blurListener)
+    }
+
+    override fun onDetachedFromWindow() {
+        if (android.os.Build.VERSION.SDK_INT >= 31) windowManager.removeCrossWindowBlurEnabledListener(blurListener)
+        super.onDetachedFromWindow()
+    }
+
+    /** Blur of the app behind, in px (follows the card's zoom in and out). */
+    private fun setBlur(px: Int) {
+        if (android.os.Build.VERSION.SDK_INT < 31) return
+        if (window.attributes.blurBehindRadius != px) window.attributes = window.attributes.apply { blurBehindRadius = px }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -117,7 +142,7 @@ private suspend fun readInfo(ctx: android.content.Context, uri: Uri): QuickInfo 
 }
 
 @Composable
-private fun QuickPlayer(uri: Uri, pureBlack: Boolean, onOpenApp: () -> Unit) {
+private fun QuickPlayer(uri: Uri, pureBlack: Boolean, blurOn: Boolean, setBlur: (Int) -> Unit, onClose: () -> Unit, onOpenApp: () -> Unit) {
     val ctx = LocalContext.current
     val dark = LocalIsDark.current
     val info by produceState<QuickInfo?>(null, uri) { value = readInfo(ctx, uri) }
@@ -153,10 +178,25 @@ private fun QuickPlayer(uri: Uri, pureBlack: Boolean, onOpenApp: () -> Unit) {
     }
     val (morph, _) = rememberPlayMorph(playing)
 
-    // dim scrim over the app behind; a tap outside the card does nothing (only Back closes it)
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).pointerInput(Unit) { detectTapGestures { } }
-        .semantics { testTagsAsResourceId = true }, contentAlignment = Alignment.Center) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(28.dp)).background(cardBg)
+    // the card zooms in from the centre of the screen (88% → 100% while fading in) and Back plays it in reverse before
+    // closing; the app behind gets a slight blur and a very light shade (20% shade alone where blur isn't available)
+    val appear = remember { androidx.compose.animation.core.Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    var closing by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { appear.animateTo(1f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    val blurPx = with(androidx.compose.ui.platform.LocalDensity.current) { 18.dp.toPx() }
+    LaunchedEffect(blurOn) { snapshotFlow { appear.value }.collect { a -> setBlur(if (blurOn) (blurPx * a).toInt() else 0) } }
+    androidx.activity.compose.BackHandler(enabled = !closing) {
+        closing = true
+        scope.launch { appear.animateTo(0f, androidx.compose.animation.core.tween(200, easing = androidx.compose.animation.core.FastOutLinearInEasing)); onClose() }
+    }
+    val shade = if (blurOn) 0.10f else 0.20f
+    // a tap outside the card does nothing (only Back closes it)
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = shade * appear.value)).pointerInput(Unit) { detectTapGestures { } }
+        .semantics { testTagsAsResourceId = true }.testTag("quick_backdrop"), contentAlignment = Alignment.Center) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp)
+            .graphicsLayer { val k = 0.88f + 0.12f * appear.value; scaleX = k; scaleY = k; alpha = appear.value }
+            .clip(RoundedCornerShape(28.dp)).background(cardBg)
             .pointerInput(Unit) { detectTapGestures { } }.padding(16.dp).testTag("quick_player")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(64.dp).graphicsLayer { rotationZ = spin.value }.clip(CircleShape)) {
