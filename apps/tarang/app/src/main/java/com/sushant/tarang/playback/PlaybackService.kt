@@ -87,6 +87,10 @@ class PlaybackService : MediaSessionService() {
         session = MediaSession.Builder(this, player).setSessionActivity(open).setCallback(Callback()).build()
         setMediaNotificationProvider(DefaultMediaNotificationProvider.Builder(this).setChannelName(R.string.channel_playback).build()
             .apply { setSmallIcon(R.drawable.ic_notification) })
+        // Stay a foreground service for 30 min after a pause (Media3's default is 10). Once the service leaves the
+        // foreground, Android 15+ may refuse audio focus / mute playback started from the lock screen or earphones,
+        // so "Play" there looks dead. Set after the notification provider (androidx/media#2305).
+        setForegroundServiceTimeoutMs(30 * 60_000L)
 
         exo.addListener(Listener())
         exo.shuffleModeEnabled = false                       // shuffle is a real reordering (see shuffleNow)

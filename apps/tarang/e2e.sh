@@ -181,25 +181,26 @@ if [ -n "$B" ]; then
 fi
 echo "swipe_to_stop=$STOP" >> $LOG
 
-# ---------- screen off / lock screen: pause with the earphone button, wait, then press Play (lock-screen controls / earphones)
+# ---------- screen off / lock screen: pause while the screen is off, wait, wake, press Play (lock-screen controls)
 LOCK=FAILED
 adb shell am start -n $ACT >/dev/null 2>&1; sleep 2
-[ "$(state)" = "3" ] || { adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 3; }
+[ "$(state)" = "3" ] || { adb shell cmd media_session dispatch play >/dev/null 2>&1; sleep 3; }
 L0=$(state)
 adb shell input keyevent KEYCODE_SLEEP; sleep 3
-adb shell input keyevent KEYCODE_HEADSETHOOK; sleep 3; L1=$(state)
+adb shell cmd media_session dispatch pause >/dev/null 2>&1; sleep 3; L1=$(state)
 sleep 40
+FG=$(adb shell dumpsys activity services com.sushant.tarang | grep -c "isForeground=true")
 adb shell input keyevent KEYCODE_WAKEUP; sleep 3; shot lockscreen_paused
 adb shell cmd media_session dispatch play >/dev/null 2>&1; sleep 4; L2=$(state)
 shot lockscreen_played
 adb shell input keyevent KEYCODE_SLEEP; sleep 2
-adb shell input keyevent KEYCODE_HEADSETHOOK; sleep 3; L3=$(state)
-adb shell input keyevent KEYCODE_HEADSETHOOK; sleep 3; L4=$(state)
+adb shell cmd media_session dispatch play-pause >/dev/null 2>&1; sleep 3; L3=$(state)
+adb shell cmd media_session dispatch play-pause >/dev/null 2>&1; sleep 3; L4=$(state)
 adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 2
-echo "lockscreen playing=$L0 earphone_pause=$L1 play_after_40s=$L2 screen_off_pause=$L3 screen_off_play=$L4" >> $LOG
-[ "$L1" = "2" ] && [ "$L2" = "3" ] && [ "$L3" = "2" ] && [ "$L4" = "3" ] && LOCK=PASSED
+echo "lockscreen playing=$L0 paused=$L1 still_foreground_after_40s=$FG play_after_40s=$L2 toggle_pause=$L3 toggle_play=$L4" >> $LOG
+[ "$L1" = "2" ] && [ "$L2" = "3" ] && [ "$L3" = "2" ] && [ "$L4" = "3" ] && [ "$FG" -ge 1 ] && LOCK=PASSED
 echo "lockscreen_play=$LOCK" >> $LOG
-adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 1
+adb shell cmd media_session dispatch pause >/dev/null 2>&1; sleep 1
 
 # ---------- quick player: a song opened from a file manager plays in a floating card over that app;
 # the queue and the current song stay as they were, a tap outside does nothing, Back closes it and stops the music
