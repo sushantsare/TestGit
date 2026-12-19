@@ -1,0 +1,95 @@
+12-19 12:02:59.952  2490  2490 I AndroidJUnitRunner: newApplication com.sushant.saveo.SaveoApp
+12-19 12:03:02.125  2490  2490 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-19 12:03:02.125  2490  2490 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-19 12:03:03.293  2490  3087 D AndroidJUnitRunner: onStart is called.
+12-19 12:03:04.503  2490  3087 I TestRunner: run started: 12 tests
+12-19 12:03:04.504  2490  3087 I TestRunner: started: v1ToV2KeepsDataAndMarksItVisible(com.sushant.saveo.MigrationTest)
+12-19 12:03:06.138  2490  3087 I TestRunner: finished: v1ToV2KeepsDataAndMarksItVisible(com.sushant.saveo.MigrationTest)
+12-19 12:03:06.141  2490  3087 I TestRunner: started: binMoveRestoreAndPurge(com.sushant.saveo.RepositoryTest)
+12-19 12:03:07.508  2490  3087 I TestRunner: finished: binMoveRestoreAndPurge(com.sushant.saveo.RepositoryTest)
+12-19 12:03:07.584  2490  3087 I TestRunner: started: gallerySettingSavesVisible(com.sushant.saveo.RepositoryTest)
+12-19 12:03:09.516  2490  3087 I TestRunner: finished: gallerySettingSavesVisible(com.sushant.saveo.RepositoryTest)
+12-19 12:03:09.526  2490  3087 I TestRunner: started: scanFindsPhotosAndVideosAndSkipsHelpers(com.sushant.saveo.RepositoryTest)
+12-19 12:03:10.025  2490  3087 I TestRunner: finished: scanFindsPhotosAndVideosAndSkipsHelpers(com.sushant.saveo.RepositoryTest)
+12-19 12:03:10.041  2490  3087 I TestRunner: started: savingAgainFromBinRestoresInsteadOfDuplicating(com.sushant.saveo.RepositoryTest)
+12-19 12:03:10.828  2490  3087 I TestRunner: finished: savingAgainFromBinRestoresInsteadOfDuplicating(com.sushant.saveo.RepositoryTest)
+12-19 12:03:10.847  2490  3087 I TestRunner: started: lostAccessIsReported(com.sushant.saveo.RepositoryTest)
+12-19 12:03:11.333  2490  3087 I TestRunner: finished: lostAccessIsReported(com.sushant.saveo.RepositoryTest)
+12-19 12:03:11.340  2490  3087 I TestRunner: started: binRestoreKeepsHiddenState(com.sushant.saveo.RepositoryTest)
+12-19 12:03:11.911  2490  3087 I TestRunner: finished: binRestoreKeepsHiddenState(com.sushant.saveo.RepositoryTest)
+12-19 12:03:12.001  2490  3087 I TestRunner: started: saveIsPermanentAndNeverDuplicated(com.sushant.saveo.RepositoryTest)
+12-19 12:03:12.732  2490  3087 I TestRunner: finished: saveIsPermanentAndNeverDuplicated(com.sushant.saveo.RepositoryTest)
+12-19 12:03:12.736  2490  3087 I TestRunner: started: newStatusDetection(com.sushant.saveo.RepositoryTest)
+12-19 12:03:12.895  2490  3087 I TestRunner: finished: newStatusDetection(com.sushant.saveo.RepositoryTest)
+12-19 12:03:12.900  2490  3087 I TestRunner: started: largeFolderScansFast(com.sushant.saveo.RepositoryTest)
+12-19 12:03:15.194  2490  3087 I SaveoWalk: T13 scan 5000 files in 813ms
+12-19 12:03:15.346  2490  3087 I TestRunner: finished: largeFolderScansFast(com.sushant.saveo.RepositoryTest)
+12-19 12:03:15.359  2490  3087 I TestRunner: started: newSavesAreHiddenAndEyeMovesThem(com.sushant.saveo.RepositoryTest)
+12-19 12:03:16.733  2490  3087 I TestRunner: finished: newSavesAreHiddenAndEyeMovesThem(com.sushant.saveo.RepositoryTest)
+12-19 12:03:16.745  2490  3087 I TestRunner: started: walkthrough(com.sushant.saveo.WalkthroughTest)
+12-19 12:03:21.195  2490  3543 I SaveoWalk: step onboarding start
+12-19 12:03:22.938  2490  3543 I SaveoWalk: step onboarding ok
+12-19 12:03:22.938  2490  3543 I SaveoWalk: step setup start
+12-19 12:03:27.727  2490  3543 I SaveoWalk: step setup ok
+12-19 12:03:27.727  2490  3543 I SaveoWalk: step home start
+12-19 12:03:30.936  2490  3543 I SaveoWalk: step home ok
+12-19 12:03:30.936  2490  3543 I SaveoWalk: step home_scroll_baseline start
+12-19 12:03:38.873  2490  3543 I SaveoWalk: T7 home scroll (debug build): Janky frames: 19 (100.00%)
+12-19 12:03:38.873  2490  3543 I SaveoWalk: step home_scroll_baseline ok
+12-19 12:03:38.873  2490  3543 I SaveoWalk: step save_one start
+12-19 12:03:52.495  2490  3543 I SaveoWalk: step save_one ok
+12-19 12:03:52.495  2490  3543 I SaveoWalk: step viewer_photo start
+12-19 12:03:57.454  2490  3543 I SaveoWalk: step viewer_photo ok
+12-19 12:03:57.454  2490  3543 I SaveoWalk: step viewer_swipe_smoothness start
+12-19 12:04:13.981  2490  3543 I SaveoWalk: T7 viewer swipe: Janky frames: 70 (98.59%) | Total frames rendered: 71
+12-19 12:04:13.984  2490  3543 I SaveoWalk: step viewer_swipe_smoothness ok
+12-19 12:04:13.984  2490  3543 I SaveoWalk: step viewer_video start
+12-19 12:04:25.965  2490  3543 I SaveoWalk: step viewer_video ok
+12-19 12:04:25.965  2490  3543 I SaveoWalk: step back_home start
+12-19 12:04:28.398  2490  3543 I SaveoWalk: step back_home ok
+12-19 12:04:28.398  2490  3543 I SaveoWalk: step selection start
+12-19 12:04:31.418  2490  3543 I SaveoWalk: step selection ok
+12-19 12:04:31.418  2490  3543 I SaveoWalk: step save_all start
+12-19 12:04:34.284  2490  3543 I SaveoWalk: step save_all ok
+12-19 12:04:34.284  2490  3543 I SaveoWalk: step saved_tab start
+12-19 12:04:36.940  2490  3543 I SaveoWalk: step saved_tab ok
+12-19 12:04:36.940  2490  3543 I SaveoWalk: step eye_toggle start
+12-19 12:04:48.571  2490  3543 I SaveoWalk: step eye_toggle ok
+12-19 12:04:48.571  2490  3543 I SaveoWalk: step saved_viewer_delete start
+12-19 12:05:00.040  2490  3543 I SaveoWalk: step saved_viewer_delete ok
+12-19 12:05:00.040  2490  3543 I SaveoWalk: step settings start
+12-19 12:05:02.944  2490  3543 I SaveoWalk: step settings ok
+12-19 12:05:02.944  2490  3543 I SaveoWalk: step bin start
+12-19 12:05:07.066  2490  3543 I SaveoWalk: step bin ok
+12-19 12:05:07.066  2490  3543 I SaveoWalk: step diagnostics start
+12-19 12:05:10.085  2490  3543 I SaveoWalk: step diagnostics ok
+12-19 12:05:10.085  2490  3543 I SaveoWalk: step about start
+12-19 12:05:13.106  2490  3543 I SaveoWalk: step about ok
+12-19 12:05:13.106  2490  3543 I SaveoWalk: step folders start
+12-19 12:05:16.078  2490  3543 I SaveoWalk: step folders ok
+12-19 12:05:16.079  2490  3543 I SaveoWalk: step notif_rationale start
+12-19 12:05:19.741  2490  3543 I SaveoWalk: step notif_rationale ok
+12-19 12:05:19.741  2490  3543 I SaveoWalk: step landscape start
+12-19 12:05:23.329  2490  3543 I SaveoWalk: landscape cfg 914x411 viewerNodes=1 tiles=6
+12-19 12:05:28.227  2490  3543 I SaveoWalk: step landscape ok
+12-19 12:05:31.096  2490  3543 I SaveoWalk: step dark_home start
+12-19 12:05:33.894  2490  3543 I SaveoWalk: step dark_home ok
+12-19 12:05:33.894  2490  3543 I SaveoWalk: step dark_viewer start
+12-19 12:05:38.242  2490  3543 I SaveoWalk: step dark_viewer ok
+12-19 12:05:38.242  2490  3543 I SaveoWalk: step dark_saved start
+12-19 12:05:41.700  2490  3543 I SaveoWalk: step dark_saved ok
+12-19 12:05:41.701  2490  3543 I SaveoWalk: step dark_settings start
+12-19 12:05:45.124  2490  3543 I SaveoWalk: step dark_settings ok
+12-19 12:05:45.125  2490  3543 I SaveoWalk: step lock_screen start
+12-19 12:05:47.846  2490  3543 I SaveoWalk: step lock_screen ok
+12-19 12:05:49.514  2490  3543 I SaveoWalk: step empty_state start
+12-19 12:05:50.710  2490  3543 I SaveoWalk: step empty_state ok
+12-19 12:05:50.710  2490  3543 I SaveoWalk: step saved_empty start
+12-19 12:05:51.964  2490  3543 I SaveoWalk: step saved_empty ok
+12-19 12:05:54.028  2490  3543 I SaveoWalk: step lost_access start
+12-19 12:05:56.018  2490  3543 I SaveoWalk: step lost_access ok
+12-19 12:05:57.747  2490  3543 I SaveoWalk: step not_connected start
+12-19 12:05:58.916  2490  3543 I SaveoWalk: step not_connected ok
+12-19 12:05:59.282  2490  3543 I SaveoWalk: failures=0 
+12-19 12:05:59.359  2490  3087 I TestRunner: finished: walkthrough(com.sushant.saveo.WalkthroughTest)
+12-19 12:05:59.555  2490  3087 I TestRunner: run finished: 12 tests, 0 failed, 0 ignored

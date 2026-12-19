@@ -1,0 +1,1115 @@
+  bash arg: -p
+  bash arg: com.sushant.saveo
+  bash arg: -s
+  bash arg: 42
+  bash arg: --throttle
+  bash arg: 80
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: -v
+  bash arg: 5000
+args: [-p, com.sushant.saveo, -s, 42, --throttle, 80, --pct-syskeys, 0, -v, 5000]
+ arg: "-p"
+ arg: "com.sushant.saveo"
+ arg: "-s"
+ arg: "42"
+ arg: "--throttle"
+ arg: "80"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "-v"
+ arg: "5000"
+data="com.sushant.saveo"
+data="42"
+arg="--throttle" mCurArgData="null" mNextArg=5 argwas="--throttle" nextarg="80"
+data="80"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=7 argwas="--pct-syskeys" nextarg="0"
+data="0"
+:Monkey: seed=42 count=5000
+:AllowPackage: com.sushant.saveo
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 15.306122%
+//   1: 10.204082%
+//   2: 2.0408163%
+//   3: 15.306122%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 25.510204%
+//   7: 15.306122%
+//   8: -0.0%
+//   9: 2.0408163%
+//   10: 1.0204082%
+//   11: 13.265306%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-3.0)
+    //[calendar_time:2026-12-19 12:03:57.683  system_uptime:123330]
+    // Sending event #100
+    //[calendar_time:2026-12-19 12:03:57.769  system_uptime:123414]
+    // Sending event #100
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/.MainActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-2.0)
+    //[calendar_time:2026-12-19 12:04:02.885  system_uptime:128531]
+    // Sending event #200
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,4.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/.MainActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-4.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-2.0)
+    //[calendar_time:2026-12-19 12:04:06.281  system_uptime:131926]
+    // Sending event #300
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-4.0)
+    //[calendar_time:2026-12-19 12:04:08.180  system_uptime:133826]
+    // Sending event #400
+:Sending Trackball (ACTION_MOVE): 0:(4.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-3.0)
+    //[calendar_time:2026-12-19 12:04:10.328  system_uptime:135973]
+    // Sending event #500
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,0.0)
+    //[calendar_time:2026-12-19 12:04:11.927  system_uptime:137573]
+    // Sending event #600
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,0.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/.MainActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-4.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity } in package com.sushant.saveo
+    //[calendar_time:2026-12-19 12:04:14.587  system_uptime:140232]
+    // Sending event #700
+    //[calendar_time:2026-12-19 12:04:14.667  system_uptime:140312]
+    // Sending event #700
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-4.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,0.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://twitter.com/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity } in package com.sushant.saveo
+    //[calendar_time:2026-12-19 12:04:17.297  system_uptime:142943]
+    // Sending event #800
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-2.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://twitter.com/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/.MainActivity } in package com.sushant.saveo
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,0.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://twitter.com/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-5.0)
+    //[calendar_time:2026-12-19 12:04:19.986  system_uptime:145631]
+    // Sending event #900
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,1.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://twitter.com/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,2.0)
+    //[calendar_time:2026-12-19 12:04:22.262  system_uptime:147908]
+    // Sending event #1000
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-1.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://squ.re/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://square.github.io/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+    //[calendar_time:2026-12-19 12:04:24.374  system_uptime:150019]
+    // Sending event #1100
+    //[calendar_time:2026-12-19 12:04:24.457  system_uptime:150102]
+    // Sending event #1100
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-3.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://square.github.io/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+:Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://twitter.com/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.gm/.ConversationListActivityGmail } in package com.google.android.gm
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-4.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://square.github.io/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://square.github.io/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-2.0)
+    //[calendar_time:2026-12-19 12:04:28.008  system_uptime:153654]
+    // Sending event #1200
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/.MainActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-2.0)
+    // Rejecting start of Intent { act=android.settings.SETTINGS cmp=com.android.settings/.homepage.SettingsHomepageActivity } in package com.android.settings
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,2.0)
+    //[calendar_time:2026-12-19 12:04:31.232  system_uptime:156877]
+    // Sending event #1300
+:Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-1.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/.MainActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,2.0)
+    //[calendar_time:2026-12-19 12:04:33.503  system_uptime:159148]
+    // Sending event #1400
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-4.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-1.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity } in package com.sushant.saveo
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] pkg=com.android.chrome cmp=com.android.chrome/com.google.android.apps.chrome.Main } in package com.android.chrome
+    //[calendar_time:2026-12-19 12:04:35.729  system_uptime:161374]
+    // Sending event #1500
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/.MainActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,2.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,0.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-3.0)
+    //[calendar_time:2026-12-19 12:04:38.062  system_uptime:163707]
+    // Sending event #1600
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,0.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
+    //[calendar_time:2026-12-19 12:04:39.986  system_uptime:165631]
+    // Sending event #1700
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,1.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://github.com/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-3.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://square.github.io/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-3.0)
+    //[calendar_time:2026-12-19 12:04:42.603  system_uptime:168248]
+    // Sending event #1800
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,3.0)
+    // Rejecting start of Intent { act=android.settings.SETTINGS cmp=com.android.settings/.homepage.SettingsHomepageActivity } in package com.android.settings
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-5.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://square.github.io/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+    //[calendar_time:2026-12-19 12:04:44.011  system_uptime:169657]
+    // Sending event #1900
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,2.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity } in package com.sushant.saveo
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/.MainActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-2.0)
+    //[calendar_time:2026-12-19 12:04:46.588  system_uptime:172233]
+    // Sending event #2000
+    //[calendar_time:2026-12-19 12:04:50.108  system_uptime:175753]
+    // Sending event #2100
+    //[calendar_time:2026-12-19 12:04:50.188  system_uptime:175833]
+    // Sending event #2100
+:Sending Trackball (ACTION_MOVE): 0:(1.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,0.0)
+    //[calendar_time:2026-12-19 12:04:52.094  system_uptime:177739]
+    // Sending event #2200
+:Sending Trackball (ACTION_MOVE): 0:(0.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/.MainActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,4.0)
+    //[calendar_time:2026-12-19 12:04:56.092  system_uptime:181737]
+    // Sending event #2300
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-5.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-3.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity } in package com.sushant.saveo
+    //[calendar_time:2026-12-19 12:05:00.568  system_uptime:186214]
+    // Sending event #2400
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,0.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/.MainActivity } in package com.sushant.saveo
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/leakcanary.internal.activity.LeakLauncherActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-4.0)
+    //[calendar_time:2026-12-19 12:05:03.232  system_uptime:188877]
+    // Sending event #2500
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://github.com/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://github.com/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://github.com/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-4.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://twitter.com/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+:Sending Trackball (ACTION_MOVE): 0:(1.0,3.0)
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://squ.re/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=https://squ.re/... cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher } in package com.android.chrome
+    //[calendar_time:2026-12-19 12:05:06.916  system_uptime:192561]
+    // Sending event #2600
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-3.0)
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/.MainActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,3.0)
+:Sending Flip keyboardOpen=true
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+    //[calendar_time:2026-12-19 12:05:11.083  system_uptime:196728]
+    // Sending event #2700
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-4.0)
+    //[calendar_time:2026-12-19 12:05:11.944  system_uptime:197590]
+    // Sending event #2800
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-4.0)
+    //[calendar_time:2026-12-19 12:05:14.426  system_uptime:200072]
+    // Sending event #2900
+    //[calendar_time:2026-12-19 12:05:14.507  system_uptime:200152]
+    // Sending event #2900
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,2.0)
+    //[calendar_time:2026-12-19 12:05:16.425  system_uptime:202070]
+    // Sending event #3000
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,3.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+    //[calendar_time:2026-12-19 12:05:19.263  system_uptime:204908]
+    // Sending event #3100
+    //[calendar_time:2026-12-19 12:05:19.343  system_uptime:204988]
+    // Sending event #3100
+:Sending Trackball (ACTION_MOVE): 0:(3.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-1.0)
+    //[calendar_time:2026-12-19 12:05:21.671  system_uptime:207316]
+    // Sending event #3200
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-4.0)
+    //[calendar_time:2026-12-19 12:05:24.116  system_uptime:209761]
+    // Sending event #3300
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,2.0)
+    //[calendar_time:2026-12-19 12:05:25.648  system_uptime:211293]
+    // Sending event #3400
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/.MainActivity } in package com.sushant.saveo
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.sushant.saveo/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.sushant.saveo/.MainActivity } in package com.sushant.saveo
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-2.0)
+:Sending Flip keyboardOpen=true
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(2.0,4.0)
+    // activityResuming(com.sushant.saveo)
+    // Injection Failed
+// NOT RESPONDING: com.sushant.saveo (pid 4271)
+ANR in com.sushant.saveo (com.sushant.saveo/.MainActivity)
+PID: 4271
+Reason: Input dispatching timed out (Application does not have a focused window).
+Parent: com.sushant.saveo/.MainActivity
+ErrorId: 961bc9f7-5fb1-4cf4-834b-17f0847af26b
+Frozen: false
+Load: 15.35 / 12.39 / 5.25
+----- Output from /proc/pressure/memory -----
+some avg10=0.89 avg60=5.51 avg300=4.19 total=18754830
+full avg10=0.10 avg60=0.87 avg300=0.60 total=3379539
+----- End output from /proc/pressure/memory -----
+----- Output from /proc/pressure/cpu -----
+some avg10=22.87 avg60=52.48 avg300=34.08 total=145413871
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+----- End output from /proc/pressure/cpu -----
+----- Output from /proc/pressure/io -----
+some avg10=1.63 avg60=8.93 avg300=7.05 total=32333752
+full avg10=0.03 avg60=0.21 avg300=0.31 total=2298457
+----- End output from /proc/pressure/io -----
+
+CPU usage from 186080ms to -1ms ago (2026-12-19 12:02:13.848 to 2026-12-19 12:05:32.042):
+  21% 591/system_server: 15% user + 6.5% kernel / faults: 501929 minor 7155 major
+  13% 499/android.hardware.graphics.composer3-service.ranchu: 0.2% user + 12% kernel / faults: 40 minor 652 major
+  12% 536/surfaceflinger: 1.1% user + 11% kernel / faults: 4613 minor 1289 major
+  3.8% 607/logcat: 0.2% user + 3.6% kernel / faults: 6 minor 2 major
+  2.9% 43/kswapd0: 0% user + 2.9% kernel
+  1% 27/kworker/1:0-virtio_vsock: 0% user + 1% kernel
+  1.1% 26/ksoftirqd/1: 0% user + 1.1% kernel
+  1.1% 219/logd: 0.3% user + 0.8% kernel / faults: 9965 minor 305 major
+  0.8% 477/android.hardware.graphics.allocator-service.ranchu: 0% user + 0.7% kernel / faults: 1 minor 519 major
+  0.7% 220/kworker/1:2-events: 0% user + 0.7% kernel
+83% TOTAL: 38% user + 42% kernel + 0.3% iowait + 0% irq + 1.4% softirq
+CPU usage from 25ms to 284ms later (2026-12-19 12:05:32.066 to 2026-12-19 12:05:32.324):
+  56% 4271/com.sushant.saveo: 42% user + 14% kernel / faults: 3069 minor 691 major
+    28% 4273/Signal Catcher: 18% user + 9.4% kernel
+    18% 4300/LeakCanary-Heap: 14% user + 4.7% kernel
+  24% 591/system_server: 8.1% user + 16% kernel / faults: 568 minor 13 major
+    16% 5290/AnrAuxiliaryTas: 4% user + 12% kernel
+    4% 939/WifiHandlerThre: 4% user + 0% kernel
+  7.8% 78/kworker/1:8H-kverityd: 0% user + 7.8% kernel
+  3.9% 84/kworker/1:14H-kverityd: 0% user + 3.9% kernel
+  4.1% 607/logcat: 0% user + 4.1% kernel
+  4.7% 4741/kworker/0:5H-kverityd: 0% user + 4.7% kernel
+63% TOTAL: 19% user + 26% kernel + 17% iowait
+
+    // Injection Failed
+procrank:
+  PID       Vss      Rss      Pss      Uss     Swap    PSwap    USwap  cmdline
+ 4394  15989208K   63256K   11023K    8992K   39236K       0K       0K  com.android.commands.monkey
+ 5303  10795716K    7000K    4448K    4348K       0K       0K       0K  procrank
+  231  10809440K    2452K     190K      44K     708K       0K       0K  /system/bin/sh
+ 2200  10872080K    3108K      23K       4K     880K       0K       0K  abb
+                           ------   ------   ------   ------   ------  ------
+                           15684K   13388K   40824K       0K       0K  TOTAL
+
+ZRAM: 0K physical used for 914828K in swap (1899220K total swap)
+ RAM: 2532300K total, 185880K free, 3804K buffers, 934844K cached, 35408K shmem, 247648K slab
+// procrank status was 0
+anr traces:
+// anr traces status was 1
+meminfo:
+Applications Memory Usage (in Kilobytes):
+Uptime: 227826 Realtime: 227826
+
+
+Total RSS by process:
+    347,300K: com.google.android.googlequicksearchbox:search (pid 1717)
+    261,896K: system (pid 591)
+    236,924K: com.google.android.settings.intelligence (pid 4998)
+    201,724K: com.google.android.inputmethod.latin (pid 1499)
+    183,648K: com.google.android.gms.persistent (pid 1357)
+    182,864K: com.sushant.saveo (pid 4271 / activities)
+    176,064K: com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (pid 4952)
+    166,500K: com.google.android.googlequicksearchbox:interactor (pid 1669)
+    155,656K: com.android.systemui (pid 1031)
+    145,728K: com.google.android.apps.wellbeing (pid 1538)
+    139,920K: com.google.android.gms (pid 1571)
+    129,184K: com.google.android.apps.messaging (pid 3769)
+    122,796K: com.android.settings (pid 1295)
+    122,480K: com.google.android.apps.nexuslauncher (pid 1302 / activities)
+    114,744K: com.google.android.gms.ui (pid 2744)
+    109,768K: com.google.android.as (pid 1632)
+    108,212K: com.google.android.gms.unstable (pid 2668)
+     97,296K: com.google.android.tts (pid 2558)
+     97,240K: com.google.android.webview:webview_apk (pid 4536)
+     94,576K: com.android.phone (pid 1181)
+     92,032K: com.google.android.dialer (pid 3220)
+     84,504K: zygote64 (pid 463)
+     84,324K: com.google.android.apps.safetyhub (pid 3702)
+     83,952K: com.google.android.providers.media.module (pid 1622)
+     81,328K: com.android.networkstack.process (pid 1126)
+     80,640K: com.google.android.apps.messaging:rcs (pid 3984)
+     79,324K: com.google.android.accessibility.switchaccess (pid 3745)
+     77,976K: com.google.android.googlesdksetup (pid 1196)
+     77,348K: com.google.android.apps.wallpaper (pid 2529)
+     77,328K: com.google.android.permissioncontroller (pid 1032)
+     77,196K: com.google.android.bluetooth (pid 1209)
+     77,120K: android.process.media (pid 1807)
+     76,528K: com.google.android.documentsui (pid 2990)
+     74,224K: com.google.android.as.oss (pid 2144)
+     74,028K: com.android.chrome (pid 3612)
+     73,892K: com.google.android.partnersetup (pid 2527)
+     73,696K: android.process.acore (pid 1856)
+     73,116K: com.google.android.cellbroadcastreceiver (pid 2042)
+     73,052K: com.google.android.rkpdapp (pid 2921)
+     72,764K: com.google.android.webview:webview_service (pid 4470)
+     71,536K: com.google.android.marvin.talkback (pid 3730)
+     71,320K: com.google.android.configupdater (pid 3418)
+     71,268K: com.google.android.projection.gearhead:car (pid 3578)
+     69,360K: com.android.providers.calendar (pid 2863)
+     68,024K: com.android.carrierdefaultapp (pid 3480)
+     67,960K: com.android.traceur (pid 3186)
+     67,700K: com.android.externalstorage (pid 2778)
+     67,556K: com.android.keychain (pid 1746)
+     67,476K: com.android.printspooler (pid 1642)
+     67,332K: com.android.managedprovisioning (pid 2333)
+     67,300K: com.google.android.adservices.api (pid 4108)
+     66,920K: com.android.camera2 (pid 3233)
+     66,884K: com.google.android.ext.services (pid 4207)
+     66,456K: com.google.android.healthconnect.controller (pid 3722)
+     66,352K: com.android.carrierconfig (pid 2845)
+     66,228K: com.android.imsserviceentitlement (pid 3052)
+     65,544K: com.android.localtransport (pid 1997)
+     65,184K: com.google.android.ondevicepersonalization.services (pid 3561)
+     64,808K: com.android.shell (pid 3392)
+     64,700K: com.google.android.photopicker (pid 2610)
+     64,640K: com.android.bluetooth (pid 1235)
+     64,596K: com.android.commands.monkey (pid 4394)
+     64,504K: com.android.dynsystem:dynsystem (pid 3351)
+     64,452K: com.android.devicediagnostics (pid 3262)
+     64,308K: com.android.emulator.multidisplay (pid 1705)
+     64,212K: com.google.android.packageinstaller (pid 2934)
+     64,164K: com.android.dynsystem (pid 3312)
+     63,984K: com.google.android.onetimeinitializer (pid 3209)
+     63,960K: com.android.cellbroadcastreceiver (pid 2134)
+     63,172K: com.android.se (pid 1175)
+     62,972K: com.google.android.federatedcompute (pid 3443)
+     53,468K: webview_zygote (pid 1108)
+     18,328K: surfaceflinger (pid 536)
+     14,816K: audioserver (pid 532)
+      8,528K: keystore2 (pid 250)
+      7,936K: mediaserver (pid 618)
+      6,832K: cameraserver (pid 609)
+      6,264K: netd (pid 460)
+      6,076K: logd (pid 219)
+      5,540K: media.swcodec (pid 623)
+      5,516K: android.hardware.audio.service (pid 474)
+      5,320K: media.extractor (pid 614)
+      4,776K: media.metrics (pid 616)
+      4,676K: android.hardware.graphics.composer3-service.ranchu (pid 499)
+      4,648K: dumpsys (pid 5308)
+      4,516K: wpa_supplicant (pid 1258)
+      4,512K: lmkd (pid 223)
+      4,244K: android.hardware.graphics.allocator-service.ranchu (pid 477)
+      4,156K: vold (pid 240)
+      3,828K: adbd (pid 551)
+      3,812K: android.hardware.wifi-service (pid 496)
+      3,764K: android.hardware.security.keymint-service (pid 251)
+      3,680K: wificond (pid 622)
+      3,672K: prng_seeder (pid 216)
+      3,668K: android.system.suspend-service (pid 249)
+      3,616K: storaged (pid 621)
+      3,592K: statsd (pid 462)
+      3,508K: android.hardware.camera.provider@2.7-service-google (pid 476)
+      3,500K: android.hardware.camera.provider.ranchu (pid 475)
+      3,472K: init (pid 1)
+      3,392K: android.hardware.media.c2@1.0-service-goldfish (pid 486)
+      3,388K: android.hardware.health-service.example (pid 480)
+      3,368K: installd (pid 613)
+      3,356K: gpuservice (pid 534)
+      3,328K: android.hardware.sensors-service.multihal (pid 494)
+      3,320K: android.hardware.gatekeeper-service.nonsecure (pid 253)
+      3,288K: android.hardware.radio-service.ranchu (pid 493)
+      3,280K: android.hardware.vibrator-service.example (pid 530)
+      3,240K: ueventd (pid 97)
+      3,236K: drmserver (pid 600)
+      3,160K: android.hardware.usb-service.example (pid 495)
+      3,108K: abb (pid 2200)
+      3,104K: android.hardware.neuralnetworks-service-sample-all (pid 519)
+      3,100K: ot-daemon (pid 1009)
+      3,088K: android.hardware.neuralnetworks-service-sample-limited (pid 523)
+      3,076K: android.hardware.power.stats-service.example (pid 526)
+      3,048K: credstore (pid 533)
+      3,036K: servicemanager (pid 224)
+      2,984K: android.hardware.gnss-service.ranchu (pid 1086)
+      2,980K: android.hardware.power-service.example (pid 525)
+      2,976K: gatekeeperd (pid 627)
+      2,964K: android.hardware.bluetooth-service.default (pid 497)
+      2,948K: logcat (pid 607)
+      2,936K: android.hardware.thermal-service.example (pid 528)
+      2,884K: incidentd (pid 612)
+      2,876K: tombstoned (pid 289)
+      2,860K: traced (pid 605)
+      2,848K: android.hardware.drm-service.widevine (pid 531)
+      2,832K: android.hardware.biometrics.fingerprint-service.ranchu (pid 988)
+      2,828K: android.hardware.identity-service.example (pid 500)
+      2,824K: android.hardware.authsecret-service.example (pid 502)
+      2,824K: android.hardware.threadnetwork-service (pid 529)
+      2,788K: android.hardware.cas-service.example (pid 505)
+      2,788K: android.hardware.uwb-service (pid 553)
+      2,776K: android.hardware.contexthub-service.example (pid 514)
+      2,756K: android.hardware.rebootescrow-service.default (pid 527)
+      2,740K: qemu-props (pid 235)
+      2,732K: android.hardware.lights-service.example (pid 501)
+      2,684K: android.hardware.neuralnetworks-shim-service-sample (pid 524)
+      2,668K: ip6tables-restore (pid 471)
+      2,668K: mdnsd (pid 578)
+      2,640K: iptables-restore (pid 470)
+      2,616K: android.hidl.allocator@1.0-service (pid 473)
+      2,452K: sh (pid 231)
+      2,328K: traced_probes (pid 603)
+      2,220K: bt_vhci_forwarder (pid 608)
+      2,180K: init (pid 96)
+      2,144K: ot-rcp (pid 1016)
+      2,064K: hwservicemanager (pid 225)
+
+Total RSS by OOM adjustment:
+    501,088K: Native
+         84,504K: zygote64 (pid 463)
+         64,596K: com.android.commands.monkey (pid 4394)
+         53,468K: webview_zygote (pid 1108)
+         18,328K: surfaceflinger (pid 536)
+         14,816K: audioserver (pid 532)
+          8,528K: keystore2 (pid 250)
+          7,936K: mediaserver (pid 618)
+          6,832K: cameraserver (pid 609)
+          6,264K: netd (pid 460)
+          6,076K: logd (pid 219)
+          5,540K: media.swcodec (pid 623)
+          5,516K: android.hardware.audio.service (pid 474)
+          5,320K: media.extractor (pid 614)
+          4,776K: media.metrics (pid 616)
+          4,676K: android.hardware.graphics.composer3-service.ranchu (pid 499)
+          4,648K: dumpsys (pid 5308)
+          4,516K: wpa_supplicant (pid 1258)
+          4,512K: lmkd (pid 223)
+          4,244K: android.hardware.graphics.allocator-service.ranchu (pid 477)
+          4,156K: vold (pid 240)
+          3,828K: adbd (pid 551)
+          3,812K: android.hardware.wifi-service (pid 496)
+          3,764K: android.hardware.security.keymint-service (pid 251)
+          3,680K: wificond (pid 622)
+          3,672K: prng_seeder (pid 216)
+          3,668K: android.system.suspend-service (pid 249)
+          3,616K: storaged (pid 621)
+          3,592K: statsd (pid 462)
+          3,508K: android.hardware.camera.provider@2.7-service-google (pid 476)
+          3,500K: android.hardware.camera.provider.ranchu (pid 475)
+          3,472K: init (pid 1)
+          3,392K: android.hardware.media.c2@1.0-service-goldfish (pid 486)
+          3,388K: android.hardware.health-service.example (pid 480)
+          3,368K: installd (pid 613)
+          3,356K: gpuservice (pid 534)
+          3,328K: android.hardware.sensors-service.multihal (pid 494)
+          3,320K: android.hardware.gatekeeper-service.nonsecure (pid 253)
+          3,288K: android.hardware.radio-service.ranchu (pid 493)
+          3,280K: android.hardware.vibrator-service.example (pid 530)
+          3,240K: ueventd (pid 97)
+          3,236K: drmserver (pid 600)
+          3,160K: android.hardware.usb-service.example (pid 495)
+          3,108K: abb (pid 2200)
+          3,104K: android.hardware.neuralnetworks-service-sample-all (pid 519)
+          3,100K: ot-daemon (pid 1009)
+          3,088K: android.hardware.neuralnetworks-service-sample-limited (pid 523)
+          3,076K: android.hardware.power.stats-service.example (pid 526)
+          3,048K: credstore (pid 533)
+          3,036K: servicemanager (pid 224)
+          2,984K: android.hardware.gnss-service.ranchu (pid 1086)
+          2,980K: android.hardware.power-service.example (pid 525)
+          2,976K: gatekeeperd (pid 627)
+          2,964K: android.hardware.bluetooth-service.default (pid 497)
+          2,948K: logcat (pid 607)
+          2,936K: android.hardware.thermal-service.example (pid 528)
+          2,884K: incidentd (pid 612)
+          2,876K: tombstoned (pid 289)
+          2,860K: traced (pid 605)
+          2,848K: android.hardware.drm-service.widevine (pid 531)
+          2,832K: android.hardware.biometrics.fingerprint-service.ranchu (pid 988)
+          2,828K: android.hardware.identity-service.example (pid 500)
+          2,824K: android.hardware.authsecret-service.example (pid 502)
+          2,824K: android.hardware.threadnetwork-service (pid 529)
+          2,788K: android.hardware.cas-service.example (pid 505)
+          2,788K: android.hardware.uwb-service (pid 553)
+          2,776K: android.hardware.contexthub-service.example (pid 514)
+          2,756K: android.hardware.rebootescrow-service.default (pid 527)
+          2,740K: qemu-props (pid 235)
+          2,732K: android.hardware.lights-service.example (pid 501)
+          2,684K: android.hardware.neuralnetworks-shim-service-sample (pid 524)
+          2,668K: ip6tables-restore (pid 471)
+          2,668K: mdnsd (pid 578)
+          2,640K: iptables-restore (pid 470)
+          2,616K: android.hidl.allocator@1.0-service (pid 473)
+          2,452K: sh (pid 231)
+          2,328K: traced_probes (pid 603)
+          2,220K: bt_vhci_forwarder (pid 608)
+          2,180K: init (pid 96)
+          2,144K: ot-rcp (pid 1016)
+          2,064K: hwservicemanager (pid 225)
+    261,896K: System
+        261,896K: system (pid 591)
+    459,040K: Persistent
+        155,656K: com.android.systemui (pid 1031)
+         94,576K: com.android.phone (pid 1181)
+         81,328K: com.android.networkstack.process (pid 1126)
+         64,308K: com.android.emulator.multidisplay (pid 1705)
+         63,172K: com.android.se (pid 1175)
+    161,148K: Persistent Service
+         83,952K: com.google.android.providers.media.module (pid 1622)
+         77,196K: com.google.android.bluetooth (pid 1209)
+    182,864K: Foreground
+        182,864K: com.sushant.saveo (pid 4271 / activities)
+  1,075,424K: Visible
+        347,300K: com.google.android.googlequicksearchbox:search (pid 1717)
+        183,648K: com.google.android.gms.persistent (pid 1357)
+        166,500K: com.google.android.googlequicksearchbox:interactor (pid 1669)
+        145,728K: com.google.android.apps.wellbeing (pid 1538)
+        122,480K: com.google.android.apps.nexuslauncher (pid 1302 / activities)
+        109,768K: com.google.android.as (pid 1632)
+    282,364K: Perceptible
+        201,724K: com.google.android.inputmethod.latin (pid 1499)
+         80,640K: com.google.android.apps.messaging:rcs (pid 3984)
+    122,796K: A Services
+        122,796K: com.android.settings (pid 1295)
+    236,924K: Previous
+        236,924K: com.google.android.settings.intelligence (pid 4998)
+  3,882,208K: Cached
+        176,064K: com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (pid 4952)
+        139,920K: com.google.android.gms (pid 1571)
+        129,184K: com.google.android.apps.messaging (pid 3769)
+        114,744K: com.google.android.gms.ui (pid 2744)
+        108,212K: com.google.android.gms.unstable (pid 2668)
+         97,296K: com.google.android.tts (pid 2558)
+         97,240K: com.google.android.webview:webview_apk (pid 4536)
+         92,032K: com.google.android.dialer (pid 3220)
+         84,324K: com.google.android.apps.safetyhub (pid 3702)
+         79,324K: com.google.android.accessibility.switchaccess (pid 3745)
+         77,976K: com.google.android.googlesdksetup (pid 1196)
+         77,348K: com.google.android.apps.wallpaper (pid 2529)
+         77,328K: com.google.android.permissioncontroller (pid 1032)
+         77,120K: android.process.media (pid 1807)
+         76,528K: com.google.android.documentsui (pid 2990)
+         74,224K: com.google.android.as.oss (pid 2144)
+         74,028K: com.android.chrome (pid 3612)
+         73,892K: com.google.android.partnersetup (pid 2527)
+         73,696K: android.process.acore (pid 1856)
+         73,116K: com.google.android.cellbroadcastreceiver (pid 2042)
+         73,052K: com.google.android.rkpdapp (pid 2921)
+         72,764K: com.google.android.webview:webview_service (pid 4470)
+         71,536K: com.google.android.marvin.talkback (pid 3730)
+         71,320K: com.google.android.configupdater (pid 3418)
+         71,268K: com.google.android.projection.gearhead:car (pid 3578)
+         69,360K: com.android.providers.calendar (pid 2863)
+         68,024K: com.android.carrierdefaultapp (pid 3480)
+         67,960K: com.android.traceur (pid 3186)
+         67,700K: com.android.externalstorage (pid 2778)
+         67,556K: com.android.keychain (pid 1746)
+         67,476K: com.android.printspooler (pid 1642)
+         67,332K: com.android.managedprovisioning (pid 2333)
+         67,300K: com.google.android.adservices.api (pid 4108)
+         66,920K: com.android.camera2 (pid 3233)
+         66,884K: com.google.android.ext.services (pid 4207)
+         66,456K: com.google.android.healthconnect.controller (pid 3722)
+         66,352K: com.android.carrierconfig (pid 2845)
+         66,228K: com.android.imsserviceentitlement (pid 3052)
+         65,544K: com.android.localtransport (pid 1997)
+         65,184K: com.google.android.ondevicepersonalization.services (pid 3561)
+         64,808K: com.android.shell (pid 3392)
+         64,700K: com.google.android.photopicker (pid 2610)
+         64,640K: com.android.bluetooth (pid 1235)
+         64,504K: com.android.dynsystem:dynsystem (pid 3351)
+         64,452K: com.android.devicediagnostics (pid 3262)
+         64,212K: com.google.android.packageinstaller (pid 2934)
+         64,164K: com.android.dynsystem (pid 3312)
+         63,984K: com.google.android.onetimeinitializer (pid 3209)
+         63,960K: com.android.cellbroadcastreceiver (pid 2134)
+         62,972K: com.google.android.federatedcompute (pid 3443)
+
+Total RSS by category:
+  1,842,580K: .jar mmap
+  1,385,852K: .art mmap
+  1,273,636K: .so mmap
+    837,392K: .apk mmap
+    630,696K: .oat mmap
+    327,332K: Native
+    257,356K: Dalvik
+    160,240K: Other mmap
+    156,448K: Dalvik Other
+     91,544K: .dex mmap
+     76,448K: Unknown
+     38,764K: .ttf mmap
+     36,924K: Other dev
+     27,780K: Ashmem
+     22,760K: Stack
+          0K: Cursor
+          0K: Gfx dev
+          0K: EGL mtrack
+          0K: GL mtrack
+          0K: Other mtrack
+
+Total PSS by process:
+    200,720K: com.google.android.googlequicksearchbox:search (pid 1717)
+    179,892K: system (pid 591)
+    157,403K: com.sushant.saveo (pid 4271 / activities)
+    125,677K: com.google.android.settings.intelligence (pid 4998)
+    112,834K: com.google.android.inputmethod.latin (pid 1499)
+     81,014K: com.android.systemui (pid 1031)
+     74,375K: com.google.android.gms.persistent (pid 1357)
+     70,536K: com.google.android.gms (pid 1571)
+     67,659K: com.google.android.tts (pid 2558)
+     66,787K: com.google.android.apps.messaging (pid 3769)
+     57,428K: com.google.android.googlequicksearchbox:interactor (pid 1669)
+     57,381K: com.google.android.apps.wellbeing (pid 1538)
+     50,382K: com.android.commands.monkey (pid 4394)
+     49,976K: com.google.android.apps.nexuslauncher (pid 1302 / activities)
+     45,731K: com.google.android.gms.unstable (pid 2668)
+     43,694K: com.google.android.as (pid 1632)
+     42,725K: com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (pid 4952)
+     41,051K: com.android.settings (pid 1295)
+     33,694K: com.google.android.dialer (pid 3220)
+     27,997K: com.google.android.gms.ui (pid 2744)
+     24,820K: com.google.android.apps.safetyhub (pid 3702)
+     23,293K: surfaceflinger (pid 536)
+     20,801K: com.google.android.apps.messaging:rcs (pid 3984)
+     20,556K: com.google.android.as.oss (pid 2144)
+     19,485K: com.android.phone (pid 1181)
+     16,371K: com.google.android.accessibility.switchaccess (pid 3745)
+     16,336K: com.google.android.webview:webview_apk (pid 4536)
+     15,014K: com.google.android.providers.media.module (pid 1622)
+     12,018K: com.android.networkstack.process (pid 1126)
+     11,966K: com.google.android.permissioncontroller (pid 1032)
+     11,937K: com.google.android.apps.wallpaper (pid 2529)
+     11,626K: com.google.android.bluetooth (pid 1209)
+     11,169K: audioserver (pid 532)
+     10,076K: android.process.acore (pid 1856)
+      9,610K: com.google.android.rkpdapp (pid 2921)
+      9,304K: com.google.android.marvin.talkback (pid 3730)
+      9,247K: android.process.media (pid 1807)
+      8,684K: com.google.android.documentsui (pid 2990)
+      8,623K: com.android.chrome (pid 3612)
+      8,286K: com.google.android.cellbroadcastreceiver (pid 2042)
+      8,062K: com.google.android.projection.gearhead:car (pid 3578)
+      7,942K: com.google.android.googlesdksetup (pid 1196)
+      7,473K: com.google.android.partnersetup (pid 2527)
+      7,162K: com.google.android.webview:webview_service (pid 4470)
+      6,117K: media.swcodec (pid 623)
+      6,095K: android.hardware.graphics.composer3-service.ranchu (pid 499)
+      5,918K: mediaserver (pid 618)
+      5,654K: com.google.android.adservices.api (pid 4108)
+      5,595K: com.google.android.configupdater (pid 3418)
+      5,473K: com.android.providers.calendar (pid 2863)
+      5,425K: com.android.managedprovisioning (pid 2333)
+      5,382K: android.hardware.graphics.allocator-service.ranchu (pid 477)
+      5,327K: com.google.android.healthconnect.controller (pid 3722)
+      5,249K: cameraserver (pid 609)
+      5,202K: com.android.traceur (pid 3186)
+      5,081K: com.google.android.photopicker (pid 2610)
+      5,050K: keystore2 (pid 250)
+      5,044K: com.android.keychain (pid 1746)
+      4,908K: com.google.android.ext.services (pid 4207)
+      4,839K: com.android.imsserviceentitlement (pid 3052)
+      4,793K: com.android.printspooler (pid 1642)
+      4,726K: com.android.carrierdefaultapp (pid 3480)
+      4,726K: com.google.android.ondevicepersonalization.services (pid 3561)
+      4,658K: com.android.camera2 (pid 3233)
+      4,648K: zygote64 (pid 463)
+      4,645K: com.android.devicediagnostics (pid 3262)
+      4,624K: com.android.externalstorage (pid 2778)
+      4,617K: com.android.carrierconfig (pid 2845)
+      4,607K: com.google.android.packageinstaller (pid 2934)
+      4,582K: adbd (pid 551)
+      4,569K: media.extractor (pid 614)
+      4,563K: com.android.bluetooth (pid 1235)
+      4,540K: com.android.emulator.multidisplay (pid 1705)
+      4,520K: com.google.android.federatedcompute (pid 3443)
+      4,513K: com.android.se (pid 1175)
+      4,488K: com.android.shell (pid 3392)
+      4,481K: com.android.localtransport (pid 1997)
+      4,469K: com.android.cellbroadcastreceiver (pid 2134)
+      4,454K: com.android.dynsystem (pid 3312)
+      4,449K: com.android.dynsystem:dynsystem (pid 3351)
+      4,414K: com.google.android.onetimeinitializer (pid 3209)
+      4,307K: logd (pid 219)
+      4,027K: android.hardware.audio.service (pid 474)
+      3,952K: netd (pid 460)
+      3,840K: webview_zygote (pid 1108)
+      3,827K: init (pid 1)
+      3,031K: media.metrics (pid 616)
+      2,930K: android.hardware.camera.provider@2.7-service-google (pid 476)
+      2,758K: android.hardware.media.c2@1.0-service-goldfish (pid 486)
+      2,630K: wpa_supplicant (pid 1258)
+      2,271K: ueventd (pid 97)
+      2,154K: vold (pid 240)
+      1,968K: statsd (pid 462)
+      1,934K: installd (pid 613)
+      1,842K: prng_seeder (pid 216)
+      1,795K: servicemanager (pid 224)
+      1,748K: android.hardware.camera.provider.ranchu (pid 475)
+      1,656K: android.hardware.wifi-service (pid 496)
+      1,581K: gpuservice (pid 534)
+      1,541K: wificond (pid 622)
+      1,538K: init (pid 96)
+      1,489K: android.hardware.radio-service.ranchu (pid 493)
+      1,455K: traced (pid 605)
+      1,444K: drmserver (pid 600)
+      1,398K: android.hardware.neuralnetworks-service-sample-all (pid 519)
+      1,389K: android.hardware.neuralnetworks-shim-service-sample (pid 524)
+      1,368K: android.hardware.security.keymint-service (pid 251)
+      1,355K: ot-daemon (pid 1009)
+      1,337K: dumpsys (pid 5308)
+      1,325K: android.hardware.sensors-service.multihal (pid 494)
+      1,325K: android.hardware.drm-service.widevine (pid 531)
+      1,290K: hwservicemanager (pid 225)
+      1,286K: android.system.suspend-service (pid 249)
+      1,265K: android.hardware.neuralnetworks-service-sample-limited (pid 523)
+      1,243K: lmkd (pid 223)
+      1,232K: storaged (pid 621)
+      1,188K: ip6tables-restore (pid 471)
+      1,180K: credstore (pid 533)
+      1,178K: android.hardware.health-service.example (pid 480)
+      1,170K: mdnsd (pid 578)
+      1,159K: android.hardware.gatekeeper-service.nonsecure (pid 253)
+      1,132K: iptables-restore (pid 470)
+      1,116K: android.hardware.vibrator-service.example (pid 530)
+      1,075K: android.hardware.uwb-service (pid 553)
+      1,032K: android.hardware.bluetooth-service.default (pid 497)
+      1,029K: incidentd (pid 612)
+        996K: gatekeeperd (pid 627)
+        994K: android.hardware.usb-service.example (pid 495)
+        991K: android.hardware.lights-service.example (pid 501)
+        960K: android.hardware.biometrics.fingerprint-service.ranchu (pid 988)
+        948K: android.hardware.identity-service.example (pid 500)
+        938K: android.hardware.power.stats-service.example (pid 526)
+        928K: android.hardware.gnss-service.ranchu (pid 1086)
+        925K: android.hardware.power-service.example (pid 525)
+        903K: abb (pid 2200)
+        898K: sh (pid 231)
+        878K: logcat (pid 607)
+        868K: traced_probes (pid 603)
+        867K: android.hardware.contexthub-service.example (pid 514)
+        822K: android.hardware.thermal-service.example (pid 528)
+        807K: android.hardware.threadnetwork-service (pid 529)
+        806K: tombstoned (pid 289)
+        796K: android.hardware.cas-service.example (pid 505)
+        776K: android.hidl.allocator@1.0-service (pid 473)
+        763K: qemu-props (pid 235)
+        760K: android.hardware.authsecret-service.example (pid 502)
+        755K: android.hardware.rebootescrow-service.default (pid 527)
+        656K: bt_vhci_forwarder (pid 608)
+        561K: ot-rcp (pid 1016)
+
+Total PSS by OOM adjustment:
+    234,840K: Native
+         50,382K: com.android.commands.monkey (pid 4394)
+         23,293K: surfaceflinger (pid 536)
+         11,169K: audioserver (pid 532)
+          6,117K: media.swcodec (pid 623)
+          6,095K: android.hardware.graphics.composer3-service.ranchu (pid 499)
+          5,918K: mediaserver (pid 618)
+          5,382K: android.hardware.graphics.allocator-service.ranchu (pid 477)
+          5,249K: cameraserver (pid 609)
+          5,050K: keystore2 (pid 250)
+          4,648K: zygote64 (pid 463)
+          4,582K: adbd (pid 551)
+          4,569K: media.extractor (pid 614)
+          4,307K: logd (pid 219)
+          4,027K: android.hardware.audio.service (pid 474)
+          3,952K: netd (pid 460)
+          3,840K: webview_zygote (pid 1108)
+          3,827K: init (pid 1)
+          3,031K: media.metrics (pid 616)
+          2,930K: android.hardware.camera.provider@2.7-service-google (pid 476)
+          2,758K: android.hardware.media.c2@1.0-service-goldfish (pid 486)
+          2,630K: wpa_supplicant (pid 1258)
+          2,271K: ueventd (pid 97)
+          2,154K: vold (pid 240)
+          1,968K: statsd (pid 462)
+          1,934K: installd (pid 613)
+          1,842K: prng_seeder (pid 216)
+          1,795K: servicemanager (pid 224)
+          1,748K: android.hardware.camera.provider.ranchu (pid 475)
+          1,656K: android.hardware.wifi-service (pid 496)
+          1,581K: gpuservice (pid 534)
+          1,541K: wificond (pid 622)
+          1,538K: init (pid 96)
+          1,489K: android.hardware.radio-service.ranchu (pid 493)
+          1,455K: traced (pid 605)
+          1,444K: drmserver (pid 600)
+          1,398K: android.hardware.neuralnetworks-service-sample-all (pid 519)
+          1,389K: android.hardware.neuralnetworks-shim-service-sample (pid 524)
+          1,368K: android.hardware.security.keymint-service (pid 251)
+          1,355K: ot-daemon (pid 1009)
+          1,337K: dumpsys (pid 5308)
+          1,325K: android.hardware.sensors-service.multihal (pid 494)
+          1,325K: android.hardware.drm-service.widevine (pid 531)
+          1,290K: hwservicemanager (pid 225)
+          1,286K: android.system.suspend-service (pid 249)
+          1,265K: android.hardware.neuralnetworks-service-sample-limited (pid 523)
+          1,243K: lmkd (pid 223)
+          1,232K: storaged (pid 621)
+          1,188K: ip6tables-restore (pid 471)
+          1,180K: credstore (pid 533)
+          1,178K: android.hardware.health-service.example (pid 480)
+          1,170K: mdnsd (pid 578)
+          1,159K: android.hardware.gatekeeper-service.nonsecure (pid 253)
+          1,132K: iptables-restore (pid 470)
+          1,116K: android.hardware.vibrator-service.example (pid 530)
+          1,075K: android.hardware.uwb-service (pid 553)
+          1,032K: android.hardware.bluetooth-service.default (pid 497)
+          1,029K: incidentd (pid 612)
+            996K: gatekeeperd (pid 627)
+            994K: android.hardware.usb-service.example (pid 495)
+            991K: android.hardware.lights-service.example (pid 501)
+            960K: android.hardware.biometrics.fingerprint-service.ranchu (pid 988)
+            948K: android.hardware.identity-service.example (pid 500)
+            938K: android.hardware.power.stats-service.example (pid 526)
+            928K: android.hardware.gnss-service.ranchu (pid 1086)
+            925K: android.hardware.power-service.example (pid 525)
+            903K: abb (pid 2200)
+            898K: sh (pid 231)
+            878K: logcat (pid 607)
+            868K: traced_probes (pid 603)
+            867K: android.hardware.contexthub-service.example (pid 514)
+            822K: android.hardware.thermal-service.example (pid 528)
+            807K: android.hardware.threadnetwork-service (pid 529)
+            806K: tombstoned (pid 289)
+            796K: android.hardware.cas-service.example (pid 505)
+            776K: android.hidl.allocator@1.0-service (pid 473)
+            763K: qemu-props (pid 235)
+            760K: android.hardware.authsecret-service.example (pid 502)
+            755K: android.hardware.rebootescrow-service.default (pid 527)
+            656K: bt_vhci_forwarder (pid 608)
+            561K: ot-rcp (pid 1016)
+    179,892K: System
+        179,892K: system (pid 591)
+    121,570K: Persistent
+         81,014K: com.android.systemui (pid 1031)
+         19,485K: com.android.phone (pid 1181)
+         12,018K: com.android.networkstack.process (pid 1126)
+          4,540K: com.android.emulator.multidisplay (pid 1705)
+          4,513K: com.android.se (pid 1175)
+     26,640K: Persistent Service
+         15,014K: com.google.android.providers.media.module (pid 1622)
+         11,626K: com.google.android.bluetooth (pid 1209)
+    157,403K: Foreground
+        157,403K: com.sushant.saveo (pid 4271 / activities)
+    483,574K: Visible
+        200,720K: com.google.android.googlequicksearchbox:search (pid 1717)
+         74,375K: com.google.android.gms.persistent (pid 1357)
+         57,428K: com.google.android.googlequicksearchbox:interactor (pid 1669)
+         57,381K: com.google.android.apps.wellbeing (pid 1538)
+         49,976K: com.google.android.apps.nexuslauncher (pid 1302 / activities)
+         43,694K: com.google.android.as (pid 1632)
+    133,635K: Perceptible
+        112,834K: com.google.android.inputmethod.latin (pid 1499)
+         20,801K: com.google.android.apps.messaging:rcs (pid 3984)
+     41,051K: A Services
+         41,051K: com.android.settings (pid 1295)
+    125,677K: Previous
+        125,677K: com.google.android.settings.intelligence (pid 4998)
+    677,366K: Cached
+         70,536K: com.google.android.gms (pid 1571)
+         67,659K: com.google.android.tts (pid 2558)
+         66,787K: com.google.android.apps.messaging (pid 3769)
+         45,731K: com.google.android.gms.unstable (pid 2668)
+         42,725K: com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 (pid 4952)
+         33,694K: com.google.android.dialer (pid 3220)
+         27,997K: com.google.android.gms.ui (pid 2744)
+         24,820K: com.google.android.apps.safetyhub (pid 3702)
+         20,556K: com.google.android.as.oss (pid 2144)
+         16,371K: com.google.android.accessibility.switchaccess (pid 3745)
+         16,336K: com.google.android.webview:webview_apk (pid 4536)
+         11,966K: com.google.android.permissioncontroller (pid 1032)
+         11,937K: com.google.android.apps.wallpaper (pid 2529)
+         10,076K: android.process.acore (pid 1856)
+          9,610K: com.google.android.rkpdapp (pid 2921)
+          9,304K: com.google.android.marvin.talkback (pid 3730)
+          9,247K: android.process.media (pid 1807)
+          8,684K: com.google.android.documentsui (pid 2990)
+          8,623K: com.android.chrome (pid 3612)
+          8,286K: com.google.android.cellbroadcastreceiver (pid 2042)
+          8,062K: com.google.android.projection.gearhead:car (pid 3578)
+          7,942K: com.google.android.googlesdksetup (pid 1196)
+          7,473K: com.google.android.partnersetup (pid 2527)
+          7,162K: com.google.android.webview:webview_service (pid 4470)
+          5,654K: com.google.android.adservices.api (pid 4108)
+          5,595K: com.google.android.configupdater (pid 3418)
+          5,473K: com.android.providers.calendar (pid 2863)
+          5,425K: com.android.managedprovisioning (pid 2333)
+          5,327K: com.google.android.healthconnect.controller (pid 3722)
+          5,202K: com.android.traceur (pid 3186)
+          5,081K: com.google.android.photopicker (pid 2610)
+          5,044K: com.android.keychain (pid 1746)
+          4,908K: com.google.android.ext.services (pid 4207)
+          4,839K: com.android.imsserviceentitlement (pid 3052)
+          4,793K: com.android.printspooler (pid 1642)
+          4,726K: com.android.carrierdefaultapp (pid 3480)
+** Monkey aborted due to error.
+Events injected: 3453
+          4,726K: com.google.android.ondevicepersonalization.services (pid 3561)
+          4,658K: com.android.camera2 (pid 3233)
+          4,645K: com.android.devicediagnostics (pid 3262)
+          4,624K: com.android.externalstorage (pid 2778)
+          4,617K: com.android.carrierconfig (pid 2845)
+          4,607K: com.google.android.packageinstaller (pid 2934)
+          4,563K: com.android.bluetooth (pid 1235)
+          4,520K: com.google.android.federatedcompute (pid 3443)
+          4,488K: com.android.shell (pid 3392)
+          4,481K: com.android.localtransport (pid 1997)
+          4,469K: com.android.cellbroadcastreceiver (pid 2134)
+          4,454K: com.android.dynsystem (pid 3312)
+          4,449K: com.android.dynsystem:dynsystem (pid 3351)
+          4,414K: com.google.android.onetimeinitializer (pid 3209)
+
+Total PSS by category:
+    500,073K: .apk mmap
+    259,083K: Native
+    208,114K: Dalvik
+    102,742K: Dalvik Other
+     70,039K: .jar mmap
+     63,176K: .so mmap
+     53,861K: .art mmap
+     42,266K: Other mmap
+     41,160K: Unknown
+     25,088K: .dex mmap
+     21,908K: Stack
+     12,506K: .oat mmap
+     11,847K: .ttf mmap
+     11,006K: Ashmem
+        779K: Other dev
+          0K: Cursor
+          0K: Gfx dev
+          0K: EGL mtrack
+          0K: GL mtrack
+          0K: Other mtrack
+
+Total RAM: 2,532,300K (status normal)
+ Free RAM: 1,091,534K (  677,366K cached pss +   275,816K cached kernel +   138,352K free)
+DMA-BUF:         0K (        0K mapped +         0K unmapped)
+DMA-BUF Heaps:         0K
+DMA-BUF Heaps pool:         0K
+      GPU:         0K
+ Used RAM: 1,909,010K (1,504,282K used pss +   404,728K kernel)
+ Lost RAM:    62,772K
+     ZRAM:   262,652K physical used for   840,292K in swap (1,899,220K total swap)
+   Tuning: 192 (large 576), oom   322,560K, restore limit   107,520K (high-end-gfx)
+// meminfo status was 0
+:Sending rotation degree=0, persist=false
+:Dropped: keys=2 pointers=0 trackballs=0 flips=4 rotations=0
+## Network stats: elapsed time=108600ms (0ms mobile, 0ms wifi, 108600ms not connected)
+** System appears to have crashed at event 3453 of 5000 using seed 42

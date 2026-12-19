@@ -1,0 +1,109 @@
+E6 app/src/main/java/com/sushant/saveo/data/Diagnostics.kt:22  SharedPreferences in app code; use Preferences DataStore
+E6 app/src/main/java/com/sushant/saveo/data/Prefs.kt:31  SharedPreferences in app code; use Preferences DataStore
+E6 app/src/main/java/com/sushant/saveo/data/Prefs.kt:32  SharedPreferences in app code; use Preferences DataStore
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:194  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:203  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:268  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:269  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:272  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:273  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:275  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:292  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:305  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:306  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:321  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:322  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:368  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:374  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:375  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:394  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:432  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:435  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:436  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:443  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:500  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:502  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:504  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:510  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:519  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:525  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:526  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:528  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:531  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:533  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:542  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:543  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:562  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:565  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:576  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:579  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:583  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:588  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/home/HomeScreen.kt:596  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:126  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:149  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:207  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E4 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:225  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:232  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:236  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:238  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:240  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E3 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:240  fontSize in a screen; use MaterialTheme.typography
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:242  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E3 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:242  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:250  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:253  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:255  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:255  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:268  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:268  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:280  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:281  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:281  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:290  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:291  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:293  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:293  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:300  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:301  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:329  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E3 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:329  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:330  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:341  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:418  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:418  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:421  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E3 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:421  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:425  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:426  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:428  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E3 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:428  fontSize in a screen; use MaterialTheme.typography
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:431  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:433  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:433  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:435  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:436  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:440  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E3 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:440  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:441  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:443  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:443  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:451  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:459  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:460  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:463  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:468  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:469  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E1 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:470  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:472  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:473  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:476  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:477  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/saveo/ui/viewer/ViewerScreen.kt:478  fontSize in a screen; use MaterialTheme.typography
+E7 app/src/main/res/values/strings.xml:0  privacy/offline claim line in "onb_2_b": "No ads, no internet, nothing leaves your phone"
+E7 app/src/main/res/values/strings.xml:0  privacy/offline claim line in "about_privacy_d": "No internet, no ads. Your data stays on this phone."
+W1 app/src/main/res/values/strings.xml:0  review wording in "not_found": "Not installed on this phone"
+W1 app/src/main/res/values/strings.xml:0  review wording in "set_diag_d": "Crash log and usage, on this phone only"
+W1 app/src/main/res/values/strings.xml:0  review wording in "diag_note": "Kept only on this phone. Nothing is sent anywhere."
+
+check_design_tokens: 104 error(s), 3 warning(s) to review
