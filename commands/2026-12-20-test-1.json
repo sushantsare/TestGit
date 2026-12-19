@@ -1,0 +1,5 @@
+{ "actions": [
+  { "action": "notify", "text": "✅ टेस्ट: Claude → GitHub → बॉट रास्ता चालू है। (यह मैसेज सिर्फ़ आपको दिखा है, चैनल पर नहीं)" },
+  { "action": "stats" },
+  { "action": "queue" }
+] }
