@@ -355,6 +355,23 @@ class WalkthroughTest {
         compose.mainClock.autoAdvance = true
         if (bn != null && !(squished < bn.width * 0.95f)) problem("pressing Next did not squish it (${bn.width} → $squished)")
         settle()
+        // the background drifts while playing and stands still when paused (sampled at the left edge, beside the cover)
+        run {
+            fun edge(): androidx.compose.ui.graphics.Color? = runCatching {
+                val img = compose.onAllNodesWithTag("full_player", useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
+                img[(img.width * 0.03f).toInt(), (img.height * 0.45f).toInt()]
+            }.getOrNull()
+            fun far(a: androidx.compose.ui.graphics.Color?, b: androidx.compose.ui.graphics.Color?) =
+                a != null && b != null && maxOf(kotlin.math.abs(a.red - b.red), kotlin.math.abs(a.green - b.green), kotlin.math.abs(a.blue - b.blue)) > 0.004f
+            if (!playing()) { click("btn_play"); settle() }
+            val c1 = edge(); Thread.sleep(4000); val c2 = edge()
+            if (!far(c1, c2)) problem("the full player's background did not move while playing ($c1 → $c2)")
+            click("btn_play"); Thread.sleep(1500)
+            val c3 = edge(); Thread.sleep(3000); val c4 = edge()
+            if (far(c3, c4)) problem("the full player's background kept moving while paused")
+            shot("player_moving_background_paused")
+            click("btn_play"); settle()
+        }
         // pause: the cookie becomes a circle and the cover breathes in to 88%
         click("btn_play"); settle(); Thread.sleep(800)
         if (has("btn_play_cookie")) problem("Play/Pause did not become a circle when paused")

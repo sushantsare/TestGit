@@ -666,11 +666,13 @@ fun PlayerLayer(
  */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawMovingBackground(phase: Float, c: CoverColors, fade: Float) {
     val w = size.width; val h = size.height
+    // clearly visible but soft: the song's strong colour, a lighter and a deeper shade of the background; text on top
+    // keeps its contrast because each blob stays partly see-through
     val blobs = listOf(
-        Triple(lerp(c.full, c.accent, 0.45f), floatArrayOf(0.28f, 0.22f, 1.0f), 0.55f),
-        Triple(lerp(c.full, c.miniFill, 0.9f), floatArrayOf(0.80f, 0.42f, 1.3f), 0.6f),
-        Triple(lerp(c.full, c.accent, 0.25f), floatArrayOf(0.30f, 0.74f, 0.8f), 0.5f),
-        Triple(lerp(c.full, Color.White, 0.35f), floatArrayOf(0.74f, 0.88f, 1.1f), 0.45f),
+        Triple(c.accent, floatArrayOf(0.28f, 0.22f, 1.0f), 0.42f),
+        Triple(lerp(c.full, Color.White, 0.55f), floatArrayOf(0.80f, 0.42f, 1.3f), 0.7f),
+        Triple(lerp(c.accent, c.full, 0.4f), floatArrayOf(0.30f, 0.74f, 0.8f), 0.5f),
+        Triple(lerp(c.full, c.onFull, 0.22f), floatArrayOf(0.74f, 0.88f, 1.1f), 0.45f),
     )
     blobs.forEachIndexed { i, (col, p, a) ->
         val cx = w * (p[0] + 0.22f * kotlin.math.sin(phase * p[2] + i * 2f))
