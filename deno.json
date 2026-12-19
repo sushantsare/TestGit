@@ -1,0 +1,10 @@
+{
+  "unstable": ["kv", "cron"],
+  "tasks": {
+    "start": "deno run -A main.ts",
+    "test": "deno test lib_test.ts && deno run -A e2e_test.ts"
+  },
+  "deploy": {
+    "entrypoint": "main.ts"
+  }
+}
