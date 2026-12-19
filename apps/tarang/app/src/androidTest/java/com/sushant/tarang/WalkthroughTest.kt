@@ -1110,7 +1110,10 @@ class WalkthroughTest {
             var last = -1f
             for (lv in 0..2) {
                 app.prefs.update { it.copy(cardContrast = lv) }; Thread.sleep(900); compose.waitForIdle()
-                val row = runCatching { compose.onAllNodes(songRow, useUnmergedTree = true).onFirst().fetchSemanticsNode().boundsInRoot }.getOrNull()
+                // a plain card (not the song that's playing, which is drawn in the accent colour)
+                val now = current()
+                val row = runCatching { compose.onAllNodes(songRow, useUnmergedTree = true).fetchSemanticsNodes()
+                    .firstOrNull { it.config[androidx.compose.ui.semantics.SemanticsProperties.TestTag] != "song_$now" && it.boundsInRoot.height > 0f }?.boundsInRoot }.getOrNull()
                 if (row == null) { problem("$mode: no song card on Library to measure"); break }
                 val lib = bounds("library") ?: androidx.compose.ui.geometry.Rect(0f, 0f, 0f, 0f)
                 val img = compose.onAllNodesWithTag("library", useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
@@ -1245,9 +1248,11 @@ class WalkthroughTest {
                 runCatching {
                     val img = compose.onAllNodesWithTag("quick_backdrop", useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
                     val px = img[img.width / 2, (img.height * 0.06f).toInt()]
-                    log("quick backdrop pixel=$px alpha=${px.alpha}")
-                    if (px.alpha > 0.25f) problem("quick player: the shade behind the card is too heavy (alpha ${px.alpha})")
-                    if (px.alpha < 0.05f) problem("quick player: no shade behind the card at all (alpha ${px.alpha})")
+                    // the page behind is Tarang's light background (#F7FAF4): a light shade keeps 75–95% of its brightness
+                    val k = px.green / 0.98f
+                    log("quick backdrop pixel=$px kept=$k")
+                    if (k < 0.72f) problem("quick player: the shade behind the card is too heavy (keeps ${"%.0f".format(k * 100)}% of the brightness)")
+                    if (k > 0.97f) problem("quick player: no shade behind the card at all")
                 }.onFailure { log("quick backdrop capture failed: $it") }
                 // screenshot without waiting for idle (the spinning cover never lets Compose go idle)
                 InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let { bmp ->
