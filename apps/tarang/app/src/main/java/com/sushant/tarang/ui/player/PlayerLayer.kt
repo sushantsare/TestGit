@@ -793,7 +793,7 @@ private fun CoverCarousel(pager: PagerState, queue: List<Long>, g: Geometry, pee
     val d = LocalDensity.current
     val cs = g.coverFull.width
     val coverX = g.coverFull.left
-    val radius = dp(32f)
+    val radius = min(dp(32f), cs * 0.1f)   // same corner look as portrait at any cover size (landscape covers are small)
     val gap = dp(6f)
     val spacing = if (peek) dp(12f) else coverX * 2f
     HorizontalPager(
