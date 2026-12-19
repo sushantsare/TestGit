@@ -8,3 +8,6 @@ crons = ["* * * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "bpsctre4-bot"
+
+[vars]
+FB_PAGE_ID = "1582398003950791"
