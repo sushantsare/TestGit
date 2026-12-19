@@ -1,0 +1,48 @@
+name: Channel commands
+# Claude pushes a JSON file to commands/ on this branch; this sends it to the bot.
+on:
+  push:
+    branches: [channel-bot]
+    paths: ["commands/*.json"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: channel-commands
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Find new command files
+        id: files
+        run: |
+          BEFORE="${{ github.event.before }}"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            FILES=$(git show --diff-filter=A --name-only --pretty=format: HEAD -- 'commands/*.json')
+          else
+            FILES=$(git diff --diff-filter=A --name-only "$BEFORE" "${{ github.sha }}" -- 'commands/*.json')
+          fi
+          echo "files=$(echo $FILES)" >> "$GITHUB_OUTPUT"
+          echo "New command files: $FILES"
+      - name: Send to bot
+        if: steps.files.outputs.files != ''
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          WORKER_URL: https://bpsctre4-admin-bot.sushant-sare.workers.dev
+        run: node tools/send.mjs ${{ steps.files.outputs.files }}
+      - name: Save results
+        if: always() && steps.files.outputs.files != ''
+        run: |
+          git config user.name "channel-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add commands/results
+          git commit -m "Results for ${{ steps.files.outputs.files }}" || exit 0
+          git pull --rebase origin channel-bot && git push origin HEAD:channel-bot

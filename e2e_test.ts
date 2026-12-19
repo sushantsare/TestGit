@@ -24,6 +24,7 @@ const mock = Deno.serve({ port: 8099, onListen() {} }, async (req) => {
     case "createChatInviteLink": return ok({ invite_link: "https://t.me/+fake" });
     case "getFile": return ok({ file_path: "photos/x.jpg" });
     case "getMe": return ok({ username: "bpsctre4_admin_bot" });
+    case "getChatAdministrators": return ok([{ status: "creator", user: { id: OWNER } }]);
     case "editMessageText": if (body.message_id === 77) return Response.json({ ok: false, description: "Bad Request: there is no text in the message to edit" }); return ok(true);
     default: return ok(true);
   }
@@ -158,6 +159,32 @@ await send(gm({ id: 444, first_name: "Admin" }, "/ban", { reply_to_message: targ
 check("/ban", c.some((x) => x.method === "banChatMember" && x.body.user_id === MEMBER));
 await send(gm({ id: MEMBER, first_name: "Ravi" }, "/ban", { reply_to_message: { message_id: 1, from: { id: 444 } } })); c = take();
 check("member cannot /ban", !c.some((x) => x.method === "banChatMember"));
+
+
+// Claude's /agent entry point
+const akBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("agent:TEST:TOKEN"));
+const agentKey = [...new Uint8Array(akBuf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+async function agent(actions: any[], keyOverride?: string) {
+  const r = await fetch("http://localhost:8787/agent", { method: "POST", headers: { "x-agent-key": keyOverride ?? agentKey, "content-type": "application/json" }, body: JSON.stringify({ actions }) });
+  return { status: r.status, body: r.status === 200 ? await r.json() : await r.text() };
+}
+let ag = await agent([{ action: "stats" }], "wrong"); take();
+check("agent rejects wrong key", ag.status === 403);
+ag = await agent([{ action: "post", text: "<b>नमस्ते</b>", parseMode: "HTML" }]); c = take();
+check("agent post", ag.body.ok && c.some((x) => x.method === "sendMessage" && x.body.chat_id === CH && x.body.parse_mode === "HTML"), JSON.stringify(ag.body));
+ag = await agent([{ action: "quiz", text: "2+2?\nA) 3\nB) 4\nउत्तर: B" }]); c = take();
+check("agent quiz without /quiz prefix", ag.body.ok && c.some((x) => x.method === "sendPoll" && x.body.correct_option_id === 1), JSON.stringify(ag.body));
+ag = await agent([{ action: "schedule", at: "31-12 07:00", text: "नया साल मुबारक" }, { action: "schedule", at: "31-12 08:00", quiz: "Q?\nA) a\nB) b\nउत्तर: A" }, { action: "schedule", at: "31-12 09:00", fromChat: OWNER, msgId: 88, preview: "📄 notes.pdf" }]); c = take();
+check("agent schedules text, quiz, file", ag.body.ok && ag.body.results.length === 3, JSON.stringify(ag.body));
+ag = await agent([{ action: "queue" }]); take();
+check("agent queue", ag.body.results[0].result.length >= 3, JSON.stringify(ag.body));
+const firstId = ag.body.results[0].result.find((j: any) => j.preview.includes("नया साल"))?.id;
+ag = await agent([{ action: "unschedule", id: firstId }, { action: "setdesc", text: "BPSC TRE 4.0" }, { action: "pin", id: "t.me/bpsctrestet/9", silent: true }, { action: "settitle", chat: "group", text: "BPSC TRE 4.0 चर्चा" }]); c = take();
+check("agent unschedule/setdesc/pin/group title", ag.body.ok && c.some((x) => x.method === "setChatTitle" && x.body.chat_id === GR) && c.some((x) => x.method === "pinChatMessage" && x.body.disable_notification === true), JSON.stringify(ag.body));
+ag = await agent([{ action: "fly" }, { action: "schedule", at: "kal", text: "x" }]); take();
+check("agent reports errors per action", ag.body.ok === false && ag.body.results.every((r: any) => !r.ok), JSON.stringify(ag.body));
+ag = await agent([{ action: "notify", text: "test" }]); c = take();
+check("agent notify goes to owner", c.some((x) => x.method === "getChatAdministrators") || c.some((x) => x.method === "sendMessage"), JSON.stringify(c.map((x) => x.method)));
 
 // Scheduler: put due jobs straight into D1, then fire the cron handler
 const now = Date.now();

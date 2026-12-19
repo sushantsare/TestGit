@@ -32,7 +32,8 @@ const MAX_QUIZZES_AT_ONCE = 20; // Workers Free allows 50 outgoing calls per req
 const DAY = 24 * 3600 * 1000;
 
 type Job = {
-  kind: "copy" | "quiz";
+  kind: "copy" | "quiz" | "text";
+  parseMode?: string;
   fromChat?: number;
   msgId?: number;
   text?: string;
@@ -458,6 +459,7 @@ class Bot {
       const job = JSON.parse(row.data) as Job;
       try {
         if (job.kind === "quiz") await this.sendQuizzes(job.text!);
+        else if (job.kind === "text") await this.tg("sendMessage", { chat_id: this.channel, text: job.text, disable_web_page_preview: true, ...(job.parseMode ? { parse_mode: job.parseMode } : {}) });
         else await this.tg("copyMessage", { chat_id: this.channel, from_chat_id: job.fromChat, message_id: job.msgId });
       } catch (err) {
         await this.reply(job.ownerChat, `⚠️ शेड्यूल्ड पोस्ट #${id} नहीं जा पाई: ${(err as Error).message}\n${job.preview}`).catch(() => {});
@@ -466,6 +468,96 @@ class Bot {
     const dels = await this.env.DB.prepare("DELETE FROM dels WHERE at <= ? RETURNING chat, msg").bind(now).all<{ chat: number; msg: number }>();
     for (const d of dels.results.slice(0, 20)) await this.tg("deleteMessage", { chat_id: d.chat, message_id: d.msg }).catch(() => {});
     await this.env.DB.prepare("DELETE FROM cache WHERE exp <= ?").bind(now).run();
+  }
+
+  // ---------- Claude's private entry point (/agent) ----------
+  // Same powers as the owner's commands, as a JSON list of actions.
+  async agentSecret(): Promise<string> {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("agent:" + this.env.BOT_TOKEN));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  async ownerChatId(): Promise<number> {
+    const cached = await this.cacheGet<number>("ownerChat");
+    if (cached) return cached;
+    const admins: Any[] = await this.tg("getChatAdministrators", { chat_id: this.channel });
+    const owner = admins.find((a) => a.status === "creator");
+    if (!owner) throw new Error("channel owner not found");
+    await this.cacheSet("ownerChat", owner.user.id);
+    return owner.user.id;
+  }
+
+  async agentAction(a: Any): Promise<unknown> {
+    const ch = this.channel;
+    const ref = (v: unknown) => {
+      const id = parseMessageRef(v == null ? undefined : String(v));
+      if (!id) throw new Error("message id or link needed");
+      return id;
+    };
+    const opt = (pm?: string) => (pm ? { parse_mode: pm } : {});
+    switch (a.action) {
+      case "post": {
+        if (a.fromChat && a.msgId) return (await this.tg("copyMessage", { chat_id: ch, from_chat_id: a.fromChat, message_id: a.msgId })).message_id;
+        if (!a.text) throw new Error("text needed");
+        return (await this.tg("sendMessage", { chat_id: ch, text: a.text, disable_web_page_preview: a.preview !== true, ...opt(a.parseMode) })).message_id;
+      }
+      case "quiz":
+        return await this.sendQuizzes(String(a.text ?? "").startsWith("/quiz") ? a.text : "/quiz\n" + a.text);
+      case "group":
+        return (await this.tg("sendMessage", { chat_id: this.group, text: a.text, disable_web_page_preview: true, ...opt(a.parseMode) })).message_id;
+      case "schedule": {
+        const at = typeof a.at === "number" ? a.at : (parseWhenIST(String(a.at ?? ""), Date.now()) ?? Date.parse(String(a.at)));
+        if (!at || Number.isNaN(at) || at <= Date.now()) throw new Error(`bad or past time: ${a.at}`);
+        const owner = await this.ownerChatId();
+        let job: Job;
+        if (a.fromChat && a.msgId) job = { kind: "copy", fromChat: a.fromChat, msgId: a.msgId, preview: a.preview ?? "(file)", ownerChat: owner };
+        else if (a.quiz) {
+          const t = String(a.quiz).startsWith("/quiz") ? a.quiz : "/quiz\n" + a.quiz;
+          parseQuizzes(t);
+          job = { kind: "quiz", text: t, preview: "📊 " + preview({ text: String(a.quiz) }), ownerChat: owner };
+        } else if (a.text) job = { kind: "text", text: a.text, parseMode: a.parseMode, preview: preview({ text: a.text }), ownerChat: owner };
+        else throw new Error("schedule needs text, quiz or a file");
+        const row = await this.env.DB.prepare("INSERT INTO jobs (at, data) VALUES (?, ?) RETURNING id").bind(at, JSON.stringify(job)).first<{ id: number }>();
+        return { id: row!.id, at: formatIST(at) };
+      }
+      case "queue": {
+        const { results } = await this.env.DB.prepare("SELECT id, at, data FROM jobs ORDER BY at LIMIT 50").all<{ id: number; at: number; data: string }>();
+        return results.map((j) => ({ id: j.id, at: formatIST(j.at), preview: (JSON.parse(j.data) as Job).preview }));
+      }
+      case "unschedule":
+        return !!(await this.env.DB.prepare("DELETE FROM jobs WHERE id = ? RETURNING id").bind(Number(a.id)).first());
+      case "pin": return await this.tg("pinChatMessage", { chat_id: ch, message_id: ref(a.id), disable_notification: a.silent === true });
+      case "unpin": return await this.tg("unpinChatMessage", a.id ? { chat_id: ch, message_id: ref(a.id) } : { chat_id: ch });
+      case "delete": return await this.tg("deleteMessage", { chat_id: a.chat === "group" ? this.group : ch, message_id: ref(a.id) });
+      case "edit":
+        try {
+          return await this.tg("editMessageText", { chat_id: ch, message_id: ref(a.id), text: a.text, disable_web_page_preview: true, ...opt(a.parseMode) });
+        } catch (err) {
+          if (!/no text/i.test((err as Error).message)) throw err;
+          return await this.tg("editMessageCaption", { chat_id: ch, message_id: ref(a.id), caption: a.text, ...opt(a.parseMode) });
+        }
+      case "settitle": return await this.tg("setChatTitle", { chat_id: a.chat === "group" ? this.group : ch, title: String(a.text).slice(0, 128) });
+      case "setdesc": return await this.tg("setChatDescription", { chat_id: a.chat === "group" ? this.group : ch, description: String(a.text ?? "").slice(0, 255) });
+      case "setphoto": {
+        if (!a.fileId) throw new Error("fileId of an uploaded photo needed");
+        const f = await this.tg("getFile", { file_id: a.fileId });
+        const bytes = await (await fetch(`${this.api}/file/bot${this.env.BOT_TOKEN}/${f.file_path}`)).arrayBuffer();
+        const form = new FormData();
+        form.append("chat_id", String(a.chat === "group" ? this.group : ch));
+        form.append("photo", new Blob([bytes]), "photo.jpg");
+        return await this.tgForm("setChatPhoto", form);
+      }
+      case "invite": return (await this.tg("createChatInviteLink", { chat_id: ch, ...(a.name ? { name: String(a.name).slice(0, 32) } : {}) })).invite_link;
+      case "stats": {
+        const [c, g] = await Promise.all([
+          this.tg("getChatMemberCount", { chat_id: ch }),
+          this.tg("getChatMemberCount", { chat_id: this.group }).catch(() => null),
+        ]);
+        return { channel: c, group: g };
+      }
+      case "notify": return (await this.reply(await this.ownerChatId(), String(a.text))).message_id;
+      default: throw new Error(`unknown action: ${a.action}`);
+    }
   }
 
   async hookSecret(): Promise<string> {
@@ -542,6 +634,20 @@ export default {
       });
       const me = await bot.tg("getMe");
       return Response.json({ ok: true, bot: "@" + me.username, webhook: "set" });
+    }
+
+
+    if (url.pathname === "/agent" && req.method === "POST") {
+      if (req.headers.get("x-agent-key") !== (await bot.agentSecret())) return new Response("forbidden", { status: 403 });
+      await bot.schema();
+      const body: Any = await req.json();
+      const actions: Any[] = Array.isArray(body) ? body : body.actions ?? [];
+      const results: Any[] = [];
+      for (const a of actions.slice(0, 20)) {
+        try { results.push({ action: a.action, ok: true, result: await bot.agentAction(a) }); }
+        catch (err) { results.push({ action: a.action, ok: false, error: (err as Error).message }); }
+      }
+      return Response.json({ ok: results.every((r) => r.ok), results });
     }
 
     if (url.pathname === `/hook/${secret}` && req.method === "POST") {

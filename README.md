@@ -27,3 +27,20 @@ Optional variables: `CHANNEL_ID` (default -1003935993266), `GROUP_ID` (default -
 ## Tests
 `npm test` — parser unit tests plus 48 end-to-end checks that run the Worker locally (`wrangler dev`)
 against a fake Telegram server, including the every-minute scheduler.
+
+## Claude's command queue (works with your laptop off)
+Claude pushes a JSON file to `commands/` on this branch. The **Channel commands** GitHub Action
+sends it to the Worker's private `/agent` entry point (key derived from `BOT_TOKEN`), and writes the
+outcome to `commands/results/`. Needs the repository secret `BOT_TOKEN` (Settings → Secrets and
+variables → Actions). Example:
+
+```json
+{ "actions": [
+  { "action": "post", "text": "<b>आज का क्विज़</b>", "parseMode": "HTML" },
+  { "action": "quiz", "text": "प्रश्न?\nA) …\nB) …\nउत्तर: B" },
+  { "action": "schedule", "at": "21-12 07:00", "text": "सुप्रभात!" },
+  { "action": "post", "file": "commands/files/notes.pdf", "caption": "नोट्स" }
+] }
+```
+Actions: post, quiz, group, schedule, queue, unschedule, pin, unpin, delete, edit, settitle, setdesc,
+setphoto, invite, stats, notify.
