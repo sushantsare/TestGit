@@ -1,0 +1,12 @@
+{
+  "file": "commands/2026-12-20-fb-welcome.json",
+  "at": "2026-12-20T05:54:17.467Z",
+  "ok": false,
+  "results": [
+    {
+      "action": "fb",
+      "ok": false,
+      "error": "Facebook: Unsupported post request. Object with ID '1582398003950791' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api"
+    }
+  ]
+}
