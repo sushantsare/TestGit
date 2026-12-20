@@ -1,0 +1,22 @@
+{
+  "file": "commands/2026-12-20-fb-check.json",
+  "at": "2026-12-20T05:55:22.853Z",
+  "ok": true,
+  "results": [
+    {
+      "action": "fbcheck",
+      "ok": true,
+      "result": {
+        "me": {
+          "id": "1592398003950791",
+          "name": "BPSC TRE 4.0"
+        },
+        "page": "Unsupported get request. Object with ID '1582398003950791' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api",
+        "pageId": "1582398003950791",
+        "tokenLength": 203,
+        "tokenHasSpaces": false,
+        "tokenQuoted": false
+      }
+    }
+  ]
+}
