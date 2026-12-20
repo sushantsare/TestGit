@@ -1,0 +1,12 @@
+{
+  "file": "commands/2026-12-20-fb-welcome-2.json",
+  "at": "2026-12-20T05:59:37.941Z",
+  "ok": true,
+  "results": [
+    {
+      "action": "fb",
+      "ok": true,
+      "result": "1592398003950791_122107382133581139"
+    }
+  ]
+}
