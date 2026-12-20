@@ -1,0 +1,25 @@
+{
+  "file": "commands/2026-12-20-fb-check2.json",
+  "at": "2026-12-20T05:58:38.810Z",
+  "ok": true,
+  "results": [
+    {
+      "action": "fbcheck",
+      "ok": true,
+      "result": {
+        "me": {
+          "id": "1592398003950791",
+          "name": "BPSC TRE 4.0"
+        },
+        "page": {
+          "id": "1592398003950791",
+          "name": "BPSC TRE 4.0"
+        },
+        "pageId": "1592398003950791",
+        "tokenLength": 203,
+        "tokenHasSpaces": false,
+        "tokenQuoted": false
+      }
+    }
+  ]
+}
