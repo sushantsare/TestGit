@@ -687,6 +687,15 @@ class Bot {
         if (!a.text) throw new Error("text needed");
         return (await this.fb(`${this.env.FB_PAGE_ID}/feed`, { message: a.footer === false ? String(a.text) : this.withFooter(String(a.text)) })).id;
       }
+      case "fbcheck": {
+        if (!this.fbReady()) throw new Error("Facebook is not connected yet");
+        const api = this.env.FB_API ?? "https://graph.facebook.com";
+        const get = async (q: string) => (await (await fetch(`${api}/${q}${q.includes("?") ? "&" : "?"}access_token=${encodeURIComponent(this.env.FB_PAGE_TOKEN!)}`)).json() as Any);
+        const me = await get("me?fields=id,name");
+        const page = await get(`${this.env.FB_PAGE_ID}?fields=id,name`);
+        const t = String(this.env.FB_PAGE_TOKEN ?? "");
+        return { me: me.error ? me.error.message : me, page: page.error ? page.error.message : page, pageId: this.env.FB_PAGE_ID, tokenLength: t.length, tokenHasSpaces: /\s/.test(t), tokenQuoted: /["']/.test(t) };
+      }
       case "fbauto": await this.cacheSet("fb:auto", a.on !== false); return a.on !== false;
       default: throw new Error(`unknown action: ${a.action}`);
     }
