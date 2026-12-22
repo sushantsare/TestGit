@@ -469,6 +469,8 @@ class WalkthroughTest {
             compose.onNodeWithTag("song_rows").performTouchInput { moveBy(Offset(0f, -9f * dp), delayMillis = 16) }
             compose.waitForIdle(); (bounds("list_card") ?: bounds("list_pill"))?.let { seen += it }
             if (k == 14) shot("pill_half_$name")
+            val at = seen.lastOrNull(); val bk = bounds("back")
+            if (at != null && bk != null && at.left < bk.right - 1f && at.top < bk.bottom - 1f) problem("$where: the card slides behind Back at step $k ($at, back $bk)")
         }
         compose.onNodeWithTag("song_rows").performTouchInput { up() }; settle()
         val pill = bounds("list_pill")
@@ -1192,7 +1194,8 @@ class WalkthroughTest {
         app.repo.playlists.value.firstOrNull()?.let { p ->
             song("Iktara.opus")?.let { s -> runCatching { kotlinx.coroutines.runBlocking { app.repo.addToPlaylist(p.id, listOf(s.id)) } } }
             song("Lag Jaa Gale.opus")?.let { s -> runCatching { kotlinx.coroutines.runBlocking { app.repo.addToPlaylist(p.id, listOf(s.id)) } } }
-            click("playlist_${p.id}"); waitTag("list_header"); Thread.sleep(800); shot("playlist_detail"); checkPill("playlist")
+            click("playlist_${p.id}"); waitTag("list_header"); Thread.sleep(800); shot("playlist_detail")
+            kotlinx.coroutines.runBlocking { app.repo.addToPlaylist(p.id, app.repo.library.value.songs.map { it.id }) }; settle(); checkPill("playlist")
             click("list_menu"); shot("playlist_menu")
             compose.onNodeWithText("Reorder songs", useUnmergedTree = true).performClick(); settle(); shot("playlist_reorder")
             if (!has("reorder_row_0")) problem("playlist: reorder rows missing"); back(); settle()
@@ -1205,7 +1208,11 @@ class WalkthroughTest {
             }
             waitTag("playlists")
         }
-        click("libtab_songs"); click("tile_liked"); waitTag("list_header"); shot("liked_songs"); checkPill("liked songs"); back()
+        click("libtab_songs"); click("tile_liked"); waitTag("list_header"); shot("liked_songs")
+        run { val more = app.repo.library.value.songs.map { it.id }.filter { it !in app.repo.likedIds.value }
+            kotlinx.coroutines.runBlocking { more.forEach { app.repo.toggleLike(it) } }; settle(); checkPill("liked songs")
+            kotlinx.coroutines.runBlocking { more.forEach { app.repo.toggleLike(it) } }; settle() }
+        back()
 
         // ---- Customise Library: pills and cards, live preview, limits, order, reset
         run {
@@ -1215,16 +1222,17 @@ class WalkthroughTest {
             if (app.repo.playlists.value.isEmpty() && has("lc_playlist")) problem("Customise Library: the playlist row shows without any playlist")
             run {   // ticking glides: the row passes through places between its old and its new one
                 val inst = InstrumentationRegistry.getInstrumentation().uiAutomation
-                inst.executeShellCommand("settings put global animator_duration_scale 1.0").close(); Thread.sleep(800)
                 compose.onNodeWithTag("lc_shuffle", useUnmergedTree = true).performScrollTo(); compose.waitForIdle()
+                // (with animations on, the moving background never rests, so the clock is stepped by hand the whole time)
                 compose.mainClock.autoAdvance = false
+                inst.executeShellCommand("settings put global animator_duration_scale 1.0").close(); Thread.sleep(1000)
                 compose.onNodeWithTag("lc_liked", useUnmergedTree = true).performClick()       // untick: it glides down below the ticked ones
                 val tops = (0 until 40).mapNotNull { compose.mainClock.advanceTimeBy(16); val a = bounds("lc_liked"); val b = bounds("lc_genres"); if (a == null || b == null) null else a.top - b.top }
+                inst.executeShellCommand("settings put global animator_duration_scale 0").close(); Thread.sleep(1000)
                 compose.mainClock.autoAdvance = true; compose.waitForIdle(); Thread.sleep(500)
                 log("customise glide $tops")
                 if (tops.map { it.toInt() }.distinct().size < 6) problem("Customise Library: the row jumped instead of gliding ($tops)")
                 shot("customise_unticked"); click("lc_liked"); Thread.sleep(700)
-                inst.executeShellCommand("settings put global animator_duration_scale 0").close(); Thread.sleep(500)
                 app.prefs.update { it.copy(libCards = com.sushant.tarang.data.LibraryLayout.DEFAULT_CARDS) }; settle()
             }
             click("lc_genres"); click("lc_never"); click("lt_albums"); click("lt_genres"); Thread.sleep(500)

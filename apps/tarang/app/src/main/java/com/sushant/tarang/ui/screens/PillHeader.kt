@@ -97,7 +97,7 @@ fun PillHeader(
                         // the words fold away so the triangle ends up in the middle
                         Text("Play all", color = cs.onPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false,
                             modifier = Modifier.layout { m, _ ->
-                                val r = m.measure(Constraints()); val k = 1f - part(p(), 0f, 0.6f); val gap = (8.dp.toPx() * k).roundToInt()
+                                val r = m.measure(Constraints()); val k = 1f - part(p(), 0f, 0.4f); val gap = (8.dp.toPx() * k).roundToInt()
                                 layout(((r.width * k).roundToInt() + gap), r.height) { r.placeWithLayer(gap, 0) { alpha = part(k, 0.35f, 1f) } }
                             })
                     }
@@ -118,11 +118,15 @@ fun PillHeader(
         if (cardH.intValue != full.roundToInt()) cardH.intValue = full.roundToInt()
         val q = p()
         val pillW = w - 64f.px() - (if (menu) 64f else 12f).px()
-        val x = mix(12f.px(), 64f.px(), q); val cw = mix(fullW, pillW, q); val ch = mix(full, 44f.px(), q)
-        val y = status + mix(PILL_BAR.toPx(), 10f.px(), q) - if (morphs) 0f else minOf(list.moved(), full + PILL_BAR.toPx() + status)
+        // first narrower, then up: the wide card never slides behind Back and ⋮. Its lower edge follows the finger all the way.
+        val side = part(q, 0f, 0.5f); val rise = part(q, 0.5f, 1f)
+        val x = mix(12f.px(), 64f.px(), side); val cw = mix(fullW, pillW, side)
+        val inBar = mix(PILL_BAR.toPx(), 10f.px(), rise)
+        val ch = mix(PILL_BAR.toPx() + full, 54f.px(), q) - inBar
+        val y = status + inBar - if (morphs) 0f else minOf(list.moved(), full + PILL_BAR.toPx() + status)
         val cardP = kid("card")!!.measure(Constraints.fixed(cw.roundToInt(), ch.roundToInt()))
         val nameP = kid("name")!!.measure(Constraints(maxWidth = (pillW - (if (buttons) 95f else 61f).px()).roundToInt().coerceAtLeast(1)))
-        val playP = kid("play")?.measure(Constraints.fixed(mix(fullW - 102f.px(), 34f.px(), q).roundToInt(), mix(52f.px(), 34f.px(), q).roundToInt()))
+        val playP = kid("play")?.measure(Constraints.fixed(mix(fullW - 102f.px(), 34f.px(), side).roundToInt(), mix(52f.px(), 34f.px(), q).roundToInt()))
         val shuffleP = kid("shuffle")?.measure(Constraints.fixed(52f.px().roundToInt(), 52f.px().roundToInt()))
         layout(c.maxWidth, (y + ch).roundToInt().coerceAtLeast(0)) {
             cardP.place(x.roundToInt(), y.roundToInt())
@@ -136,8 +140,8 @@ fun PillHeader(
             if (swap > 0f) nameP.placeWithLayer(tx, ty.roundToInt()) { scaleX = k / shrink; scaleY = k / shrink; transformOrigin = o; alpha = swap }
             val fade = 1f - part(q, 0f, 0.4f)
             if (fade > 0f) linesP.placeWithLayer(tx, (ty + titleP.height * k).roundToInt()) { alpha = fade; scaleX = k; scaleY = k; transformOrigin = o }
-            val by = (y + mix(20f.px() + body + 16f.px(), 5f.px(), q)).roundToInt()
-            playP?.place((x + mix(20f.px(), pillW - 39f.px(), q)).roundToInt(), by)
+            val by = (y + ch - mix(20f, 5f, q).px() - (playP?.height ?: 0)).roundToInt()          // Play stays above the card's lower edge
+            playP?.place((x + cw - mix(82f, 5f, side).px() - playP.width).roundToInt(), by)
             if (fade > 0f) shuffleP?.placeWithLayer((x + cw - 72f.px()).roundToInt(), by) { alpha = fade }
         }
     }
