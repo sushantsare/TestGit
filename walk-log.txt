@@ -1,0 +1,643 @@
+12-22 11:29:02.117   511   511 I adbd    : adbd service requested 'shell,v2,raw:am instrument -w -r com.sushant.tarang.test/androidx.test.runner.AndroidJUnitRunner'
+12-22 11:29:15.281  3013  3013 I AndroidJUnitRunner: newApplication com.sushant.tarang.TarangApp
+12-22 11:29:15.479  3013  3013 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-22 11:29:15.556  3013  3013 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-22 11:29:15.833  3013  3730 D AndroidJUnitRunner: onStart is called.
+12-22 11:29:16.533  3013  3730 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-22 11:29:16.533  3013  3730 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-22 11:29:16.533  3013  3730 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-22 11:29:16.533  3013  3730 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-22 11:29:16.533  3013  3730 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-22 11:29:16.533  3013  3730 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-22 11:29:16.533  3013  3730 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~Dpy5f8kmYIH_SJpirad9ng==/com.sushant.tarang.test-JpdKq24fTjCDWPREifRWtA==/base.apk", zip file "/data/app/~~eCtA_vxNrkbmrq3y7XJyZw==/com.sushant.tarang-m3izDoipzX871Hy5CUdgog==/base.apk"],nativeLibraryDirectories=[/data/app/~~Dpy5f8kmYIH_SJpirad9ng==/com.sushant.tarang.test-JpdKq24fTjCDWPREifRWtA==/lib/x86_64, /data/app/~~eCtA_vxNrkbmrq3y7XJyZw==/com.sushant.tarang-m3izDoipzX871Hy5CUdgog==/lib/x86_64, /data/app/~~Dpy5f8kmYIH_SJpirad9ng==/com.sushant.tarang.test-JpdKq24fTjCDWPREifRWtA==/base.apk!/lib/x86_64, /data/app/~~eCtA_vxNrkbmrq3y7XJyZw==/com.sushant.tarang-m3izDoipzX871Hy5CUdgog==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-22 11:29:16.553  3013  3730 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-22 11:29:16.553  3013  3730 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-22 11:29:16.808  3013  3730 I TestRunner: run started: 1 tests
+12-22 11:29:16.809  3013  3730 I TestRunner: started: walkthroughEveryScreen(com.sushant.tarang.WalkthroughTest)
+12-22 11:29:18.541  3013  3730 W Walk    : seed media/Bollywood/Raataan Lambiyan.lrc failed: Primary directory Music not allowed for content://media/external/file; allowed directories are [Download, Documents]
+12-22 11:29:22.889  3013  3730 I Walk    : media seeded: 15 new files
+12-22 11:29:29.199  3013  3730 I Walk    : shot 01_setup_welcome.png
+12-22 11:29:29.407  3013  3730 I Walk    : click setup_next
+12-22 11:29:33.251  3013  3730 I Walk    : shot 02_setup_step_1.png
+12-22 11:29:33.302  3013  3730 I Walk    : click setup_next
+12-22 11:29:36.586  3013  3730 I Walk    : shot 03_setup_step_2.png
+12-22 11:29:36.634  3013  3730 I Walk    : click setup_next
+12-22 11:29:39.394  3013  3730 I Walk    : shot 04_setup_step_3.png
+12-22 11:29:39.460  3013  3730 I Walk    : click setup_next
+12-22 11:29:42.244  3013  3730 I Walk    : shot 05_setup_step_4.png
+12-22 11:29:42.306  3013  3730 I Walk    : click setup_next
+12-22 11:29:53.141  3013  3730 I Walk    : shot 06_home_greeting_morning.png
+12-22 11:29:55.474  3013  3730 I Walk    : shot 07_home_greeting_afternoon.png
+12-22 11:29:57.643  3013  3730 I Walk    : shot 08_home_greeting_evening.png
+12-22 11:29:59.643  3013  3730 I Walk    : shot 09_home_greeting_night.png
+12-22 11:30:00.923  3013  3730 I Walk    : shot 10_home_fresh.png
+12-22 11:30:01.051  3013  3730 I Walk    : click tab_folders
+12-22 11:30:02.669  3013  3730 I Walk    : shot 11_folders.png
+12-22 11:30:05.310  3013  3730 I Walk    : shot 12_folders_swiped_to_songs.png
+12-22 11:30:07.966  3013  3730 I Walk    : shot 13_folders_scrolled_fixed_top.png
+12-22 11:30:09.340  3013  3730 I Walk    : folders summary 395.0
+12-22 11:30:10.955  3013  3730 I Walk    : click chip_Songs
+12-22 11:30:12.367  3013  3730 I Walk    : shot 14_folders_most_songs.png
+12-22 11:30:12.560  3013  3730 I Walk    : click chip_Recent
+12-22 11:30:14.053  3013  3730 I Walk    : shot 15_folders_recent.png
+12-22 11:30:14.257  3013  3730 I Walk    : click chip_Name
+12-22 11:30:15.000  3013  3730 I Walk    : click folders_view
+12-22 11:30:17.067  3013  3730 I Walk    : shot 16_folders_grid.png
+12-22 11:30:17.079  3013  3730 I Walk    : click folders_view
+12-22 11:30:19.804  3013  3730 I Walk    : shot 17_folder_menu.png
+12-22 11:30:20.218  3013  3730 I Walk    : click fmenu_pin
+12-22 11:30:22.341  3013  3730 I Walk    : shot 18_folders_pinned.png
+12-22 11:30:23.217  3013  3730 I Walk    : click fmenu_pin
+12-22 11:30:25.153  3013  3730 I Walk    : click fmenu_hide
+12-22 11:30:27.672  3013  3730 I Walk    : shot 19_folder_hidden_undo.png
+12-22 11:30:27.680  3013  3730 I Walk    : click snack_action
+12-22 11:30:29.991  3013  3730 I Walk    : click fmenu_hide
+12-22 11:30:31.757  3013  3730 I Walk    : opened scan_folders
+12-22 11:30:31.778  3013  3730 I Walk    : click scanf_Download
+12-22 11:30:33.762  3013  3730 I Walk    : click tab_folders
+12-22 11:30:34.687  3013  3730 I Walk    : click folder_Bollywood
+12-22 11:30:36.955  3013  3730 I Walk    : shot 20_folder_detail.png
+12-22 11:30:36.994  3013  3730 I Walk    : click list_menu
+12-22 11:30:38.653  3013  3730 I Walk    : shot 21_folder_page_menu.png
+12-22 11:30:40.299  3013  3730 I Walk    : click play_all
+12-22 11:30:45.005  3013  3730 I Walk    : shot 22_folder_playing_mini.png
+12-22 11:30:46.440  3013  3730 I Walk    : shot 23_marked_in_folder.png
+12-22 11:30:51.777  3013  3730 I Walk    : shot 24_pill_half_folder.png
+12-22 11:30:57.040  3013  3730 I Walk    : shot 25_pill_folder.png
+12-22 11:31:02.996  3013  3730 I Walk    : shot 26_folder_bars_playing.png
+12-22 11:31:03.048  3013  3730 I Walk    : click fbars_Bollywood
+12-22 11:31:06.921  3013  3730 I Walk    : shot 27_folder_bars_paused.png
+12-22 11:31:07.729  3013  3730 I Walk    : click folders_view
+12-22 11:31:09.919  3013  3730 I Walk    : shot 28_folders_grid_bars.png
+12-22 11:31:10.021  3013  3730 I Walk    : click folders_view
+12-22 11:31:10.851  3013  3730 I Walk    : click folder_Bollywood
+12-22 11:31:12.809  3013  3730 I Walk    : click more_24
+12-22 11:31:14.887  3013  3730 I Walk    : shot 29_song_menu.png
+12-22 11:31:16.530  3013  3730 I Walk    : click mini_player
+12-22 11:31:19.846  3013  3730 I Walk    : shot 30_player_full.png
+12-22 11:31:20.254  3013  3730 I Walk    : click player_menu
+12-22 11:31:22.590  3013  3730 I Walk    : shot 31_player_menu.png
+12-22 11:31:25.713  3013  3730 I Walk    : shot 32_player_strip_up_next.png
+12-22 11:31:27.329  3013  3730 I Walk    : shot 33_buttons_pressing_next.png
+12-22 11:31:36.541  3013  3730 I Walk    : shot 34_player_moving_background.png
+12-22 11:31:36.546  3013  3730 I Walk    : click btn_play
+12-22 11:31:40.646  3013  3730 I Walk    : shot 35_player_paused_breath.png
+12-22 11:31:40.652  3013  3730 I Walk    : click btn_play
+12-22 11:31:43.650  3013  3730 I Walk    : click shuffle
+12-22 11:31:45.072  3013  3730 I Walk    : click shuffle
+12-22 11:31:48.621  3013  3730 I Walk    : shot 36_player_message_position.png
+12-22 11:31:57.199  3013  3730 I Walk    : fade down=18/0.0 up=34/0.0..1.0
+12-22 11:32:03.324  3013  3730 I Walk    : press full player btn_prev outside=1380 shaded=0
+12-22 11:32:04.704  3013  3730 I Walk    : press full player btn_play outside=620 shaded=9
+12-22 11:32:05.998  3013  3730 I Walk    : press full player btn_next outside=1819 shaded=0
+12-22 11:32:07.281  3013  3730 I Walk    : press full player like outside=1505 shaded=0
+12-22 11:32:08.560  3013  3730 I Walk    : press full player collapse outside=2732 shaded=0
+12-22 11:32:09.942  3013  3730 I Walk    : press full player extra_sleep outside=1598 shaded=0
+12-22 11:32:11.225  3013  3730 I Walk    : press full player peek_line outside=128895 shaded=0
+12-22 11:32:16.098  3013  3730 I Walk    : shot 37_carousel_after_swipe_left.png
+12-22 11:32:21.301  3013  3730 I Walk    : shot 38_carousel_mid_swipe.png
+12-22 11:32:34.476  3013  3730 I Walk    : click btn_next
+12-22 11:32:35.257  3013  3730 I Walk    : click btn_next
+12-22 11:32:36.275  3013  3730 I Walk    : click btn_next
+12-22 11:32:40.565  3013  3730 I Walk    : shot 39_cover_after_quick_next.png
+12-22 11:32:47.368  3013  3730 I Walk    : shot 40_cover_after_crossed_swipe.png
+12-22 11:32:49.162  3013  3730 I Walk    : click mini_player
+12-22 11:33:00.957  3013  3730 I Walk    : shot 41_cover_after_recents.png
+12-22 11:33:00.961  3013  3730 I Walk    : click collapse
+12-22 11:33:07.321  3013  3730 I Walk    : shot 42_cover_opened_from_notification.png
+12-22 11:33:11.218  3013  3730 I Walk    : shot 43_cover_one_peek.png
+12-22 11:33:16.914  3013  3730 I Walk    : shot 44_pull_down_cover_25.png
+12-22 11:33:18.689  3013  3730 I Walk    : shot 45_pull_down_cover_50.png
+12-22 11:33:20.370  3013  3730 I Walk    : shot 46_pull_down_cover_75.png
+12-22 11:33:23.068  3013  3730 I Walk    : shot 47_after_pull_down.png
+12-22 11:33:23.073  3013  3730 I Walk    : click mini_player
+12-22 11:33:26.543  3013  3730 I Walk    : click mini_player
+12-22 11:33:30.276  3013  3730 I Walk    : click mini_player
+12-22 11:33:35.422  3013  3730 I Walk    : shot 48_mini_swipe_in_progress.png
+12-22 11:33:38.695  3013  3730 I Walk    : click collapse
+12-22 11:33:42.378  3013  3730 I Walk    : click mini_player
+12-22 11:33:44.351  3013  3730 I Walk    : click shuffle
+12-22 11:33:47.825  3013  3730 I Walk    : shot 49_player_shuffle_on.png
+12-22 11:33:47.832  3013  3730 I Walk    : click peek_line
+12-22 11:33:50.427  3013  3730 I Walk    : shot 50_up_next_shuffled.png
+12-22 11:33:52.888  3013  3730 I Walk    : click shuffle
+12-22 11:33:55.103  3013  3730 I Walk    : click repeat
+12-22 11:33:56.401  3013  3730 I Walk    : click repeat
+12-22 11:33:59.250  3013  3730 I Walk    : shot 51_player_repeat_one.png
+12-22 11:33:59.256  3013  3730 I Walk    : click repeat
+12-22 11:34:00.661  3013  3730 I Walk    : click btn_next
+12-22 11:34:03.761  3013  3730 I Walk    : shot 52_player_next_song.png
+12-22 11:34:03.969  3013  3730 I Walk    : click peek_line
+12-22 11:34:06.151  3013  3730 I Walk    : shot 53_player_up_next.png
+12-22 11:34:09.688  3013  3730 I Walk    : shot 54_up_next_locate_shown.png
+12-22 11:34:09.758  3013  3730 I Walk    : click queue_locate
+12-22 11:34:14.049  3013  3730 I Walk    : shot 55_up_next_locate_after_song_change.png
+12-22 11:34:21.759  3013  3730 I Walk    : shot 56_panel_after_short_pull_up.png
+12-22 11:34:25.875  3013  3730 I Walk    : shot 57_panel_half_way.png
+12-22 11:34:30.585  3013  3730 I Walk    : shot 58_panel_after_short_pull_down.png
+12-22 11:34:32.120  3013  3730 I Walk    : click peek_line
+12-22 11:34:33.084  3013  3730 I Walk    : click queue_menu
+12-22 11:34:35.033  3013  3730 I Walk    : shot 59_queue_menu.png
+12-22 11:34:39.033  3013  3730 I Walk    : click extra_lyrics
+12-22 11:34:42.040  3013  3730 I Walk    : shot 60_player_lyrics.png
+12-22 11:34:46.203  3013  3730 I Walk    : shot 61_top_bar_after_swipe.png
+12-22 11:34:49.441  3013  3730 I Walk    : click extra_lyrics
+12-22 11:34:53.381  3013  3730 I Walk    : click extra_sleep
+12-22 11:34:55.352  3013  3730 I Walk    : shot 62_sheet_sleep.png
+12-22 11:34:55.741  3013  3730 I Walk    : click sleep_songs_3
+12-22 11:34:57.341  3013  3730 I Walk    : shot 63_sheet_sleep_chosen.png
+12-22 11:34:58.633  3013  3730 I Walk    : click extra_sleep
+12-22 11:35:00.645  3013  3730 I Walk    : click sleep_30
+12-22 11:35:01.352  3013  3730 I Walk    : click sleep_start
+12-22 11:35:04.678  3013  3730 I Walk    : shot 64_player_sleep_countdown.png
+12-22 11:35:04.684  3013  3730 I Walk    : click extra_sleep
+12-22 11:35:05.962  3013  3730 I Walk    : click sleep_off
+12-22 11:35:08.755  3013  3730 I Walk    : click extra_sleep
+12-22 11:35:09.917  3013  3730 I Walk    : click sleep_songs_2
+12-22 11:35:10.606  3013  3730 I Walk    : click sleep_start
+12-22 11:35:13.284  3013  3730 I Walk    : shot 65_player_sleep_songs.png
+12-22 11:35:18.341  3013  3730 I Walk    : click extra_sleep
+12-22 11:35:20.521  3013  3730 I Walk    : shot 66_sheet_sleep_last_song.png
+12-22 11:35:25.894  3013  3730 I Walk    : sleep fade on the last song: 1.0 -> 0.35466668
+12-22 11:35:31.817  3013  3730 I Walk    : click extra_sleep
+12-22 11:35:33.281  3013  3730 I Walk    : click sleep_songs_5
+12-22 11:35:33.989  3013  3730 I Walk    : click sleep_start
+12-22 11:35:35.299  3013  3730 I Walk    : click extra_sleep
+12-22 11:35:37.392  3013  3730 I Walk    : shot 67_sheet_sleep_running.png
+12-22 11:35:37.799  3013  3730 I Walk    : click sleep_15
+12-22 11:35:38.622  3013  3730 I Walk    : click sleep_update
+12-22 11:35:39.668  3013  3730 I Walk    : click extra_sleep
+12-22 11:35:40.918  3013  3730 I Walk    : click sleep_fade
+12-22 11:35:41.734  3013  3730 I Walk    : click sleep_update
+12-22 11:35:42.775  3013  3730 I Walk    : click extra_sleep
+12-22 11:35:44.122  3013  3730 I Walk    : click sleep_fade
+12-22 11:35:44.852  3013  3730 I Walk    : click sleep_songs_3
+12-22 11:35:45.607  3013  3730 I Walk    : click sleep_update
+12-22 11:35:46.943  3013  3730 I Walk    : click extra_sleep
+12-22 11:35:48.242  3013  3730 I Walk    : click sleep_off
+12-22 11:35:49.303  3013  3730 I Walk    : click player_menu
+12-22 11:35:50.444  3013  3730 I Walk    : click menu_speed
+12-22 11:35:51.921  3013  3730 I Walk    : shot 68_sheet_speed.png
+12-22 11:35:53.554  3013  3730 I Walk    : click player_menu
+12-22 11:35:54.661  3013  3730 I Walk    : click menu_sound
+12-22 11:35:56.104  3013  3730 I Walk    : shot 69_sheet_sound.png
+12-22 11:35:56.110  3013  3730 I Walk    : click eq_switch
+12-22 11:35:56.957  3013  3730 I Walk    : click preset_Bollywood
+12-22 11:35:58.715  3013  3730 I Walk    : shot 70_sheet_sound_eq_on.png
+12-22 11:36:00.699  3013  3730 I Walk    : click player_menu
+12-22 11:36:02.218  3013  3730 I Walk    : click menu_info
+12-22 11:36:03.841  3013  3730 I Walk    : shot 71_sheet_info.png
+12-22 11:36:05.136  3013  3730 I Walk    : click extra_playlist
+12-22 11:36:07.495  3013  3730 I Walk    : shot 72_sheet_add_to_playlist.png
+12-22 11:36:09.006  3013  3730 I Walk    : click like
+12-22 11:36:11.488  3013  3730 I Walk    : shot 73_player_liked.png
+12-22 11:36:11.495  3013  3730 I Walk    : click collapse
+12-22 11:36:12.824  3013  3730 I Walk    : opened folder?path=Music%2FBollywood
+12-22 11:36:12.875  3013  3730 I Walk    : click song_27
+12-22 11:36:15.741  3013  3730 I Walk    : shot 74_queue_replaced_undo.png
+12-22 11:36:15.748  3013  3730 I Walk    : click mini_player
+12-22 11:36:19.994  3013  3730 I Walk    : shot 75_player_live_lyric.png
+12-22 11:36:20.005  3013  3730 I Walk    : click extra_lyrics
+12-22 11:36:23.808  3013  3730 I Walk    : shot 76_player_lyrics_embedded.png
+12-22 11:36:24.761  3013  3730 I Walk    : click collapse
+12-22 11:36:26.195  3013  3730 I Walk    : opened folder?path=Music%2FBollywood
+12-22 11:36:26.236  3013  3730 I Walk    : click song_25
+12-22 11:36:27.905  3013  3730 I Walk    : click mini_player
+12-22 11:36:32.053  3013  3730 I Walk    : shot 77_player_live_lyric_synced.png
+12-22 11:36:32.058  3013  3730 I Walk    : click collapse
+12-22 11:36:33.510  3013  3730 I Walk    : click tab_library
+12-22 11:36:34.859  3013  3730 I Walk    : shot 78_library_songs.png
+12-22 11:36:36.559  3013  3730 I Walk    : shot 79_marked_in_library.png
+12-22 11:36:36.826  3013  3730 I Walk    : opened album/8145793718158852486
+12-22 11:36:39.123  3013  3730 I Walk    : shot 80_marked_in_album.png
+12-22 11:36:40.123  3013  3730 I Walk    : opened artist?name=Asees%20Kaur
+12-22 11:36:42.418  3013  3730 I Walk    : shot 81_marked_in_artist.png
+12-22 11:36:43.377  3013  3730 I Walk    : click tab_library
+12-22 11:36:43.580  3013  3730 I Walk    : click sort
+12-22 11:36:45.252  3013  3730 I Walk    : shot 82_library_sort_sheet.png
+12-22 11:36:45.679  3013  3730 I Walk    : click sort_sheet_Newest
+12-22 11:36:46.767  3013  3730 I Walk    : click sort
+12-22 11:36:47.723  3013  3730 I Walk    : click sort_sheet_Name
+12-22 11:36:48.906  3013  3730 I Walk    : click select
+12-22 11:36:50.216  3013  3730 I Walk    : shot 83_library_select.png
+12-22 11:36:50.270  3013  3730 I Walk    : click select_all
+12-22 11:36:52.206  3013  3730 I Walk    : shot 84_library_select_all.png
+12-22 11:36:52.296  3013  3730 I Walk    : click deselect_all
+12-22 11:36:54.094  3013  3730 I Walk    : shot 85_library_deselect_all.png
+12-22 11:36:54.182  3013  3730 I Walk    : click sel_delete
+12-22 11:36:54.786  3013  3730 I Walk    : click select_all
+12-22 11:36:55.522  3013  3730 I Walk    : click sel_delete
+12-22 11:36:57.132  3013  3730 I Walk    : shot 86_library_delete_confirm.png
+12-22 11:37:01.459  3013  3730 I Walk    : click sel_close
+12-22 11:37:05.168  3013  3730 I Walk    : shot 87_library_swiped_to_albums.png
+12-22 11:37:06.813  3013  3730 I Walk    : click tile_genres
+12-22 11:37:08.847  3013  3730 I Walk    : shot 88_genres.png
+12-22 11:37:08.854  3013  3730 I Walk    : click genre_Bollywood
+12-22 11:37:10.809  3013  3730 I Walk    : shot 89_genre_detail.png
+12-22 11:37:16.102  3013  3730 I Walk    : shot 90_pill_half_genre.png
+12-22 11:37:21.515  3013  3730 I Walk    : shot 91_pill_genre.png
+12-22 11:37:21.566  3013  3730 I Walk    : PROBLEM genre: no picture in the pill
+12-22 11:37:22.945  3013  3730 I Walk    : shot 92_PROBLEM_genre__no_picture_in_the_pill.png
+12-22 11:37:26.719  3013  3730 I Walk    : click libtab_albums
+12-22 11:37:28.242  3013  3730 I Walk    : shot 93_library_albums.png
+12-22 11:37:28.252  3013  3730 I Walk    : click album_9064647426248412220
+12-22 11:37:29.645  3013  3730 I Walk    : shot 94_album_detail.png
+12-22 11:37:33.258  3013  3730 I Walk    : shot 95_pill_half_album.png
+12-22 11:37:35.890  3013  3730 I Walk    : album: list too short to scroll (Rect.fromLTRB(32.0, 231.0, 1049.0, 809.0) of Rect.fromLTRB(32.0, 231.0, 1049.0, 809.0))
+12-22 11:37:36.749  3013  3730 I Walk    : click libtab_artists
+12-22 11:37:38.197  3013  3730 I Walk    : shot 96_library_artists.png
+12-22 11:37:39.363  3013  3730 I Walk    : shot 97_library_artist_playing.png
+12-22 11:37:39.427  3013  3730 I Walk    : click artist_A. R. Rahman
+12-22 11:37:41.384  3013  3730 I Walk    : shot 98_artist_detail.png
+12-22 11:37:45.011  3013  3730 I Walk    : shot 99_pill_half_artist.png
+12-22 11:37:47.590  3013  3730 I Walk    : artist: list too short to scroll (Rect.fromLTRB(32.0, 231.0, 1049.0, 809.0) of Rect.fromLTRB(32.0, 231.0, 1049.0, 809.0))
+12-22 11:37:48.479  3013  3730 I Walk    : click libtab_playlists
+12-22 11:37:49.905  3013  3730 I Walk    : shot 100_library_playlists_empty.png
+12-22 11:37:50.268  3013  3730 I Walk    : click create_playlist
+12-22 11:37:53.563  3013  3730 I Walk    : shot 101_playlist_create.png
+12-22 11:37:53.958  3013  3730 I Walk    : click dialog_ok
+12-22 11:37:55.126  3013  3730 I Walk    : click playlist_1
+12-22 11:37:57.294  3013  3730 I Walk    : shot 102_playlist_detail.png
+12-22 11:38:03.497  3013  3730 I Walk    : shot 103_pill_half_playlist.png
+12-22 11:38:08.123  3013  3730 I Walk    : shot 104_pill_playlist.png
+12-22 11:38:10.421  3013  3730 I Walk    : click list_menu
+12-22 11:38:11.916  3013  3730 I Walk    : shot 105_playlist_menu.png
+12-22 11:38:14.546  3013  3730 I Walk    : shot 106_playlist_reorder.png
+12-22 11:38:16.880  3013  3730 I Walk    : click list_menu
+12-22 11:38:18.109  3013  3730 I Walk    : click confirm
+12-22 11:38:20.986  3013  3730 I Walk    : shot 107_playlist_deleted_undo.png
+12-22 11:38:20.994  3013  3730 I Walk    : click snack_action
+12-22 11:38:22.461  3013  3730 I Walk    : click libtab_songs
+12-22 11:38:23.023  3013  3730 I Walk    : click tile_liked
+12-22 11:38:24.439  3013  3730 I Walk    : shot 108_liked_songs.png
+12-22 11:38:31.176  3013  3730 I Walk    : shot 109_pill_half_liked_songs.png
+12-22 11:38:36.470  3013  3730 I Walk    : shot 110_pill_liked_songs.png
+12-22 11:38:41.523  3013  3730 I Walk    : opened settings
+12-22 11:38:41.535  3013  3730 I Walk    : click set_library
+12-22 11:38:44.294  3013  3730 I Walk    : shot 111_customise_library.png
+12-22 11:38:53.242  3013  3730 I Walk    : customise glide [-155.0, -155.0, -155.0, -155.0, -155.0, -155.0, -155.0, -138.0, -98.0, -45.0, 10.0, 64.0, 112.0, 156.0, 192.0, 222.0, 246.0, 264.0, 279.0, 289.0, 297.0, 303.0, 307.0, 309.0, 310.0, 312.0, 312.0, 312.0, 312.0, 312.0, 312.0, 311.0, 311.0, 310.0, 310.0, 310.0, 310.0, 310.0, 310.0, 310.0]
+12-22 11:38:54.359  3013  3730 I Walk    : shot 112_customise_unticked.png
+12-22 11:38:54.364  3013  3730 I Walk    : click lc_liked
+12-22 11:38:57.230  3013  3730 I Walk    : click lc_genres
+12-22 11:38:57.958  3013  3730 I Walk    : click lc_never
+12-22 11:38:58.817  3013  3730 I Walk    : click lt_albums
+12-22 11:38:59.697  3013  3730 I Walk    : click lt_genres
+12-22 11:39:00.914  3013  3730 I Walk    : click lt_albums
+12-22 11:39:01.033  3013  3730 I Walk    : click lc_recent
+12-22 11:39:03.887  3013  3730 I Walk    : shot 113_customise_library_changed.png
+12-22 11:39:06.215  3013  3730 I Walk    : click tab_library
+12-22 11:39:08.753  3013  3730 I Walk    : shot 114_library_customised.png
+12-22 11:39:09.213  3013  3730 I Walk    : click tile_never
+12-22 11:39:10.667  3013  3730 I Walk    : shot 115_never_played.png
+12-22 11:39:16.040  3013  3730 I Walk    : shot 116_pill_half_mix.png
+12-22 11:39:21.358  3013  3730 I Walk    : shot 117_pill_mix.png
+12-22 11:39:27.557  3013  3730 I Walk    : opened settings
+12-22 11:39:27.625  3013  3730 I Walk    : click set_library
+12-22 11:39:28.806  3013  3730 I Walk    : click library_reset
+12-22 11:39:32.636  3013  3730 I Walk    : click tab_library
+12-22 11:39:36.997  3013  3730 I Walk    : shot 118_mini_fill_under_prev.png
+12-22 11:39:39.737  3013  3730 I Walk    : shot 119_stop_pull_short.png
+12-22 11:39:42.528  3013  3730 I Walk    : shot 120_stop_pull_armed.png
+12-22 11:39:45.193  3013  3730 I Walk    : shot 121_stop_armed_released.png
+12-22 11:39:46.970  3013  3730 I Walk    : shot 122_undo_rising.png
+12-22 11:39:51.822  3013  3730 I Walk    : shot 123_mini_swiped_away.png
+12-22 11:39:55.403  3013  3730 I Walk    : shot 124_mini_after_undo.png
+12-22 11:39:57.387  3013  3730 I Walk    : click tab_home
+12-22 11:39:58.718  3013  3730 I Walk    : shot 125_home_playing.png
+12-22 11:40:00.866  3013  3730 I Walk    : shot 126_home_greeting_mid_morph.png
+12-22 11:40:04.188  3013  3730 I Walk    : shot 127_home_scrolled.png
+12-22 11:40:07.318  3013  3730 I Walk    : shot 128_home_after_tab_reselect.png
+12-22 11:40:07.323  3013  3730 I Walk    : click tab_home
+12-22 11:40:08.813  3013  3730 I Walk    : click tab_folders
+12-22 11:40:11.931  3013  3730 I Walk    : click tab_library
+12-22 11:40:15.349  3013  3730 I Walk    : click tab_home
+12-22 11:40:15.571  3013  3730 I Walk    : click open_settings
+12-22 11:40:17.145  3013  3730 I Walk    : shot 129_nav_to_settings_mid.png
+12-22 11:40:20.787  3013  3730 I Walk    : click open_search
+12-22 11:40:22.226  3013  3730 I Walk    : shot 130_search_empty.png
+12-22 11:40:24.603  3013  3730 I Walk    : shot 131_search_results.png
+12-22 11:40:27.366  3013  3730 I Walk    : shot 132_marked_in_search.png
+12-22 11:40:28.456  3013  3730 I Walk    : shot 133_search_cards.png
+12-22 11:40:30.943  3013  3730 I Walk    : shot 134_search_selecting.png
+12-22 11:40:30.946  3013  3730 I Walk    : click sel_close
+12-22 11:40:34.577  3013  3730 I Walk    : shot 135_search_nothing.png
+12-22 11:40:36.994  3013  3730 I Walk    : opened settings
+12-22 11:40:38.096  3013  3730 I Walk    : shot 136_settings.png
+12-22 11:40:38.227  3013  3730 I Walk    : click set_stats
+12-22 11:40:40.882  3013  3730 I Walk    : shot 137_stats.png
+12-22 11:40:41.254  3013  3730 I Walk    : click chip_All time
+12-22 11:40:43.753  3013  3730 I Walk    : shot 138_stats_all_time.png
+12-22 11:40:44.525  3013  3730 I Walk    : opened stats
+12-22 11:40:47.285  3013  3730 I Walk    : shot 139_stats_year_card.png
+12-22 11:40:47.292  3013  3730 I Walk    : click chip_Week
+12-22 11:40:55.293  3013  3730 I Walk    : stats bars full=2439 least=2439
+12-22 11:40:56.530  3013  3730 I Walk    : click year_card
+12-22 11:40:58.902  3013  3730 I Walk    : shot 140_year_story_0.png
+12-22 11:41:00.839  3013  3730 I Walk    : shot 141_year_story_1.png
+12-22 11:41:02.894  3013  3730 I Walk    : shot 142_year_story_2.png
+12-22 11:41:04.828  3013  3730 I Walk    : shot 143_year_story_3.png
+12-22 11:41:06.815  3013  3730 I Walk    : shot 144_year_story_4.png
+12-22 11:41:08.852  3013  3730 I Walk    : shot 145_year_story_trophy.png
+12-22 11:41:09.603  3013  3730 I Walk    : click story_close
+12-22 11:41:11.133  3013  3730 I Walk    : click set_theme_dark
+12-22 11:41:13.888  3013  3730 I Walk    : shot 146_settings_theme_dark.png
+12-22 11:41:13.894  3013  3730 I Walk    : click set_theme_light
+12-22 11:41:16.680  3013  3730 I Walk    : shot 147_settings_theme_light.png
+12-22 11:41:17.664  3013  3730 I Walk    : click set_buttons
+12-22 11:41:19.666  3013  3730 I Walk    : shot 148_settings_notif_buttons.png
+12-22 11:41:22.206  3013  3730 I Walk    : shot 149_settings_moving_background.png
+12-22 11:41:23.291  3013  3730 I Walk    : shot 150_settings_playback_new.png
+12-22 11:41:24.523  3013  3730 I Walk    : shot 151_settings_bottom.png
+12-22 11:41:24.645  3013  3730 I Walk    : click set_folders
+12-22 11:41:26.075  3013  3730 I Walk    : shot 152_scan_folders.png
+12-22 11:41:26.893  3013  3730 I Walk    : click set_about
+12-22 11:41:28.234  3013  3730 I Walk    : shot 153_about.png
+12-22 11:41:30.979  3013  3730 I Walk    : shot 154_diagnostics.png
+12-22 11:41:32.673  3013  3730 I Walk    : opened edit/24
+12-22 11:41:34.649  3013  3730 I Walk    : shot 155_edit_details.png
+12-22 11:41:39.277  3013  3730 I Walk    : shot 156_edit_discard_prompt.png
+12-22 11:41:39.676  3013  3730 I Walk    : click confirm
+12-22 11:41:40.366  3013  3730 I Walk    : opened lyrics/24
+12-22 11:41:42.276  3013  3730 I Walk    : shot 157_lyrics_edit.png
+12-22 11:41:43.212  3013  3730 I Walk    : opened settings
+12-22 11:41:46.417  3013  3730 I Walk    : shot 158_settings_fixed_top.png
+12-22 11:41:46.527  3013  3730 I Walk    : click set_short
+12-22 11:41:48.377  3013  3730 I Walk    : shot 159_settings_skip_short.png
+12-22 11:41:50.904  3013  3730 I Walk    : press Settings back outside=2740 shaded=0
+12-22 11:41:52.366  3013  3730 I Walk    : press Settings set_gapless outside=1992 shaded=0
+12-22 11:41:53.801  3013  3730 I Walk    : press Settings set_theme_light outside=2708 shaded=0
+12-22 11:41:55.356  3013  3730 I Walk    : press Settings set_about outside=74484 shaded=0
+12-22 11:41:56.432  3013  3730 I Walk    : click tab_home
+12-22 11:41:59.201  3013  3730 I Walk    : press Home tab_library outside=52958 shaded=0
+12-22 11:42:00.665  3013  3730 I Walk    : press Home mix_liked outside=3232 shaded=0
+12-22 11:42:02.222  3013  3730 I Walk    : press Home home_folder_Bollywood outside=3232 shaded=0
+12-22 11:42:02.488  3013  3730 I Walk    : click tab_library
+12-22 11:42:05.431  3013  3730 I Walk    : press Library tile_liked outside=3232 shaded=0
+12-22 11:42:06.832  3013  3730 I Walk    : press Library libtab_albums outside=328 shaded=0
+12-22 11:42:06.888  3013  3730 I Walk    : click libtab_albums
+12-22 11:42:10.199  3013  3730 I Walk    : press Albums album_9064647426248412220 outside=3288 shaded=0
+12-22 11:42:10.353  3013  3730 I Walk    : click tab_folders
+12-22 11:42:13.270  3013  3730 I Walk    : press Folders chip_Songs outside=328 shaded=0
+12-22 11:42:14.718  3013  3730 I Walk    : press Folders folder_Old Hindi outside=1658 shaded=0
+12-22 11:42:16.009  3013  3730 I Walk    : press Folders fplay_Old Hindi outside=1052 shaded=0
+12-22 11:42:18.736  3013  3730 I Walk    : press mini player btn_prev outside=1368 shaded=0
+12-22 11:42:20.093  3013  3730 I Walk    : press mini player btn_play outside=3232 shaded=0
+12-22 11:42:21.382  3013  3730 I Walk    : press mini player btn_next outside=1368 shaded=0
+12-22 11:42:21.472  3013  3730 I Walk    : click tab_library
+12-22 11:42:23.183  3013  3730 I Walk    : cards light card=Color(0.9137255, 0.9411765, 0.90588236, 1.0, sRGB IEC61966-2.1) page=Color(0.96862745, 0.98039216, 0.95686275, 1.0, sRGB IEC61966-2.1) dL=3.8432083
+12-22 11:42:24.300  3013  3730 I Walk    : shot 160_cards.png
+12-22 11:42:24.527  3013  3730 I Walk    : opened folder?path=Music%2FOld%20Hindi
+12-22 11:42:25.138  3013  3730 I Walk    : click song_32
+12-22 11:42:26.185  3013  3730 I Walk    : undo light bg=Color(0.043137256, 0.05882353, 0.047058824, 1.0, sRGB IEC61966-2.1) contrast=16.573801
+12-22 11:42:27.299  3013  3730 I Walk    : shot 161_undo_message.png
+12-22 11:42:33.342  3013  3730 I Walk    : click tab_home
+12-22 11:42:35.023  3013  3730 I Walk    : click mini_player
+12-22 11:42:36.838  3013  3730 I Walk    : click player_menu
+12-22 11:42:39.221  3013  3730 I Walk    : click menu_folder
+12-22 11:42:43.160  3013  3730 I Walk    : shot 162_go_to_folder_mid.png
+12-22 11:42:47.875  3013  3730 I Walk    : go_to_folder pageAt=0 tops=0, 248, 838, 1336, 1690, 1912, 2037, 2099, 2120, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122, 2122
+12-22 11:42:49.035  3013  3730 I Walk    : shot 163_go_to_folder_end.png
+12-22 11:42:52.517  3013  3730 I Walk    : click tab_home
+12-22 11:42:54.396  3013  3730 I Walk    : click mini_player
+12-22 11:42:57.834  3013  3730 I Walk    : shot 164_landscape_player.png
+12-22 11:42:58.213  3013  3730 I Walk    : click tab_lyrics
+12-22 11:43:01.985  3013  3730 I Walk    : shot 165_landscape_lyrics_tab.png
+12-22 11:43:02.512  3013  3730 I Walk    : click tab_up_next
+12-22 11:43:04.613  3013  3730 I Walk    : click collapse
+12-22 11:43:11.358  3013  3730 I Walk    : quick mid=Rect.fromLTRB(121.7, 1054.9, 958.3, 1346.1) end=Rect.fromLTRB(79.0, 1040.0, 1001.0, 1361.0)
+12-22 11:43:11.523  3013  3730 I Walk    : quick backdrop pixel=Color(0.0, 0.0, 0.0, 0.101960786, sRGB IEC61966-2.1) alpha=0.101960786
+12-22 11:43:14.691  3013  3730 I Walk    : opened home
+12-22 11:43:16.709  3013  3730 I Walk    : shot 167_home_dark.png
+12-22 11:43:17.054  3013  3730 I Walk    : click tab_folders
+12-22 11:43:18.308  3013  3730 I Walk    : shot 168_folders_dark.png
+12-22 11:43:18.392  3013  3730 I Walk    : click tab_library
+12-22 11:43:19.759  3013  3730 I Walk    : shot 169_library_dark.png
+12-22 11:43:19.762  3013  3730 I Walk    : click mini_player
+12-22 11:43:22.223  3013  3730 I Walk    : shot 170_player_full_dark.png
+12-22 11:43:22.228  3013  3730 I Walk    : click peek_line
+12-22 11:43:23.493  3013  3730 I Walk    : shot 171_player_up_next_dark.png
+12-22 11:43:26.966  3013  3730 I Walk    : press full player dark btn_prev outside=2796 shaded=0
+12-22 11:43:28.290  3013  3730 I Walk    : press full player dark btn_play outside=2543 shaded=9
+12-22 11:43:29.714  3013  3730 I Walk    : press full player dark btn_next outside=1536 shaded=0
+12-22 11:43:29.748  3013  3730 I Walk    : click collapse
+12-22 11:43:30.324  3013  3730 I Walk    : opened settings
+12-22 11:43:31.417  3013  3730 I Walk    : shot 172_settings_dark.png
+12-22 11:43:31.430  3013  3730 I Walk    : click set_library
+12-22 11:43:33.917  3013  3730 I Walk    : shot 173_customise_library_dark.png
+12-22 11:43:35.353  3013  3730 I Walk    : opened stats
+12-22 11:43:37.460  3013  3730 I Walk    : shot 174_stats_dark.png
+12-22 11:43:39.131  3013  3730 I Walk    : click tab_library
+12-22 11:43:40.723  3013  3730 I Walk    : cards dark card=Color(0.08235294, 0.105882354, 0.08627451, 1.0, sRGB IEC61966-2.1) page=Color(0.043137256, 0.05882353, 0.047058824, 1.0, sRGB IEC61966-2.1) dL=5.0331078
+12-22 11:43:41.850  3013  3730 I Walk    : shot 175_cards_dark.png
+12-22 11:43:42.107  3013  3730 I Walk    : opened folder?path=Music%2FBollywood
+12-22 11:43:42.735  3013  3730 I Walk    : click song_20
+12-22 11:43:43.986  3013  3730 I Walk    : undo dark bg=Color(0.96862745, 0.98039216, 0.95686275, 1.0, sRGB IEC61966-2.1) contrast=6.0926776
+12-22 11:43:45.101  3013  3730 I Walk    : shot 176_undo_message_dark.png
+12-22 11:43:50.308  3013  3730 I Walk    : opened settings
+12-22 11:43:50.387  3013  3730 I Walk    : click set_pure_black
+12-22 11:43:51.794  3013  3730 I Walk    : shot 177_settings_pureblack.png
+12-22 11:43:52.125  3013  3730 I Walk    : opened home
+12-22 11:43:53.292  3013  3730 I Walk    : shot 178_home_pureblack.png
+12-22 11:43:53.417  3013  3730 I Walk    : click tab_library
+12-22 11:43:55.227  3013  3730 I Walk    : cards pure black card=Color(0.101960786, 0.101960786, 0.101960786, 1.0, sRGB IEC61966-2.1) page=Color(0.0, 0.0, 0.0, 1.0, sRGB IEC61966-2.1) dL=9.263237
+12-22 11:43:56.386  3013  3730 I Walk    : shot 179_cards_pureblack.png
+12-22 11:43:56.690  3013  3730 I Walk    : opened folder?path=Music%2FOld%20Hindi
+12-22 11:43:57.295  3013  3730 I Walk    : click song_32
+12-22 11:43:58.516  3013  3730 I Walk    : undo pure black bg=Color(0.96862745, 0.98039216, 0.95686275, 1.0, sRGB IEC61966-2.1) contrast=6.0926776
+12-22 11:43:59.596  3013  3730 I Walk    : shot 180_undo_message_pureblack.png
+12-22 11:44:04.627  3013  3730 I Walk    : click mini_player
+12-22 11:44:07.211  3013  3730 I Walk    : shot 181_player_full_pureblack.png
+12-22 11:44:10.170  3013  3730 I Walk    : press full player pure black btn_prev outside=2796 shaded=0
+12-22 11:44:11.775  3013  3730 I Walk    : press full player pure black btn_play outside=4578 shaded=0
+12-22 11:44:13.364  3013  3730 I Walk    : press full player pure black btn_next outside=1536 shaded=0
+12-22 11:44:13.401  3013  3730 I Walk    : click collapse
+12-22 11:44:14.211  3013  3730 I Walk    : opened settings
+12-22 11:44:15.157  3013  3730 I Walk    : opened home
+12-22 11:44:23.603  3013  3730 I Walk    : shot 182_home_font150.png
+12-22 11:44:23.972  3013  3730 I Walk    : opened folders
+12-22 11:44:25.921  3013  3730 I Walk    : shot 183_folders_font150.png
+12-22 11:44:26.405  3013  3730 I Walk    : opened library
+12-22 11:44:28.383  3013  3730 I Walk    : shot 184_library_font150.png
+12-22 11:44:28.780  3013  3730 I Walk    : click mini_player
+12-22 11:44:31.739  3013  3730 I Walk    : shot 185_player_full_font150.png
+12-22 11:44:31.994  3013  3730 I Walk    : click collapse
+12-22 11:44:32.740  3013  3730 I Walk    : opened folder?path=Music%2FBollywood
+12-22 11:44:34.706  3013  3730 I Walk    : shot 186_folder_font150.png
+12-22 11:44:39.991  3013  3730 I Walk    : shot 187_pill_half_folder_at_150%_font150.png
+12-22 11:44:44.507  3013  3730 I Walk    : shot 188_pill_folder_at_150%_font150.png
+12-22 11:44:46.824  3013  3730 I Walk    : opened stats
+12-22 11:44:48.818  3013  3730 I Walk    : shot 189_stats_font150.png
+12-22 11:45:40.396  3013  3730 I Walk    : shot 190_home_font200.png
+12-22 11:45:40.587  3013  3730 I Walk    : opened folders
+12-22 11:45:42.492  3013  3730 I Walk    : shot 191_folders_font200.png
+12-22 11:45:42.890  3013  3730 I Walk    : opened library
+12-22 11:45:44.816  3013  3730 I Walk    : shot 192_library_font200.png
+12-22 11:45:45.129  3013  3730 I Walk    : click mini_player
+12-22 11:45:47.974  3013  3730 I Walk    : shot 193_player_full_font200.png
+12-22 11:45:48.060  3013  3730 I Walk    : click collapse
+12-22 11:45:48.523  3013  3730 I Walk    : opened folder?path=Music%2FBollywood
+12-22 11:45:50.465  3013  3730 I Walk    : shot 194_folder_font200.png
+12-22 11:45:55.052  3013  3730 I Walk    : shot 195_pill_half_folder_at_200%_font200.png
+12-22 11:45:59.653  3013  3730 I Walk    : shot 196_pill_folder_at_200%_font200.png
+12-22 11:46:01.957  3013  3730 I Walk    : opened stats
+12-22 11:46:03.999  3013  3730 I Walk    : shot 197_stats_font200.png
+12-22 11:46:54.341  3013  3730 I Walk    : opened library
+12-22 11:46:54.502  3013  3730 I Walk    : click libtab_artists
+12-22 11:46:56.873  3013  3730 I Walk    : shot 198_artists_tidy.png
+12-22 11:46:56.880  3013  3730 I Walk    : click libtab_songs
+12-22 11:46:57.624  3013  3730 I Walk    : opened folder?path=Music%2FBollywood
+12-22 11:46:57.669  3013  3730 I Walk    : click song_23
+12-22 11:47:02.107  3013  3730 I Walk    : opened edit/23
+12-22 11:47:09.309  3013  3730 I Walk    : shot 199_edit_bad_name_opus.png
+12-22 11:47:11.118  3013  3730 I Walk    : shot 200_edit_filled_opus.png
+12-22 11:47:11.536  3013  3730 I Walk    : click edit_save
+12-22 11:47:18.953  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:47:20.999  3013  3730 I Walk    : shot 201_edit_saved_opus.png
+12-22 11:47:20.999  3013  3730 I Walk    : saved opus -> Song(id=23, title=Naya Gaana opus, artist=Test Singer, kk, album=Test Album opus, albumId=-1542728607, albumArtist=Kavita Seth, durationMs=47000, sizeBytes=259500, mime=audio/ogg, path=/storage/emulated/0/Music/Bollywood/Naya opus.opus, folderPath=Music/Bollywood, folderName=Bollywood, fileName=Naya opus.opus, dateAdded=1797938958, year=1999, track=5, genre=Ghazal)
+12-22 11:47:21.031  3013  3730 I Walk    : file says opus [Naya Gaana opus, Test Singer, kk, Test Album opus, Ghazal] date=1999 year=1999 MediaMetadataRetriever
+12-22 11:47:22.569  3013  3730 I Walk    : playing after edit opus: true pos 3349 -> 23599
+12-22 11:47:27.444  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:47:30.520  3013  3730 I Walk    : rename round 1 opus: naya opus 1.opus
+12-22 11:47:35.276  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:47:38.339  3013  3730 I Walk    : rename round 2 opus: naya opus 2.opus
+12-22 11:47:43.128  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:47:46.190  3013  3730 I Walk    : rename round 3 opus: naya opus 3.opus
+12-22 11:47:51.199  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:47:54.253  3013  3730 I Walk    : rename round 4 opus: Naya opus.opus
+12-22 11:47:59.106  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:48:01.574  3013  3730 I Walk    : opened home
+12-22 11:48:01.660  3013  3730 I Walk    : click mini_player
+12-22 11:48:05.157  3013  3730 I Walk    : shot 202_player_after_edit_opus.png
+12-22 11:48:05.164  3013  3730 I Walk    : click collapse
+12-22 11:48:10.332  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:48:14.454  3013  3730 I Walk    : index opus: Naya Gaana opus|Test Singer, kk|Test Album opus|null|Naya opus.opus|258025
+12-22 11:48:14.773  3013  3730 I Walk    : opened folder?path=Music%2FBollywood
+12-22 11:48:14.822  3013  3730 I Walk    : click song_24
+12-22 11:48:18.990  3013  3730 I Walk    : opened edit/24
+12-22 11:48:25.780  3013  3730 I Walk    : shot 203_edit_bad_name_mp3.png
+12-22 11:48:27.573  3013  3730 I Walk    : shot 204_edit_filled_mp3.png
+12-22 11:48:28.013  3013  3730 I Walk    : click edit_save
+12-22 11:48:35.646  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:48:37.395  3013  3730 I Walk    : shot 205_edit_saved_mp3.png
+12-22 11:48:37.395  3013  3730 I Walk    : saved mp3 -> Song(id=24, title=Naya Gaana mp3, artist=Test Singer, kk, album=Test Album mp3, albumId=-1989426098, albumArtist=Arijit Singh, durationMs=58070, sizeBytes=237652, mime=audio/mpeg, path=/storage/emulated/0/Music/Bollywood/Naya mp3.mp3, folderPath=Music/Bollywood, folderName=Bollywood, fileName=Naya mp3.mp3, dateAdded=1797938958, year=1999, track=1, genre=Ghazal)
+12-22 11:48:37.413  3013  3730 I Walk    : file says mp3 [Naya Gaana mp3, Test Singer, kk, Test Album mp3, Ghazal] date=null year=1999 MediaMetadataRetriever
+12-22 11:48:38.941  3013  3730 I Walk    : playing after edit mp3: true pos 3061 -> 22803
+12-22 11:48:44.257  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:48:47.327  3013  3730 I Walk    : rename round 1 mp3: naya mp3 1.mp3
+12-22 11:48:52.228  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:48:55.308  3013  3730 I Walk    : rename round 2 mp3: naya mp3 2.mp3
+12-22 11:49:00.614  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:49:03.657  3013  3730 I Walk    : rename round 3 mp3: naya mp3 3.mp3
+12-22 11:49:08.647  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:49:11.711  3013  3730 I Walk    : rename round 4 mp3: Naya mp3.mp3
+12-22 11:49:16.733  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:49:19.240  3013  3730 I Walk    : opened home
+12-22 11:49:19.330  3013  3730 I Walk    : click mini_player
+12-22 11:49:22.782  3013  3730 I Walk    : shot 206_player_after_edit_mp3.png
+12-22 11:49:22.787  3013  3730 I Walk    : click collapse
+12-22 11:49:27.962  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:49:32.109  3013  3730 I Walk    : index mp3: Naya Gaana mp3|Test Singer, kk|Test Album mp3|null|Naya mp3.mp3|237652
+12-22 11:49:32.426  3013  3730 I Walk    : opened folder?path=Music%2FBollywood
+12-22 11:49:32.497  3013  3730 I Walk    : click song_20
+12-22 11:49:38.907  3013  3730 I Walk    : opened edit/20
+12-22 11:49:45.642  3013  3730 I Walk    : shot 207_edit_bad_name_m4a.png
+12-22 11:49:47.410  3013  3730 I Walk    : shot 208_edit_filled_m4a.png
+12-22 11:49:47.838  3013  3730 I Walk    : click edit_save
+12-22 11:49:55.364  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:49:57.128  3013  3730 I Walk    : shot 209_edit_saved_m4a.png
+12-22 11:49:57.128  3013  3730 I Walk    : saved m4a -> Song(id=20, title=Naya Gaana m4a, artist=Test Singer, kk, album=Test Album m4a, albumId=-1989424284, albumArtist=Alka Yagnik, Arijit Singh, durationMs=60000, sizeBytes=252997, mime=audio/mp4, path=/storage/emulated/0/Music/Bollywood/Naya m4a.m4a, folderPath=Music/Bollywood, folderName=Bollywood, fileName=Naya m4a.m4a, dateAdded=1797938957, year=1999, track=7, genre=Ghazal)
+12-22 11:49:57.162  3013  3730 I Walk    : file says m4a [Naya Gaana m4a, Test Singer, kk, Test Album m4a, Ghazal] date=19040101T000000.000Z year=1999 MediaMetadataRetriever
+12-22 11:49:58.692  3013  3730 I Walk    : playing after edit m4a: true pos 2219 -> 21634
+12-22 11:50:03.588  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:50:06.766  3013  3730 I Walk    : rename round 1 m4a: naya m4a 1.m4a
+12-22 11:50:11.672  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:50:14.746  3013  3730 I Walk    : rename round 2 m4a: naya m4a 2.m4a
+12-22 11:50:19.516  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:50:23.094  3013  3730 I Walk    : rename round 3 m4a: naya m4a 3.m4a
+12-22 11:50:27.922  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:50:31.012  3013  3730 I Walk    : rename round 4 m4a: Naya m4a.m4a
+12-22 11:50:35.783  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:50:38.308  3013  3730 I Walk    : opened home
+12-22 11:50:38.392  3013  3730 I Walk    : click mini_player
+12-22 11:50:41.788  3013  3730 I Walk    : shot 210_player_after_edit_m4a.png
+12-22 11:50:41.792  3013  3730 I Walk    : click collapse
+12-22 11:50:46.761  3013  3730 I Walk    : Android asked: tapped Allow
+12-22 11:50:50.880  3013  3730 I Walk    : index m4a: Naya Gaana m4a|Test Singer, kk|Test Album m4a|null|Naya m4a.m4a|252997
+12-22 11:50:51.240  3013  3730 I Walk    : opened edit/37
+12-22 11:50:52.390  3013  3730 I Walk    : shot 211_edit_blocked.png
+12-22 11:51:38.381  3013  3730 I Walk    : problems=1
+12-22 11:51:38.387  3013  3730 E TestRunner: failed: walkthroughEveryScreen(com.sushant.tarang.WalkthroughTest)
+12-22 11:51:38.387  3013  3730 E TestRunner: ----- begin exception -----
+12-22 11:51:38.387  3013  3730 E TestRunner: java.lang.AssertionError: Walkthrough problems: genre: no picture in the pill
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at com.sushant.tarang.WalkthroughTest.walkthroughEveryScreen(WalkthroughTest.kt:101)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.test.rule.GrantPermissionRule$RequestPermissionStatement.evaluate(GrantPermissionRule.java:150)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:448)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:8)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:4)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:689)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:8)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:2)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:69)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:686)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:8)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:4)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.BuildersKt.runBlocking(dex-id-c0a39b91e94f93b117cdb590c3cccc1746685066:1)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.BuildersKt.runBlocking$default(dex-id-c0a39b91e94f93b117cdb590c3cccc1746685066:1)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(dex-id-865799596c37fda51b0c753b1a6446d2dc42ca0f:1)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(dex-id-865799596c37fda51b0c753b1a6446d2dc42ca0f:1)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:665)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:447)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-22 11:51:38.387  3013  3730 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2637)
+12-22 11:51:38.387  3013  3730 E TestRunner: ----- end exception -----
+12-22 11:51:38.388  3013  3730 I TestRunner: finished: walkthroughEveryScreen(com.sushant.tarang.WalkthroughTest)
+12-22 11:51:38.391  3013  3730 I TestRunner: run finished: 1 tests, 1 failed, 0 ignored

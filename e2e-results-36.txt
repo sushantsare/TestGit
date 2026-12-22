@@ -1,0 +1,49 @@
+== Tarang e2e on Android 16 (API 36) ==
+songs_on_phone=15
+Performing Streamed Install
+Success
+launch=PASSED
+setup_guide=PASSED
+playback open=3 background=3 paused=2 resumed=3 after_next=3 (3=playing 2=paused)
+custom_actions: custom actions=[Action:mName='Like, mIcon=2131165417, mExtras=Bundle[mParcelledData.dataSize=140], Action:mName='Shuffle off, mIcon=2131165449, mExtras=Bundle[mParcelledData.dataSize=140]]
+notif_extra_buttons=PASSED
+playback=PASSED
+cover_swipe=PASSED
+pull_down=PASSED
+hold_next prev 168→168 next 168→144
+release_next next 144→168
+button_squish=PASSED
+play_cookie=PASSED
+flick_up=PASSED
+flick_down=PASSED
+gesture_frames total=378 Janky frames: 355 (93.92%) p50=65ms p90=150ms
+gestures=PASSED
+resume song0='description=Apna Bana Le' song1='description=Apna Bana Le' pos0=23711 pos1=23711 state=2 mini=yes
+resume=PASSED
+resume_play state=3
+swipe_stop song0='description=Apna Bana Le' after_undo='description=Apna Bana Le'
+swipe_to_stop=PASSED
+lockscreen playing=3 paused=2 still_foreground_after_40s=1 play_after_40s=3 toggle_pause=2 toggle_play=3
+lockscreen_play=PASSED
+quick_see_through mean 189->170 spread 51.4->35.0 yes
+quick_player see_through=yes shown=yes playing=yes stays_on_outside_tap=yes back_closes=yes song_before='description=Apna Bana Le' song_after='description=Apna Bana Le'
+quick_player=PASSED
+edit_details Lag Jaa Gale.opus id=31 title_in_file=yes
+edit_details Kesariya.mp3 id=21 title_in_file=yes
+edit_details Agar Tum Saath Ho.m4a id=17 title_in_file=yes
+edit_details=PASSED
+shortcuts found=3 search_opens=yes shuffle_state=3
+shortcuts=PASSED
+monkey_crashes_36=0
+
+T3 crashes=0
+T5 denied_crashes=0
+T6 cold_median=1491 warm_median=235
+T7 frames=99 Janky frames: 92 (92.93%)
+T8 before= TOTAL PSS: 60352 TOTAL RSS: 175896 TOTAL SWAP PSS: 316 after= TOTAL PSS: 67334 TOTAL RSS: 184168 TOTAL SWAP PSS: 195
+T10 offline_crashes=0
+T11 crashes=0
+T14 crashes=0
+T15 apk_bytes=5176942 signature_v2=1 native_libs=4
+T15 zipalign16_exit=0
+T15 internet_permission=0

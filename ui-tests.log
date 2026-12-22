@@ -1,0 +1,48 @@
+App APK:  app/build/outputs/apk/debug/app-debug.apk (com.sushant.tarang)
+Test APK: app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+Instrumentation: com.sushant.tarang.test/androidx.test.runner.AndroidJUnitRunner
+INSTRUMENTATION_STATUS: class=com.sushant.tarang.WalkthroughTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.sushant.tarang.WalkthroughTest:
+INSTRUMENTATION_STATUS: test=walkthroughEveryScreen
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.sushant.tarang.WalkthroughTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Walkthrough problems: genre: no picture in the pill
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.sushant.tarang.WalkthroughTest.walkthroughEveryScreen(WalkthroughTest.kt:101)
+
+INSTRUMENTATION_STATUS: stream=
+Error in walkthroughEveryScreen(com.sushant.tarang.WalkthroughTest):
+java.lang.AssertionError: Walkthrough problems: genre: no picture in the pill
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.sushant.tarang.WalkthroughTest.walkthroughEveryScreen(WalkthroughTest.kt:101)
+
+INSTRUMENTATION_STATUS: test=walkthroughEveryScreen
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 1,341.583
+There was 1 failure:
+1) walkthroughEveryScreen(com.sushant.tarang.WalkthroughTest)
+java.lang.AssertionError: Walkthrough problems: genre: no picture in the pill
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.sushant.tarang.WalkthroughTest.walkthroughEveryScreen(WalkthroughTest.kt:101)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

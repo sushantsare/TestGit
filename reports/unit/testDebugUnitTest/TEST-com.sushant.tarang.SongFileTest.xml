@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.tarang.SongFileTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-22T11:23:23.289Z" hostname="runnervmee2he" time="0.08">
+  <properties/>
+  <testcase name="fileNames" classname="com.sushant.tarang.SongFileTest" time="0.003"/>
+  <testcase name="wideCommasAndSpaces" classname="com.sushant.tarang.SongFileTest" time="0.005"/>
+  <testcase name="opusEditMatchesIndependentWriter" classname="com.sushant.tarang.SongFileTest" time="0.048"/>
+  <testcase name="capitals" classname="com.sushant.tarang.SongFileTest" time="0.003"/>
+  <testcase name="detailsOfEveryAwkwardLength" classname="com.sushant.tarang.SongFileTest" time="0.017"/>
+  <testcase name="damagedFilesAreRefused" classname="com.sushant.tarang.SongFileTest" time="0.002"/>
+  <testcase name="typedNamesStay" classname="com.sushant.tarang.SongFileTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

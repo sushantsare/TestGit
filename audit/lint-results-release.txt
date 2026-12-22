@@ -1,0 +1,396 @@
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/ui/MainVm.kt:69: Warning: No need to call super.onCleared; the super method is defined to be empty [EmptySuperCall]
+    override fun onCleared() { player.release(); super.onCleared() }
+                                                       ~~~~~~~~~
+
+   Explanation for issues of type "EmptySuperCall":
+   For methods annotated with @EmptySuper, overriding methods should not also
+   call the super implementation, either because it is empty, or perhaps it
+   contains code not intended to be run when the method is overridden.
+
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/playback/PlaybackService.kt:465: Warning: Field requires API level 28 (current min is 26): android.media.AudioDeviceInfo#TYPE_HEARING_AID [InlinedApi]
+                    AudioDeviceInfo.TYPE_HEARING_AID, 26 /* BLE headset */, 27 /* BLE speaker */)
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "InlinedApi":
+   This check scans through all the Android API field references in the
+   application and flags certain constants, such as static final integers and
+   Strings, which were introduced in later versions. These will actually be
+   copied into the class files rather than being referenced, which means that
+   the value is available even when running on older devices. In some cases
+   that's fine, and in other cases it can result in a runtime crash or
+   incorrect behavior. It depends on the context, so consider the code
+   carefully and decide whether it's safe and can be suppressed or whether the
+   code needs to be guarded.
+
+   If you really want to use this API and don't need to support older devices
+   just set the minSdkVersion in your build.gradle or AndroidManifest.xml
+   files.
+
+   If your code is deliberately accessing newer APIs, and you have ensured
+   (e.g. with conditional execution) that this code will only ever be called
+   on a supported platform, then you can annotate your class or method with
+   the @TargetApi annotation specifying the local minimum SDK to apply, such
+   as @TargetApi(11), such that this check considers 11 rather than your
+   manifest file's minimum SDK as the required API level.
+
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/res/xml/widget_info.xml:4: Warning: Attribute targetCellHeight is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellWidth="2" android:targetCellHeight="2"
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/res/xml/widget_info.xml:4: Warning: Attribute targetCellWidth is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellWidth="2" android:targetCellHeight="2"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/res/xml/widget_info.xml:8: Warning: Attribute previewLayout is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:previewLayout="@layout/glance_default_loading_layout"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+/home/runner/work/TestGit/TestGit/apps/tarang/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 9.9.2 is available: 9.9.4 [AndroidGradlePluginVersion]
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.2-bin.zip
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:59: Warning: A newer version of androidx.core:core-ktx than 1.19.1 is available: 1.20.0 [GradleDependency]
+    implementation("androidx.core:core-ktx:1.19.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:61: Warning: A newer version of androidx.appcompat:appcompat than 1.7.0 is available: 1.8.0 [GradleDependency]
+    implementation("androidx.appcompat:appcompat:1.7.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:62: Warning: A newer version of androidx.activity:activity-compose than 1.10.1 is available: 1.13.1 [GradleDependency]
+    implementation("androidx.activity:activity-compose:1.10.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:66: Warning: A newer version of androidx.navigation:navigation-compose than 2.8.5 is available: 2.10.2 [GradleDependency]
+    implementation("androidx.navigation:navigation-compose:2.8.5")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:71: Warning: A newer version of androidx.compose.material3:material3 than 1.5.0-alpha22 is available: 1.5.0 [GradleDependency]
+    implementation("androidx.compose.material3:material3:1.5.0-alpha22")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:72: Warning: A newer version of androidx.graphics:graphics-shapes than 1.0.1 is available: 1.1.0 [GradleDependency]
+    implementation("androidx.graphics:graphics-shapes:1.0.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:80: Warning: A newer version of androidx.media3:media3-exoplayer than 1.11.1 is available: 1.11.2 [GradleDependency]
+    implementation("androidx.media3:media3-exoplayer:$media3")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:81: Warning: A newer version of androidx.media3:media3-extractor than 1.11.1 is available: 1.11.2 [GradleDependency]
+    implementation("androidx.media3:media3-extractor:$media3")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:82: Warning: A newer version of androidx.media3:media3-session than 1.11.1 is available: 1.11.2 [GradleDependency]
+    implementation("androidx.media3:media3-session:$media3")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:85: Warning: A newer version of androidx.palette:palette-ktx than 1.0.0 is available: 1.1.0 [GradleDependency]
+    implementation("androidx.palette:palette-ktx:1.0.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:86: Warning: A newer version of com.google.android.material:material than 1.13.0 is available: 1.14.0 [GradleDependency]
+    implementation("com.google.android.material:material:1.13.0")   // only for its Material Color Utilities (cover colours)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:74: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.10.2 is available: 1.11.0 [NewerVersionAvailable]
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:75: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-guava than 1.10.2 is available: 1.11.0 [NewerVersionAvailable]
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.10.2")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/build.gradle.kts:76: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-serialization-json than 1.9.0 is available: 1.13.0 [NewerVersionAvailable]
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NewerVersionAvailable":
+   This detector checks with a central repository to see if there are newer
+   versions available for the dependencies used by this project. This is
+   similar to the GradleDependency check, which checks for newer versions
+   available in the Android SDK tools and libraries, but this works with any
+   MavenCentral dependency, and connects to the library every time, which
+   makes it more flexible but also much slower.
+
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/ui/AppRoot.kt:183: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    val wide = LocalConfiguration.current.screenWidthDp >= 600
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/ui/screens/Folders.kt:71: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    val widthPx = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.toPx() }
+                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ConfigurationScreenWidthHeight":
+   Configuration.screenWidthDp and Configuration.screenHeightDp have different
+   insets behaviour depending on target SDK version, and are rounded to the
+   nearest Dp. This means that using these values in composition to size a
+   layout can result in issues, as these values do not accurately represent
+   the actual available window size. Instead it is recommended to use
+   WindowInfo.containerSize which accurately represents the window size.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/ui/components/Components.kt:223: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    song: Song, playing: Boolean = false, onClick: () -> Unit, onMore: () -> Unit, modifier: Modifier = Modifier,
+                                                                                   ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/ui/components/Components.kt:327: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null, enabled: Boolean = true,
+    ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/ui/components/PlayPause.kt:77: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    width: Dp, height: Dp = width, squareRadius: Dp = 16.dp, iconSize: Dp = 28.dp, tag: String = "play_pause", modifier: Modifier = Modifier,
+                                                                                                               ~~~~~~~~
+
+   Explanation for issues of type "ModifierParameter":
+   The first (or only) Modifier parameter in a Composable function should
+   follow the following rules:
+   - Be named modifier
+   - Have a type of Modifier
+   - Either have no default value, or have a default value of Modifier
+   - If optional, be the first optional parameter in the parameter list
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/AndroidManifest.xml:70: Warning: Exported service does not require permission [ExportedService]
+        <service
+         ~~~~~~~
+
+   Explanation for issues of type "ExportedService":
+   Exported services (services which either set exported=true or contain an
+   intent-filter and do not specify exported=false) should define a permission
+   that an entity must have in order to launch the service or bind to it.
+   Without this, any application can use this service.
+
+   https://goo.gle/ExportedService
+
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/res/values/colors.xml:4: Warning: The resource R.color.widget_bg appears to be unused [UnusedResources]
+    <color name="widget_bg">#E3EAE1</color>
+           ~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests=true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests=true.
+
+   Available options:
+
+   **skip-libraries** (default is true):
+   Whether the unused resource check should skip reporting unused resources in libraries.
+
+   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
+
+   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UnusedResources">
+           <option name="skip-libraries" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/TagWriter.kt:158: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+            val free = dir.usableSpace
+                           ~~~~~~~~~~~
+
+   Explanation for issues of type "UsableSpace":
+   When you need to allocate disk space for large files, consider using the
+   new allocateBytes(FileDescriptor, long) API, which will automatically clear
+   cached files belonging to other apps (as needed) to meet your request.
+
+   When deciding if the device has enough disk space to hold your new data,
+   call getAllocatableBytes(UUID) instead of using getUsableSpace(), since the
+   former will consider any cached data that the system is willing to clear on
+   your behalf.
+
+   Note that these methods require API level 26. If your app is running on
+   older devices, you will probably need to use both APIs, conditionally
+   switching on Build.VERSION.SDK_INT. Lint only looks in the same compilation
+   unit to see if you are already using both APIs, so if it warns even though
+   you are already using the new API, consider moving the calls to the same
+   file or suppressing the warning.
+
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:185: Warning: State backed values should use the lambda overload of Modifier.offset [UseOfNonLambdaOffsetOverload from androidx.compose.foundation]
+            Box(Modifier.offset(b.x.dp, (b.y + float * (if (i % 2 == 0) 4 else -4)).dp).size(b.size.dp).graphicsLayer { rotationZ = b.rot }
+                         ~~~~~~
+
+   Explanation for issues of type "UseOfNonLambdaOffsetOverload":
+   Modifier.offset() is recommended to be used with static arguments only to
+   avoid unnecessary recompositions. Modifier.offset{ } is preferred in the
+   cases where the arguments are backed by a State.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.foundation
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Covers.kt:60: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            val art = ContentUris.withAppendedId(Uri.parse("content://media/external/audio/albumart"), song.albumId)
+                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/ui/screens/Edit.kt:76: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        value = cover?.let { c -> withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openInputStream(Uri.parse(c))?.use { android.graphics.BitmapFactory.decodeStream(it) } }.getOrNull() } }
+                                                                                                                  ~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Edits.kt:17: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        p.edit().putString("e${e.id}", JSONArray(listOf(System.currentTimeMillis(), e.sizeBytes, e.title, e.artist, e.album, e.albumArtist, e.year, e.genre)).toString()).apply()
+        ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Edits.kt:23: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        p.edit().putString("e$id", a.put(0, System.currentTimeMillis()).put(1, size).toString()).apply()
+        ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Edits.kt:32: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        p.edit().putStringSet("typed", all).apply()
+        ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Edits.kt:36: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+    fun forget(id: Long) = p.edit().remove("e$id").apply()
+                           ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Lyrics.kt:66: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        return runCatching { findInTree(Uri.parse(tree), "$base.lrc", song.folderName) }.getOrNull()
+                                        ~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/playback/PlaybackService.kt:61: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        fx.onMeasured = { id, db -> loudness.edit().putFloat(id.toString(), db).apply() }
+                                    ~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Prefs.kt:108: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        p.edit()
+        ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Prefs.kt:131: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) { p.edit().putInt("activeQueue", v).apply() }
+                 ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Prefs.kt:134: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) { p.edit().putLong("lastScanAt", v).apply() }
+                 ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Prefs.kt:137: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) { p.edit().putLong("lastScanMs", v).apply() }
+                 ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Prefs.kt:140: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) { p.edit().putBoolean("welcomeDone", v).apply() }
+                 ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Prefs.kt:144: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) { p.edit().putBoolean("shuffleOn", v).apply() }
+                 ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Prefs.kt:147: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) { p.edit().putString("orderBeforeShuffle", v.joinToString(",")).apply() }
+                 ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Prefs.kt:150: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) { p.edit().putInt("repeatMode", v).apply() }
+                 ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Prefs.kt:154: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) { p.edit().putBoolean("setupDone", v).apply() }
+                 ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/Prefs.kt:157: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) { p.edit().putString("recentSearches", v.take(8).joinToString("\n")).apply() }
+                 ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/ui/screens/Settings.kt:242: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                    runCatching { ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:sushant.sare@gmail.com")).putExtra(Intent.EXTRA_SUBJECT, "Tarang")) }
+                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/ui/screens/SetupGuide.kt:88: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+    val musicLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> music = ok; musicAsked = true; vm.prefs.ask.edit().putBoolean("audio_asked", true).apply() }
+                                                                                                                                              ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/data/TagWriter.kt:252: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+        val scaled = if (side > 800) Bitmap.createScaledBitmap(sq, 800, 800, true) else sq
+                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/widget/Widget.kt:41: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        p.edit().putString("title", song?.title ?: "").putString("artist", song?.artist ?: "")
+        ~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/widget/Widget.kt:44: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+            val s = Bitmap.createScaledBitmap(cover, 256, 256 * cover.height / cover.width.coerceAtLeast(1), true)
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/TestGit/TestGit/apps/tarang/app/src/main/java/com/sushant/tarang/widget/Widget.kt:72: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            .setData(Uri.parse("tarang://key/$code"))
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+0 errors, 54 warnings
