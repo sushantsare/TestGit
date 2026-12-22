@@ -264,7 +264,9 @@ for want in "Lag Jaa Gale.opus" "Kesariya.mp3" "Agar Tum Saath Ho.m4a"; do
   T=$(python3 - /tmp/edited.song <<'PY'
 import sys
 b = open(sys.argv[1], 'rb').read()
-print("yes" if b"Edited" in b or "Edited".encode("utf-16-le") in b else "no")
+ok = b"Edited" in b or "Edited".encode("utf-16-le") in b
+if b[:4] == b"OggS": ok = ok and b"DATE=1964" in b      # an edited title must not wipe the year
+print("yes" if ok else "no")
 PY
 )
   echo "edit_details $want id=$EID title_in_file=$T" >> $LOG

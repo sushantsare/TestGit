@@ -221,18 +221,26 @@ class MainVm(application: Application) : AndroidViewModel(application) {
     }
 
     fun writeTags(song: Song, edit: TagEdit) = viewModelScope.launch {
-        val old = repo.dao.song(song.id) ?: return@launch
-        var now: SongEntity = old
+        var now: SongEntity = repo.dao.song(song.id) ?: return@launch
+        // The new name comes first, then the details. The other way round Android can still be reading the file under its old
+        // name while it is renamed, and then it drops the song (and with it likes and playlists).
+        if (edit.fileName != null) {
+            repo.lyrics.keepSidecar(song)
+            val r = withContext(Dispatchers.IO) { TagWriter.rename(app, song, edit.fileName) }
+            if (r.fileName.isNotEmpty()) { now = now.copy(fileName = r.fileName, path = r.path); repo.dao.upsertSongs(listOf(now)) }
+            if (r.error != null) { snack.tryEmit(r.error); return@launch }
+        }
         if (edit.details) {
+            val file = song.copy(fileName = now.fileName, path = now.path)
             val error = guarded(song.id) {
-                val res = withContext(Dispatchers.IO) { TagWriter.write(app, song, edit) }
+                val res = withContext(Dispatchers.IO) { TagWriter.write(app, file, edit) }
                 if (res.error != null) return@guarded res.error to null
                 val artist = edit.artist.trim().ifBlank { UNKNOWN_ARTIST }; val album = edit.album.trim().ifBlank { UNKNOWN_ALBUM }
                 val albumArtist = edit.albumArtist.trim().ifBlank { artist }
                 repo.edits.rememberTyped(edit.title, edit.artist, edit.album, edit.albumArtist)
                 // our own copy changes at once; Android's index catches up after its scan
-                now = old.copy(title = edit.title.trim(), artist = artist, album = album, albumArtist = albumArtist, year = edit.year.toIntOrNull() ?: 0,
-                    genre = edit.genre.trim(), sizeBytes = res.size, albumId = if (album.equals(song.album, true)) old.albumId else
+                now = now.copy(title = edit.title.trim(), artist = artist, album = album, albumArtist = albumArtist, year = edit.year.toIntOrNull() ?: 0,
+                    genre = edit.genre.trim(), sizeBytes = res.size, albumId = if (album.equals(song.album, true)) now.albumId else
                         library.value.albums.firstOrNull { it.name.equals(album, true) }?.id ?: (-1L - (album.lowercase().hashCode() and 0x7fffffff)))
                 repo.edits.remember(now)
                 if (edit.cover != null) repo.covers.changed(song.id)
@@ -240,12 +248,6 @@ class MainVm(application: Application) : AndroidViewModel(application) {
                 null to now.toSong()
             }
             if (error != null) { snack.tryEmit(error); return@launch }
-        }
-        if (edit.fileName != null) {
-            repo.lyrics.keepSidecar(song)
-            val r = withContext(Dispatchers.IO) { TagWriter.rename(app, song, edit.fileName) }
-            if (r.fileName.isNotEmpty()) { now = now.copy(fileName = r.fileName, path = r.path); repo.dao.upsertSongs(listOf(now)) }
-            if (r.error != null) { snack.tryEmit(r.error); return@launch }
         }
         snack.tryEmit(if (edit.details) "Saved into the song file" else "File renamed")
     }

@@ -349,6 +349,7 @@ class WalkthroughTest {
     }
 
     private fun tapAllow() {
+        repeat(3) { compose.waitForIdle(); Thread.sleep(200) }     // the app shows Android's box only once its screen has moved on
         val d = androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         val b = d.wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("allow", java.util.regex.Pattern.CASE_INSENSITIVE))), 5_000)
         if (b != null) { log("Android asked: tapped Allow"); b.click() } else log("Android did not ask")
@@ -379,6 +380,8 @@ class WalkthroughTest {
             val pos = vm().player.ui.value.positionMs
             go(com.sushant.tarang.ui.R0.edit(s.id), "edit_details"); Thread.sleep(1500)
             if (has("edit_blocked")) problem("$ext: Edit details says it can't be edited")
+            val y = runCatching { compose.onNodeWithTag("edit_year").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text }.getOrNull()
+            if (y?.length != 4) problem("$ext: the Year box shows '$y' although the file has a year")
             type("edit_title", "Naya Gaana $ext"); type("edit_artist", "Test Singer, kk"); type("edit_album", "Test Album $ext"); type("edit_year", "1999"); type("edit_genre", "Ghazal")
             runCatching { compose.onNodeWithTag("edit_file_name").performScrollTo() }
             type("edit_file_name", "bad/name"); shot("edit_bad_name_$ext")
@@ -407,6 +410,16 @@ class WalkthroughTest {
             val dump = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys media_session").use { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().readText() }
             if ("Naya Gaana $ext" !in dump) problem("$ext: the lock screen / notification still has the old name")
             if (app.getSharedPreferences("widget", 0).getString("title", "") != "Naya Gaana $ext") problem("$ext: the widget still has the old name")
+            // rename and edit together, again and again: Android must never lose the song
+            for (k in 1..4) {
+                val c = app.repo.library.value.byId[s.id] ?: break
+                vm().requestEdit(c, TagEdit("Naya Gaana $ext", c.artist, "Test Album $ext", c.albumArtist, "200$k", c.genre, null, fileName = if (k == 4) "Naya $ext" else "naya $ext $k")); tapAllow()
+                runCatching { compose.waitUntil(15_000) { app.repo.library.value.byId[s.id]?.year == 2000 + k } }
+                Thread.sleep(2500)
+                val row = app.contentResolver.query(s.uri, arrayOf("_display_name"), null, null, null)?.use { q -> if (q.moveToFirst()) q.getString(0) else null }
+                log("rename round $k $ext: $row")
+                if (row != (if (k == 4) "Naya $ext.$ext" else "naya $ext $k.$ext") || app.repo.library.value.byId[s.id] == null) problem("$ext: round $k of editing and renaming lost the song ($row)")
+            }
             // new cover, saved the same way (only the picture picker is left out)
             vm().requestEdit(n, TagEdit(n.title, n.artist, n.album, n.albumArtist, "", n.genre, pic)); tapAllow()
             runCatching { compose.waitUntil(15_000) { isGreen(coverColour(s.id)) } }.onFailure { problem("$ext: the new cover is not in the file (${coverColour(s.id)?.let(Integer::toHexString)})") }

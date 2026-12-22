@@ -54,6 +54,7 @@ fun EditDetailsScreen(songId: Long) {
     var album by rememberSaveable { mutableStateOf(song.album.takeIf { it != UNKNOWN_ALBUM } ?: "") }
     var albumArtist by rememberSaveable { mutableStateOf(song.albumArtist.takeIf { it != UNKNOWN_ARTIST } ?: "") }
     var year by rememberSaveable { mutableStateOf(song.year.takeIf { it > 0 }?.toString() ?: "") }
+    var yearOrig by rememberSaveable { mutableStateOf(year) }
     var genre by rememberSaveable { mutableStateOf<String?>(null) }
     var genreOrig by rememberSaveable { mutableStateOf<String?>(null) }
     var cover by rememberSaveable { mutableStateOf<String?>(null) }
@@ -64,6 +65,7 @@ fun EditDetailsScreen(songId: Long) {
     // null = still looking, "" = details can be saved, else why they can't (told before anything is typed)
     val blocked by produceState<String?>(null, song.id) { value = withContext(Dispatchers.IO) { TagWriter.cannotEdit(ctx, song) } ?: "" }
     LaunchedEffect(song.id) {
+        if (genreOrig == null && song.year == 0) withContext(Dispatchers.IO) { TagWriter.yearInside(ctx, song) }.takeIf { it > 0 }?.let { yearOrig = it.toString(); if (year.isEmpty()) year = yearOrig }
         if (genreOrig == null) genreOrig = withContext(Dispatchers.IO) {
             runCatching { val r = MediaMetadataRetriever(); try { r.setDataSource(ctx, song.uri); r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_GENRE) } finally { r.release() } }.getOrNull() ?: ""
         }
@@ -74,7 +76,7 @@ fun EditDetailsScreen(songId: Long) {
         value = cover?.let { c -> withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openInputStream(Uri.parse(c))?.use { android.graphics.BitmapFactory.decodeStream(it) } }.getOrNull() } }
     }
     val details = title != song.title || artist != (song.artist.takeIf { it != UNKNOWN_ARTIST } ?: "") || album != (song.album.takeIf { it != UNKNOWN_ALBUM } ?: "") ||
-        albumArtist != (song.albumArtist.takeIf { it != UNKNOWN_ARTIST } ?: "") || year != (song.year.takeIf { it > 0 }?.toString() ?: "") || cover != null || (genre != null && genre != genreOrig)
+        albumArtist != (song.albumArtist.takeIf { it != UNKNOWN_ARTIST } ?: "") || year != yearOrig || cover != null || (genre != null && genre != genreOrig)
     val renamed = fileName.trim() != baseName
     val nameError = if (renamed) TagWriter.nameProblem(fileName) else null
     val changed = details || renamed
@@ -122,9 +124,9 @@ fun EditDetailsScreen(songId: Long) {
                 OutlinedTextField(genre ?: "", { genre = it }, Modifier.weight(1f).testTag("edit_genre"), label = { Text("Genre") }, singleLine = true)
             }
             }
-            OutlinedTextField(fileName, { fileName = it }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("edit_file_name"), label = { Text("File name") }, singleLine = true,
-                isError = nameError != null, suffix = if (ext.isEmpty()) null else ({ Text(".$ext") }), supportingText = nameError?.let { { Text(it) } })
-            Text("Changes are saved into the song file, so other music apps see them too. Android asks for your permission first.",
+            OutlinedTextField(fileName, { fileName = it }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("edit_file_name"), label = { Text(nameError ?: "File name") }, singleLine = true,
+                isError = nameError != null, suffix = if (ext.isEmpty()) null else ({ Text(".$ext") }))
+            if (blocked.isNullOrEmpty()) Text("Changes are saved into the song file, so other music apps see them too. Android asks for your permission first.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
         }
     }

@@ -67,9 +67,14 @@ object TagWriter {
         val start = runCatching { ctx.contentResolver.openInputStream(song.uri)?.use(::startOf) }.getOrNull() ?: return "This song's file can't be opened."
         if (kind(start, song.fileName) != null) return null
         val ext = song.fileName.substringAfterLast('.', "").uppercase()
-        return if (start.size > 3 && start[0] == 0x1A.toByte() && ext != "WEBM") "This file is really a WebM video file, which can't hold song details. You can still rename it."
-        else "${ext.ifEmpty { "These" }} files can't hold song details. You can still rename the file."
+        return if (start.size > 3 && start[0] == 0x1A.toByte() && ext != "WEBM") "This is really a WebM file, so Tarang can't save details into it. You can still rename it."
+        else "Tarang can't save details into ${ext.ifEmpty { "this kind of" }} files. You can still rename the file."
     }
+
+    /** The year inside an .opus file. Android's index leaves it out, and an empty Year box would wipe it on Save. */
+    fun yearInside(ctx: Context, song: Song): Int = runCatching {
+        ctx.contentResolver.openInputStream(song.uri)?.use { OggOpus.read(it) }?.first("DATE", "YEAR")?.let { Regex("\\d{4}").find(it)?.value?.toInt() }
+    }.getOrNull() ?: 0
 
     fun write(ctx: Context, song: Song, e: TagEdit): Result {
         val pic = if (e.cover != null) coverBytes(ctx, e.cover) ?: return Result("Couldn't read that picture") else null
@@ -158,11 +163,19 @@ object TagWriter {
                 runCatching { put(cr, song.uri, old) }                       // back to exactly what it was
                 return Result("Couldn't save: ${problem?.message?.take(60) ?: "the file didn't take the change"}")
             }
-            if (song.path.isNotEmpty()) MediaScannerConnection.scanFile(ctx, arrayOf(song.path), null, null)
+            index(ctx, song.path)
             Result(null, new.length())
         } catch (t: Throwable) {
             Result("Couldn't save: ${t.message?.take(60) ?: "unknown problem"}")
         } finally { old.delete(); new.delete() }
+    }
+
+    /** Lets Android read the file again and waits for it: a rename must never overlap with Android still reading the old name. */
+    private fun index(ctx: Context, path: String) {
+        if (path.isEmpty()) return
+        val done = java.util.concurrent.CountDownLatch(1)
+        MediaScannerConnection.scanFile(ctx, arrayOf(path), null) { _, _ -> done.countDown() }
+        done.await(10, java.util.concurrent.TimeUnit.SECONDS)
     }
 
     private fun put(cr: ContentResolver, uri: Uri, f: File) {
@@ -227,7 +240,7 @@ object TagWriter {
             when {
                 now == null || now.first == song.fileName -> Renamed("Android didn't rename the file")
                 now.first != want -> Renamed("Android named the file “${now.first}”", now.first, now.second)
-                else -> Renamed(null, now.first, now.second)
+                else -> { index(ctx, now.second); Renamed(null, now.first, now.second) }
             }
         } catch (t: Throwable) { Renamed("Couldn't rename: ${t.message?.take(60) ?: "unknown problem"}") }
     }
