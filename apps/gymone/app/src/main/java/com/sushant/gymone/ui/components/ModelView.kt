@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -188,8 +190,10 @@ private const val FILM_MS = 3_900L
 fun ModelSlider(state: ModelState, modifier: Modifier = Modifier) {
     val c = LocalAppColors.current
     val colors = SliderDefaults.colors(thumbColor = c.ice, activeTrackColor = c.ice, inactiveTrackColor = c.heroButton)
+    val slider = remember { SliderState() }
+    SideEffect { slider.value = state.progress }
     Slider(
-        value = state.progress, onValueChange = { state.playing = false; state.seek(it) },
+        state = slider, onValueChange = { state.playing = false; state.seek(it) },
         modifier = modifier.height(Dimens.touchTarget).semantics { contentDescription = "Position in the movement" }.testTag("model_slider"),
         colors = colors,
         thumb = { Box(Modifier.size(Dimens.sliderHandle, Dimens.sliderHeight).clip(androidx.compose.foundation.shape.CircleShape).background(c.ice)) },
