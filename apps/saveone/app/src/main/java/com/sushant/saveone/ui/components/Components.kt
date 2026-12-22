@@ -105,6 +105,7 @@ import coil.compose.AsyncImage
 import coil.decode.VideoFrameDecoder
 import coil.memory.MemoryCache
 import coil.request.ImageRequest
+import coil.request.videoFrameMillis
 import com.sushant.saveone.R
 import com.sushant.saveone.data.Formats
 import com.sushant.saveone.data.MediaKind
@@ -508,7 +509,7 @@ fun ConnectedGroup(
     ) {
         options.forEachIndexed { i, label ->
             val shapes = when {
-                options.size == 1 -> ToggleButtonDefaults.shapes()
+                options.size == 1 -> SoloToggleShapes
                 i == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                 i == options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                 else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
@@ -529,11 +530,16 @@ fun ConnectedGroup(
 }
 
 /** A standalone toggle next to a group (e.g. "In gallery"). */
+/** Standalone toggle: pill at rest, squarer while pressed / checked (Expressive shape change). */
+private val SoloToggleShapes = androidx.compose.material3.ToggleButtonShapes(
+    shape = CircleShape, pressedShape = RoundedCornerShape(12.dp), checkedShape = RoundedCornerShape(16.dp),
+)
+
 @Composable
 fun SoloToggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit, icon: ImageVector? = null, modifier: Modifier = Modifier) {
     val haptics = rememberHaptics()
     ToggleButton(
-        checked = checked, onCheckedChange = { haptics.tick(); onChange(it) }, shapes = ToggleButtonDefaults.shapes(),
+        checked = checked, onCheckedChange = { haptics.tick(); onChange(it) }, shapes = SoloToggleShapes,
         contentPadding = PaddingValues(horizontal = 16.dp), modifier = modifier.heightIn(min = 48.dp),
     ) {
         if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
