@@ -86,9 +86,11 @@ fun StatsScreen() {
     val data = remember(rows, lib, kind) { rows?.let { buildStats(it, period, kind, lib.byId, System.currentTimeMillis()) } }
     val cs = MaterialTheme.colorScheme
 
-    LazyColumn(Modifier.fillMaxSize().testTag("stats"), contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
-        item {
-            PageHeader("Your stats", Modifier.statusBarsPadding(), onBack = nav::back) {
+    val sel = rememberSongSelection()
+    Box(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
+    if (sel.active) SelectionBar(sel)
+    else InnerTopBar("Your stats", nav::back) {          // stays in place while the page scrolls
                 if (data != null && data.totalMs > 0) TopActions(TopAction(Icons.Rounded.Share, "Share my stats", "share_stats") {
                     val text = buildString {
                         append("My music this ${PERIODS[kind].lowercase()} on Tarang\n")
@@ -99,8 +101,8 @@ fun StatsScreen() {
                     }
                     ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Share my stats"))
                 })
-            }
-        }
+    }
+    LazyColumn(Modifier.fillMaxSize().testTag("stats"), contentPadding = PaddingValues(top = 4.dp, bottom = LocalDockPadding.current)) {
         item { SegmentedRow(PERIODS, kind, { kind = it }, descriptions = listOf("This week", "This month", "This year", "All time")) }
         // "Your 2026 in music" story: shows once the year has a few hours of listening
         item {
@@ -137,7 +139,7 @@ fun StatsScreen() {
                 }
                 if (data.bars.isNotEmpty()) {
                     Spacer(Modifier.height(16.dp))
-                    Bars(data.bars, cs.primary, cs.onPrimaryContainer)
+                    Bars(data.bars, cs.primary, cs.onPrimaryContainer, period = kind)
                 }
             }
         }
@@ -152,7 +154,8 @@ fun StatsScreen() {
         if (data.topSongs.isNotEmpty()) {
             item { SectionLabel("Top songs") }
             itemsIndexed(data.topSongs, key = { _, it -> "ts${it.first.id}" }) { i, (s, n) ->
-                SongRow(s, index = i, count = data.topSongs.size, onClick = { vm.player.tapSong(s, data.topSongs.map { it.first }, "Mix", "Top songs") }, onMore = { nav.songMenu(s) }, meta = "${s.artist} · ${plural(n, "play")}")
+                SongRow(s, index = i, count = data.topSongs.size, selected = s.id in sel.ids, onLongClick = { sel.start(s.id) },
+                    onClick = { if (sel.active) sel.toggle(s.id) else vm.player.tapSong(s, data.topSongs.map { it.first }, "Mix", "Top songs") }, onMore = { nav.songMenu(s) }, meta = "${s.artist} · ${plural(n, "play")}")
             }
         }
         if (data.topArtists.isNotEmpty()) {
@@ -170,19 +173,28 @@ fun StatsScreen() {
         item { Text("Only time you actually listened is counted. A song counts as a play after 30 seconds.", style = MaterialTheme.typography.bodySmall,
             color = cs.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(24.dp)) }
     }
+    }
+    if (sel.active && data != null) SelectionToolbar(sel, data.topSongs.map { it.first.id }, Modifier.align(Alignment.BottomCenter))
+    }
 }
 
+/**
+ * The listening bars. They spring up once, when they first show or the [period] changes. While music plays the numbers are
+ * saved every few seconds; then only the bar that grew rises a little from where it is (nothing starts over).
+ */
 @Composable
-fun Bars(bars: List<Pair<String, Long>>, bar: androidx.compose.ui.graphics.Color, label: androidx.compose.ui.graphics.Color, height: androidx.compose.ui.unit.Dp = 96.dp, labels: Boolean = true) {
+fun Bars(bars: List<Pair<String, Long>>, bar: androidx.compose.ui.graphics.Color, label: androidx.compose.ui.graphics.Color, height: androidx.compose.ui.unit.Dp = 96.dp, labels: Boolean = true, period: Int = 0) {
     val max = (bars.maxOfOrNull { it.second } ?: 0L).coerceAtLeast(1L)
-    // bars spring up from the bottom
-    val grow = remember(bars) { androidx.compose.animation.core.Animatable(0f) }
-    LaunchedEffect(bars) { grow.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 120f)) }
+    val grow = remember(period) { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(period) { grow.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 120f)) }
+    val parts = key(period, bars.size) {
+        bars.map { (_, v) -> androidx.compose.animation.core.animateFloatAsState(v.toFloat() / max, androidx.compose.animation.core.tween(600), label = "bar") }
+    }
     Column {
         Canvas(Modifier.fillMaxWidth().height(height).semantics { contentDescription = bars.joinToString { "${it.first}: ${formatListen(it.second)}" } }) {
             val n = bars.size; val slot = size.width / n; val w = (slot * 0.56f).coerceAtMost(28.dp.toPx())
             bars.forEachIndexed { i, (_, v) ->
-                val h = (if (v == 0L) 4.dp.toPx() else (size.height * v / max).coerceAtLeast(6.dp.toPx())) * grow.value.coerceAtLeast(0.02f)
+                val h = (if (v == 0L) 4.dp.toPx() else (size.height * parts[i].value).coerceAtLeast(6.dp.toPx())) * grow.value.coerceAtLeast(0.02f)
                 drawRoundRect(if (v == 0L) bar.copy(alpha = 0.25f) else bar, Offset(i * slot + (slot - w) / 2, size.height - h), Size(w, h), CornerRadius(w / 2))
             }
         }
@@ -203,7 +215,7 @@ private fun StatTile(icon: androidx.compose.ui.graphics.vector.ImageVector, valu
     }
 }
 
-/** A number that counts up from 0 (restarts when [key] changes). */
+/** A number that counts up from 0 when [key] changes; later updates only add to what it shows. */
 @Composable
 fun countUp(target: Float, key: Any): Float {
     val a = remember(key) { androidx.compose.animation.core.Animatable(0f) }

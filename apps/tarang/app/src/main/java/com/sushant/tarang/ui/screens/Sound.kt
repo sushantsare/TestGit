@@ -11,6 +11,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
@@ -39,8 +41,10 @@ fun SoundSheetContent() {
         }
         Column(Modifier.fillMaxWidth()) {
             ListItemRow("Equalizer", if (s.eqEnabled) "On · ${s.eqPreset}" else "Off", Icons.Rounded.Equalizer, iconTone = 0,
-                onClick = { vm.setSettings { it.copy(eqEnabled = !it.eqEnabled) } }, modifier = Modifier.testTag("eq_switch"),
+                onClick = { vm.setSettings { it.copy(eqEnabled = !it.eqEnabled) } }, modifier = Modifier.padding(horizontal = 14.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh).testTag("eq_switch"),
                 trailing = { Switch(s.eqEnabled, { v -> vm.setSettings { it.copy(eqEnabled = v) } }) })
+            Spacer(Modifier.height(10.dp))
             // presets as connected pill groups (three per row); dimmed while the equalizer is off
             Column(Modifier.alpha(if (s.eqEnabled) 1f else 0.45f)) {
                 presets.chunked(3).forEachIndexed { row, chunk ->

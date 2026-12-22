@@ -87,7 +87,7 @@ fun SheetHost(sheet: Sheet?, vm: MainVm, set: (Sheet?) -> Unit) {
 private fun FolderMenu(f: com.sushant.tarang.data.Folder, vm: MainVm, close: () -> Unit, set: (Sheet?) -> Unit) {
     val cs = MaterialTheme.colorScheme
     val s by vm.settings.collectAsState()
-    val lib by vm.library.collectAsState()
+    val nav = LocalNav.current
     val isPinned = f.path in s.pinnedFolders
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).testTag("fmenu"), verticalAlignment = Alignment.CenterVertically) {
         com.sushant.tarang.ui.screens.CoverMosaic(f.songs, 64.dp, 18.dp)
@@ -112,10 +112,9 @@ private fun FolderMenu(f: com.sushant.tarang.data.Folder, vm: MainVm, close: () 
     }
     MenuGroup {
         MenuItem(Icons.Rounded.VisibilityOff, "Hide this folder", "fmenu_hide", danger = true) {
-            val all = lib.all.groupBy { it.folderPath }.map { (p, l) -> com.sushant.tarang.data.Folder(p, l.first().folderName, l) }
-            com.sushant.tarang.ui.screens.toggleFolder(vm, f.path, true, all)
-            vm.setSettings { st -> st.copy(pinnedFolders = st.pinnedFolders - f.path) }
-            vm.snack.tryEmit("${f.name} hidden"); close()
+            // from the folder's own page there is nothing left to show, so it closes too
+            if (nav.nav.currentDestination?.route?.startsWith("folder?") == true) nav.back()
+            com.sushant.tarang.ui.screens.hideFolder(vm, f.path, f.name); close()
         }
     }
 }
@@ -187,7 +186,11 @@ private fun SongMenu(song: Song, playlistId: Long?, vm: MainVm, close: () -> Uni
     if (confirmDelete) ConfirmDialog("Delete “${song.title}”?", "The song file is removed from your phone for good. This can't be undone.", "Delete",
         onDismiss = { confirmDelete = false }, onConfirm = { confirmDelete = false; close(); vm.requestDelete(song) }, icon = Icons.Rounded.DeleteOutline)
     if (pickArtist) AlertDialog(onDismissRequest = { pickArtist = false }, title = { Text("Which artist?") }, text = {
-        Column { song.artists.forEach { a -> Text(a, Modifier.fillMaxWidth().clickable { pickArtist = false; go(R0.artist(a)) }.padding(vertical = 12.dp), style = MaterialTheme.typography.bodyLarge) } }
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) { song.artists.forEachIndexed { i, a ->
+            val c = com.sushant.tarang.ui.components.groupCorners(i, song.artists.size, big = 20.dp)
+            Text(a, Modifier.fillMaxWidth().clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .clickable { pickArtist = false; go(R0.artist(a)) }.testTag("pick_artist_$i").padding(horizontal = 16.dp, vertical = 14.dp), style = MaterialTheme.typography.bodyLarge)
+        } }
     }, confirmButton = { TextButton(onClick = { pickArtist = false }) { Text("Cancel") } })
 }
 
@@ -214,10 +217,11 @@ private fun SleepSheet(vm: MainVm, close: () -> Unit) {
     }, check = false, tagPrefix = "sleep_", tags = second.map { "$it" } + "end", height = 48.dp,
         descriptions = second.map { "Stop the music in $it minutes" } + "Stop the music when this song ends")
     Spacer(Modifier.height(8.dp))
-    Row(Modifier.fillMaxWidth().clickable { fade = !fade }.padding(horizontal = 24.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        .clickable { fade = !fade }.testTag("sleep_fade").padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("Fade out", style = MaterialTheme.typography.bodyLarge)
-            Text("Lower the volume slowly over the last minute", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Lower the volume slowly over the last 30 seconds", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(fade, { fade = it })
     }
@@ -243,7 +247,9 @@ private fun SpeedSheet(vm: MainVm) {
     val quick = listOf(0.75f, 1f, 1.25f, 1.5f)
     com.sushant.tarang.ui.components.SegmentedRow(quick.map { if (it == 1f) "Normal" else "${it}x" }, quick.indexOf(speed), { i -> apply(quick[i]) },
         tagPrefix = "speed_", tags = quick.map { "$it" }, height = 48.dp)
-    Row(Modifier.fillMaxWidth().clickable { apply(speed, !s.keepPitch) }.padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Spacer(Modifier.height(12.dp))
+    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        .clickable { apply(speed, !s.keepPitch) }.testTag("speed_pitch").padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("Keep voice natural", style = MaterialTheme.typography.bodyLarge)
             Text("Voices don't sound higher or lower when the speed changes", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -268,17 +274,16 @@ private fun AddToPlaylistSheet(ids: List<Long>, vm: MainVm, close: () -> Unit) {
     var creating by remember { mutableStateOf(false) }
     Text(if (ids.size == 1) "Add to playlist" else "Add ${plural(ids.size, "song")} to playlist", style = MaterialTheme.typography.titleLarge,
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-    Row(Modifier.fillMaxWidth().clickable { creating = true }.padding(horizontal = 24.dp, vertical = 14.dp).testTag("new_playlist"), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(20.dp))
-        Text("New playlist", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
-    }
-    lists.forEach { p ->
-        val on = p.id in picked
-        Row(Modifier.fillMaxWidth().clickable { picked = if (on) picked - p.id else picked + p.id }.padding(horizontal = 12.dp).testTag("pl_${p.id}"), verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(on, { picked = if (on) picked - p.id else picked + p.id })
-            Column(Modifier.weight(1f)) {
-                Text(p.name, style = MaterialTheme.typography.bodyLarge)
-                Text(plural(p.songIds.size, "song"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    MenuGroup { MenuItem(Icons.Rounded.Add, "New playlist", "new_playlist") { creating = true } }
+    if (lists.isNotEmpty()) MenuGroup {
+        lists.forEach { p ->
+            val on = p.id in picked
+            Row(Modifier.fillMaxWidth().clickable { picked = if (on) picked - p.id else picked + p.id }.padding(start = 4.dp, end = 16.dp).testTag("pl_${p.id}"), verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(on, { picked = if (on) picked - p.id else picked + p.id })
+                Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                    Text(p.name, style = MaterialTheme.typography.bodyLarge)
+                    Text(plural(p.songIds.size, "song"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }

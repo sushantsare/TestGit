@@ -104,7 +104,7 @@ class TarangWidget : GlanceAppWidget() {
                 }
                 size.height < BIG.height -> Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                     cover(56.dp); Spacer(GlanceModifier.width(10.dp))
-                    Column(GlanceModifier.defaultWeight().clickable(open)) {
+                    Column(GlanceModifier.defaultWeight().cornerRadius(12.dp).clickable(open)) {
                         Text(title, maxLines = 1, style = TextStyle(color = fg, fontSize = 15.sp, fontWeight = FontWeight.Medium))
                         Text(artist, maxLines = 1, style = TextStyle(color = sub, fontSize = 12.sp))
                     }
@@ -114,7 +114,7 @@ class TarangWidget : GlanceAppWidget() {
                 }
                 else -> Column(GlanceModifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                     cover(110.dp); Spacer(GlanceModifier.height(8.dp))
-                    Text(title, maxLines = 1, style = TextStyle(color = fg, fontSize = 16.sp, fontWeight = FontWeight.Medium), modifier = GlanceModifier.clickable(open))
+                    Text(title, maxLines = 1, style = TextStyle(color = fg, fontSize = 16.sp, fontWeight = FontWeight.Medium), modifier = GlanceModifier.cornerRadius(12.dp).clickable(open))
                     Text(artist, maxLines = 1, style = TextStyle(color = sub, fontSize = 13.sp))
                     Spacer(GlanceModifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {

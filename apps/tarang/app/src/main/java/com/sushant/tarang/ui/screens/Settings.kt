@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.automirrored.rounded.Notes
+import androidx.compose.material.icons.automirrored.rounded.VolumeDown
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -51,10 +52,6 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-private fun SwitchRow(title: String, sub: String?, on: Boolean, tag: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, enabled: Boolean = true, onChange: (Boolean) -> Unit) =
-    ListItemRow(title, sub, icon, onClick = { onChange(!on) }, enabled = enabled, modifier = Modifier.testTag(tag), trailing = { Switch(on, onChange, enabled = enabled) })
-
-@Composable
 fun SettingsScreen() {
     val vm = LocalVm.current
     val nav = LocalNav.current
@@ -79,8 +76,8 @@ fun SettingsScreen() {
     val cs = MaterialTheme.colorScheme
 
     Column(Modifier.fillMaxSize().testTag("settings")) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalDockPadding.current)) {
-            PageHeader("Settings", Modifier.statusBarsPadding(), onBack = nav::back)
+        InnerTopBar("Settings", nav::back)          // stays in place while the page scrolls
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = LocalDockPadding.current)) {
             // ---- Stats card (Stats lives here now)
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(32.dp)).background(cs.primaryContainer)
                 .clickable(onClickLabel = "Open stats") { nav.go(R0.STATS) }.padding(horizontal = 20.dp, vertical = 18.dp).testTag("set_stats"),
@@ -109,8 +106,6 @@ fun SettingsScreen() {
                     exit = androidx.compose.animation.shrinkVertically(spring(dampingRatio = 0.9f, stiffness = 500f)) + androidx.compose.animation.fadeOut()) {
                     GroupSwitch("Pure black", "Darker dark mode for OLED screens", s.pureBlack, "set_pure_black", Icons.Rounded.DarkMode, Tone.PINK) { v -> vm.setSettings { it.copy(pureBlack = v) } }
                 }
-                // how clearly cards and buttons stand out from the background (all three modes); the page shows it live
-                GroupSlider("Card contrast", CARD_CONTRAST_LABELS, s.cardContrast, "set_card_contrast", Icons.Rounded.Layers, Tone.PINK) { v -> vm.setSettings { it.copy(cardContrast = v) } }
                 // the full player's background drifts in the song's colours while it plays
                 GroupSlider("Moving background", BG_MOTION_LABELS, s.bgMotion, "set_bg_motion", Icons.Rounded.BlurOn, Tone.PINK) { v -> vm.setSettings { it.copy(bgMotion = v) } }
                 GroupChoice("Cover swipe", Icons.Rounded.ViewCarousel, Tone.PINK, listOf("No peek", "One peek"), if (s.carouselPeek) 1 else 0, "set_carousel",
@@ -122,6 +117,7 @@ fun SettingsScreen() {
                 GroupSwitch("Gapless playback", "No silence between songs of the same album", s.gapless, "set_gapless", Icons.Rounded.LinearScale, Tone.BLUE) { v -> vm.setSettings { it.copy(gapless = v, crossfadeSec = if (v) 0 else it.crossfadeSec) } }
                 GroupSlider("Crossfade", listOf("Off", "2 s", "4 s", "6 s", "8 s", "10 s"), s.crossfadeSec / 2, "set_crossfade", Icons.Rounded.Gradient, Tone.BLUE) { v ->
                     vm.setSettings { it.copy(crossfadeSec = v * 2, gapless = if (v > 0) false else it.gapless) } }
+                GroupSwitch("Fade on pause and resume", "Music fades out when you pause and rises again when you resume", s.fadePause, "set_fade_pause", Icons.AutoMirrored.Rounded.VolumeDown, Tone.BLUE) { v -> vm.setSettings { it.copy(fadePause = v) } }
                 GroupSwitch("Resume on headphones", "Start playing when headphones or Bluetooth connect", s.resumeOnConnect, "set_resume", Icons.Rounded.Headphones, Tone.BLUE) { v -> vm.setSettings { it.copy(resumeOnConnect = v) } }
                 GroupSwitch("Keep shuffle on", "Shuffle stays on for new lists and after closing the app", s.persistentShuffle, "set_persistent_shuffle", Icons.Rounded.Shuffle, Tone.BLUE) { v -> vm.setSettings { it.copy(persistentShuffle = v) } }
                 GroupSwitch("Even out loud and quiet songs", "Songs play at about the same loudness", s.volumeLevelling, "set_levelling", Icons.Rounded.Equalizer, Tone.BLUE) { v -> vm.setSettings { it.copy(volumeLevelling = v) } }
@@ -138,6 +134,7 @@ fun SettingsScreen() {
 
             SectionLabel("Library & folders")
             SettingsGroup {
+                GroupRow("Customise Library", s.libTabs.joinToString(" · ") { LibraryLayout.TABS.getValue(it) }, Icons.Rounded.DashboardCustomize, Tone.GREEN, "set_library") { dialog = "library" }
                 GroupRow("Folders to scan", "${plural(lib.folders.size, "folder")} shown", Icons.Rounded.FolderOpen, Tone.GREEN, "set_folders") { nav.go(R0.SCAN_FOLDERS) }
                 GroupRow("Skip short audio", if (s.skipShortSec == 0) "Show every file" else "Hide files shorter than ${s.skipShortSec} s", Icons.Rounded.ContentCut, Tone.GREEN, "set_short") { dialog = "short" }
                 GroupRow("Rescan now", if (scanning) "Scanning…" else vm.prefs.lastScanAt.takeIf { it > 0 }?.let { "Last scan ${fmt.format(Date(it))} · ${plural(lib.songs.size, "song")}" } ?: "Look for new songs",
@@ -170,7 +167,8 @@ fun SettingsScreen() {
     }
 
     when (dialog) {
-        "short" -> ChoiceDialog("Skip short audio", listOf(0, 10, 30, 60), s.skipShortSec, { if (it == 0) "Show every file" else "Shorter than $it seconds" }, { dialog = "" }) { v -> vm.setSettings { it.copy(skipShortSec = v) }; dialog = "" }
+        "library" -> CustomiseLibrarySheet { dialog = "" }
+        "short" -> PickerSheet("Skip short audio", listOf(0, 10, 30, 60), s.skipShortSec, { if (it == 0) "Show all" else "$it s" }, "short_sheet", { dialog = "" }) { v -> vm.setSettings { it.copy(skipShortSec = v) }; dialog = "" }
         "reset" -> ConfirmDialog("Reset stats?", "All listening history, play counts and streaks are cleared. Your songs and playlists stay.", "Reset", { dialog = "" }, { dialog = ""; vm.resetStats() })
         "buttons" -> ExtraButtonsSheet(s.notifButtons, { dialog = "" }) { picked -> vm.setSettings { it.copy(notifButtons = picked) }; dialog = "" }
     }
@@ -197,7 +195,7 @@ fun DiagnosticsScreen() {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalDockPadding.current)) {
             info.forEach { (k, v) -> ListItemRow(k, v) }
             SectionLabel("Crash reports")
-            if (crashes.isEmpty()) Text("No crashes recorded. 🎉", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (crashes.isEmpty()) Text("No crashes recorded", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             crashes.reversed().take(5).forEach { c ->
                 Text(c.take(1200), fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp))
@@ -292,7 +290,6 @@ private fun GroupRow(title: String, sub: String?, icon: androidx.compose.ui.grap
 }
 
 val BG_MOTION_LABELS = listOf("Off", "Slow", "Calm", "Medium", "Lively")
-val CARD_CONTRAST_LABELS = listOf("Normal", "Strong", "Stronger")
 
 /** A settings card whose choices sit right in the card as a connected pill group (no pop-up). */
 @Composable
@@ -304,7 +301,7 @@ private fun GroupChoice(title: String, icon: androidx.compose.ui.graphics.vector
         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) { Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp)) }
             Spacer(Modifier.width(16.dp))
-            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
         }
         Spacer(Modifier.height(10.dp))
         SegmentedRow(options, selected, { if (it != selected) onPick(it) }, tagPrefix = "${tag}_", tags = tags)
@@ -322,9 +319,10 @@ private fun ExtraButtonsSheet(current: List<NotifButton>, onDismiss: () -> Unit,
             Text("Extra buttons", style = MaterialTheme.typography.titleLarge)
             Text("Choose 2 buttons to show next to play, previous and next.", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
-            NotifButton.entries.forEach { b ->
+            NotifButton.entries.forEachIndexed { i, b ->
                 val on = b in pick
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(enabled = on || pick.size < 2) { pick = if (on) pick - b else pick + b }
+                val c = groupCorners(i, NotifButton.entries.size, big = 22.dp)
+                Row(Modifier.fillMaxWidth().padding(bottom = 3.dp).clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(enabled = on || pick.size < 2) { pick = if (on) pick - b else pick + b }
                     .padding(vertical = 4.dp).testTag("button_${b.name.lowercase()}"), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(on, { pick = if (on) pick - b else pick + b }, enabled = on || pick.size < 2)
                     Text(b.label, style = MaterialTheme.typography.bodyLarge)
@@ -347,7 +345,7 @@ private fun GroupSlider(title: String, labels: List<String>, value: Int, tag: St
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) { Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp)) }
             Spacer(Modifier.width(16.dp))
-            Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             Text(labels[v.roundToInt().coerceIn(0, labels.lastIndex)], style = MaterialTheme.typography.labelLarge, color = cs.primary, modifier = Modifier.testTag("${tag}_value"))
         }
         Slider(v, { v = it; onChange(it.roundToInt()) }, valueRange = 0f..labels.lastIndex.toFloat(), steps = labels.size - 2,

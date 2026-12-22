@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import com.sushant.tarang.ui.theme.PageTitle
 import androidx.media3.common.util.UnstableApi
 import com.sushant.tarang.R
@@ -92,6 +93,8 @@ fun HomeScreen() {
     val liked by vm.liked.collectAsState()
     val cs = MaterialTheme.colorScheme
 
+    val sel = rememberSongSelection()
+    val where = rememberPlayingWhere()
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     ScrollTopOnReselect(R0.HOME) { listState.animateScrollToItem(0) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -117,7 +120,7 @@ fun HomeScreen() {
         // mixes
         item { SectionLabel("Made for you") }
         item {
-            val mixes = MixKind.entries.map { it to vm.repo.mix(it, lib) }.filter { it.second.isNotEmpty() }
+            val mixes = MixKind.HOME.map { it to vm.repo.mix(it, lib) }.filter { it.second.isNotEmpty() }
             val likedSongs = remember(lib, liked) { lib.songs.filter { it.id in liked } }
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { MixCard("Liked songs", plural(liked.size, "song"), Icons.Rounded.Favorite, 0, likedSongs, "mix_liked") { nav.go(R0.LIKED) } }
@@ -129,19 +132,21 @@ fun HomeScreen() {
         if (lib.folders.isNotEmpty()) {
             item {
                 Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    SectionLabel("Your folders", Modifier.weight(1f))
-                    TextButton(onClick = { nav.tab(R0.FOLDERS) }) { Text("See all") }
+                    SectionLabel("Your folders", Modifier.weight(1f).testTag("your_folders"))
+                    // (the title has more space above it than below, so the button moves down to sit on the same line)
+                    TextButton(onClick = { nav.tab(R0.FOLDERS) }, modifier = Modifier.padding(top = 16.dp).testTag("see_all")) { Text("See all") }
                 }
             }
             item {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     // four folders here; "See all" (or the Folders tab) has the rest
                     items(lib.folders.sortedByDescending { it.songs.size }.take(4), key = { it.path }) { f ->
-                        Column(Modifier.width(132.dp).clip(RoundedCornerShape(20.dp)).clickable { nav.go(R0.folder(f.path)) }.padding(4.dp)) {
-                            CoverMosaic(f.songs, 124.dp, 22.dp)
+                        val on = where.folderPath == f.path
+                        Column(Modifier.width(144.dp).clip(RoundedCornerShape(24.dp)).background(if (on) cs.primaryContainer else cs.surfaceContainer)
+                            .clickable { nav.go(R0.folder(f.path)) }.semantics { if (on) stateDescription = "Playing now" }.padding(10.dp).testTag("home_folder_${f.name}")) {
+                            CoverMosaic(f.songs, 124.dp, 18.dp)
                             Spacer(Modifier.height(8.dp))
-                            Text(f.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(plural(f.songs.size, "song"), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                            TileText(f.name, plural(f.songs.size, "song"), on)
                         }
                     }
                 }
@@ -152,14 +157,20 @@ fun HomeScreen() {
         if (top.isNotEmpty()) {
             item { SectionLabel("Most played") }
             itemsIndexed(top, key = { _, it -> "top${it.id}" }) { i, t ->
-                SongRow(t, index = i, count = top.size, onClick = { vm.player.tapSong(t, top, "Mix", "Most played") }, onMore = { nav.songMenu(t) },
+                SongRow(t, index = i, count = top.size, selected = t.id in sel.ids, onLongClick = { sel.start(t.id) },
+                    onClick = { if (sel.active) sel.toggle(t.id) else vm.player.tapSong(t, top, "Mix", "Most played") }, onMore = { nav.songMenu(t) },
                     meta = "${t.artist} · ${plural(counts[t.id]?.plays ?: 0, "play")}")
             }
         }
     }
     GreetingHeader(gl, listState) {
-        TabTopActions(R0.HOME, TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
+        // (while songs are selected the pill makes room for the selection bar; its space stays so nothing shifts)
+        if (sel.active) Spacer(Modifier.size(115.dp, 44.dp)) else TabTopActions(R0.HOME, TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
             TopAction(Icons.Rounded.Settings, "Settings", "open_settings") { nav.go(R0.SETTINGS) })
+    }
+    if (sel.active) {
+        Box(Modifier.fillMaxWidth().background(cs.background)) { SelectionBar(sel) }
+        SelectionToolbar(sel, counts.values.sortedByDescending { it.plays }.mapNotNull { lib.byId[it.songId]?.id }.take(5), Modifier.align(Alignment.BottomCenter))
     }
     }
 }
