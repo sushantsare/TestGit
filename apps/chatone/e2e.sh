@@ -33,6 +33,7 @@ start_debug --ez demo true
 # T3 crash crawl
 adb shell monkey -p $PKG -s 42 --throttle 80 --pct-syskeys 0 -v 5000 > $A/T3-monkey.txt 2>&1
 echo "T3 crashes=$(crashes) anrs=$(anrs)" | tee -a $LOG > $A/T3.txt
+adb logcat -d | grep -A12 "ANR in $PKG" > $A/T3-anr.txt
 # T4 StrictMode / T5 leaks (debug build logs them)
 # only this app's violations: blocks whose stack mentions the app's own package
 adb logcat -d -s StrictMode:D | grep -A30 "policy violation" > $A/T4-strictmode-all.txt

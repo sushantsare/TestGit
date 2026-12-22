@@ -29,7 +29,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val app = application as App
         // the splash stays until settings are read, so the theme is right on the first frame (no blocking read)
-        splash.setKeepOnScreenCondition { app.settings.state.value == null }
+        splash.setKeepOnScreenCondition { app.settings.state.value == null || !app.ready.value }
         enableEdgeToEdge()
         if (BuildConfig.DEBUG) debugHooks(app, intent)
         // after a restore (rotation, or process death then Recents) the old launch intent must not be replayed
@@ -38,8 +38,9 @@ class MainActivity : AppCompatActivity() {
         }
         setContent {
             val loaded by app.settings.state.collectAsStateWithLifecycle()
+            val ready by app.ready.collectAsStateWithLifecycle()
             val s = loaded
-            if (s != null) {
+            if (s != null && ready) {
                 val dark = isDark(s.theme)
                 DisposableEffect(dark) {
                     // status/navigation bar icons follow the app's own theme, not only the phone's

@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Manual dependency container (Application holder). */
 class App : Application() {
@@ -45,18 +46,28 @@ class App : Application() {
         Diagnostics.install(this)
         settings = SettingsRepository(this, appScope)
         startFirebase()
-        notifier.createChannels()
-        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStart(owner: LifecycleOwner) = repo.onForeground(true)
-            override fun onStop(owner: LifecycleOwner) = repo.onForeground(false)
-        })
-        // publish this phone's push token whenever an account becomes ready on it
-        repo.account.filterIsInstance<AccountState.Ready>().distinctUntilChangedBy { it.me.id }.onEach {
-            runCatching {
-                FirebaseMessaging.getInstance().token.addOnSuccessListener { t -> appScope.launch { repo.saveFcmToken(t) } }
+        // the network client reads files when it starts, so it is built off the main thread (splash waits for it)
+        appScope.launch(Dispatchers.IO) {
+            notifier.createChannels()
+            val r = repo
+            withContext(Dispatchers.Main) {
+                ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+                    override fun onStart(owner: LifecycleOwner) = r.onForeground(true)
+                    override fun onStop(owner: LifecycleOwner) = r.onForeground(false)
+                })
+                ready.value = true
             }
-        }.launchIn(appScope)
+            // publish this phone's push token whenever an account becomes ready on it
+            r.account.filterIsInstance<AccountState.Ready>().distinctUntilChangedBy { it.me.id }.onEach {
+                runCatching {
+                    FirebaseMessaging.getInstance().token.addOnSuccessListener { t -> appScope.launch { r.saveFcmToken(t) } }
+                }
+            }.launchIn(appScope)
+        }
     }
+
+    /** True once [repo] exists; the splash screen stays up until then. */
+    val ready = kotlinx.coroutines.flow.MutableStateFlow(false)
 
     private fun startFirebase() {
         if (FirebaseApp.getApps(this).isNotEmpty()) return

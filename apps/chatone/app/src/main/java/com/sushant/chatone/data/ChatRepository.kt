@@ -205,6 +205,13 @@ class ChatRepository(
         runCatching { remote.from("profiles").update({ set("fcm_token", token) }) { filter { eq("id", id) } } }
     }
 
+    /** Tests: back to the real signed-out/signed-in state after demo mode. */
+    @androidx.annotation.VisibleForTesting
+    fun leaveDemo() {
+        demo = false
+        _account.value = if (remote.auth.currentUserOrNull() == null) AccountState.SignedOut else AccountState.Loading
+    }
+
     @androidx.annotation.VisibleForTesting
     suspend fun enterDemo() {
         demo = true

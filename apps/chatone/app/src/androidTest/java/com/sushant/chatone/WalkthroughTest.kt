@@ -86,7 +86,7 @@ class WalkthroughTest {
 
     @Test fun walkEveryScreen() {
         // fresh install state: setup not done, light theme, nothing stored
-        runBlocking { app.settings.setSetupDone(false); app.settings.setTheme(ThemeMode.LIGHT); app.settings.setPureBlack(false); app.db.clearAllTables() }
+        runBlocking { app.repo.leaveDemo(); app.settings.setSetupDone(false); app.settings.setTheme(ThemeMode.LIGHT); app.settings.setPureBlack(false); app.db.clearAllTables() }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         if (has("intro")) shot("intro") // CI disables animations, so the intro is skipped there
         waitTag("step_count", 10_000); shot("setup_1_welcome")
@@ -110,7 +110,7 @@ class WalkthroughTest {
         click("filter_all"); settle()
         click("row_requests"); settle(); shot("requests")
         click("chat_$R1"); settle(); waitTag("req_accept"); shot("request_chat")
-        back(); back()
+        open("chats")
 
         click("chat_$C1"); settle(); waitTag("message_input"); shot("chat_direct")
         compose.onNodeWithTag("message_input").performTextInput("On my way 🚶"); settle(); shot("chat_typing")
@@ -119,25 +119,25 @@ class WalkthroughTest {
         click("msg_reply"); settle(); shot("chat_reply")
         click("cancel_reply"); settle()
         click("chat_header"); settle(); waitTag("info_mute"); shot("info_direct")
-        back(); back()
+        open("chats")
 
         click("chat_$G1"); settle(); shot("chat_group")
         click("chat_header"); settle(); waitTag("share_group_link"); shot("info_group")
-        back(); back()
+        open("chats")
 
         // long-press a chat → archive → archived list → unarchive
         compose.onAllNodesWithTag("chat_$D3", useUnmergedTree = true).onFirst().performTouchInput { longClick() }; settle(); shot("chat_list_menu")
         click("menu_archive"); settle(); waitTag("row_archived"); shot("chats_with_archived")
         click("row_archived"); settle(); shot("archived")
         compose.onAllNodesWithTag("chat_$D3", useUnmergedTree = true).onFirst().performTouchInput { longClick() }; settle()
-        click("menu_archive"); settle(); back()
+        click("menu_archive"); settle(); open("chats")
 
         click("fab_new_chat"); settle(); waitTag("find_input"); shot("find")
         click("find_myqr"); settle(); waitTag("my_qr_image"); shot("my_qr")
         back()
         click("find_new_group"); settle(); waitTag("group_name"); shot("new_group")
         click("create_group"); settle(); shot("new_group_errors")
-        back(); back()
+        open("chats")
 
         click("tab_starred"); settle(); shot("starred")
 
@@ -146,8 +146,8 @@ class WalkthroughTest {
         click("theme_2"); settle(); shot("settings_dark")
         click("pure_black"); settle(); shot("settings_black")
         click("tab_chats"); settle(); shot("chats_black")
-        click("chat_$C1"); settle(); shot("chat_black"); back()
-        click("tab_settings"); settle(); click("pure_black"); click("theme_1"); settle()
+        click("chat_$C1"); settle(); shot("chat_black"); open("settings")
+        click("pure_black"); click("theme_1"); settle()
         click("open_profile"); settle(); waitTag("edit_name"); shot("profile_edit")
         back()
         click("sign_out"); settle(); shot("sign_out_confirm")

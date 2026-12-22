@@ -376,7 +376,7 @@ private fun Bubble(
                 Modifier.widthIn(max = Dimens.bubbleMaxWidth).clip(shape).background(bg).combinedClickable(onClick = { onTickClick?.invoke() }, onLongClick = onLongClick)
                     .padding(horizontal = sp.m, vertical = sp.s).testTag("msg_${m.id}"),
             ) {
-                if (sender != null) Text(sender, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                if (sender != null) Text(sender, style = MaterialTheme.typography.labelLarge, color = fg, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 if (quote != null) Quote(quote.first, quote.second, fg)
                 val body = when {
                     m.deleted -> stringResource(R.string.msg_deleted)
@@ -422,9 +422,9 @@ private fun TickIcon(tick: Tick, fg: Color, read: Color) {
 private fun Quote(who: String, text: String, fg: Color) {
     val sp = LocalSpacing.current
     Row(Modifier.padding(bottom = sp.xs).clip(RoundedCornerShape(sp.s)).background(fg.copy(alpha = QUOTE_ALPHA))) {
-        Box(Modifier.width(Dimens.replyBar).heightIn(min = Dimens.touchTarget).background(MaterialTheme.colorScheme.primary))
+        Box(Modifier.width(Dimens.replyBar).heightIn(min = Dimens.touchTarget).background(fg))
         Column(Modifier.padding(horizontal = sp.s, vertical = sp.xs)) {
-            Text(who, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+            Text(who, style = MaterialTheme.typography.labelMedium, color = fg, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1)
             Text(text, style = MaterialTheme.typography.bodySmall, color = fg, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -515,4 +515,4 @@ private const val TYPING_SWEEP_MS = 1_000L
 private const val TYPING_TTL_MS = 6_000L
 private const val BUBBLE_FRACTION = 0.82f
 private const val META_ALPHA = 0.7f
-private const val QUOTE_ALPHA = 0.08f
+private const val QUOTE_ALPHA = 0.12f
