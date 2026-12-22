@@ -52,6 +52,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -91,6 +92,7 @@ import com.sushant.gymone.ui.go
 import com.sushant.gymone.ui.theme.Dimens
 import com.sushant.gymone.ui.theme.LocalAppColors
 import com.sushant.gymone.ui.theme.LocalSpacing
+
 
 
 data class Filters(val equip: Set<Equip> = emptySet(), val fav: Boolean = false, val mine: Boolean = false) {
@@ -137,7 +139,7 @@ fun PickScreen(vm: AppVm, day: Int) {
 @Composable
 fun Thumb(ex: Exercise, size: Dp) {
     Box(Modifier.size(size).clip(MaterialTheme.shapes.medium).background(LocalAppColors.current.hero)) {
-        Image(painterResource(Models.thumb(ex.part)), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Image(Models.thumbBitmap(LocalContext.current, ex.part), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }
 

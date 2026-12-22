@@ -32,9 +32,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -89,7 +91,11 @@ object Models {
         }
     }
 
-    fun thumb(part: Part): Int = when (part) {
+    /** Seven small pictures shared by every row; decoding one per row made the list stutter. */
+    private val thumbs = java.util.concurrent.ConcurrentHashMap<Part, ImageBitmap>()
+    fun thumbBitmap(c: Context, part: Part): ImageBitmap = thumbs.getOrPut(part) { ImageBitmap.imageResource(c.resources, thumb(part)) }
+
+    private fun thumb(part: Part): Int = when (part) {
         Part.CHEST -> R.drawable.thumb_push
         Part.BACK -> R.drawable.thumb_back
         Part.SHOULDERS -> R.drawable.thumb_shoulders
