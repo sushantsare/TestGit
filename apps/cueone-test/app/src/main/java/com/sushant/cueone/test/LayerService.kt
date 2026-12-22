@@ -53,7 +53,7 @@ class LayerService : AccessibilityService(), Ears.Ui, ScriptView.Actions {
     override fun onUnbind(i: Intent?): Boolean { close(); instance = null; dm.unregisterDisplayListener(screenTurned); return false }
 
     fun show(script: String, e: Engine, sound: File?) {
-        close(); Report.clear()
+        takeDown(); Report.clear()   // not close(): that would stop the mic service we just started
         engine = e; wav = sound
         val f = Follower(script).also { follower = it }
         val v = ScriptView(this, script, f, this)
@@ -112,11 +112,15 @@ class LayerService : AccessibilityService(), Ears.Ui, ScriptView.Actions {
     override fun pause(on: Boolean) { if (on) { ears?.stop(); ears = null } else listen() }
     override fun lock(on: Boolean) = Unit
     override fun close() {
+        takeDown()
+        stopService(Intent(this, MicService::class.java))
+    }
+
+    private fun takeDown() {
         ears?.stop(); ears = null
         view?.let { runCatching { wm.removeView(it) }; Report.add("Layer closed. ${Report.verdict()}") }
         view = null
         if (::tilt.isInitialized) tilt.disable()
-        stopService(Intent(this, MicService::class.java))
     }
 
     companion object { var instance: LayerService? = null; private set }

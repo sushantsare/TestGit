@@ -30,4 +30,4 @@ adb shell am start -n $PKG/.MainActivity --ei hold 270 >/dev/null; sleep 2; shot
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3; shot 8_screen_landscape
 adb logcat -d -s CueTest:I | sed 's/^.*CueTest *: //' >> $LOG
 echo "crashes=$(adb logcat -d | grep -A3 'FATAL EXCEPTION' | grep -c "Process: $PKG")" >> $LOG
-adb logcat -d | grep -B2 -A30 'FATAL EXCEPTION' | head -80 >> $LOG
+adb logcat -d | grep -B2 -A30 'FATAL EXCEPTION' | grep AndroidRuntime | head -20 >> $LOG
