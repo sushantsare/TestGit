@@ -1,0 +1,5 @@
+W1 app/src/main/java/com/sushant/cueone/test/Ears.kt:27  review wording: "Built-in offline (Hindi)"
+W1 app/src/main/java/com/sushant/cueone/test/Ears.kt:144  review wording: "Google speech is not available on this phone"
+W1 app/src/main/java/com/sushant/cueone/test/Ears.kt:187  review wording: "Google speech keeps failing on this phone (error $code)"
+
+check_design_tokens: 0 error(s), 3 warning(s) to review

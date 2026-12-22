@@ -1,0 +1,15 @@
+== Android 36 ==
+Performing Streamed Install
+Success
+/tmp/s.wav: 1 file pushed, 0 skipped. 15.5 MB/s (733834 bytes in 0.045s)
+--------- beginning of main
+Finger scroll: now at word 14
+Mic open, other apps recording: 0
+Mic open, other apps recording: 1
+Layer placed: 1080x1200 at 0,0, text turned 270
+Mic open, other apps recording: 0
+Layer placed: 1080x1200 at 0,0, text turned 90
+Layer placed: 1200x1080 at 0,0, text turned 0
+Layer placed: 1200x1080 at 0,0, text turned 0
+Layer placed: 1200x1080 at 0,0, text turned 0
+crashes=0

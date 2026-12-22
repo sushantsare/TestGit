@@ -1,0 +1,839 @@
+{
+    "$schema" : "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+    "version" : "2.1.0",
+    "runs" : [
+        {
+            "tool": {
+                "driver": {
+                    "name": "Android Lint",
+                    "fullName": "Android Lint (in gradle)",
+                    "version": "9.5.0",
+                    "semanticVersion": "9.5.0",
+                    "organization": "Google",
+                    "informationUri": "https://developer.android.com/studio/write/lint",
+                    "fullDescription": {
+                        "text": "Static analysis originally for Android source code but now performing general analysis"
+                    },
+                    "language": "en-US",
+                    "rules": [
+                        {
+                            "id": "AndroidGradlePluginVersion",
+                            "shortDescription": {
+                                "text": "Obsolete Android Gradle Plugin Version"
+                            },
+                            "fullDescription": {
+                                "text": "This detector looks for usage of the Android Gradle Plugin where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 70
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "DataExtractionRules",
+                            "shortDescription": {
+                                "text": "Missing data extraction rules"
+                            },
+                            "fullDescription": {
+                                "text": "Before Android 12, the attributes android:allowBackup and android:fullBackupContent were used to configure all forms of backup, including cloud backups, device-to-device transfers and adb backup.\n\nIn Android 12 and higher, these attributes have been deprecated and will only apply to cloud backups. You should instead use the attribute android:dataExtractionRules, specifying an @xml resource that configures which files to back up, for cloud backups and for device-to-device transfers, separately. If your minSdkVersion supports older versions, you'll still want to specify an android:fullBackupContent resource if the default behavior is not right for your app.",
+                                "markdown": "Before Android 12, the attributes `android:allowBackup` and `android:fullBackupContent` were used to configure all forms of backup, including cloud backups, device-to-device transfers and adb backup.\n\nIn Android 12 and higher, these attributes have been deprecated and will only apply to cloud backups. You should instead use the attribute `android:dataExtractionRules`, specifying an `@xml` resource that configures which files to back up, for cloud backups and for device-to-device transfers, separately. If your `minSdkVersion` supports older versions, you'll still want to specify an `android:fullBackupContent` resource if the default behavior is not right for your app."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Security"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "InlinedApi",
+                            "shortDescription": {
+                                "text": "Using inlined constants on older versions"
+                            },
+                            "fullDescription": {
+                                "text": "This check scans through all the Android API field references in the application and flags certain constants, such as static final integers and Strings, which were introduced in later versions. These will actually be copied into the class files rather than being referenced, which means that the value is available even when running on older devices. In some cases that's fine, and in other cases it can result in a runtime crash or incorrect behavior. It depends on the context, so consider the code carefully and decide whether it's safe and can be suppressed or whether the code needs to be guarded.\n\nIf you really want to use this API and don't need to support older devices just set the minSdkVersion in your build.gradle or AndroidManifest.xml files.\n\nIf your code is deliberately accessing newer APIs, and you have ensured (e.g. with conditional execution) that this code will only ever be called on a supported platform, then you can annotate your class or method with the @TargetApi annotation specifying the local minimum SDK to apply, such as @TargetApi(11), such that this check considers 11 rather than your manifest file's minimum SDK as the required API level.",
+                                "markdown": "This check scans through all the Android API field references in the application and flags certain constants, such as static final integers and Strings, which were introduced in later versions. These will actually be copied into the class files rather than being referenced, which means that the value is available even when running on older devices. In some cases that's fine, and in other cases it can result in a runtime crash or incorrect behavior. It depends on the context, so consider the code carefully and decide whether it's safe and can be suppressed or whether the code needs to be guarded.\n\nIf you really want to use this API and don't need to support older devices just set the `minSdkVersion` in your `build.gradle` or `AndroidManifest.xml` files.\n\nIf your code is **deliberately** accessing newer APIs, and you have ensured (e.g. with conditional execution) that this code will only ever be called on a supported platform, then you can annotate your class or method with the `@TargetApi` annotation specifying the local minimum SDK to apply, such as `@TargetApi(11)`, such that this check considers 11 rather than your manifest file's minimum SDK as the required API level."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "NewerVersionAvailable",
+                            "shortDescription": {
+                                "text": "Newer Library Versions Available"
+                            },
+                            "fullDescription": {
+                                "text": "This detector checks with a central repository to see if there are newer versions available for the dependencies used by this project. This is similar to the GradleDependency check, which checks for newer versions available in the Android SDK tools and libraries, but this works with any MavenCentral dependency, and connects to the library every time, which makes it more flexible but also much slower.",
+                                "markdown": "This detector checks with a central repository to see if there are newer versions available for the dependencies used by this project. This is similar to the `GradleDependency` check, which checks for newer versions available in the Android SDK tools and libraries, but this works with any MavenCentral dependency, and connects to the library every time, which makes it more flexible but also **much** slower."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 70
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ObsoleteSdkInt",
+                            "shortDescription": {
+                                "text": "Obsolete SDK_INT Version Check"
+                            },
+                            "fullDescription": {
+                                "text": "This check flags version checks that are not necessary, because the minSdkVersion (or surrounding known API level) is already at least as high as the version checked for.\n\nSimilarly, it also looks for resources in -vNN folders, such as values-v14 where the version qualifier is less than or equal to the minSdkVersion, where the contents should be merged into the best folder.",
+                                "markdown": "This check flags version checks that are not necessary, because the `minSdkVersion` (or surrounding known API level) is already at least as high as the version checked for.\n\nSimilarly, it also looks for resources in `-vNN` folders, such as `values-v14` where the version qualifier is less than or equal to the `minSdkVersion`, where the contents should be merged into the best folder."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Performance"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "OldTargetApi",
+                            "shortDescription": {
+                                "text": "Target SDK attribute is not targeting latest version"
+                            },
+                            "fullDescription": {
+                                "text": "When your application or sdk runs on a version of Android that is more recent than your targetSdk specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the targetSdk is less than 14, your app may get an option button in the UI.\n\nTo fix this issue, set the targetSdk to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: https://developer.android.com/reference/android/os/Build.VERSION_CODES.html as well as follow this guide:\nhttps://developer.android.com/distribute/best-practices/develop/target-sdk.html",
+                                "markdown": "When your application or sdk runs on a version of Android that is more recent than your `targetSdk` specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the `targetSdk` is less than 14, your app may get an option button in the UI.\n\nTo fix this issue, set the `targetSdk` to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: https://developer.android.com/reference/android/os/Build.VERSION_CODES.html as well as follow this guide:\nhttps://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "SetTextI18n",
+                            "shortDescription": {
+                                "text": "TextView Internationalization"
+                            },
+                            "fullDescription": {
+                                "text": "When calling TextView#setText\n* Never call Number#toString() to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using String#format with proper format specifications (%d or %f) instead.\n* Do not pass a string literal (e.g. \"Hello\") to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.\n* Do not build messages by concatenating text chunks. Such messages can not be properly translated.",
+                                "markdown": "When calling `TextView#setText`\n* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.\n* Do not pass a string literal (e.g. \"Hello\") to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.\n* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Internationalization"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "originalUriBaseIds": {
+                "%SRCROOT%": {
+                    "uri": "file:///home/runner/work/TestGit/TestGit/apps/cueone-test/"
+                }
+            },
+            "results": [
+                {
+                    "ruleId": "InlinedApi",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Field requires API level 33 (current min is 30): android.speech.RecognizerIntent#EXTRA_AUDIO_SOURCE",
+                        "markdown": "Field requires API level 33 (current min is 30): `android.speech.RecognizerIntent#EXTRA_AUDIO_SOURCE`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/cueone/test/Ears.kt"
+                                },
+                                "region": {
+                                    "startLine": 159,
+                                    "startColumn": 30,
+                                    "endLine": 159,
+                                    "endColumn": 65,
+                                    "charOffset": 7021,
+                                    "charLength": 35,
+                                    "snippet": {
+                                        "text": "RecognizerIntent.EXTRA_AUDIO_SOURCE"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 157,
+                                    "endLine": 162,
+                                    "snippet": {
+                                        "text": "                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, engine.lang)\n                    putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, read)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "736a92bea84725a3"
+                    }
+                },
+                {
+                    "ruleId": "InlinedApi",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Field requires API level 33 (current min is 30): android.speech.RecognizerIntent#EXTRA_AUDIO_SOURCE_CHANNEL_COUNT",
+                        "markdown": "Field requires API level 33 (current min is 30): `android.speech.RecognizerIntent#EXTRA_AUDIO_SOURCE_CHANNEL_COUNT`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/cueone/test/Ears.kt"
+                                },
+                                "region": {
+                                    "startLine": 160,
+                                    "startColumn": 30,
+                                    "endLine": 160,
+                                    "endColumn": 79,
+                                    "charOffset": 7093,
+                                    "charLength": 49,
+                                    "snippet": {
+                                        "text": "RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 158,
+                                    "endLine": 163,
+                                    "snippet": {
+                                        "text": "                    putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, read)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, 16000)\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "7188ff08c4fca738"
+                    }
+                },
+                {
+                    "ruleId": "InlinedApi",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Field requires API level 33 (current min is 30): android.speech.RecognizerIntent#EXTRA_AUDIO_SOURCE_ENCODING",
+                        "markdown": "Field requires API level 33 (current min is 30): `android.speech.RecognizerIntent#EXTRA_AUDIO_SOURCE_ENCODING`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/cueone/test/Ears.kt"
+                                },
+                                "region": {
+                                    "startLine": 161,
+                                    "startColumn": 30,
+                                    "endLine": 161,
+                                    "endColumn": 74,
+                                    "charOffset": 7176,
+                                    "charLength": 44,
+                                    "snippet": {
+                                        "text": "RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 159,
+                                    "endLine": 164,
+                                    "snippet": {
+                                        "text": "                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, read)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, 16000)\n                    putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE)\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "801b96485b8c4116"
+                    }
+                },
+                {
+                    "ruleId": "InlinedApi",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Field requires API level 33 (current min is 30): android.speech.RecognizerIntent#EXTRA_AUDIO_SOURCE_SAMPLING_RATE",
+                        "markdown": "Field requires API level 33 (current min is 30): `android.speech.RecognizerIntent#EXTRA_AUDIO_SOURCE_SAMPLING_RATE`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/cueone/test/Ears.kt"
+                                },
+                                "region": {
+                                    "startLine": 162,
+                                    "startColumn": 30,
+                                    "endLine": 162,
+                                    "endColumn": 79,
+                                    "charOffset": 7283,
+                                    "charLength": 49,
+                                    "snippet": {
+                                        "text": "RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 160,
+                                    "endLine": 165,
+                                    "snippet": {
+                                        "text": "                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, 16000)\n                    putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE)\n                })\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "9a4e69734bd0db64"
+                    }
+                },
+                {
+                    "ruleId": "InlinedApi",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Field requires API level 33 (current min is 30): android.speech.RecognizerIntent#EXTRA_AUDIO_SOURCE",
+                        "markdown": "Field requires API level 33 (current min is 30): `android.speech.RecognizerIntent#EXTRA_AUDIO_SOURCE`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/cueone/test/Ears.kt"
+                                },
+                                "region": {
+                                    "startLine": 163,
+                                    "startColumn": 72,
+                                    "endLine": 163,
+                                    "endColumn": 107,
+                                    "charOffset": 7412,
+                                    "charLength": 35,
+                                    "snippet": {
+                                        "text": "RecognizerIntent.EXTRA_AUDIO_SOURCE"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 161,
+                                    "endLine": 166,
+                                    "snippet": {
+                                        "text": "                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, 16000)\n                    putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE)\n                })\n            }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "a05cdcde3254f38f"
+                    }
+                },
+                {
+                    "ruleId": "InlinedApi",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Field requires API level 33 (current min is 30): android.speech.RecognizerIntent#EXTRA_SEGMENTED_SESSION",
+                        "markdown": "Field requires API level 33 (current min is 30): `android.speech.RecognizerIntent#EXTRA_SEGMENTED_SESSION`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/cueone/test/Ears.kt"
+                                },
+                                "region": {
+                                    "startLine": 163,
+                                    "startColumn": 30,
+                                    "endLine": 163,
+                                    "endColumn": 70,
+                                    "charOffset": 7370,
+                                    "charLength": 40,
+                                    "snippet": {
+                                        "text": "RecognizerIntent.EXTRA_SEGMENTED_SESSION"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 161,
+                                    "endLine": 166,
+                                    "snippet": {
+                                        "text": "                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)\n                    putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, 16000)\n                    putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE)\n                })\n            }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "a05cdcde3254f38f"
+                    }
+                },
+                {
+                    "ruleId": "OldTargetApi",
+                    "ruleIndex": 5,
+                    "message": {
+                        "text": "Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details.",
+                        "markdown": "Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/build.gradle.kts"
+                                },
+                                "region": {
+                                    "startLine": 35,
+                                    "startColumn": 9,
+                                    "endLine": 35,
+                                    "endColumn": 23,
+                                    "charOffset": 1376,
+                                    "charLength": 14,
+                                    "snippet": {
+                                        "text": "targetSdk = 36"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 33,
+                                    "endLine": 38,
+                                    "snippet": {
+                                        "text": "        applicationId = \"com.sushant.cueone.test\"\n        minSdk = 30\n        targetSdk = 36\n        versionCode = 1\n        versionName = \"0.1-voice-test\"\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Update targetSdkVersion to 37"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/build.gradle.kts"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 35,
+                                                "startColumn": 21,
+                                                "charOffset": 1388,
+                                                "endLine": 35,
+                                                "endColumn": 23,
+                                                "charLength": 2
+                                            },
+                                            "insertedContent": {
+                                                "text": "37"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "484bca2851ab4227"
+                    }
+                },
+                {
+                    "ruleId": "AndroidGradlePluginVersion",
+                    "ruleIndex": 0,
+                    "message": {
+                        "text": "A newer version of Gradle than 9.9.2 is available: 9.9.4"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "gradle/wrapper/gradle-wrapper.properties"
+                                },
+                                "region": {
+                                    "startLine": 3,
+                                    "startColumn": 17,
+                                    "endLine": 3,
+                                    "endColumn": 80,
+                                    "charOffset": 81,
+                                    "charLength": 63,
+                                    "snippet": {
+                                        "text": "https\\://services.gradle.org/distributions/gradle-9.9.2-bin.zip"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 1,
+                                    "endLine": 6,
+                                    "snippet": {
+                                        "text": "distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.2-bin.zip\nnetworkTimeout=10000\nvalidateDistributionUrl=true\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Update to 9.9.4"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "gradle/wrapper/gradle-wrapper.properties"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 3,
+                                                "startColumn": 67,
+                                                "charOffset": 131,
+                                                "endLine": 3,
+                                                "endColumn": 72,
+                                                "charLength": 5
+                                            },
+                                            "insertedContent": {
+                                                "text": "9.9.4"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "9c0564c74f724d5c"
+                    }
+                },
+                {
+                    "ruleId": "NewerVersionAvailable",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "A newer version of net.java.dev.jna:jna than 5.18.1 is available: 5.19.1"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/build.gradle.kts"
+                                },
+                                "region": {
+                                    "startLine": 54,
+                                    "startColumn": 20,
+                                    "endLine": 54,
+                                    "endColumn": 53,
+                                    "charOffset": 2274,
+                                    "charLength": 33,
+                                    "snippet": {
+                                        "text": "\"net.java.dev.jna:jna:5.18.1@aar\""
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 52,
+                                    "endLine": 57,
+                                    "snippet": {
+                                        "text": "dependencies {\n    implementation(\"com.alphacephei:vosk-android:0.3.75@aar\")\n    implementation(\"net.java.dev.jna:jna:5.18.1@aar\")\n    testImplementation(libs.junit)\n}\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Change to 5.19.1"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/build.gradle.kts"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 54,
+                                                "startColumn": 42,
+                                                "charOffset": 2296,
+                                                "endLine": 54,
+                                                "endColumn": 48,
+                                                "charLength": 6
+                                            },
+                                            "insertedContent": {
+                                                "text": "5.19.1"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "8812c165f4968c6f"
+                    }
+                },
+                {
+                    "ruleId": "DataExtractionRules",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "The attribute android:allowBackup is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute android:dataExtractionRules specifying an @xml resource which configures cloud backups and device transfers on Android 12 and higher.",
+                        "markdown": "The attribute `android:allowBackup` is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute `android:dataExtractionRules` specifying an `@xml` resource which configures cloud backups and device transfers on Android 12 and higher."
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/AndroidManifest.xml"
+                                },
+                                "region": {
+                                    "startLine": 8,
+                                    "startColumn": 102,
+                                    "endLine": 8,
+                                    "endColumn": 107,
+                                    "charOffset": 613,
+                                    "charLength": 5,
+                                    "snippet": {
+                                        "text": "false"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 6,
+                                    "endLine": 11,
+                                    "snippet": {
+                                        "text": "    <uses-permission android:name=\"android.permission.INTERNET\" />\n    <queries><intent><action android:name=\"android.speech.RecognitionService\" /></intent></queries>\n    <application android:label=\"CueOne Test\" android:icon=\"@mipmap/ic_launcher\" android:allowBackup=\"false\"\n        android:theme=\"@style/AppTheme\">\n        <activity android:name=\".MainActivity\" android:exported=\"true\" android:launchMode=\"singleTask\"\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Create data_extraction_rules.xml"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/res/xml/data_extraction_rules.xml"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 1,
+                                                "startColumn": 1,
+                                                "charOffset": 0
+                                            },
+                                            "insertedContent": {
+                                                "text": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!--\n   Sample data extraction rules file; uncomment and customize as necessary.\n   See https://developer.android.com/about/versions/12/backup-restore#xml-changes\n   for details.\n-->\n<data-extraction-rules>\n    <cloud-backup>\n        <!--\n        TODO: Use <include> and <exclude> to control what is backed up.\n        The domain can be file, database, sharedpref, external or root.\n        Examples:\n\n        <include domain=\"file\" path=\"file_to_include\"/>\n        <exclude domain=\"file\" path=\"file_to_exclude\"/>\n        <include domain=\"file\" path=\"include_folder\"/>\n        <exclude domain=\"file\" path=\"include_folder/file_to_exclude\"/>\n        <exclude domain=\"file\" path=\"exclude_folder\"/>\n        <include domain=\"file\" path=\"exclude_folder/file_to_include\"/>\n\n        <include domain=\"sharedpref\" path=\"include_shared_pref1.xml\"/>\n        <include domain=\"database\" path=\"db_name/file_to_include\"/>\n        <exclude domain=\"database\" path=\"db_name/include_folder/file_to_exclude\"/>\n        <include domain=\"external\" path=\"file_to_include\"/>\n        <exclude domain=\"external\" path=\"file_to_exclude\"/>\n        <include domain=\"root\" path=\"file_to_include\"/>\n        <exclude domain=\"root\" path=\"file_to_exclude\"/>\n        -->\n    </cloud-backup>\n    <!--\n    <device-transfer>\n        <include .../>\n        <exclude .../>\n    </device-transfer>\n    -->\n</data-extraction-rules>"
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/AndroidManifest.xml"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 8,
+                                                "startColumn": 18,
+                                                "charOffset": 529
+                                            },
+                                            "insertedContent": {
+                                                "text": "android:dataExtractionRules=\"@xml/data_extraction_rules\" "
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "fbae6d89a71c6048"
+                    }
+                },
+                {
+                    "ruleId": "ObsoleteSdkInt",
+                    "ruleIndex": 4,
+                    "message": {
+                        "text": "This folder configuration (v26) is unnecessary; minSdkVersion is 30. Merge all the resources in this folder into mipmap-anydpi.",
+                        "markdown": "This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 30. Merge all the resources in this folder into `mipmap-anydpi`."
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/mipmap-anydpi-v26"
+                                },
+                                "region": {
+                                    "startLine": 1
+                                }                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                    }
+                },
+                {
+                    "ruleId": "SetTextI18n",
+                    "ruleIndex": 6,
+                    "message": {
+                        "text": "String literal in setText can not be translated. Use Android resources instead.",
+                        "markdown": "String literal in `setText` can not be translated. Use Android resources instead."
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/cueone/test/MainActivity.kt"
+                                },
+                                "region": {
+                                    "startLine": 37,
+                                    "startColumn": 44,
+                                    "endLine": 37,
+                                    "endColumn": 61,
+                                    "charOffset": 1625,
+                                    "charLength": 17,
+                                    "snippet": {
+                                        "text": "CueOne voice test"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 35,
+                                    "endLine": 40,
+                                    "snippet": {
+                                        "text": "        fun add(v: android.view.View, top: Int = 12) = col.addView(v, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = (top * dp).toInt() })\n        fun title(s: String) = add(TextView(this).apply { text = s; textSize = 18f; setTypeface(typeface, android.graphics.Typeface.BOLD) }, 22)\n        add(TextView(this).apply { text = \"CueOne voice test\"; textSize = 26f; setTypeface(typeface, android.graphics.Typeface.BOLD) }, 0)\n        title(\"1. Allow two things\")\n        mic = Button(this).apply { isAllCaps = false; setOnClickListener { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1) } }.also { add(it) }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "6d64b79a7fdf571d"
+                    }
+                },
+                {
+                    "ruleId": "SetTextI18n",
+                    "ruleIndex": 6,
+                    "message": {
+                        "text": "String literal in setText can not be translated. Use Android resources instead.",
+                        "markdown": "String literal in `setText` can not be translated. Use Android resources instead."
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/cueone/test/MainActivity.kt"
+                                },
+                                "region": {
+                                    "startLine": 49,
+                                    "startColumn": 65,
+                                    "endLine": 49,
+                                    "endColumn": 86,
+                                    "charOffset": 2605,
+                                    "charLength": 21,
+                                    "snippet": {
+                                        "text": "Start and open camera"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 47,
+                                    "endLine": 52,
+                                    "snippet": {
+                                        "text": "        }.also { add(it) }\n        title(\"4. Start, then record a video\")\n        start = Button(this).apply { isAllCaps = false; text = \"Start and open camera\"; setOnClickListener { go(true, null) } }.also { add(it) }\n        title(\"Result\")\n        result = TextView(this).apply { textSize = 14f; setTextIsSelectable(true) }.also { add(it) }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "be9d087eb9f20592"
+                    }
+                },
+                {
+                    "ruleId": "SetTextI18n",
+                    "ruleIndex": 6,
+                    "message": {
+                        "text": "String literal in setText can not be translated. Use Android resources instead.",
+                        "markdown": "String literal in `setText` can not be translated. Use Android resources instead."
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/cueone/test/MainActivity.kt"
+                                },
+                                "region": {
+                                    "startLine": 52,
+                                    "startColumn": 61,
+                                    "endLine": 52,
+                                    "endColumn": 73,
+                                    "charOffset": 2871,
+                                    "charLength": 12,
+                                    "snippet": {
+                                        "text": "Share result"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 50,
+                                    "endLine": 55,
+                                    "snippet": {
+                                        "text": "        title(\"Result\")\n        result = TextView(this).apply { textSize = 14f; setTextIsSelectable(true) }.also { add(it) }\n        add(Button(this).apply { isAllCaps = false; text = \"Share result\"\n            setOnClickListener { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(\"text/plain\").putExtra(Intent.EXTRA_TEXT, Report.text()), \"Share result\")) } })\n        val scroll = ScrollView(this).apply { addView(col) }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "b63912785b42f83e"
+                    }
+                }
+            ]
+        }
+    ]
+}

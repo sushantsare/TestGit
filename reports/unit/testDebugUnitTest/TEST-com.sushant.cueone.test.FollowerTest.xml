@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.cueone.test.FollowerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-22T18:01:24.668Z" hostname="runnervmee2he" time="0.066">
+  <properties/>
+  <testcase name="repeatedWordsPickTheNearestPlace" classname="com.sushant.cueone.test.FollowerTest" time="0.025"/>
+  <testcase name="catchesUpAfterABadlyHeardStretch" classname="com.sushant.cueone.test.FollowerTest" time="0.003"/>
+  <testcase name="englishRecognitionWorksToo" classname="com.sushant.cueone.test.FollowerTest" time="0.003"/>
+  <testcase name="followsHindiRecognitionOfARomanScript" classname="com.sushant.cueone.test.FollowerTest" time="0.003"/>
+  <testcase name="offScriptWordsDoNotMoveIt" classname="com.sushant.cueone.test.FollowerTest" time="0.002"/>
+  <testcase name="repeatingALineStaysPut" classname="com.sushant.cueone.test.FollowerTest" time="0.002"/>
+  <testcase name="skippingALineCatchesUp" classname="com.sushant.cueone.test.FollowerTest" time="0.002"/>
+  <testcase name="oneCommonWordFarAheadDoesNotJump" classname="com.sushant.cueone.test.FollowerTest" time="0.002"/>
+  <testcase name="latinAndDevanagariGiveTheSameKey" classname="com.sushant.cueone.test.FollowerTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

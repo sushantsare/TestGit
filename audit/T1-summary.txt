@@ -1,0 +1,3 @@
+lint errors=0 warnings=14
+detekt issues=0 ktlint issues=177
+check_design_tokens: 0 error(s), 3 warning(s) to review

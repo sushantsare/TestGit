@@ -1,0 +1,6 @@
+e: /home/runner/work/TestGit/TestGit/apps/cueone-test/app/src/main/java/com/sushant/cueone/test/Ears.kt:91:17 The function loop appears to be too complex based on Cyclomatic Complexity (complexity: 18). The maximum allowed complexity for methods is set to '14' [CyclomaticComplexMethod]
+e: /home/runner/work/TestGit/TestGit/apps/cueone-test/app/src/main/java/com/sushant/cueone/test/Follower.kt:14:9 The function key appears to be too complex based on Cyclomatic Complexity (complexity: 16). The maximum allowed complexity for methods is set to '14' [CyclomaticComplexMethod]
+e: /home/runner/work/TestGit/TestGit/apps/cueone-test/app/src/main/java/com/sushant/cueone/test/Follower.kt:35:42 This condition is too complex (4). The defined maximum number of allowed conditions is set to '3' [ComplexCondition]
+e: /home/runner/work/TestGit/TestGit/apps/cueone-test/app/src/main/java/com/sushant/cueone/test/MainActivity.kt:31:18 The function onCreate appears to be too complex based on Cyclomatic Complexity (complexity: 23). The maximum allowed complexity for methods is set to '14' [CyclomaticComplexMethod]
+
+Analysis failed with 4 issues.
