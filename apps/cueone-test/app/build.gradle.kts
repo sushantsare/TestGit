@@ -1,4 +1,5 @@
 import java.net.URI
+import java.util.zip.ZipFile
 
 plugins {
     alias(libs.plugins.android.application)
@@ -12,7 +13,7 @@ abstract class FetchModel : DefaultTask() {
         val zip = File(temporaryDir, "m.zip")
         URI("https://alphacephei.com/vosk/models/vosk-model-small-hi-0.22.zip").toURL().openStream()
             .use { i -> zip.outputStream().use { i.copyTo(it) } }
-        java.util.zip.ZipFile(zip).use { z ->
+        ZipFile(zip).use { z ->
             z.entries().asSequence().filter { !it.isDirectory }.forEach { e ->
                 val f = File(root, "model-hi/" + e.name.substringAfter('/'))
                 require(f.canonicalPath.startsWith(root.canonicalPath))
