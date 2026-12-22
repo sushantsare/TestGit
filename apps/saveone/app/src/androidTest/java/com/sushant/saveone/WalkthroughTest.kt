@@ -91,8 +91,9 @@ class WalkthroughTest {
     /** Click a node; if the compose injector refuses, tap its centre with UiAutomator instead. */
     private fun click(t: String) {
         compose.waitForIdle()
-        try { tag(t).performClick() } catch (e: Throwable) {
-            val c = tag(t).fetchSemanticsNode().boundsInWindow.center
+        val node = compose.onAllNodesWithTag(t, useUnmergedTree = true).onFirst()
+        try { node.performClick() } catch (e: Throwable) {
+            val c = node.fetchSemanticsNode().boundsInWindow.center
             device.click(c.x.toInt(), c.y.toInt())
         }
         compose.waitForIdle()
@@ -136,7 +137,7 @@ class WalkthroughTest {
         val bmp = inst.uiAutomation.takeScreenshot() ?: return
         val y = b.center.y.toInt().coerceIn(0, bmp.height - 1)
         val card = bmp.getPixel((b.left - 10).toInt().coerceIn(0, bmp.width - 1), y)
-        val page = bmp.getPixel(3, y)
+        val page = bmp.getPixel(bmp.width - 3, y) // right screen edge (the left edge is the rail on tablets)
         val d = abs(lstar(card) - lstar(page))
         Log.i("SaveOneWalk", "contrast $label card=${Integer.toHexString(card)} page=${Integer.toHexString(page)} dL=${"%.1f".format(d)}")
         if (d < minDelta) failures += "contrast_$label: ΔL*=${"%.1f".format(d)} < $minDelta"
