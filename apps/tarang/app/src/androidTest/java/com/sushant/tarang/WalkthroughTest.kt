@@ -527,7 +527,7 @@ class WalkthroughTest {
         run {
             if (!vm().player.ui.value.isPlaying) { scenario.onActivity { it.vm.player.togglePlay() }; Thread.sleep(1500) }
             scenario.onActivity { it.vm.player.seekTo(5000) }; Thread.sleep(1500)
-            val toggle = { scenario.onActivity { it.vm.player.togglePlay() } }
+            val toggle: () -> Unit = { scenario.onActivity { it.vm.player.togglePlay() } }
             val down = volumes(700, toggle)
             Thread.sleep(500)
             if (vm().player.ui.value.isPlaying) problem("fade: pause did not pause")
