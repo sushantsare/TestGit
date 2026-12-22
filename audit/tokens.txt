@@ -1,0 +1,9 @@
+W1 app/src/main/java/com/sushant/chatone/data/ChatRepository.kt:440  review wording: "Message can't be read on this phone"
+W1 app/src/main/java/com/sushant/chatone/ui/screens/ChatsScreen.kt:303  review wording: "offline_banner"
+W1 app/src/main/java/com/sushant/chatone/ui/screens/ProfileScreens.kt:217  review wording: "leave"
+W1 app/src/main/res/values/strings.xml:0  review wording in "msg_unreadable": "This message was sent before you signed in on this phone"
+W1 app/src/main/res/values/strings.xml:0  review wording in "leave": "Leave"
+W1 app/src/main/res/values/strings.xml:0  review wording in "leave_group": "Leave group"
+W1 app/src/main/res/values/strings.xml:0  review wording in "leave_title": "Leave %s?"
+
+check_design_tokens: 0 error(s), 7 warning(s) to review

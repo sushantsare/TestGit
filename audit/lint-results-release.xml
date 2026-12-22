@@ -1,0 +1,636 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.5.0">
+
+    <issue
+        id="MissingPermission"
+        severity="Error"
+        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
+        category="Correctness"
+        priority="9"
+        summary="Missing Permissions"
+        explanation="This check scans through your code and libraries and looks at the APIs being used, and checks this against the set of permissions required to access those APIs. If the code using those APIs is called at runtime, then the program will crash.&#xA;&#xA;Furthermore, for permissions that are revocable (with `targetSdkVersion` 23), client code must also be prepared to handle the calls throwing an exception if the user rejects the request for permission at runtime."
+        errorLine1="        runCatching { NotificationManagerCompat.from(context).notify(id, n) }"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/push/Notifier.kt"
+            line="96"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="BatteryLife"
+        severity="Warning"
+        message="Use of `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` violates the Play Store Content Policy regarding acceptable use cases, as described in https://developer.android.com/training/monitoring-device-state/doze-standby.html"
+        category="Correctness"
+        priority="5"
+        summary="Battery Life Issues"
+        explanation="This issue flags code that either&#xA;* negatively affects battery life, or&#xA;* uses APIs that have recently changed behavior to prevent background tasks from consuming memory and battery excessively.&#xA;&#xA;Generally, you should be using `WorkManager` instead.&#xA;&#xA;For more details on how to update your code, please see https://developer.android.com/topic/performance/background-optimization"
+        url="https://developer.android.com/topic/performance/background-optimization"
+        urls="https://developer.android.com/topic/performance/background-optimization"
+        errorLine1="    val direct = Intent(SystemSettings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse(&quot;package:${ctx.packageName}&quot;))"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/screens/SettingsScreen.kt"
+            line="173"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="IntentFilterUniqueDataAttributes"
+        severity="Warning"
+        message="Consider splitting data tag into multiple tags with individual attributes to avoid confusion"
+        category="Correctness"
+        priority="5"
+        summary="Data tags should only declare unique attributes"
+        explanation="`&lt;intent-filter>` `&lt;data>` tags should only declare a single unique attribute (i.e. scheme OR host, but not both). This better matches the runtime behavior of intent filters, as they combine all of the declared data attributes into a single matcher which is allowed to handle any combination across attribute types.&#xA;&#xA;For example, the following two `&lt;intent-filter>` declarations are the same:&#xA;```xml&#xA;&lt;intent-filter>&#xA;    &lt;data android:scheme=&quot;http&quot; android:host=&quot;example.com&quot; />&#xA;    &lt;data android:scheme=&quot;https&quot; android:host=&quot;example.org&quot; />&#xA;&lt;/intent-filter>&#xA;```&#xA;&#xA;```xml&#xA;&lt;intent-filter>&#xA;    &lt;data android:scheme=&quot;http&quot;/>&#xA;    &lt;data android:scheme=&quot;https&quot;/>&#xA;    &lt;data android:host=&quot;example.com&quot; />&#xA;    &lt;data android:host=&quot;example.org&quot; />&#xA;&lt;/intent-filter>&#xA;```&#xA;&#xA;They both handle all of the following:&#xA;* http://example.com&#xA;* https://example.com&#xA;* http://example.org&#xA;* https://example.org&#xA;&#xA;The second one better communicates the combining behavior and is clearer to an external reader that one should not rely on the scheme/host being self contained. It is not obvious in the first that http://example.org is also matched, which can lead to confusion (or incorrect behavior) with a more complex set of schemes/hosts.&#xA;&#xA;Note that this does not apply to host + port, as those must be declared in the same `&lt;data>` tag and are only associated with each other."
+        url="https://developer.android.com/guide/components/intents-filters"
+        urls="https://developer.android.com/guide/components/intents-filters"
+        errorLine1="                &lt;data android:scheme=&quot;chatone&quot; android:host=&quot;u&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/AndroidManifest.xml"
+            line="40"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="IntentFilterUniqueDataAttributes"
+        severity="Warning"
+        message="Consider splitting data tag into multiple tags with individual attributes to avoid confusion"
+        category="Correctness"
+        priority="5"
+        summary="Data tags should only declare unique attributes"
+        explanation="`&lt;intent-filter>` `&lt;data>` tags should only declare a single unique attribute (i.e. scheme OR host, but not both). This better matches the runtime behavior of intent filters, as they combine all of the declared data attributes into a single matcher which is allowed to handle any combination across attribute types.&#xA;&#xA;For example, the following two `&lt;intent-filter>` declarations are the same:&#xA;```xml&#xA;&lt;intent-filter>&#xA;    &lt;data android:scheme=&quot;http&quot; android:host=&quot;example.com&quot; />&#xA;    &lt;data android:scheme=&quot;https&quot; android:host=&quot;example.org&quot; />&#xA;&lt;/intent-filter>&#xA;```&#xA;&#xA;```xml&#xA;&lt;intent-filter>&#xA;    &lt;data android:scheme=&quot;http&quot;/>&#xA;    &lt;data android:scheme=&quot;https&quot;/>&#xA;    &lt;data android:host=&quot;example.com&quot; />&#xA;    &lt;data android:host=&quot;example.org&quot; />&#xA;&lt;/intent-filter>&#xA;```&#xA;&#xA;They both handle all of the following:&#xA;* http://example.com&#xA;* https://example.com&#xA;* http://example.org&#xA;* https://example.org&#xA;&#xA;The second one better communicates the combining behavior and is clearer to an external reader that one should not rely on the scheme/host being self contained. It is not obvious in the first that http://example.org is also matched, which can lead to confusion (or incorrect behavior) with a more complex set of schemes/hosts.&#xA;&#xA;Note that this does not apply to host + port, as those must be declared in the same `&lt;data>` tag and are only associated with each other."
+        url="https://developer.android.com/guide/components/intents-filters"
+        urls="https://developer.android.com/guide/components/intents-filters"
+        errorLine1="                &lt;data android:scheme=&quot;chatone&quot; android:host=&quot;g&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/AndroidManifest.xml"
+            line="41"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="NonObservableLocale"
+        severity="Error"
+        message="Reading locale in a non-observable way in a composable function"
+        category="Correctness"
+        priority="5"
+        summary="Reading locale in a non-observable way in a composable function"
+        explanation="Calling `java.util.Locale.getDefault()`, `android.os.LocaleList.getAdjustedDefault()` or `androidx.core.os.LocaleListCompat.getAdjustedDefault()` within a composable function is not recommended. Calling these functions does not read observable state and will not be updated if the user changes the locale. This can lead to subtle bugs in your UI where the wrong locale is used for formatting dates, times, numbers, and other locale-sensitive information. To fix this, you should use `androidx.compose.ui.platform.LocalLocale.current.platformLocale` instead. This will ensure that your UI is always up-to-date with the current locale."
+        errorLine1="        d.toLocalDate().isAfter(today.minusDays(7)) -> d.format(DateTimeFormatter.ofPattern(&quot;EEE&quot;, Locale.getDefault()))"
+        errorLine2="                                                                                                   ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/components/ChatBits.kt"
+            line="67"
+            column="100"/>
+    </issue>
+
+    <issue
+        id="NonObservableLocale"
+        severity="Error"
+        message="Reading locale in a non-observable way in a composable function"
+        category="Correctness"
+        priority="5"
+        summary="Reading locale in a non-observable way in a composable function"
+        explanation="Calling `java.util.Locale.getDefault()`, `android.os.LocaleList.getAdjustedDefault()` or `androidx.core.os.LocaleListCompat.getAdjustedDefault()` within a composable function is not recommended. Calling these functions does not read observable state and will not be updated if the user changes the locale. This can lead to subtle bugs in your UI where the wrong locale is used for formatting dates, times, numbers, and other locale-sensitive information. To fix this, you should use `androidx.compose.ui.platform.LocalLocale.current.platformLocale` instead. This will ensure that your UI is always up-to-date with the current locale."
+        errorLine1="        else -> d.format(DateTimeFormatter.ofPattern(&quot;d MMM&quot;, Locale.getDefault()))"
+        errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/components/ChatBits.kt"
+            line="68"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="NonObservableLocale"
+        severity="Error"
+        message="Reading locale in a non-observable way in a composable function"
+        category="Correctness"
+        priority="5"
+        summary="Reading locale in a non-observable way in a composable function"
+        explanation="Calling `java.util.Locale.getDefault()`, `android.os.LocaleList.getAdjustedDefault()` or `androidx.core.os.LocaleListCompat.getAdjustedDefault()` within a composable function is not recommended. Calling these functions does not read observable state and will not be updated if the user changes the locale. This can lead to subtle bugs in your UI where the wrong locale is used for formatting dates, times, numbers, and other locale-sensitive information. To fix this, you should use `androidx.compose.ui.platform.LocalLocale.current.platformLocale` instead. This will ensure that your UI is always up-to-date with the current locale."
+        errorLine1="        else -> ctx.getString(R.string.last_seen_on, day.format(DateTimeFormatter.ofPattern(&quot;d MMM&quot;, Locale.getDefault())))"
+        errorLine2="                                                                                                     ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/components/ChatBits.kt"
+            line="109"
+            column="102"/>
+    </issue>
+
+    <issue
+        id="AndroidGradlePluginVersion"
+        severity="Warning"
+        message="A newer version of Gradle than 9.9.2 is available: 9.9.4"
+        category="Correctness"
+        priority="4"
+        summary="Obsolete Android Gradle Plugin Version"
+        explanation="This detector looks for usage of the Android Gradle Plugin where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find."
+        errorLine1="distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.2-bin.zip"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/gradle/wrapper/gradle-wrapper.properties"
+            line="3"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        severity="Warning"
+        message="This method should only be accessed from tests or within private scope"
+        category="Correctness"
+        priority="4"
+        summary="Visible Only For Tests"
+        explanation="This check looks for accesses from production code (e.g. not tests) where the access would not have been allowed with the intended production visibility.&#xA;&#xA;Depending on your development environment, you may be able to use an `@VisibleForTesting` annotation to specify the intended visibility if the method had not been more widely visible for the tests.&#xA;&#xA;When using `androidx.annotations.VisibleForTesting`, the production visibility is assumed to be private unless specified with the `otherwise=` parameter. `com.google.common.annotations.VisibleForTesting` and `com.android.internal.annotations.VisibleForTesting` work similarly with their own parameters called `productionVisibility` and `visibility`.&#xA;&#xA;If instead you use `org.jetbrains.annotations.VisibleForTesting`, there is no such parameter, and the production visibility is instead assumed to be &quot;one step down&quot; from the testing visibility. For example, if the testing visibility is public, the production visibility is assumed to be package-private."
+        errorLine1="            if (demo) app.repo.enterDemo()"
+        errorLine2="                               ~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/MainActivity.kt"
+            line="81"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="ConfigurationScreenWidthHeight"
+        severity="Warning"
+        message="Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize"
+        category="Correctness"
+        priority="3"
+        summary="Using Configuration.screenWidthDp/screenHeightDp instead of LocalWindowInfo.current.containerSize"
+        explanation="Configuration.screenWidthDp and Configuration.screenHeightDp have different insets behaviour depending on target SDK version, and are rounded to the nearest Dp. This means that using these values in composition to size a layout can result in issues, as these values do not accurately represent the actual available window size. Instead it is recommended to use WindowInfo.containerSize which accurately represents the window size."
+        errorLine1="    return c.screenWidthDp >= Dimens.railMinWidth &amp;&amp; c.screenHeightDp >= Dimens.railMinHeight"
+        errorLine2="                                                     ~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/AppRoot.kt"
+            line="148"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="ConfigurationScreenWidthHeight"
+        severity="Warning"
+        message="Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+        category="Correctness"
+        priority="3"
+        summary="Using Configuration.screenWidthDp/screenHeightDp instead of LocalWindowInfo.current.containerSize"
+        explanation="Configuration.screenWidthDp and Configuration.screenHeightDp have different insets behaviour depending on target SDK version, and are rounded to the nearest Dp. This means that using these values in composition to size a layout can result in issues, as these values do not accurately represent the actual available window size. Instead it is recommended to use WindowInfo.containerSize which accurately represents the window size."
+        errorLine1="    return c.screenWidthDp >= Dimens.railMinWidth &amp;&amp; c.screenHeightDp >= Dimens.railMinHeight"
+        errorLine2="           ~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/AppRoot.kt"
+            line="148"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="ConfigurationScreenWidthHeight"
+        severity="Warning"
+        message="Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+        category="Correctness"
+        priority="3"
+        summary="Using Configuration.screenWidthDp/screenHeightDp instead of LocalWindowInfo.current.containerSize"
+        explanation="Configuration.screenWidthDp and Configuration.screenHeightDp have different insets behaviour depending on target SDK version, and are rounded to the nearest Dp. This means that using these values in composition to size a layout can result in issues, as these values do not accurately represent the actual available window size. Instead it is recommended to use WindowInfo.containerSize which accurately represents the window size."
+        errorLine1="    val wide = LocalConfiguration.current.screenWidthDp >= Dimens.expandedWidth"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/AppRoot.kt"
+            line="288"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ConfigurationScreenWidthHeight"
+        severity="Warning"
+        message="Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize"
+        category="Correctness"
+        priority="3"
+        summary="Using Configuration.screenWidthDp/screenHeightDp instead of LocalWindowInfo.current.containerSize"
+        explanation="Configuration.screenWidthDp and Configuration.screenHeightDp have different insets behaviour depending on target SDK version, and are rounded to the nearest Dp. This means that using these values in composition to size a layout can result in issues, as these values do not accurately represent the actual available window size. Instead it is recommended to use WindowInfo.containerSize which accurately represents the window size."
+        errorLine1="                        &quot;${Build.MANUFACTURER} ${Build.MODEL} · ${conf.screenWidthDp}×${conf.screenHeightDp} dp · font ×$fontScale&quot;,"
+        errorLine2="                                                                                        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/screens/DiagnosticsScreen.kt"
+            line="77"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="ConfigurationScreenWidthHeight"
+        severity="Warning"
+        message="Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+        category="Correctness"
+        priority="3"
+        summary="Using Configuration.screenWidthDp/screenHeightDp instead of LocalWindowInfo.current.containerSize"
+        explanation="Configuration.screenWidthDp and Configuration.screenHeightDp have different insets behaviour depending on target SDK version, and are rounded to the nearest Dp. This means that using these values in composition to size a layout can result in issues, as these values do not accurately represent the actual available window size. Instead it is recommended to use WindowInfo.containerSize which accurately represents the window size."
+        errorLine1="                        &quot;${Build.MANUFACTURER} ${Build.MODEL} · ${conf.screenWidthDp}×${conf.screenHeightDp} dp · font ×$fontScale&quot;,"
+        errorLine2="                                                                  ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/screens/DiagnosticsScreen.kt"
+            line="77"
+            column="67"/>
+    </issue>
+
+    <issue
+        id="ConfigurationScreenWidthHeight"
+        severity="Warning"
+        message="Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize"
+        category="Correctness"
+        priority="3"
+        summary="Using Configuration.screenWidthDp/screenHeightDp instead of LocalWindowInfo.current.containerSize"
+        explanation="Configuration.screenWidthDp and Configuration.screenHeightDp have different insets behaviour depending on target SDK version, and are rounded to the nearest Dp. This means that using these values in composition to size a layout can result in issues, as these values do not accurately represent the actual available window size. Instead it is recommended to use WindowInfo.containerSize which accurately represents the window size."
+        errorLine1="                                    fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,"
+        errorLine2="                                                                                                    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/screens/DiagnosticsScreen.kt"
+            line="103"
+            column="101"/>
+    </issue>
+
+    <issue
+        id="ConfigurationScreenWidthHeight"
+        severity="Warning"
+        message="Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+        category="Correctness"
+        priority="3"
+        summary="Using Configuration.screenWidthDp/screenHeightDp instead of LocalWindowInfo.current.containerSize"
+        explanation="Configuration.screenWidthDp and Configuration.screenHeightDp have different insets behaviour depending on target SDK version, and are rounded to the nearest Dp. This means that using these values in composition to size a layout can result in issues, as these values do not accurately represent the actual available window size. Instead it is recommended to use WindowInfo.containerSize which accurately represents the window size."
+        errorLine1="                                    fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,"
+        errorLine2="                                                                     ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/screens/DiagnosticsScreen.kt"
+            line="103"
+            column="70"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        severity="Error"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        category="Correctness"
+        priority="3"
+        summary="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        explanation="Changes to the Configuration object will not cause LocalContext.current reads to be invalidated, so calls to APIs such as Context.getString() will not be updated when the Configuration changes, and so stale values might be used. Instead, you can use Compose APIs such as stringResource, colorResource, and painterResource - or LocalResources.current and query properties from Resources directly. Using these APIs will invalidate callers when the Configuration changes, to ensure that these calls reflect the latest values."
+        errorLine1="        d.toLocalDate() == today.minusDays(1) -> ctx.getString(R.string.yesterday)"
+        errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/components/ChatBits.kt"
+            line="66"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        severity="Error"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        category="Correctness"
+        priority="3"
+        summary="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        explanation="Changes to the Configuration object will not cause LocalContext.current reads to be invalidated, so calls to APIs such as Context.getString() will not be updated when the Configuration changes, and so stale values might be used. Instead, you can use Compose APIs such as stringResource, colorResource, and painterResource - or LocalResources.current and query properties from Resources directly. Using these APIs will invalidate callers when the Configuration changes, to ensure that these calls reflect the latest values."
+        errorLine1="        today -> ctx.getString(R.string.today)"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/components/ChatBits.kt"
+            line="83"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        severity="Error"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        category="Correctness"
+        priority="3"
+        summary="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        explanation="Changes to the Configuration object will not cause LocalContext.current reads to be invalidated, so calls to APIs such as Context.getString() will not be updated when the Configuration changes, and so stale values might be used. Instead, you can use Compose APIs such as stringResource, colorResource, and painterResource - or LocalResources.current and query properties from Resources directly. Using these APIs will invalidate callers when the Configuration changes, to ensure that these calls reflect the latest values."
+        errorLine1="        today.minusDays(1) -> ctx.getString(R.string.yesterday)"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/components/ChatBits.kt"
+            line="84"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        severity="Error"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        category="Correctness"
+        priority="3"
+        summary="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        explanation="Changes to the Configuration object will not cause LocalContext.current reads to be invalidated, so calls to APIs such as Context.getString() will not be updated when the Configuration changes, and so stale values might be used. Instead, you can use Compose APIs such as stringResource, colorResource, and painterResource - or LocalResources.current and query properties from Resources directly. Using these APIs will invalidate callers when the Configuration changes, to ensure that these calls reflect the latest values."
+        errorLine1="    if (isOnline(lastSeen)) return ctx.getString(R.string.online)"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/components/ChatBits.kt"
+            line="101"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        severity="Error"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        category="Correctness"
+        priority="3"
+        summary="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        explanation="Changes to the Configuration object will not cause LocalContext.current reads to be invalidated, so calls to APIs such as Context.getString() will not be updated when the Configuration changes, and so stale values might be used. Instead, you can use Compose APIs such as stringResource, colorResource, and painterResource - or LocalResources.current and query properties from Resources directly. Using these APIs will invalidate callers when the Configuration changes, to ensure that these calls reflect the latest values."
+        errorLine1="        today -> ctx.getString(R.string.last_seen_today, time)"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/components/ChatBits.kt"
+            line="107"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        severity="Error"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        category="Correctness"
+        priority="3"
+        summary="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        explanation="Changes to the Configuration object will not cause LocalContext.current reads to be invalidated, so calls to APIs such as Context.getString() will not be updated when the Configuration changes, and so stale values might be used. Instead, you can use Compose APIs such as stringResource, colorResource, and painterResource - or LocalResources.current and query properties from Resources directly. Using these APIs will invalidate callers when the Configuration changes, to ensure that these calls reflect the latest values."
+        errorLine1="        today.minusDays(1) -> ctx.getString(R.string.last_seen_yesterday, time)"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/components/ChatBits.kt"
+            line="108"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        severity="Error"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        category="Correctness"
+        priority="3"
+        summary="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        explanation="Changes to the Configuration object will not cause LocalContext.current reads to be invalidated, so calls to APIs such as Context.getString() will not be updated when the Configuration changes, and so stale values might be used. Instead, you can use Compose APIs such as stringResource, colorResource, and painterResource - or LocalResources.current and query properties from Resources directly. Using these APIs will invalidate callers when the Configuration changes, to ensure that these calls reflect the latest values."
+        errorLine1="        else -> ctx.getString(R.string.last_seen_on, day.format(DateTimeFormatter.ofPattern(&quot;d MMM&quot;, Locale.getDefault())))"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/components/ChatBits.kt"
+            line="109"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        severity="Error"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        category="Correctness"
+        priority="3"
+        summary="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        explanation="Changes to the Configuration object will not cause LocalContext.current reads to be invalidated, so calls to APIs such as Context.getString() will not be updated when the Configuration changes, and so stale values might be used. Instead, you can use Compose APIs such as stringResource, colorResource, and painterResource - or LocalResources.current and query properties from Resources directly. Using these APIs will invalidate callers when the Configuration changes, to ensure that these calls reflect the latest values."
+        errorLine1="    return { ctx.getString(it.res()) }"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/UiText.kt"
+            line="26"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be the first optional parameter"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun Avatar(name: String, seed: String, size: Dp = Dimens.avatar, group: Boolean = false, modifier: Modifier = Modifier) {"
+        errorLine2="                                                                                         ~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/components/ChatBits.kt"
+            line="32"
+            column="90"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be the first optional parameter"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="    modifier: Modifier = Modifier,"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/components/EmptyState.kt"
+            line="37"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        severity="Warning"
+        message="Formatting %d followed by words (&quot;characters&quot;): This should probably be a plural rather than a string"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Potential Plurals"
+        explanation="This lint check looks for potential errors in internationalization where you have translated a message which involves a quantity and it looks like other parts of the string may need grammatical changes.&#xA;&#xA;For example, rather than something like this:&#xA;```xml&#xA;  &lt;string name=&quot;try_again&quot;>Try again in %d seconds.&lt;/string>&#xA;```&#xA;you should be using a plural:&#xA;```xml&#xA;   &lt;plurals name=&quot;try_again&quot;>&#xA;        &lt;item quantity=&quot;one&quot;>Try again in %d second&lt;/item>&#xA;        &lt;item quantity=&quot;other&quot;>Try again in %d seconds&lt;/item>&#xA;    &lt;/plurals>&#xA;```&#xA;This will ensure that in other languages the right set of translations are provided for the different quantity classes.&#xA;&#xA;(This check depends on some heuristics, so it may not accurately determine whether a string really should be a quantity. You can use tools:ignore to filter out false positives."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;string name=&quot;password_rule&quot;>At least %d characters&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/res/values/strings.xml"
+            line="72"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        severity="Warning"
+        message="Formatting %d followed by words (&quot;selected&quot;): This should probably be a plural rather than a string"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Potential Plurals"
+        explanation="This lint check looks for potential errors in internationalization where you have translated a message which involves a quantity and it looks like other parts of the string may need grammatical changes.&#xA;&#xA;For example, rather than something like this:&#xA;```xml&#xA;  &lt;string name=&quot;try_again&quot;>Try again in %d seconds.&lt;/string>&#xA;```&#xA;you should be using a plural:&#xA;```xml&#xA;   &lt;plurals name=&quot;try_again&quot;>&#xA;        &lt;item quantity=&quot;one&quot;>Try again in %d second&lt;/item>&#xA;        &lt;item quantity=&quot;other&quot;>Try again in %d seconds&lt;/item>&#xA;    &lt;/plurals>&#xA;```&#xA;This will ensure that in other languages the right set of translations are provided for the different quantity classes.&#xA;&#xA;(This check depends on some heuristics, so it may not accurately determine whether a string really should be a quantity. You can use tools:ignore to filter out false positives."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;string name=&quot;group_picked&quot;>%d selected&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/res/values/strings.xml"
+            line="149"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        severity="Warning"
+        message="Formatting %d followed by words (&quot;members&quot;): This should probably be a plural rather than a string"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Potential Plurals"
+        explanation="This lint check looks for potential errors in internationalization where you have translated a message which involves a quantity and it looks like other parts of the string may need grammatical changes.&#xA;&#xA;For example, rather than something like this:&#xA;```xml&#xA;  &lt;string name=&quot;try_again&quot;>Try again in %d seconds.&lt;/string>&#xA;```&#xA;you should be using a plural:&#xA;```xml&#xA;   &lt;plurals name=&quot;try_again&quot;>&#xA;        &lt;item quantity=&quot;one&quot;>Try again in %d second&lt;/item>&#xA;        &lt;item quantity=&quot;other&quot;>Try again in %d seconds&lt;/item>&#xA;    &lt;/plurals>&#xA;```&#xA;This will ensure that in other languages the right set of translations are provided for the different quantity classes.&#xA;&#xA;(This check depends on some heuristics, so it may not accurately determine whether a string really should be a quantity. You can use tools:ignore to filter out false positives."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;string name=&quot;members_count&quot;>%d members&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/res/values/strings.xml"
+            line="172"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        severity="Warning"
+        message="Unnecessary; `SDK_INT` is never &lt; 26"
+        category="Performance"
+        priority="6"
+        summary="Obsolete SDK_INT Version Check"
+        explanation="This check flags version checks that are not necessary, because the `minSdkVersion` (or surrounding known API level) is already at least as high as the version checked for.&#xA;&#xA;Similarly, it also looks for resources in `-vNN` folders, such as `values-v14` where the version qualifier is less than or equal to the `minSdkVersion`, where the contents should be merged into the best folder."
+        errorLine1="        if (Build.VERSION.SDK_INT &lt; 26) return"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/push/Notifier.kt"
+            line="27"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        severity="Warning"
+        message="Unnecessary; `SDK_INT` is never &lt; 26"
+        category="Performance"
+        priority="6"
+        summary="Obsolete SDK_INT Version Check"
+        explanation="This check flags version checks that are not necessary, because the `minSdkVersion` (or surrounding known API level) is already at least as high as the version checked for.&#xA;&#xA;Similarly, it also looks for resources in `-vNN` folders, such as `values-v14` where the version qualifier is less than or equal to the `minSdkVersion`, where the contents should be merged into the best folder."
+        errorLine1="        batteryOk = Build.VERSION.SDK_INT &lt; 23 || ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/screens/SettingsScreen.kt"
+            line="83"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        severity="Warning"
+        message="This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 26. Merge all the resources in this folder into `mipmap-anydpi`."
+        category="Performance"
+        priority="6"
+        summary="Obsolete SDK_INT Version Check"
+        explanation="This check flags version checks that are not necessary, because the `minSdkVersion` (or surrounding known API level) is already at least as high as the version checked for.&#xA;&#xA;Similarly, it also looks for resources in `-vNN` folders, such as `values-v14` where the version qualifier is less than or equal to the `minSdkVersion`, where the contents should be merged into the best folder.">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/res/mipmap-anydpi-v26"/>
+    </issue>
+
+    <issue
+        id="VectorPath"
+        severity="Warning"
+        message="Very long vector path (5590 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+        category="Performance"
+        priority="5"
+        summary="Long vector paths"
+        explanation="Using long vector paths is bad for performance. There are several ways to make the `pathData` shorter:&#xA;* Using less precision&#xA;* Removing some minor details&#xA;* Using the Android Studio vector conversion tool&#xA;* Rasterizing the image (converting to PNG)"
+        errorLine1="    &lt;path android:fillColor=&quot;#FFE68A1E&quot; android:pathData=&quot;M26.77,64.93 L26.77,64.97 L26.76,65.05 L26.76,65.09 L26.76,65.17 L26.76,65.21 L26.77,65.28 L26.77,65.32 L26.79,65.40 L26.80,65.44 L26.82,65.51 L26.83,65.55 L26.86,65.62 L26.88,65.65 L26.91,65.72 L26.93,65.76 L26.98,65.82 L27.00,65.85 L27.05,65.91 L27.07,65.94 L27.13,66.00 L27.16,66.02 L27.22,66.07 L27.25,66.10 L27.31,66.14 L27.35,66.16 L27.41,66.20 L27.45,66.22 L27.52,66.25 L27.56,66.26 L27.63,66.28 L27.67,66.29 L27.75,66.31 L27.78,66.32 L27.86,66.32 L27.90,66.33 L27.98,66.33 L28.02,66.33 L28.09,66.32 L28.13,66.32 L28.21,66.30 L28.25,66.29 L28.32,66.27 L28.36,66.26 L28.43,66.23 L28.47,66.21 L28.54,66.18 L28.57,66.16 L28.64,66.11 L28.66,66.10 L36.88,60.23 L36.90,60.21 L36.98,60.16 L37.03,60.13 L37.09,60.11 L37.14,60.08 L37.19,60.06 L37.24,60.04 L37.30,60.03 L37.36,60.01 L37.41,60.00 L37.47,59.99 L37.53,59.99 L37.58,59.98 L37.68,59.99 L37.71,59.99 L37.97,60.00 L37.98,60.00 L38.02,60.00 L38.03,60.00 L43.40,60.00 L43.44,60.00 L43.48,59.99 L43.52,59.98 L43.55,59.97 L43.59,59.95 L43.62,59.93 L43.65,59.91 L43.68,59.88 L43.71,59.85 L43.73,59.82 L43.75,59.79 L43.77,59.75 L43.78,59.72 L43.79,59.68 L43.80,59.64 L43.80,59.60 L43.80,59.03 L43.80,59.03 L43.80,58.95 L43.80,58.95 L43.80,58.90 L43.80,58.89 L43.81,58.82 L43.81,58.81 L43.86,57.64 L43.86,57.62 L43.87,57.48 L43.88,57.46 L43.89,57.36 L43.89,57.35 L43.90,57.21 L43.91,57.19 L44.07,56.06 L44.08,56.05 L44.10,55.91 L44.10,55.89 L44.12,55.79 L44.13,55.78 L44.16,55.64 L44.16,55.62 L44.44,54.51 L44.44,54.50 L44.48,54.36 L44.49,54.35 L44.52,54.25 L44.52,54.23 L44.56,54.10 L44.57,54.09 L44.95,53.01 L44.96,53.00 L45.01,52.86 L45.02,52.85 L45.06,52.75 L45.06,52.74 L45.12,52.61 L45.13,52.60 L45.61,51.56 L45.62,51.55 L45.68,51.42 L45.69,51.41 L45.74,51.32 L45.75,51.31 L45.82,51.18 L45.82,51.17 L46.41,50.19 L46.42,50.18 L46.50,50.06 L46.50,50.04 L46.56,49.96 L46.57,49.95 L46.65,49.83 L46.66,49.82 L47.34,48.90 L47.35,48.89 L47.44,48.78 L47.45,48.76 L47.51,48.68 L47.52,48.67 L47.61,48.57 L47.62,48.55 L48.39,47.71 L48.40,47.70 L48.50,47.59 L48.51,47.58 L48.58,47.51 L48.59,47.50 L48.70,47.40 L48.71,47.39 L49.55,46.62 L49.57,46.61 L49.67,46.52 L49.68,46.51 L49.76,46.45 L49.78,46.44 L49.89,46.35 L49.90,46.34 L50.82,45.66 L50.83,45.65 L50.95,45.57 L50.96,45.56 L51.04,45.50 L51.06,45.50 L51.18,45.42 L51.19,45.41 L52.17,44.82 L52.18,44.82 L52.31,44.75 L52.32,44.74 L52.41,44.69 L52.42,44.68 L52.55,44.62 L52.56,44.61 L53.60,44.13 L53.61,44.12 L53.74,44.06 L53.75,44.06 L53.85,44.02 L53.86,44.01 L54.00,43.96 L54.01,43.95 L55.09,43.57 L55.10,43.56 L55.23,43.52 L55.25,43.52 L55.35,43.49 L55.36,43.48 L55.50,43.44 L55.51,43.44 L56.62,43.16 L56.64,43.16 L56.78,43.13 L56.79,43.12 L56.89,43.10 L56.91,43.10 L57.05,43.08 L57.06,43.07 L58.19,42.91 L58.21,42.90 L58.35,42.89 L58.36,42.89 L58.46,42.88 L58.48,42.87 L58.62,42.86 L58.63,42.86 L59.81,42.81 L59.82,42.81 L59.89,42.80 L59.90,42.80 L59.95,42.80 L59.95,42.80 L60.03,42.80 L60.03,42.80 L62.57,42.80 L62.61,42.80 L62.65,42.79 L62.68,42.78 L62.72,42.77 L62.75,42.76 L62.79,42.74 L62.82,42.71 L62.85,42.69 L62.87,42.66 L62.90,42.63 L62.92,42.60 L62.93,42.57 L62.95,42.53 L62.96,42.49 L62.97,42.46 L62.97,42.42 L62.97,42.38 L62.94,41.79 L62.94,41.77 L62.93,41.68 L62.93,41.66 L62.76,40.53 L62.76,40.51 L62.74,40.42 L62.73,40.40 L62.46,39.29 L62.45,39.27 L62.42,39.18 L62.42,39.16 L62.03,38.09 L62.03,38.07 L61.99,37.98 L61.98,37.96 L61.49,36.93 L61.49,36.92 L61.44,36.83 L61.43,36.81 L60.84,35.84 L60.83,35.82 L60.78,35.74 L60.77,35.72 L60.09,34.81 L60.08,34.79 L60.02,34.72 L60.00,34.70 L59.24,33.86 L59.23,33.84 L59.16,33.77 L59.14,33.76 L58.30,33.00 L58.28,32.98 L58.21,32.92 L58.19,32.91 L57.28,32.23 L57.26,32.22 L57.18,32.17 L57.16,32.16 L56.19,31.57 L56.17,31.56 L56.08,31.51 L56.07,31.51 L55.04,31.02 L55.02,31.01 L54.93,30.97 L54.91,30.97 L53.84,30.58 L53.82,30.58 L53.73,30.55 L53.71,30.54 L52.60,30.27 L52.58,30.26 L52.49,30.24 L52.47,30.24 L51.34,30.07 L51.32,30.07 L51.23,30.06 L51.21,30.06 L50.03,30.00 L50.02,30.00 L49.98,30.00 L49.97,30.00 L38.03,30.00 L38.02,30.00 L37.98,30.00 L37.97,30.00 L36.79,30.06 L36.77,30.06 L36.68,30.07 L36.66,30.07 L35.53,30.24 L35.51,30.24 L35.42,30.26 L35.40,30.27 L34.29,30.54 L34.27,30.55 L34.18,30.58 L34.16,30.58 L33.09,30.97 L33.07,30.97 L32.98,31.01 L32.96,31.02 L31.93,31.51 L31.92,31.51 L31.83,31.56 L31.81,31.57 L30.84,32.16 L30.82,32.17 L30.74,32.22 L30.72,32.23 L29.81,32.91 L29.79,32.92 L29.72,32.98 L29.70,33.00 L28.86,33.76 L28.84,33.77 L28.77,33.84 L28.76,33.86 L28.00,34.70 L27.98,34.72 L27.92,34.79 L27.91,34.81 L27.23,35.72 L27.22,35.74 L27.17,35.82 L27.16,35.84 L26.57,36.81 L26.56,36.83 L26.51,36.92 L26.51,36.93 L26.02,37.96 L26.01,37.98 L25.97,38.07 L25.97,38.09 L25.58,39.16 L25.58,39.18 L25.55,39.27 L25.54,39.29 L25.27,40.40 L25.26,40.42 L25.24,40.51 L25.24,40.53 L25.07,41.66 L25.07,41.68 L25.06,41.77 L25.06,41.79 L25.00,42.97 L25.00,42.98 L25.00,43.02 L25.00,43.03 L25.00,46.97 L25.00,46.98 L25.00,47.02 L25.00,47.03 L25.06,48.21 L25.06,48.23 L25.07,48.32 L25.07,48.34 L25.24,49.47 L25.24,49.49 L25.26,49.58 L25.27,49.60 L25.54,50.71 L25.55,50.73 L25.58,50.82 L25.58,50.84 L25.97,51.91 L25.97,51.93 L26.01,52.02 L26.02,52.04 L26.51,53.07 L26.51,53.08 L26.56,53.17 L26.57,53.19 L27.16,54.16 L27.17,54.18 L27.22,54.26 L27.23,54.28 L27.91,55.19 L27.92,55.21 L27.98,55.28 L28.00,55.30 L28.46,55.81 L28.48,55.83 L28.55,55.91 L28.58,55.96 L28.61,56.01 L28.64,56.06 L28.67,56.11 L28.70,56.16 L28.72,56.22 L28.74,56.27 L28.76,56.33 L28.77,56.39 L28.78,56.44 L28.79,56.50 L28.80,56.56 L28.80,56.62 L28.80,56.68 L28.80,56.74 L28.79,56.79 L28.78,56.85 L28.76,56.95 L28.75,56.98 L26.79,64.83 L26.79,64.85 L26.77,64.93Z&quot; />"
+        errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/res/drawable/ic_launcher_foreground.xml"
+            line="5"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="VectorPath"
+        severity="Warning"
+        message="Very long vector path (5590 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+        category="Performance"
+        priority="5"
+        summary="Long vector paths"
+        explanation="Using long vector paths is bad for performance. There are several ways to make the `pathData` shorter:&#xA;* Using less precision&#xA;* Removing some minor details&#xA;* Using the Android Studio vector conversion tool&#xA;* Rasterizing the image (converting to PNG)"
+        errorLine1="    &lt;path android:fillColor=&quot;#FFFFFFFF&quot; android:pathData=&quot;M26.77,64.93 L26.77,64.97 L26.76,65.05 L26.76,65.09 L26.76,65.17 L26.76,65.21 L26.77,65.28 L26.77,65.32 L26.79,65.40 L26.80,65.44 L26.82,65.51 L26.83,65.55 L26.86,65.62 L26.88,65.65 L26.91,65.72 L26.93,65.76 L26.98,65.82 L27.00,65.85 L27.05,65.91 L27.07,65.94 L27.13,66.00 L27.16,66.02 L27.22,66.07 L27.25,66.10 L27.31,66.14 L27.35,66.16 L27.41,66.20 L27.45,66.22 L27.52,66.25 L27.56,66.26 L27.63,66.28 L27.67,66.29 L27.75,66.31 L27.78,66.32 L27.86,66.32 L27.90,66.33 L27.98,66.33 L28.02,66.33 L28.09,66.32 L28.13,66.32 L28.21,66.30 L28.25,66.29 L28.32,66.27 L28.36,66.26 L28.43,66.23 L28.47,66.21 L28.54,66.18 L28.57,66.16 L28.64,66.11 L28.66,66.10 L36.88,60.23 L36.90,60.21 L36.98,60.16 L37.03,60.13 L37.09,60.11 L37.14,60.08 L37.19,60.06 L37.24,60.04 L37.30,60.03 L37.36,60.01 L37.41,60.00 L37.47,59.99 L37.53,59.99 L37.58,59.98 L37.68,59.99 L37.71,59.99 L37.97,60.00 L37.98,60.00 L38.02,60.00 L38.03,60.00 L43.40,60.00 L43.44,60.00 L43.48,59.99 L43.52,59.98 L43.55,59.97 L43.59,59.95 L43.62,59.93 L43.65,59.91 L43.68,59.88 L43.71,59.85 L43.73,59.82 L43.75,59.79 L43.77,59.75 L43.78,59.72 L43.79,59.68 L43.80,59.64 L43.80,59.60 L43.80,59.03 L43.80,59.03 L43.80,58.95 L43.80,58.95 L43.80,58.90 L43.80,58.89 L43.81,58.82 L43.81,58.81 L43.86,57.64 L43.86,57.62 L43.87,57.48 L43.88,57.46 L43.89,57.36 L43.89,57.35 L43.90,57.21 L43.91,57.19 L44.07,56.06 L44.08,56.05 L44.10,55.91 L44.10,55.89 L44.12,55.79 L44.13,55.78 L44.16,55.64 L44.16,55.62 L44.44,54.51 L44.44,54.50 L44.48,54.36 L44.49,54.35 L44.52,54.25 L44.52,54.23 L44.56,54.10 L44.57,54.09 L44.95,53.01 L44.96,53.00 L45.01,52.86 L45.02,52.85 L45.06,52.75 L45.06,52.74 L45.12,52.61 L45.13,52.60 L45.61,51.56 L45.62,51.55 L45.68,51.42 L45.69,51.41 L45.74,51.32 L45.75,51.31 L45.82,51.18 L45.82,51.17 L46.41,50.19 L46.42,50.18 L46.50,50.06 L46.50,50.04 L46.56,49.96 L46.57,49.95 L46.65,49.83 L46.66,49.82 L47.34,48.90 L47.35,48.89 L47.44,48.78 L47.45,48.76 L47.51,48.68 L47.52,48.67 L47.61,48.57 L47.62,48.55 L48.39,47.71 L48.40,47.70 L48.50,47.59 L48.51,47.58 L48.58,47.51 L48.59,47.50 L48.70,47.40 L48.71,47.39 L49.55,46.62 L49.57,46.61 L49.67,46.52 L49.68,46.51 L49.76,46.45 L49.78,46.44 L49.89,46.35 L49.90,46.34 L50.82,45.66 L50.83,45.65 L50.95,45.57 L50.96,45.56 L51.04,45.50 L51.06,45.50 L51.18,45.42 L51.19,45.41 L52.17,44.82 L52.18,44.82 L52.31,44.75 L52.32,44.74 L52.41,44.69 L52.42,44.68 L52.55,44.62 L52.56,44.61 L53.60,44.13 L53.61,44.12 L53.74,44.06 L53.75,44.06 L53.85,44.02 L53.86,44.01 L54.00,43.96 L54.01,43.95 L55.09,43.57 L55.10,43.56 L55.23,43.52 L55.25,43.52 L55.35,43.49 L55.36,43.48 L55.50,43.44 L55.51,43.44 L56.62,43.16 L56.64,43.16 L56.78,43.13 L56.79,43.12 L56.89,43.10 L56.91,43.10 L57.05,43.08 L57.06,43.07 L58.19,42.91 L58.21,42.90 L58.35,42.89 L58.36,42.89 L58.46,42.88 L58.48,42.87 L58.62,42.86 L58.63,42.86 L59.81,42.81 L59.82,42.81 L59.89,42.80 L59.90,42.80 L59.95,42.80 L59.95,42.80 L60.03,42.80 L60.03,42.80 L62.57,42.80 L62.61,42.80 L62.65,42.79 L62.68,42.78 L62.72,42.77 L62.75,42.76 L62.79,42.74 L62.82,42.71 L62.85,42.69 L62.87,42.66 L62.90,42.63 L62.92,42.60 L62.93,42.57 L62.95,42.53 L62.96,42.49 L62.97,42.46 L62.97,42.42 L62.97,42.38 L62.94,41.79 L62.94,41.77 L62.93,41.68 L62.93,41.66 L62.76,40.53 L62.76,40.51 L62.74,40.42 L62.73,40.40 L62.46,39.29 L62.45,39.27 L62.42,39.18 L62.42,39.16 L62.03,38.09 L62.03,38.07 L61.99,37.98 L61.98,37.96 L61.49,36.93 L61.49,36.92 L61.44,36.83 L61.43,36.81 L60.84,35.84 L60.83,35.82 L60.78,35.74 L60.77,35.72 L60.09,34.81 L60.08,34.79 L60.02,34.72 L60.00,34.70 L59.24,33.86 L59.23,33.84 L59.16,33.77 L59.14,33.76 L58.30,33.00 L58.28,32.98 L58.21,32.92 L58.19,32.91 L57.28,32.23 L57.26,32.22 L57.18,32.17 L57.16,32.16 L56.19,31.57 L56.17,31.56 L56.08,31.51 L56.07,31.51 L55.04,31.02 L55.02,31.01 L54.93,30.97 L54.91,30.97 L53.84,30.58 L53.82,30.58 L53.73,30.55 L53.71,30.54 L52.60,30.27 L52.58,30.26 L52.49,30.24 L52.47,30.24 L51.34,30.07 L51.32,30.07 L51.23,30.06 L51.21,30.06 L50.03,30.00 L50.02,30.00 L49.98,30.00 L49.97,30.00 L38.03,30.00 L38.02,30.00 L37.98,30.00 L37.97,30.00 L36.79,30.06 L36.77,30.06 L36.68,30.07 L36.66,30.07 L35.53,30.24 L35.51,30.24 L35.42,30.26 L35.40,30.27 L34.29,30.54 L34.27,30.55 L34.18,30.58 L34.16,30.58 L33.09,30.97 L33.07,30.97 L32.98,31.01 L32.96,31.02 L31.93,31.51 L31.92,31.51 L31.83,31.56 L31.81,31.57 L30.84,32.16 L30.82,32.17 L30.74,32.22 L30.72,32.23 L29.81,32.91 L29.79,32.92 L29.72,32.98 L29.70,33.00 L28.86,33.76 L28.84,33.77 L28.77,33.84 L28.76,33.86 L28.00,34.70 L27.98,34.72 L27.92,34.79 L27.91,34.81 L27.23,35.72 L27.22,35.74 L27.17,35.82 L27.16,35.84 L26.57,36.81 L26.56,36.83 L26.51,36.92 L26.51,36.93 L26.02,37.96 L26.01,37.98 L25.97,38.07 L25.97,38.09 L25.58,39.16 L25.58,39.18 L25.55,39.27 L25.54,39.29 L25.27,40.40 L25.26,40.42 L25.24,40.51 L25.24,40.53 L25.07,41.66 L25.07,41.68 L25.06,41.77 L25.06,41.79 L25.00,42.97 L25.00,42.98 L25.00,43.02 L25.00,43.03 L25.00,46.97 L25.00,46.98 L25.00,47.02 L25.00,47.03 L25.06,48.21 L25.06,48.23 L25.07,48.32 L25.07,48.34 L25.24,49.47 L25.24,49.49 L25.26,49.58 L25.27,49.60 L25.54,50.71 L25.55,50.73 L25.58,50.82 L25.58,50.84 L25.97,51.91 L25.97,51.93 L26.01,52.02 L26.02,52.04 L26.51,53.07 L26.51,53.08 L26.56,53.17 L26.57,53.19 L27.16,54.16 L27.17,54.18 L27.22,54.26 L27.23,54.28 L27.91,55.19 L27.92,55.21 L27.98,55.28 L28.00,55.30 L28.46,55.81 L28.48,55.83 L28.55,55.91 L28.58,55.96 L28.61,56.01 L28.64,56.06 L28.67,56.11 L28.70,56.16 L28.72,56.22 L28.74,56.27 L28.76,56.33 L28.77,56.39 L28.78,56.44 L28.79,56.50 L28.80,56.56 L28.80,56.62 L28.80,56.68 L28.80,56.74 L28.79,56.79 L28.78,56.85 L28.76,56.95 L28.75,56.98 L26.79,64.83 L26.79,64.85 L26.77,64.93Z&quot; />"
+        errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/res/drawable/ic_launcher_monochrome.xml"
+            line="5"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="VectorPath"
+        severity="Warning"
+        message="Very long vector path (5590 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+        category="Performance"
+        priority="5"
+        summary="Long vector paths"
+        explanation="Using long vector paths is bad for performance. There are several ways to make the `pathData` shorter:&#xA;* Using less precision&#xA;* Removing some minor details&#xA;* Using the Android Studio vector conversion tool&#xA;* Rasterizing the image (converting to PNG)"
+        errorLine1="    &lt;path android:fillColor=&quot;#FFFFFFFF&quot; android:pathData=&quot;M26.77,64.93 L26.77,64.97 L26.76,65.05 L26.76,65.09 L26.76,65.17 L26.76,65.21 L26.77,65.28 L26.77,65.32 L26.79,65.40 L26.80,65.44 L26.82,65.51 L26.83,65.55 L26.86,65.62 L26.88,65.65 L26.91,65.72 L26.93,65.76 L26.98,65.82 L27.00,65.85 L27.05,65.91 L27.07,65.94 L27.13,66.00 L27.16,66.02 L27.22,66.07 L27.25,66.10 L27.31,66.14 L27.35,66.16 L27.41,66.20 L27.45,66.22 L27.52,66.25 L27.56,66.26 L27.63,66.28 L27.67,66.29 L27.75,66.31 L27.78,66.32 L27.86,66.32 L27.90,66.33 L27.98,66.33 L28.02,66.33 L28.09,66.32 L28.13,66.32 L28.21,66.30 L28.25,66.29 L28.32,66.27 L28.36,66.26 L28.43,66.23 L28.47,66.21 L28.54,66.18 L28.57,66.16 L28.64,66.11 L28.66,66.10 L36.88,60.23 L36.90,60.21 L36.98,60.16 L37.03,60.13 L37.09,60.11 L37.14,60.08 L37.19,60.06 L37.24,60.04 L37.30,60.03 L37.36,60.01 L37.41,60.00 L37.47,59.99 L37.53,59.99 L37.58,59.98 L37.68,59.99 L37.71,59.99 L37.97,60.00 L37.98,60.00 L38.02,60.00 L38.03,60.00 L43.40,60.00 L43.44,60.00 L43.48,59.99 L43.52,59.98 L43.55,59.97 L43.59,59.95 L43.62,59.93 L43.65,59.91 L43.68,59.88 L43.71,59.85 L43.73,59.82 L43.75,59.79 L43.77,59.75 L43.78,59.72 L43.79,59.68 L43.80,59.64 L43.80,59.60 L43.80,59.03 L43.80,59.03 L43.80,58.95 L43.80,58.95 L43.80,58.90 L43.80,58.89 L43.81,58.82 L43.81,58.81 L43.86,57.64 L43.86,57.62 L43.87,57.48 L43.88,57.46 L43.89,57.36 L43.89,57.35 L43.90,57.21 L43.91,57.19 L44.07,56.06 L44.08,56.05 L44.10,55.91 L44.10,55.89 L44.12,55.79 L44.13,55.78 L44.16,55.64 L44.16,55.62 L44.44,54.51 L44.44,54.50 L44.48,54.36 L44.49,54.35 L44.52,54.25 L44.52,54.23 L44.56,54.10 L44.57,54.09 L44.95,53.01 L44.96,53.00 L45.01,52.86 L45.02,52.85 L45.06,52.75 L45.06,52.74 L45.12,52.61 L45.13,52.60 L45.61,51.56 L45.62,51.55 L45.68,51.42 L45.69,51.41 L45.74,51.32 L45.75,51.31 L45.82,51.18 L45.82,51.17 L46.41,50.19 L46.42,50.18 L46.50,50.06 L46.50,50.04 L46.56,49.96 L46.57,49.95 L46.65,49.83 L46.66,49.82 L47.34,48.90 L47.35,48.89 L47.44,48.78 L47.45,48.76 L47.51,48.68 L47.52,48.67 L47.61,48.57 L47.62,48.55 L48.39,47.71 L48.40,47.70 L48.50,47.59 L48.51,47.58 L48.58,47.51 L48.59,47.50 L48.70,47.40 L48.71,47.39 L49.55,46.62 L49.57,46.61 L49.67,46.52 L49.68,46.51 L49.76,46.45 L49.78,46.44 L49.89,46.35 L49.90,46.34 L50.82,45.66 L50.83,45.65 L50.95,45.57 L50.96,45.56 L51.04,45.50 L51.06,45.50 L51.18,45.42 L51.19,45.41 L52.17,44.82 L52.18,44.82 L52.31,44.75 L52.32,44.74 L52.41,44.69 L52.42,44.68 L52.55,44.62 L52.56,44.61 L53.60,44.13 L53.61,44.12 L53.74,44.06 L53.75,44.06 L53.85,44.02 L53.86,44.01 L54.00,43.96 L54.01,43.95 L55.09,43.57 L55.10,43.56 L55.23,43.52 L55.25,43.52 L55.35,43.49 L55.36,43.48 L55.50,43.44 L55.51,43.44 L56.62,43.16 L56.64,43.16 L56.78,43.13 L56.79,43.12 L56.89,43.10 L56.91,43.10 L57.05,43.08 L57.06,43.07 L58.19,42.91 L58.21,42.90 L58.35,42.89 L58.36,42.89 L58.46,42.88 L58.48,42.87 L58.62,42.86 L58.63,42.86 L59.81,42.81 L59.82,42.81 L59.89,42.80 L59.90,42.80 L59.95,42.80 L59.95,42.80 L60.03,42.80 L60.03,42.80 L62.57,42.80 L62.61,42.80 L62.65,42.79 L62.68,42.78 L62.72,42.77 L62.75,42.76 L62.79,42.74 L62.82,42.71 L62.85,42.69 L62.87,42.66 L62.90,42.63 L62.92,42.60 L62.93,42.57 L62.95,42.53 L62.96,42.49 L62.97,42.46 L62.97,42.42 L62.97,42.38 L62.94,41.79 L62.94,41.77 L62.93,41.68 L62.93,41.66 L62.76,40.53 L62.76,40.51 L62.74,40.42 L62.73,40.40 L62.46,39.29 L62.45,39.27 L62.42,39.18 L62.42,39.16 L62.03,38.09 L62.03,38.07 L61.99,37.98 L61.98,37.96 L61.49,36.93 L61.49,36.92 L61.44,36.83 L61.43,36.81 L60.84,35.84 L60.83,35.82 L60.78,35.74 L60.77,35.72 L60.09,34.81 L60.08,34.79 L60.02,34.72 L60.00,34.70 L59.24,33.86 L59.23,33.84 L59.16,33.77 L59.14,33.76 L58.30,33.00 L58.28,32.98 L58.21,32.92 L58.19,32.91 L57.28,32.23 L57.26,32.22 L57.18,32.17 L57.16,32.16 L56.19,31.57 L56.17,31.56 L56.08,31.51 L56.07,31.51 L55.04,31.02 L55.02,31.01 L54.93,30.97 L54.91,30.97 L53.84,30.58 L53.82,30.58 L53.73,30.55 L53.71,30.54 L52.60,30.27 L52.58,30.26 L52.49,30.24 L52.47,30.24 L51.34,30.07 L51.32,30.07 L51.23,30.06 L51.21,30.06 L50.03,30.00 L50.02,30.00 L49.98,30.00 L49.97,30.00 L38.03,30.00 L38.02,30.00 L37.98,30.00 L37.97,30.00 L36.79,30.06 L36.77,30.06 L36.68,30.07 L36.66,30.07 L35.53,30.24 L35.51,30.24 L35.42,30.26 L35.40,30.27 L34.29,30.54 L34.27,30.55 L34.18,30.58 L34.16,30.58 L33.09,30.97 L33.07,30.97 L32.98,31.01 L32.96,31.02 L31.93,31.51 L31.92,31.51 L31.83,31.56 L31.81,31.57 L30.84,32.16 L30.82,32.17 L30.74,32.22 L30.72,32.23 L29.81,32.91 L29.79,32.92 L29.72,32.98 L29.70,33.00 L28.86,33.76 L28.84,33.77 L28.77,33.84 L28.76,33.86 L28.00,34.70 L27.98,34.72 L27.92,34.79 L27.91,34.81 L27.23,35.72 L27.22,35.74 L27.17,35.82 L27.16,35.84 L26.57,36.81 L26.56,36.83 L26.51,36.92 L26.51,36.93 L26.02,37.96 L26.01,37.98 L25.97,38.07 L25.97,38.09 L25.58,39.16 L25.58,39.18 L25.55,39.27 L25.54,39.29 L25.27,40.40 L25.26,40.42 L25.24,40.51 L25.24,40.53 L25.07,41.66 L25.07,41.68 L25.06,41.77 L25.06,41.79 L25.00,42.97 L25.00,42.98 L25.00,43.02 L25.00,43.03 L25.00,46.97 L25.00,46.98 L25.00,47.02 L25.00,47.03 L25.06,48.21 L25.06,48.23 L25.07,48.32 L25.07,48.34 L25.24,49.47 L25.24,49.49 L25.26,49.58 L25.27,49.60 L25.54,50.71 L25.55,50.73 L25.58,50.82 L25.58,50.84 L25.97,51.91 L25.97,51.93 L26.01,52.02 L26.02,52.04 L26.51,53.07 L26.51,53.08 L26.56,53.17 L26.57,53.19 L27.16,54.16 L27.17,54.18 L27.22,54.26 L27.23,54.28 L27.91,55.19 L27.92,55.21 L27.98,55.28 L28.00,55.30 L28.46,55.81 L28.48,55.83 L28.55,55.91 L28.58,55.96 L28.61,56.01 L28.64,56.06 L28.67,56.11 L28.70,56.16 L28.72,56.22 L28.74,56.27 L28.76,56.33 L28.77,56.39 L28.78,56.44 L28.79,56.50 L28.80,56.56 L28.80,56.62 L28.80,56.68 L28.80,56.74 L28.79,56.79 L28.78,56.85 L28.76,56.95 L28.75,56.98 L26.79,64.83 L26.79,64.85 L26.77,64.93Z&quot; />"
+        errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/res/drawable/ic_notification.xml"
+            line="6"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        severity="Hint"
+        message="Prefer `mutableFloatStateOf` instead of `mutableStateOf`"
+        category="Performance"
+        priority="3"
+        summary="`State&lt;T>` will autobox values assigned to this state. Use a specialized state type instead."
+        explanation="Calling `mutableStateOf&lt;T>()` when `T` is either backed by a primitive type on the JVM or is a value class results in a state implementation that requires all state values to be boxed. This usually causes an additional allocation for each state write, and adds some additional work to auto-unbox values when reading the value of the state. Instead, prefer to use a specialized primitive state implementation for `Int`, `Long`, `Float`, and `Double` when the state does not need to track null values and does not override the default `SnapshotMutationPolicy`. See `mutableIntStateOf()`, `mutableLongStateOf()`, `mutableFloatStateOf()`, and `mutableDoubleStateOf()` for more information."
+        errorLine1="    var size by remember(text, startSp, fontScale) { mutableStateOf(startSp) }"
+        errorLine2="                                                     ~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/components/FitText.kt"
+            line="37"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        severity="Hint"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        category="Performance"
+        priority="3"
+        summary="`State&lt;T>` will autobox values assigned to this state. Use a specialized state type instead."
+        explanation="Calling `mutableStateOf&lt;T>()` when `T` is either backed by a primitive type on the JVM or is a value class results in a state implementation that requires all state values to be boxed. This usually causes an additional allocation for each state write, and adds some additional work to auto-unbox values when reading the value of the state. Instead, prefer to use a specialized primitive state implementation for `Int`, `Long`, `Float`, and `Double` when the state does not need to track null values and does not override the default `SnapshotMutationPolicy`. See `mutableIntStateOf()`, `mutableLongStateOf()`, `mutableFloatStateOf()`, and `mutableDoubleStateOf()` for more information."
+        errorLine1="    var mode by rememberSaveable { mutableStateOf(0) } // 0 sign in, 1 create account"
+        errorLine2="                                   ~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/screens/SignInScreen.kt"
+            line="61"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `String.toUri` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="                        ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse(&quot;mailto:$email&quot;)))"
+        errorLine2="                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/screens/AboutScreen.kt"
+            line="88"
+            column="72"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `String.toUri` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="    val direct = Intent(SystemSettings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse(&quot;package:${ctx.packageName}&quot;))"
+        errorLine2="                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/chatone/app/src/main/java/com/sushant/chatone/ui/screens/SettingsScreen.kt"
+            line="173"
+            column="85"/>
+    </issue>
+
+</issues>
