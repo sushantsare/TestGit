@@ -1,5 +1,9 @@
 # Tarang changelog
 
+## 1.5.10 · 22 Dec 2026
+- The folder playing now keeps its coloured play button, with the moving bars inside it (list, grid, Pinned and the pill at the top of a page).
+- The pill at the top of folders, albums, artists, playlists, genres, Liked songs and mixes shows a round picture.
+
 ## 1.5.9 · 22 Dec 2026
 - Sleep timer: choose a time or a number of songs, then Fade out, then Start timer. While one runs: Turn off and Update. Fade out now works for songs too and is remembered.
 - Folders: in the folder playing now, the play button turns into the moving bars.

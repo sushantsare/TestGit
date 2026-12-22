@@ -12,7 +12,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -188,7 +187,7 @@ private fun FolderCard(f: Folder, index: Int, count: Int, playing: Boolean, onOp
             }
         }
         Spacer(Modifier.width(8.dp))
-        PlayCorner(Modifier, "Play ${f.name}", "fplay_${f.name}", playing, false, onPlay)
+        PlayCorner(Modifier, "Play ${f.name}", "fplay_${f.name}", playing, onPlay)
     }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -202,7 +201,7 @@ private fun FolderGridCard(f: Folder, playing: Boolean, modifier: Modifier, onOp
         Column {
             Box {
                 CoverMosaic(f.songs, w, 18.dp)
-                PlayCorner(Modifier.align(Alignment.BottomEnd).padding(6.dp), "Play ${f.name}", "fplay_${f.name}", playing, true, onPlay)
+                PlayCorner(Modifier.align(Alignment.BottomEnd).padding(6.dp), "Play ${f.name}", "fplay_${f.name}", playing, onPlay)
             }
             Spacer(Modifier.height(8.dp))
             TileText(f.name, "${plural(f.songs.size, "song")} · ${formatListen(f.durationMs)}", playing, bars = false)
@@ -222,7 +221,7 @@ private fun PinnedTile(f: Folder, playing: Boolean, onOpen: () -> Unit, onMenu: 
             Box(Modifier.padding(6.dp).size(26.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.PushPin, "Pinned", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(15.dp))
             }
-            PlayCorner(Modifier.align(Alignment.BottomEnd).padding(6.dp), "Play ${f.name}", "pinplay_${f.name}", playing, true, onPlay)
+            PlayCorner(Modifier.align(Alignment.BottomEnd).padding(6.dp), "Play ${f.name}", "pinplay_${f.name}", playing, onPlay)
         }
         Spacer(Modifier.height(8.dp))
         TileText(f.name, plural(f.songs.size, "song"), playing, bars = false)
@@ -231,17 +230,16 @@ private fun PinnedTile(f: Folder, playing: Boolean, onOpen: () -> Unit, onMenu: 
 
 /**
  * The one Play button folders have, in the list, the grid and the Pinned row. In the folder playing now, ▶ turns into the bars
- * and the button's own colour fades (on a cover a dark shade stays behind them, so they can be seen); a tap there does nothing.
+ * inside the same button, in the same colours; a tap there does nothing.
  */
 @Composable
-private fun PlayCorner(modifier: Modifier, desc: String, tag: String, playing: Boolean, onCover: Boolean, onPlay: () -> Unit) {
+private fun PlayCorner(modifier: Modifier, desc: String, tag: String, playing: Boolean, onPlay: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val p by androidx.compose.animation.core.animateFloatAsState(if (playing) 1f else 0f, androidx.compose.animation.core.tween(380), label = "playBars")
-    val rest = if (onCover) androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f) else cs.primary.copy(alpha = 0f)
-    Box(modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).drawBehind { drawRect(androidx.compose.ui.graphics.lerp(cs.primary, rest, p)) }
+    Box(modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(cs.primary)
         .then(if (playing) Modifier.pointerInput(Unit) { detectTapGestures { } } else Modifier.clickable(onClickLabel = desc, onClick = onPlay))
         .semantics { contentDescription = if (playing) "Playing now" else desc }.testTag(if (playing) tag.replace("play_", "bars_") else tag), contentAlignment = Alignment.Center) {
-        PlayBars({ p }, LocalNowPlaying.current.isPlaying, cs.onPrimary, if (onCover) androidx.compose.ui.graphics.Color.White else cs.onPrimaryContainer)
+        PlayBars({ p }, LocalNowPlaying.current.isPlaying, cs.onPrimary, cs.onPrimary)
     }
 }
 

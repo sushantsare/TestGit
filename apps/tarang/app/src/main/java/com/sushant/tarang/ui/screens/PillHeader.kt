@@ -89,11 +89,11 @@ fun PillHeader(
             } }
             if (buttons) {
                 val dead = playing && nearPill
-                Box(Modifier.layoutId("play").clip(RoundedCornerShape(50)).drawBehind { drawRect(cs.primary.copy(alpha = 1f - bars())) }
+                Box(Modifier.layoutId("play").clip(RoundedCornerShape(50)).background(cs.primary)
                     .then(if (dead) Modifier.pointerInput(Unit) { detectTapGestures { } } else Modifier.clickable(onClickLabel = "Play all", onClick = onPlay))
                     .semantics { contentDescription = if (dead) "Playing now" else "Play all" }.testTag(if (dead) "pill_bars" else "play_all"), contentAlignment = Alignment.Center) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        PlayBars(bars, moving, cs.onPrimary, cs.onSurface)
+                        PlayBars(bars, moving, cs.onPrimary, cs.onPrimary)
                         // the words fold away so the triangle ends up in the middle
                         Text("Play all", color = cs.onPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false,
                             modifier = Modifier.layout { m, _ ->
@@ -132,7 +132,9 @@ fun PillHeader(
             cardP.place(x.roundToInt(), y.roundToInt())
             val o = TransformOrigin(0f, 0f)
             artP.placeWithLayer((x + mix(20f, 5f, q).px()).roundToInt(), (y + mix(20f.px() + (body - artP.height) / 2, 5f.px(), q)).roundToInt()) {
-                val k = mix(1f, 34f / 112f, q); scaleX = k; scaleY = k; transformOrigin = o }
+                val k = mix(1f, 34f / 112f, q); scaleX = k; scaleY = k; transformOrigin = o
+                // the corners get rounder on the way: a full circle in the round end of the pill
+                clip = q > 0.01f; shape = RoundedCornerShape((56f * q).dp) }
             val tx = (x + mix(150f, 49f, q).px()).roundToInt()
             val ty = y + mix(20f.px() + (body - textH) / 2, (44f.px() - nameP.height) / 2, q)
             val k = mix(1f, shrink, q); val swap = part(q, 0.45f, 0.7f)

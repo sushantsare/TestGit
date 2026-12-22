@@ -477,6 +477,12 @@ class WalkthroughTest {
         if (pill == null) { log("$where: list too short to scroll (${bounds("list_card")} of $card)"); if (bounds("list_card") != card) problem("$where: the card stopped half way"); return }
         if (seen.zipWithNext().any { (a, b) -> a.height - b.height > 14f * dp || b.height > a.height + 2f }) problem("$where: the card did not shrink evenly (${seen.map { it.height.toInt() }})")
         shot("pill_$name")
+        screen()?.let { b ->      // the picture is a circle: its square's corner shows the pill, its middle the picture
+            fun px(x: Float, y: Float) = b.getPixel((pill.left + x * dp).toInt(), (pill.top + y * dp).toInt())
+            val own = px(22f, 2.5f)
+            listOf(7f to 7f, 37f to 7f, 7f to 37f, 37f to 37f).forEach { (x, y) -> if (px(x, y) != own) problem("$where: the picture in the pill is not round (${Integer.toHexString(px(x, y))} at $x,$y, pill ${Integer.toHexString(own)})") }
+            if (px(22f, 8f) == own && px(22f, 36f) == own && px(8f, 22f) == own) problem("$where: no picture in the pill")
+        }
         val back = bounds("back"); val menu = bounds("list_menu"); val text = bounds("pill_name"); val act = bounds("play_all") ?: bounds("pill_bars")
         if (kotlin.math.abs(pill.height - 44f * dp) > 2f) problem("$where: the pill is ${pill.height / dp} dp high")
         if (back == null || back.right > pill.left || kotlin.math.abs(back.top - pill.top) > 2f || (menu != null && menu.left < pill.right)) problem("$where: the pill does not sit between Back and the menu ($back $pill $menu)")
@@ -629,6 +635,10 @@ class WalkthroughTest {
             if (bars == null || play == null) problem("Folders: the playing folder has no bars in place of its play button")
             else if (kotlin.math.abs(bars.left - play.left) > 1f || kotlin.math.abs(bars.right - play.right) > 1f) problem("Folders: the bars ($bars) are not in line with the play buttons ($play)")
             shot("folder_bars_playing")
+            if (bars != null && play != null) screen()?.let { b ->      // the bars sit in the same coloured button as every ▶
+                fun edge(r: androidx.compose.ui.geometry.Rect) = b.getPixel((r.left + r.width * 0.08f).toInt(), r.center.y.toInt())
+                if (edge(bars) != edge(play)) problem("Folders: the bars' button is ${Integer.toHexString(edge(bars))}, a play button is ${Integer.toHexString(edge(play))}")
+            }
             val q = queue(); val c = current(); click("fbars_Bollywood"); settle()
             if (!has("folders") || queue() != q || current() != c || !vm().player.ui.value.isPlaying) problem("Folders: tapping the bars did something")
             scenario.onActivity { vm().player.togglePlay() }; Thread.sleep(1200); shot("folder_bars_paused")
