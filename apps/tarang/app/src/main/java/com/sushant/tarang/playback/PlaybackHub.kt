@@ -15,6 +15,8 @@ class PlaybackHub {
     val sleepFade = MutableStateFlow(true)
     /** True once the user pressed play since the app started (Home hides its "Continue listening" card then). */
     val playedThisSession = MutableStateFlow(false)
+    /** The volume the player is really at now, 0..1 (fades, sleep timer, crossfade); the tests read it. */
+    @Volatile var volume = 1f
     /** Last error shown as a snackbar (e.g. a file that can't be played). */
     val error = MutableStateFlow<String?>(null)
 }

@@ -70,7 +70,7 @@ val Shapes = Shapes(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun TarangTheme(mode: ThemeMode, pureBlack: Boolean, wallpaper: Boolean, cardContrast: Int = 1, transparent: Boolean = false, content: @Composable () -> Unit) {
+fun TarangTheme(mode: ThemeMode, pureBlack: Boolean, wallpaper: Boolean, transparent: Boolean = false, content: @Composable () -> Unit) {
     val dark = when (mode) { ThemeMode.SYSTEM -> isSystemInDarkTheme(); ThemeMode.LIGHT -> false; ThemeMode.DARK -> true }
     val ctx = LocalContext.current
     var scheme = when {
@@ -79,7 +79,6 @@ fun TarangTheme(mode: ThemeMode, pureBlack: Boolean, wallpaper: Boolean, cardCon
         else -> TarangLight
     }
     if (dark && pureBlack) scheme = scheme.pureBlack()
-    scheme = scheme.withCardContrast(cardContrast)
     androidx.compose.runtime.CompositionLocalProvider(LocalIsDark provides dark) {
         MaterialTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), shapes = Shapes, typography = TarangType) {
             SystemBarIcons(light = !dark)

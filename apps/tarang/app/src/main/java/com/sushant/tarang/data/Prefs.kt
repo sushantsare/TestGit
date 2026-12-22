@@ -45,9 +45,12 @@ data class Settings(
     val volumeLevelling: Boolean = false,      // off by default (1.5.3); only fresh installs change
     /** Full player's moving background: 0 = off (still gradient), 1 slow, 2 calm, 3 medium, 4 lively. */
     val bgMotion: Int = 2,
-    val cardContrast: Int = 1,      // 0 Normal · 1 Strong (default) · 2 Stronger
     /** Library sort choices, remembered (songs use [defaultSort]): albums 0 name · 1 artist · 2 newest; artists 0 name · 1 most songs. */
     val albumSort: Int = 0, val artistSort: Int = 0,
+    /** A short fade out on pause and fade in on resume. */
+    val fadePause: Boolean = true,
+    /** Library's pills and shortcut cards, in order (see [LibraryLayout]). */
+    val libTabs: List<String> = LibraryLayout.DEFAULT_TABS, val libCards: List<String> = LibraryLayout.DEFAULT_CARDS,
 )
 
 /** Settings live in SharedPreferences and are exposed as one StateFlow; every change applies at once. */
@@ -92,9 +95,11 @@ class Prefs(ctx: Context) {
         swipeToStop = p.getBoolean("swipeToStop", true),
         volumeLevelling = p.getBoolean("volumeLevelling", false),
         bgMotion = p.getInt("bgMotion", 2).coerceIn(0, 4),
-        cardContrast = p.getInt("cardContrast", 1).coerceIn(0, 2),
         albumSort = p.getInt("albumSort", 0).coerceIn(0, 2), artistSort = p.getInt("artistSort", 0).coerceIn(0, 1),
-    )
+        fadePause = p.getBoolean("fadePause", true),
+        libTabs = LibraryLayout.tabs(p.getString("libTabs", null)?.split(",") ?: LibraryLayout.DEFAULT_TABS),
+        libCards = p.getString("libCards", null)?.split(",")?.filter { it.isNotEmpty() } ?: LibraryLayout.DEFAULT_CARDS,
+    ).let { it.copy(libCards = LibraryLayout.cards(it.libCards, it.libTabs)) }
 
     fun update(f: (Settings) -> Settings) {
         val n = f(_s.value)
@@ -112,7 +117,8 @@ class Prefs(ctx: Context) {
             .putBoolean("haptics", n.haptics).putBoolean("persistentShuffle", n.persistentShuffle)
             .putBoolean("carouselPeek", n.carouselPeek).putBoolean("alwaysSaveLyrics", n.alwaysSaveLyrics)
             .putString("pinnedFolders", n.pinnedFolders.joinToString("\u0001")).putBoolean("foldersGrid", n.foldersGrid)
-            .putBoolean("swipeToStop", n.swipeToStop).putBoolean("volumeLevelling", n.volumeLevelling).putInt("bgMotion", n.bgMotion).putInt("cardContrast", n.cardContrast).putInt("albumSort", n.albumSort).putInt("artistSort", n.artistSort)
+            .putBoolean("swipeToStop", n.swipeToStop).putBoolean("volumeLevelling", n.volumeLevelling).putInt("bgMotion", n.bgMotion).remove("cardContrast").putInt("albumSort", n.albumSort).putInt("artistSort", n.artistSort)
+            .putBoolean("fadePause", n.fadePause).putString("libTabs", n.libTabs.joinToString(",")).putString("libCards", n.libCards.joinToString(","))
             .apply()
         _s.value = n
     }

@@ -57,6 +57,7 @@ import com.sushant.tarang.ui.theme.CoverColors
 import com.sushant.tarang.ui.theme.RoundTitle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -158,7 +159,11 @@ private fun PanelImpl(g: PanelGeo, c: CoverColors, ui: PlayerUi, song: Song, sta
         Box(Modifier.fillMaxWidth().height(48.dp)) {
             // closed: "Up next · …"; tapping or pulling it up opens the queue
             val lineA = (1f - q * 3f).coerceIn(0f, 1f)
-            if (lineA > 0f) Box(Modifier.fillMaxSize().alpha(lineA).clickable(onClickLabel = "Open up next") { openTab(0) }.testTag("peek_line"),
+            // (no press box: the line has no shape of its own, so its text dims a little under the finger instead)
+            val linePress = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            val lineDown by linePress.collectIsPressedAsState()
+            if (lineA > 0f) Box(Modifier.fillMaxSize().alpha(lineA * if (lineDown) 0.55f else 1f)
+                .clickable(linePress, indication = null, onClickLabel = "Open up next") { openTab(0) }.testTag("peek_line"),
                 contentAlignment = Alignment.Center) {
                 Text(peekLine, color = c.onFull.copy(alpha = 0.9f), style = RoundTitle, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 32.dp))
@@ -217,7 +222,7 @@ private fun UpNext(c: CoverColors, ui: PlayerUi) {
                 DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(20.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     DropdownMenuItem(text = { Text("Save as playlist") }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null) },
                         onClick = { menu = false; act.saveQueueAsPlaylist() }, modifier = Modifier.testTag("queue_save"))
-                    DropdownMenuItem(text = { Text("Clear queue") }, leadingIcon = { Icon(Icons.Rounded.ClearAll, null) },
+                    DropdownMenuItem(text = { Text("Clear other songs") }, leadingIcon = { Icon(Icons.Rounded.ClearAll, null) },
                         onClick = { menu = false; confirmClear = true }, modifier = Modifier.testTag("queue_clear"))
                 }
             }
@@ -269,10 +274,9 @@ private fun UpNext(c: CoverColors, ui: PlayerUi) {
             }
         }
     }
-    if (confirmClear) AlertDialog(onDismissRequest = { confirmClear = false }, title = { Text("Clear the queue?") },
-        text = { Text("Everything except the song playing now is removed from the queue. Your songs stay on your phone.") },
-        confirmButton = { TextButton(onClick = { act.clearQueue(); confirmClear = false }, modifier = Modifier.testTag("confirm")) { Text("Clear") } },
-        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } })
+    if (confirmClear) com.sushant.tarang.ui.components.ConfirmDialog("Clear other songs?",
+        "Everything except the song playing now is removed from the queue. Your songs stay on your phone.", "Clear",
+        { confirmClear = false }, { confirmClear = false; act.clearQueue() }, icon = Icons.Rounded.ClearAll)
 }
 
 // ------------------------------------------------------------------ Lyrics (opened with the Lyrics button)
@@ -315,16 +319,19 @@ private fun LyricsPage(c: CoverColors, ui: PlayerUi, song: Song, lyrics: Lyrics?
             itemsIndexed(l.lines) { i, line ->
                 val on = l.synced && i == cur
                 val dist = if (l.synced && cur >= 0) kotlin.math.abs(i - cur) else 0
+                // a tapped line takes the song's colour (no press box around the text)
+                val linePress = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                val lineDown by linePress.collectIsPressedAsState()
                 Text(line.text.ifBlank { "♪" },
                     // bigger, centred lines; the current line is highlighted in the song's colour, the others dimmed
-                    color = when { !l.synced -> c.onPanel; on -> c.accent; i < cur -> c.onPanelVariant.copy(alpha = 0.5f); else -> c.onPanelVariant },
+                    color = when { !l.synced -> c.onPanel; on || lineDown -> c.accent; i < cur -> c.onPanelVariant.copy(alpha = 0.5f); else -> c.onPanelVariant },
                     textAlign = TextAlign.Center,
                     style = RoundTitle, fontSize = if (on) 28.sp else if (l.synced) 22.sp else 22.sp, lineHeight = if (l.synced) 40.sp else 34.sp,
                     fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold,
                     modifier = Modifier.fillMaxWidth()
                         // lyrics focus: lines around the current one are softly blurred (Android 12+)
                         .then(if (l.synced && !on && Build.VERSION.SDK_INT >= 31) Modifier.blur((minOf(dist, 3) * 0.6f).dp) else Modifier)
-                        .clip(RoundedCornerShape(8.dp)).let { if (l.synced) it.clickable { act.seekTo(line.timeMs) } else it }.padding(vertical = 2.dp))
+                        .clip(RoundedCornerShape(8.dp)).let { if (l.synced) it.clickable(linePress, indication = null) { act.seekTo(line.timeMs) } else it }.padding(vertical = 2.dp))
             }
         }
         Text((if (l.synced) "Synced · " else "") + l.source, color = c.onPanelVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,

@@ -108,6 +108,10 @@ class Repo(private val ctx: Context, val db: TarangDb, val prefs: Prefs, private
     suspend fun toggleLike(id: Long) { if (dao.isLiked(id) > 0) dao.unlike(id) else dao.like(LikeEntity(id)) }
 
     suspend fun createPlaylist(name: String): Long = dao.insertPlaylist(PlaylistEntity(name = name.trim()))
+    /** Undo of a deleted playlist: the same id, name and songs in the same order. */
+    suspend fun restorePlaylist(p: Playlist) {
+        dao.insertPlaylist(PlaylistEntity(p.id, p.name, p.createdAt)); dao.putPlaylistRows(p.songIds.mapIndexed { i, s -> PlaylistSongEntity(p.id, s, i) })
+    }
     suspend fun renamePlaylist(id: Long, name: String) = dao.renamePlaylist(id, name.trim())
     suspend fun deletePlaylist(id: Long) { dao.clearPlaylist(id); dao.deletePlaylistRow(id) }
     suspend fun addToPlaylist(pid: Long, ids: List<Long>) {
@@ -140,6 +144,8 @@ class Repo(private val ctx: Context, val db: TarangDb, val prefs: Prefs, private
                 (isLiked(s.id) || (c?.plays ?: 0) >= 3) && (c == null || now - c.lastPlayed > 45 * day)
             }.sortedByDescending { counts[it.id]?.plays ?: 0 }.take(30)
             MixKind.RECENT -> lib.songs.filter { now / 1000 - it.dateAdded < 30 * 86_400 }.sortedByDescending { it.dateAdded }.take(50)
+            MixKind.PLAYED -> lib.songs.filter { counts[it.id] != null }.sortedByDescending { counts[it.id]?.lastPlayed ?: 0L }.take(100)
+            MixKind.NEVER -> lib.songs.filter { (counts[it.id]?.plays ?: 0) == 0 }.sortedBy { it.title.lowercase() }
         }
     }
 

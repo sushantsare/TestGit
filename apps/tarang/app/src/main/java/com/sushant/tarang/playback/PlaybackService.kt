@@ -43,6 +43,7 @@ class PlaybackService : MediaSessionService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val fx = TarangFx()
     private lateinit var exo: ExoPlayer
+    private lateinit var player: FadePlayer      // what the session (buttons, notification, earphones) controls
     private var session: MediaSession? = null
     private var restored = CompletableDeferred<Unit>()
 
@@ -75,7 +76,7 @@ class PlaybackService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
         // Hide the cover on the lock screen / notification when the user turned that off.
-        val player = object : ForwardingPlayer(exo) {
+        player = object : FadePlayer(exo, scope, { app.prefs.now.fadePause }, { hub.volume = it }) {
             override fun getMediaMetadata(): MediaMetadata {
                 val m = super.getMediaMetadata()
                 return if (app.prefs.now.lockCover) m else m.buildUpon().setArtworkData(null, null).setArtworkUri(null).build()
@@ -183,7 +184,7 @@ class PlaybackService : MediaSessionService() {
                 hub.sleepEndsAt.value = if (min > 0) System.currentTimeMillis() + min * 60_000L else 0L
             }
             Cmd.END_QUEUE -> {
-                flushStats(); exo.stop(); exo.clearMediaItems()
+                flushStats(); player.stop(); exo.clearMediaItems()
                 hub.contextLabel.value = ""; hub.sleepEndsAt.value = 0; hub.sleepAfterSong.value = false
                 setShuffle("off"); saveQueueNow()
             }
@@ -336,7 +337,7 @@ class PlaybackService : MediaSessionService() {
             val ends = hub.sleepEndsAt.value
             if (ends > 0) {
                 val left = ends - System.currentTimeMillis()
-                if (left <= 0) { exo.pause(); hub.sleepEndsAt.value = 0 }
+                if (left <= 0) { player.reset(); exo.pause(); hub.sleepEndsAt.value = 0 }
                 else if (hub.sleepFade.value && left < 30_000) sleepVol = (left / 30_000f).coerceIn(0f, 1f)
             }
             // crossfade (fade the end of a song out and the next one in)
@@ -352,7 +353,7 @@ class PlaybackService : MediaSessionService() {
                 val since = now - transitionAt
                 if (since in 0 until cf) crossVol = minOf(crossVol, (since.toFloat() / cf).coerceIn(0.05f, 1f))
             }
-            exo.volume = sleepVol * crossVol
+            player.base = sleepVol * crossVol          // the pause / resume fade is worked in by the player itself
         }
     }
 
@@ -414,7 +415,7 @@ class PlaybackService : MediaSessionService() {
                 val outs = setOf(AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
                     AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_ACCESSORY,
                     AudioDeviceInfo.TYPE_HEARING_AID, 26 /* BLE headset */, 27 /* BLE speaker */)
-                if (addedDevices.any { it.isSink && it.type in outs }) exo.play()
+                if (addedDevices.any { it.isSink && it.type in outs }) player.play()
             }
         }
         am.registerAudioDeviceCallback(deviceCb, Handler(Looper.getMainLooper()))

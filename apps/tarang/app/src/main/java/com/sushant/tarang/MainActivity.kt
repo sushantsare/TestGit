@@ -31,7 +31,7 @@ class MainActivity : AppCompatActivity() {
         pendingIntent.value = intent
         setContent {
             val s by vm.settings.collectAsState()
-            TarangTheme(s.themeMode, s.pureBlack, s.wallpaperColors, s.cardContrast) { AppRoot(vm, this) }
+            TarangTheme(s.themeMode, s.pureBlack, s.wallpaperColors) { AppRoot(vm, this) }
         }
     }
 

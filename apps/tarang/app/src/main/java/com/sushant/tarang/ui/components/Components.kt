@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -33,7 +32,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -78,32 +76,15 @@ fun CoverPlaceholder(title: String, modifier: Modifier = Modifier) {
     }
 }
 
+/** A tab's fixed top: the big title and the top-bar buttons share one row (no empty band above the title). */
 @Composable
-fun PageHeader(title: String, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null, titleTrailing: (@Composable () -> Unit)? = null,
-               inlineTitle: Boolean = false, actions: @Composable RowScope.() -> Unit = {}) {
-    if (inlineTitle) {
-        // big title and the top-bar buttons share one row (no empty band above the title)
-        Row(modifier.fillMaxWidth().padding(start = 20.dp, bottom = 10.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.foundation.text.BasicText(title, Modifier.weight(1f).semantics { heading() }.testTag("page_title"),
-                style = PageTitle.copy(color = MaterialTheme.colorScheme.onSurface), maxLines = 1,
-                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = PageTitle.fontSize))
-            Spacer(Modifier.width(12.dp))
-            actions()
-        }
-        return
-    }
-    Column(modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (onBack != null) Box(Modifier.padding(start = 8.dp).size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .clickable(onClickLabel = "Back", onClick = onBack).testTag("back"), contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back")
-            }
-            Spacer(Modifier.weight(1f)); actions()
-        }
-        Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = PageTitle, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f, fill = false).semantics { heading() })
-            if (titleTrailing != null) { Spacer(Modifier.width(12.dp)); titleTrailing() }
-        }
+fun PageHeader(title: String, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
+    Row(modifier.fillMaxWidth().padding(start = 20.dp, bottom = 10.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.foundation.text.BasicText(title, Modifier.weight(1f).semantics { heading() }.testTag("page_title"),
+            style = PageTitle.copy(color = MaterialTheme.colorScheme.onSurface), maxLines = 1,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = PageTitle.fontSize))
+        Spacer(Modifier.width(12.dp))
+        actions()
     }
 }
 
@@ -147,14 +128,12 @@ class TabPill {
 val LocalTabPill = staticCompositionLocalOf<TabPill?> { null }
 
 @Composable
-fun TabTopActions(route: String, vararg actions: TopAction?, keepWhenScrolledAway: Boolean = false) {
+fun TabTopActions(route: String, vararg actions: TopAction?) {
     val host = LocalTabPill.current
     if (host == null) { TopActions(*actions); return }
     val list = actions.filterNotNull()
     val latest by rememberUpdatedState(list)
-    // (a page inside a scrolling list, like Folders, keeps its entry when the list drops the header off screen: the
-    // pill is fixed and must not vanish while scrolling)
-    androidx.compose.runtime.DisposableEffect(route) { onDispose { if (!keepWhenScrolledAway) host.entries.remove(route) } }
+    androidx.compose.runtime.DisposableEffect(route) { onDispose { host.entries.remove(route) } }
     val w = if (list.size == 1) 44.dp else 52.dp * list.size + 3.dp * (list.size - 1)
     Box(Modifier.padding(end = 8.dp).size(w, 44.dp).onGloballyPositioned { c ->
         host.entries[route] = TabPill.Entry(latest, c.positionInRoot(), c.size.width.toFloat())
@@ -199,31 +178,6 @@ fun TopActions(vararg actions: TopAction?, modifier: Modifier = Modifier, contai
             ) { Icon(a.icon, null, tint = fgc, modifier = Modifier.size(22.dp)) }
         }
     }
-}
-
-/**
- * The big page title shrinks into a small bar at the top once it has scrolled away (collapsing title).
- * [collapsed] = 0 (big title visible) … 1 (scrolled past it).
- */
-@Composable
-fun CollapsedTitleBar(title: String, collapsed: Float, modifier: Modifier = Modifier) {
-    if (collapsed <= 0.01f) return
-    val cs = MaterialTheme.colorScheme
-    FixedFontScale {
-    Box(modifier.fillMaxWidth().graphicsLayer { alpha = collapsed }.background(cs.background).statusBarsPadding().height(56.dp).testTag("collapsed_title"),
-        contentAlignment = Alignment.Center) {
-        Text(title, style = com.sushant.tarang.ui.theme.RoundTitle, fontSize = 18.sp, color = cs.onSurface,
-            modifier = Modifier.graphicsLayer { translationY = (1f - collapsed) * 12.dp.toPx() })
-    }
-    }
-}
-
-/** How far the first item (the big title) of a list has scrolled away, 0..1. */
-@Composable
-fun rememberCollapse(state: androidx.compose.foundation.lazy.LazyListState): Float {
-    val px = with(LocalDensity.current) { 90.dp.toPx() }
-    val v by remember(state) { derivedStateOf { if (state.firstVisibleItemIndex > 0) 1f else (state.firstVisibleItemScrollOffset / px).coerceIn(0f, 1f) } }
-    return v
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -321,6 +275,51 @@ fun SongRow(
     }
 }
 
+/**
+ * One card of a connected list (artists, albums, playlists, folders, genres, search results): the press shade stays inside
+ * its own rounded shape. What is playing now turns into an accent pill with dancing bars, exactly like a song card.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ListCard(index: Int, count: Int, tag: String, onClick: () -> Unit, modifier: Modifier = Modifier, playing: Boolean = false, onLongClick: (() -> Unit)? = null,
+             longLabel: String? = null, content: @Composable RowScope.(Color, Color) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val p by androidx.compose.animation.core.animateFloatAsState(if (playing) 1f else 0f,
+        androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 500f), label = "cardNow")
+    val c = groupCorners(index, count).map { it + (40.dp - it) * p }
+    val fg = androidx.compose.ui.graphics.lerp(cs.onSurface, cs.onPrimaryContainer, p)
+    val fg2 = androidx.compose.ui.graphics.lerp(cs.onSurfaceVariant, cs.onPrimaryContainer.copy(alpha = 0.8f), p)
+    Row(modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 3.dp).testTag(tag)
+        .clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(androidx.compose.ui.graphics.lerp(cs.surfaceContainer, cs.primaryContainer, p))
+        .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = longLabel)
+        .semantics { if (playing) stateDescription = "Playing now" }
+        .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        content(fg, fg2)
+        if (playing) DancingBars(fg, LocalNowPlaying.current.isPlaying, Modifier.padding(start = 8.dp).testTag("card_playing"), height = 16.dp)
+    }
+}
+
+/** The usual text of a [ListCard]: a name and one line under it. */
+@Composable
+fun RowScope.CardText(title: String, sub: String, fg: Color, fg2: Color) = Column(Modifier.weight(1f)) {
+    Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = fg)
+    Text(sub, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, color = fg2)
+}
+
+/** Which album, folder, artists, playlist and genre the song playing now belongs to (their cards are marked in every list). */
+class PlayingWhere(val albumId: Long?, val folderPath: String?, val artists: List<String>, val playlist: String?, val genre: String?)
+@Composable
+fun rememberPlayingWhere(): PlayingWhere {
+    val vm = com.sushant.tarang.ui.LocalVm.current
+    val id = LocalNowPlaying.current.songId
+    val lib by vm.library.collectAsState()
+    val kind by vm.hub.contextKind.collectAsState(); val label by vm.hub.contextLabel.collectAsState()
+    return remember(id, lib, kind, label) {
+        val s = id?.let { lib.byId[it] }
+        PlayingWhere(s?.albumId, s?.folderPath, s?.artists.orEmpty(), label.takeIf { s != null && kind == "Playlist" }, label.takeIf { s != null && kind == "Genre" })
+    }
+}
+
 @Composable
 fun ListItemRow(
     title: String, subtitle: String? = null, icon: ImageVector? = null, iconTone: Int = -1,
@@ -407,36 +406,6 @@ fun ConfirmDialog(title: String, body: String, confirm: String, onDismiss: () ->
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
-}
-
-@Composable
-fun <T> ChoiceDialog(title: String, options: List<T>, selected: T, label: (T) -> String, onDismiss: () -> Unit, onPick: (T) -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss, title = { Text(title) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                options.forEach { o ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).selectable(selected = o == selected, role = Role.RadioButton, onClick = { onPick(o); onDismiss() })
-                        .padding(vertical = 12.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(o == selected, null); Spacer(Modifier.width(12.dp)); Text(label(o), style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    )
-}
-
-
-@Composable
-fun FilterChipRow(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEachIndexed { i, o ->
-            FilterChip(selected = i == selected, onClick = { onSelect(i) }, label = { Text(o) },
-                leadingIcon = if (i == selected) { { Icon(Icons.Rounded.Check, null, Modifier.size(18.dp)) } } else null,
-                modifier = Modifier.testTag("chip_$o"))
-        }
-    }
 }
 
 /** Connected segmented buttons (Material 3 Expressive): outer ends fully round, tight inner corners. */

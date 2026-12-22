@@ -315,7 +315,8 @@ fun PlayerLayer(
         lastShown = song
         val from = swipeHandoff[0]; val fromDir = swipeHandoff[1]; swipeHandoff[0] = -1f
         if (song == null || prev == null || prev.id == song.id) return@LaunchedEffect
-        if (!animOn || state.progress.value > 0.05f) { push.snapTo(1f); ghost = null; return@LaunchedEffect }
+        // (the bar over Up next / Lyrics is a mini player too, so it pushes songs the same way)
+        if (!animOn || (state.progress.value > 0.05f && state.panel.value < 0.99f)) { push.snapTo(1f); ghost = null; return@LaunchedEffect }
         val q = queueIdsNow.value
         val a = q.indexOf(prev.id); val b = q.indexOf(song.id)
         pushDir = when {
@@ -349,14 +350,14 @@ fun PlayerLayer(
     // while a song plays (frozen when paused, carries on from there). Settings → Moving background sets the speed;
     // Off, "Remove animations" or Battery Saver keep it still.
     val bgPhase = remember { mutableFloatStateOf(0f) }
-    val bgSpeed = listOf(0f, 0.55f, 1f, 1.7f, 2.6f)[settings.bgMotion.coerceIn(0, 4)]
+    val bgSpeed = listOf(0f, 0.85f, 1.5f, 2.6f, 4f)[settings.bgMotion.coerceIn(0, 4)]
     val playerOpen = state.progress.value > 0.5f
     LaunchedEffect(ui.isPlaying, canSpin, bgSpeed, playerOpen) {
         if (!ui.isPlaying || !canSpin || bgSpeed <= 0f || !playerOpen) return@LaunchedEffect
         var last = withFrameNanos { it }
         while (true) {
             val now = withFrameNanos { it }
-            bgPhase.floatValue += (now - last) / 1e9f * 0.13f * bgSpeed      // Calm ≈ one loop every 50 s
+            bgPhase.floatValue += (now - last) / 1e9f * 0.13f * bgSpeed      // Calm ≈ one loop every 32 s, Lively ≈ 12 s
             last = now
         }
     }
@@ -457,6 +458,14 @@ fun PlayerLayer(
         val sheetShape = RoundedCornerShape(r1.dp, r1.dp, r2.dp, r2.dp)
         val bg = lerp(colors.mini, colors.full, t)
         val swipeW = g.mini.width
+        // the bar over Up next / Lyrics: a downward pull closes that page
+        val barTrack = remember { DragTrack() }
+        val barRange = (H - g.peekH - g.panelOpenTop).coerceAtLeast(1f)
+        val barDrag = rememberDraggableState { d ->
+            barTrack.pos = (barTrack.pos - d / barRange).coerceIn(0.02f, 1f)      // (never fully closed under the finger: the bar holds the gesture)
+            val v = barTrack.pos
+            barTrack.job = scope.launch { state.panel.snapTo(v) }
+        }
         val swipeMod = Modifier.songSwipe(swipeX, swipeW, scope, { dir, frac ->
             val before = currentId.value
             swipeHandoff[0] = frac; swipeHandoff[1] = dir.toFloat()
@@ -506,8 +515,14 @@ fun PlayerLayer(
                 // ---------- the bar at the top while Up next / Lyrics is open
                 if (q > 0f && !g.twoPane) Box(Modifier.offset { IntOffset(g.bar.left.roundToInt(), g.bar.top.roundToInt()) }
                     .size(with(density) { g.bar.width.toDp() }, with(density) { g.bar.height.toDp() })
-                    .alpha(clamp01(q * 1.5f)).clip(RoundedCornerShape(28.dp)).background(lerp(colors.full, colors.chip, 0.6f))
-                    .clickable(onClickLabel = "Back to the player") { scope.launch { state.panel.animateTo(0f, snapSpec()) } }.testTag("panel_header")) {
+                    .alpha(clamp01(q * 1.5f)).shadow(3.dp, RoundedCornerShape(34.dp), clip = false).clip(RoundedCornerShape(34.dp)).background(colors.mini)
+                    // pulling it down brings the full player back; it follows the finger and always finishes the move
+                    .draggable(barDrag, Orientation.Vertical, onDragStarted = { barTrack.start = state.panel.value; barTrack.pos = barTrack.start }, onDragStopped = { v ->
+                        barTrack.job?.join()
+                        val moved = barTrack.start - barTrack.pos
+                        state.panel.animateTo(if (v > 150f || (v > -150f && moved > 0.02f)) 0f else 1f, snapSpec())
+                    })
+                    .clickable(onClickLabel = "Back to the player") { scope.launch { state.panel.animateTo(0f, snapSpec()) } }.then(swipeMod).testTag("panel_header")) {
                     // the same progress fill as the mini player
                     Box(Modifier.fillMaxHeight().fillMaxWidth(fill.value).background(colors.miniFill).testTag("bar_fill"))
                 }
@@ -515,6 +530,12 @@ fun PlayerLayer(
                 // ---------- moving pieces
                 val inBar = if (g.twoPane) 0f else q
                 fun at(mini: Rect, full: Rect, bar: Rect) = lerpR(lerpR(mini, full, t), bar, inBar)
+                // the mini player's own behaviour (song push, rolling cover, connected buttons) in both of its places:
+                // at the bottom, and as the bar over Up next / Lyrics
+                val asBar = inBar > 0.99f
+                val compact = t < 0.01f || asBar
+                val cap = if (asBar) g.bar else box
+                val capPrev = if (asBar) g.prevBar else g.prevMini
                 val sx = swipeX.value
                 val swipeAlpha = 1f - (abs(sx) / swipeW.coerceAtLeast(1f)).coerceIn(0f, 1f) * 0.9f
                 val cover = at(g.coverMini, g.coverFull, g.coverBar)
@@ -524,20 +545,20 @@ fun PlayerLayer(
                 val angle = ((spin.value % 360f) + 540f) % 360f - 180f
                 val coverR = lerpF(min(dp(32f), g.coverFull.width * 0.1f), cover.width / 2f, circle)   // same corner look as portrait at any cover size
                 // song change push (see above): the old song moves out by pushW while the new one comes in
-                val pushW = (g.prevMini.left - dp(4f)) - box.left
-                val pushing = ghost != null && t < 0.01f
+                val pushW = (capPrev.left - dp(4f)) - cap.left
+                val pushing = ghost != null && compact
                 val pk = push.value
                 val newTx = if (pushing) -pushDir * (1f - pk) * pushW else sx
                 val ghostTx = pushDir * pk * pushW
                 val newA = if (pushing) 0.35f + 0.65f * pk else swipeAlpha
                 // the round cover rolls: it turns exactly as far as it travels (clockwise when moving right)
-                fun roll(tx: Float) = if (t < 0.01f) tx / (cover.width / 2f).coerceAtLeast(1f) * 57.29578f else 0f
+                fun roll(tx: Float) = if (compact) tx / (cover.width / 2f).coerceAtLeast(1f) * 57.29578f else 0f
                 // in the mini player only, pieces swiped or pushed sideways stay left of the buttons
-                val miniClip = if (t < 0.01f && (sx != 0f || pushing)) Rect(box.left, box.top, g.prevMini.left - dp(4f), box.bottom) else null
+                val miniClip = if (compact && (sx != 0f || pushing)) Rect(cap.left, cap.top, capPrev.left - dp(4f), cap.bottom) else null
                 fun Modifier.inMini(pieceLeft: Float, pieceTop: Float): Modifier = if (miniClip == null) this else this.drawWithContent {
                     val path = Path().apply {
                         addRoundRect(RoundRect(miniClip.left - pieceLeft, miniClip.top - pieceTop, miniClip.right - pieceLeft, miniClip.bottom - pieceTop,
-                            topLeftCornerRadius = CornerRadius(dp(34f)), bottomLeftCornerRadius = CornerRadius(dp(bottomR))))
+                            topLeftCornerRadius = CornerRadius(dp(34f)), bottomLeftCornerRadius = CornerRadius(dp(if (asBar) 34f else bottomR))))
                     }
                     clipPath(path) { this@drawWithContent.drawContent() }
                 }
@@ -576,11 +597,11 @@ fun PlayerLayer(
                 // the full player's title block has a fixed height, so title and artist grow at most to 120% (no overlap
                 // with the seek bar at any font size); both lines have a set line height
                 fun fit(mini: Float, full: Float) = lerpF(mini / fs, full * min(fs, 1.2f) / fs, big).sp
-                val artistColor = lerp(colors.onMiniVariant, colors.onFull.copy(alpha = 0.8f), t)
+                val artistColor = lerp(colors.onMiniVariant, colors.onFull.copy(alpha = 0.8f), big)
                 val albumA = clamp01((big - 0.3f) / 0.7f)
                 val songText: @Composable (Song, Boolean) -> Unit = { s, tagged ->
                     Column {
-                        Text(s.title, color = lerp(colors.onMini, colors.onFull, t), style = RoundTitle, fontSize = fit(15f, 28f), lineHeight = fit(20f, 34f),
+                        Text(s.title, color = lerp(colors.onMini, colors.onFull, big), style = RoundTitle, fontSize = fit(15f, 28f), lineHeight = fit(20f, 34f),
                             fontWeight = if (big > 0.5f) FontWeight.ExtraBold else FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             modifier = if (tagged) Modifier.testTag("player_title") else Modifier)
                         Text(artistLine(s, artistColor, colors.onFull.copy(alpha = 0.8f * albumA), showAlbum = albumA > 0f), fontSize = fit(13f, 16f), lineHeight = fit(17f, 21f),
@@ -593,7 +614,7 @@ fun PlayerLayer(
                 Column(Modifier.offset { IntOffset(title.left.roundToInt(), title.top.roundToInt()) }.width(with(density) { title.width.toDp() })
                     .inMini(title.left, title.top).graphicsLayer { translationX = newTx; alpha = newA }) {
                     // the mini player shows the new title straight away (the push moves it); the full player crossfades
-                    if (t < 0.01f) songText(song, true)
+                    if (compact) songText(song, true)
                     else Crossfade(song, animationSpec = tween(160), label = "songText") { s -> songText(s, true) }
                 }
 
@@ -642,7 +663,7 @@ fun PlayerLayer(
                 val outerR = { r: Rect -> min(r.width, r.height) / 2f }
                 // ⏮ ⏭ are solid (worked out over what's behind them), so the mini player's progress fill passes behind them
                 // invisibly, like it does behind Play
-                val sideBase = lerp(lerp(colors.mini, colors.full, t), lerp(colors.full, colors.chip, 0.6f), inBar)
+                val sideBase = lerp(colors.mini, colors.full, full)
                 val sideBg = colors.chip.compositeOver(sideBase.copy(alpha = 1f))
                 val innerR = dp(10f)
                 val (morph, round) = rememberPlayMorph(ui.isPlaying)
@@ -671,7 +692,7 @@ fun PlayerLayer(
                 // the slow turn eases back to upright as the cookie loses sides (the 9-sided cookie repeats every 40°)
                 val turnA = ((cookieTurn.value % 40f) + 40f) % 40f
                 val playTurn = (if (turnA > 20f) turnA - 40f else turnA) * clamp01((full - 0.5f) / 0.5f)
-                CookieBtn(prev, sideBg, lerp(colors.onMini, colors.onChip, t), Icons.Rounded.SkipPrevious, "Previous", lerpF(20f, 30f, big), "btn_prev",
+                CookieBtn(prev, sideBg, lerp(colors.onMini, colors.onChip, full), Icons.Rounded.SkipPrevious, "Previous", lerpF(20f, 30f, big), "btn_prev",
                     outerR(prev), lerpF(innerR, outerR(prev), sideRound), sideShape, 0f, if (joined) 1f else prevSq, prevInt) {
                     haptic(HapticFeedbackType.ContextClick); act.previous()
                 }
@@ -682,7 +703,7 @@ fun PlayerLayer(
                     glyph = { size -> PlayPauseGlyph(morph, colors.onAccent, size) }) {
                     haptic(HapticFeedbackType.ContextClick); act.togglePlay()
                 }
-                CookieBtn(next, sideBg, lerp(colors.onMini, colors.onChip, t), Icons.Rounded.SkipNext, "Next", lerpF(20f, 30f, big), "btn_next",
+                CookieBtn(next, sideBg, lerp(colors.onMini, colors.onChip, full), Icons.Rounded.SkipNext, "Next", lerpF(20f, 30f, big), "btn_next",
                     lerpF(innerR, outerR(next), sideRound), outerR(next), sideShape, 0f, if (joined) 1f else nextSq, nextInt) {
                     haptic(HapticFeedbackType.ContextClick); act.next()
                 }
@@ -711,9 +732,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawMovingBackgroun
         Triple(lerp(c.full, c.onFull, 0.22f), floatArrayOf(0.74f, 0.88f, 1.1f), 0.45f),
     )
     blobs.forEachIndexed { i, (col, p, a) ->
-        val cx = w * (p[0] + 0.22f * kotlin.math.sin(phase * p[2] + i * 2f))
-        val cy = h * (p[1] + 0.14f * kotlin.math.cos(phase * p[2] * 0.8f + i))
-        val r = w * (0.62f + 0.08f * kotlin.math.sin(phase * 0.7f + i))
+        val cx = w * (p[0] + 0.42f * kotlin.math.sin(phase * p[2] + i * 2f))
+        val cy = h * (p[1] + 0.28f * kotlin.math.cos(phase * p[2] * 0.8f + i))
+        val r = w * (0.62f + 0.12f * kotlin.math.sin(phase * 0.7f + i))
         drawRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(col.copy(alpha = a * fade), col.copy(alpha = 0f)),
             center = androidx.compose.ui.geometry.Offset(cx, cy), radius = r))
     }
@@ -850,9 +871,9 @@ private fun CookieBtn(r: Rect, bg: Color, fg: Color, icon: androidx.compose.ui.g
         Modifier.offset { IntOffset(r.left.roundToInt(), r.top.roundToInt()) }
             .size(with(d) { r.width.toDp() }, with(d) { r.height.toDp() })
             .graphicsLayer { scaleX = squish; scaleY = squish }
-            // the press ripple is clipped to the button's own shape, so no square shadow shows around it
+            // no press shade at all (it would show around the cookie): the squish / stretch is the feedback
             .clip(if (shape != null) CircleShape else roundShape)      // a turning cookie stays inside its circle
-            .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), onClickLabel = desc, onClick = onClick)
+            .clickable(interactionSource = interaction, indication = null, onClickLabel = desc, onClick = onClick)
             .semantics { contentDescription = desc }.testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
@@ -922,23 +943,21 @@ private fun geometry(W: Float, H: Float, statusTop: Float, navBottom: Float, nav
     val nextMini = Rect(right - dp(40f), mini.top + dp(10f), right, mini.top + dp(58f))
     val playMini = Rect(nextMini.left - dp(4f) - dp(56f), mini.top + dp(10f), nextMini.left - dp(4f), mini.top + dp(58f))
     val prevMini = Rect(playMini.left - dp(4f) - dp(40f), mini.top + dp(10f), playMini.left - dp(4f), mini.top + dp(58f))
-    // bar at the top while Up next / Lyrics is open: round cover, title, joined ⏮ ⏯ ⏭
-    val bar = Rect(dp(14f), topY + dp(8f), W - dp(14f), topY + dp(84f))
-    val bRight = bar.right - dp(10f)
-    val nextBar = Rect(bRight - dp(40f), bar.top + dp(14f), bRight, bar.top + dp(62f))
-    val playBar = Rect(nextBar.left - dp(4f) - dp(58f), bar.top + dp(12f), nextBar.left - dp(4f), bar.top + dp(64f))
-    val prevBar = Rect(playBar.left - dp(4f) - dp(40f), bar.top + dp(14f), playBar.left - dp(4f), bar.top + dp(62f))
-    val coverBar = Rect(bar.left + dp(10f), bar.top + dp(10f), bar.left + dp(66f), bar.top + dp(66f))
+    val coverMini = Rect(mini.left + dp(8f), mini.top + dp(8f), mini.left + dp(60f), mini.top + dp(60f))
+    val titleMini = Rect(mini.left + dp(74f), mini.top + dp(11f), prevMini.left - dp(8f), mini.top + dp(57f))
+    // the bar at the top while Up next / Lyrics is open IS the mini player, moved up: every piece keeps its size and place
+    val barUp = topY + dp(8f) - mini.top
+    fun up(r: Rect) = r.translate(0f, barUp)
     return Geometry(
         mini, full,
-        Rect(mini.left + dp(8f), mini.top + dp(8f), mini.left + dp(60f), mini.top + dp(60f)),
+        coverMini,
         Rect(coverX, coverY, coverX + coverSize, coverY + coverSize),
-        coverBar,
-        Rect(mini.left + dp(74f), mini.top + dp(11f), prevMini.left - dp(8f), mini.top + dp(57f)),
+        up(coverMini),
+        titleMini,
         Rect(s(24f), titleY, paneW - s(24f) - s(60f), titleY + s(60f)),
-        Rect(coverBar.right + dp(12f), bar.top + dp(16f), prevBar.left - dp(8f), bar.top + dp(62f)),
-        prevMini, prevFull, prevBar, playMini, playFull, playBar, nextMini, nextFull, nextBar,
-        bar, topY, seekY, controlsY, toolbarY, lyricY, shuffle, repeat, heart, paneW, twoPane, peekH, k, navBottom,
+        up(titleMini),
+        prevMini, prevFull, up(prevMini), playMini, playFull, up(playMini), nextMini, nextFull, up(nextMini),
+        up(mini), topY, seekY, controlsY, toolbarY, lyricY, shuffle, repeat, heart, paneW, twoPane, peekH, k, navBottom,
     )
 }
 

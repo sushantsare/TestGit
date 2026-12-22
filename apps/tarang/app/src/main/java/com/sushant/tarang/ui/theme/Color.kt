@@ -93,21 +93,3 @@ fun ColorScheme.pureBlack(): ColorScheme = copy(
     surfaceContainerHigh = Color(0xFF262626), surfaceVariant = Color(0xFF262626),
     surfaceContainerHighest = Color(0xFF303030), surfaceBright = Color(0xFF333333), outlineVariant = Color(0xFF333333),
 )
-
-/**
- * Card contrast (Settings → Appearance): 0 Normal keeps the scheme's own ladder; each step moves every container role
- * one step further from the background (darker in light, lighter in dark and pure black). The background never changes.
- * Works for the wallpaper (dynamic) colours too: the step past the strongest role repeats the scheme's card-to-button step.
- */
-fun ColorScheme.withCardContrast(level: Int): ColorScheme {
-    var cs = this
-    repeat(level.coerceIn(0, 2)) {
-        val next = Color(
-            (cs.surfaceContainerHighest.red + cs.surfaceContainerHigh.red - cs.surfaceContainer.red).coerceIn(0f, 1f),
-            (cs.surfaceContainerHighest.green + cs.surfaceContainerHigh.green - cs.surfaceContainer.green).coerceIn(0f, 1f),
-            (cs.surfaceContainerHighest.blue + cs.surfaceContainerHigh.blue - cs.surfaceContainer.blue).coerceIn(0f, 1f))
-        cs = cs.copy(surfaceContainerLow = cs.surfaceContainer, surfaceContainer = cs.surfaceContainerHigh,
-            surfaceContainerHigh = cs.surfaceContainerHighest, surfaceContainerHighest = next)
-    }
-    return cs
-}

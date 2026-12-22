@@ -59,6 +59,10 @@ enum class MixKind(val title: String, val subtitle: String) {
     ON_REPEAT("On repeat", "Your most played lately"),
     FORGOTTEN("Forgotten favourites", "Songs you loved and haven't played in a while"),
     RECENT("Recently added", "New on your phone"),
+    PLAYED("Recently played", "The songs you heard last"),
+    NEVER("Never played", "Songs you haven't heard in Tarang yet");
+
+    companion object { /** The mixes Home shows under "Made for you". */ val HOME = listOf(ON_REPEAT, FORGOTTEN, RECENT) }
 }
 
 enum class SongSort(val label: String, val short: String) {

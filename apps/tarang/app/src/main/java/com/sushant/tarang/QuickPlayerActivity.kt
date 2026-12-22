@@ -57,6 +57,7 @@ import com.sushant.tarang.ui.theme.TarangTheme
 import com.sushant.tarang.ui.theme.coverColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -84,7 +85,7 @@ class QuickPlayerActivity : AppCompatActivity() {
         val app = application as TarangApp
         setContent {
             val s by app.prefs.settings.collectAsState()
-            TarangTheme(s.themeMode, s.pureBlack, s.wallpaperColors, s.cardContrast, transparent = true) {
+            TarangTheme(s.themeMode, s.pureBlack, s.wallpaperColors, transparent = true) {
                 val u = uri.value
                 if (u != null) key(u) { QuickPlayer(u, s.pureBlack, blurOn.value, ::setBlur, onClose = { finish() }) { openApp() } }
             }
@@ -153,16 +154,19 @@ private fun QuickPlayer(uri: Uri, pureBlack: Boolean, blurOn: Boolean, setBlur: 
             .setHandleAudioBecomingNoisy(true)
             .build().apply { setMediaItem(MediaItem.fromUri(uri)); prepare(); playWhenReady = true }
     }
+    // its Play/Pause fades like the main player's (same setting)
+    val fadeScope = rememberCoroutineScope()
+    val fader = remember { com.sushant.tarang.playback.FadePlayer(player, fadeScope, { (ctx.applicationContext as TarangApp).prefs.now.fadePause }) }
     var playing by remember { mutableStateOf(true) }
     var pos by remember { mutableLongStateOf(0L) }
     var dur by remember { mutableLongStateOf(0L) }
     DisposableEffect(player) {
         val l = object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying || (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING) }
+            override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying || (fader.playWhenReady && player.playbackState == Player.STATE_BUFFERING) }
             override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) { player.pause(); player.seekTo(0) } }
         }
-        player.addListener(l)
-        onDispose { player.removeListener(l); player.release() }
+        fader.addListener(l)
+        onDispose { fader.removeListener(l); player.release() }
     }
     LaunchedEffect(player) { while (true) { pos = player.currentPosition; dur = player.duration.takeIf { it > 0 } ?: (info?.durationMs ?: 0L); delay(200) } }
 
@@ -212,8 +216,13 @@ private fun QuickPlayer(uri: Uri, pureBlack: Boolean, blurOn: Boolean, setBlur: 
                     if (sub.isNotEmpty()) Text(sub, color = c.onFull.copy(alpha = 0.8f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Spacer(Modifier.width(12.dp))
-                Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(c.accent)
-                    .clickable(onClickLabel = if (playing) "Pause" else "Play") { if (player.isPlaying) player.pause() else player.play() }
+                // pressing squishes the button itself; no press shade around or over it
+                val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                val pressed by press.collectIsPressedAsState()
+                val squish by androidx.compose.animation.core.animateFloatAsState(if (pressed) 0.86f else 1f,
+                    androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 600f), label = "quickSquish")
+                Box(Modifier.size(56.dp).graphicsLayer { scaleX = squish; scaleY = squish }.clip(RoundedCornerShape(18.dp)).background(c.accent)
+                    .clickable(press, indication = null, onClickLabel = if (playing) "Pause" else "Play") { if (fader.isPlaying) fader.pause() else fader.play() }
                     .semantics { contentDescription = if (playing) "Pause" else "Play" }.testTag("quick_play"), contentAlignment = Alignment.Center) {
                     PlayPauseGlyph(morph, c.onAccent, 26.dp)
                 }
