@@ -197,7 +197,7 @@ class WalkthroughTest {
         // his rule: a snackbar swipes away and its action does not run
         if (waitTag("snackbar")) { compose.onNodeWithTag("snackbar").performTouchInput { swipeRight() }; settle(); check(!has("snackbar"), "snackbar swipes away") }
         check(runBlocking { app.repo.dao.planNow().count { it.day == 3 } } == 5, "swiping did not undo")
-        click("plan_add"); settle(); shot("pick"); compose.onNodeWithTag("exercise_list").performScrollToNode(androidx.compose.ui.test.hasTestTag("ex_leg_press")); settle(); click("pick_leg_press"); settle(); check(runBlocking { app.repo.dao.planNow().count { it.day == 3 } } == 6, "Add exercise adds it"); back()
+        click("plan_add"); settle(); shot("pick"); compose.onNodeWithTag("exercise_list").performScrollToNode(androidx.compose.ui.test.hasTestTag("ex_glute_bridge")); settle(); click("pick_glute_bridge"); settle(); check(runBlocking { app.repo.dao.planNow().count { it.day == 3 } } == 6, "Add exercise adds it"); back()
 
         click("tab_exercises"); settle(); shot("exercises"); click("part_legs"); settle(); shot("exercises_legs"); click("part_all")
         click("search_field"); type("search_field", "curl"); settle(); shot("search"); type("search_field", "zzz"); settle(); shot("search_empty"); click("search_back"); settle()

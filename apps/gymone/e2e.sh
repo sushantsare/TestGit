@@ -33,6 +33,11 @@ start_debug --ei seed 6
 # T3 crash crawl
 adb shell monkey -p $PKG -s 42 --throttle 80 --pct-syskeys 0 -v 5000 > $A/T3-monkey.txt 2>&1
 echo "T3 crashes=$(crashes) anrs=$(anrs)" | tee -a $LOG > $A/T3.txt
+if [ "$(anrs)" != "0" ]; then # say where it froze
+  adb root >/dev/null 2>&1; sleep 3
+  adb shell 'for f in /data/anr/anr_*; do echo "== $f"; head -c 60000 $f; done' > $A/T3-anr-traces.txt 2>&1
+  adb logcat -d -b events | grep -E "wm_|input_focus|am_anr" | tail -120 > $A/T3-anr-events.txt
+fi
 # T4 StrictMode / T5 leaks (debug build logs them)
 # only this app's violations: blocks whose stack mentions the app's own package
 adb logcat -d -s StrictMode:D | grep -A30 "policy violation" > $A/T4-strictmode-all.txt
