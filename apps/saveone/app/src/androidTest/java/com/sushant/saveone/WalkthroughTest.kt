@@ -94,7 +94,7 @@ class WalkthroughTest {
         // the other tab can stay composed off-screen: use the copy that is on screen
         val w = ctx.resources.displayMetrics.widthPixels
         val all = compose.onAllNodesWithTag(t, useUnmergedTree = true)
-        val idx = all.fetchSemanticsNodes().indexOfFirst { it.boundsInWindow.center.x in 0f..w.toFloat() }.coerceAtLeast(0)
+        val idx = all.fetchSemanticsNodes().indexOfFirst { it.boundsInWindow.width > 0f && it.boundsInWindow.center.x in 0f..w.toFloat() }.coerceAtLeast(0)
         val node = all[idx]
         try { node.performClick() } catch (e: Throwable) {
             val c = node.fetchSemanticsNode().boundsInWindow.center
@@ -259,7 +259,7 @@ class WalkthroughTest {
             val w = ctx.resources.displayMetrics.widthPixels
             val nodes = compose.onAllNodesWithTag("select_btn", useUnmergedTree = true).fetchSemanticsNodes()
             Log.i("SaveOneWalk", "saved select buttons: " + nodes.joinToString { it.boundsInWindow.toString() })
-            val c = nodes.first { it.boundsInWindow.center.x in 0f..w.toFloat() }.boundsInWindow.center
+            val c = nodes.first { it.boundsInWindow.width > 0f && it.boundsInWindow.center.x in 0f..w.toFloat() }.boundsInWindow.center
             device.click(c.x.toInt(), c.y.toInt())
             waitTag("selection_toolbar"); Thread.sleep(500); shot("12d_saved_select"); back() }
         step("saved_viewer_delete") {
