@@ -1,0 +1,12 @@
+{
+  "file": "commands/2026-12-22-ca-quiz-jamui.json",
+  "at": "2026-12-22T06:52:12.634Z",
+  "ok": true,
+  "results": [
+    {
+      "action": "quiz",
+      "ok": true,
+      "result": 1
+    }
+  ]
+}
