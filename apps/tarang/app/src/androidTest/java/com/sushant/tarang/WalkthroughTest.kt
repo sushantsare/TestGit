@@ -1200,11 +1200,12 @@ class WalkthroughTest {
             compose.onNodeWithText("Reorder songs", useUnmergedTree = true).performClick(); settle(); shot("playlist_reorder")
             if (!has("reorder_row_0")) problem("playlist: reorder rows missing"); back(); settle()
             // delete, then Undo: the playlist comes back with its songs
+            val had = app.repo.playlists.value.firstOrNull { it.id == p.id }?.songIds.orEmpty(); if (had.size < 10) problem("playlist: songs missing before the delete ($had)")
             click("list_menu"); compose.onNodeWithText("Delete playlist", useUnmergedTree = true).performClick(); if (waitTag("confirm", 3000)) click("confirm"); Thread.sleep(1200)
             if (app.repo.playlists.value.any { it.id == p.id }) problem("playlist was not deleted")
             if (!has("snack_action")) problem("no Undo after deleting a playlist") else {
                 shot("playlist_deleted_undo"); click("snack_action"); Thread.sleep(1200)
-                if (app.repo.playlists.value.firstOrNull { it.id == p.id }?.songIds?.size != 2) problem("Undo did not bring the playlist and its songs back")
+                if (app.repo.playlists.value.firstOrNull { it.id == p.id }?.songIds != had) problem("Undo did not bring the playlist and its songs back")
             }
             waitTag("playlists")
         }
