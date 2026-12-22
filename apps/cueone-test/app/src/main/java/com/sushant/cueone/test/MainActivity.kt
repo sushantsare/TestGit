@@ -27,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var start: Button
     private lateinit var result: TextView
 
+    @android.annotation.SuppressLint("ResourceType")   // plain radio button numbers, not resources
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         val dp = resources.displayMetrics.density

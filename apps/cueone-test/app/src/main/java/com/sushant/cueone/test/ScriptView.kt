@@ -152,11 +152,12 @@ class ScriptView(ctx: Context, private val script: String, private val follower:
         val p = floatArrayOf(e.x, e.y); toRead.mapPoints(p)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { downX = p[0]; downY = p[1]; startScroll = scroll }
-            MotionEvent.ACTION_MOVE -> {
+            MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                // the last point counts too: a quick flick can arrive with no moves in between
                 if (!dragging && abs(p[1] - downY) > ViewConfiguration.get(context).scaledTouchSlop) dragging = true
                 if (dragging) { scroll = limit(startScroll - (p[1] - downY)); invalidate() }
+                if (e.actionMasked != MotionEvent.ACTION_MOVE) { if (dragging) endDrag() else if (e.actionMasked == MotionEvent.ACTION_UP) tap(p[0], p[1]) }
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (dragging) endDrag() else if (e.actionMasked == MotionEvent.ACTION_UP) tap(p[0], p[1])
         }
         return true
     }

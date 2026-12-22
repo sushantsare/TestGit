@@ -23,7 +23,9 @@ adb shell settings put secure enabled_accessibility_services $PKG/$PKG.LayerServ
 adb logcat -c
 adb shell am start -n $PKG/.MainActivity --es wav s.wav >/dev/null; sleep 3; shot 1_layer
 adb shell am start -a android.media.action.VIDEO_CAMERA >/dev/null; sleep 4
-shot 2_camera; adb shell input keyevent KEYCODE_CAMERA; sleep 14; shot 3_recording
+shot 2_camera; adb shell input keyevent KEYCODE_CAMERA; sleep 4
+adb shell dumpsys audio | grep -q 'source client=CAMCORDER' || adb shell input keyevent KEYCODE_CAMERA
+sleep 11; shot 3_recording
 adb shell dumpsys audio | grep -iE "silenced|src:|CAMCORDER|VOICE_RECOG" | tail -20 > $OUT/audit/audio-$TAG.txt
 S=$(size); W=${S%x*}; H=${S#*x}
 adb shell input swipe $((W/2)) $((H*42/100)) $((W/2)) $((H*20/100)) 600; sleep 1; shot 4_scrolled
