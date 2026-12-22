@@ -1,0 +1,10 @@
+# allowed permissions (one per line) — verify_apk.sh fails on anything else in the APK
+com.sushant.chatone.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+android.permission.INTERNET
+android.permission.ACCESS_NETWORK_STATE
+android.permission.POST_NOTIFICATIONS
+android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+android.permission.WAKE_LOCK
+android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.FOREGROUND_SERVICE
+com.google.android.c2dm.permission.RECEIVE

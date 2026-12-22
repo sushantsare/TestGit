@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "346859612000",
+    "project_id": "chatone-9f92d",
+    "storage_bucket": "chatone-9f92d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:346859612000:android:64003c61fe3ecfa74fa005",
+        "android_client_info": {
+          "package_name": "com.sushant.chatone"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCPO2IryJUodgByHvRcPUA26w43rNUJeuE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

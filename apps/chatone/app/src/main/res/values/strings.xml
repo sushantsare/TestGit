@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">ChatOne</string>
+    <!-- tabs -->
+    <string name="tab_chats">Chats</string>
+    <string name="tab_starred">Starred</string>
+    <string name="tab_settings">Settings</string>
+    <!-- common -->
+    <string name="cd_back">Back</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="ok">OK</string>
+    <string name="allow">Allow</string>
+    <string name="retry">Try again</string>
+    <string name="delete">Delete</string>
+    <string name="continue_action">Continue</string>
+    <string name="discard">Discard</string>
+    <string name="discard_title">Discard changes?</string>
+    <string name="discard_body">Your changes have not been saved.</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="you">You</string>
+    <string name="you_prefix">You:</string>
+    <string name="someone">Someone</string>
+    <string name="group">Group</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="deleted_account">Deleted account</string>
+    <!-- errors (plain words, never raw errors) -->
+    <string name="err_network">No connection. Check your network and try again.</string>
+    <string name="err_wrong_login">Wrong email or password.</string>
+    <string name="err_email_taken">This email already has an account. Sign in instead.</string>
+    <string name="err_weak_password">Choose a longer password (at least 8 characters).</string>
+    <string name="err_email_not_confirmed">Confirm your email first, then sign in.</string>
+    <string name="err_username_taken">That username is taken</string>
+    <string name="err_username_cooldown">You can change your username once every 30 days.</string>
+    <string name="err_blocked">You can\'t message this person.</string>
+    <string name="err_bad_link">This invite link is no longer valid.</string>
+    <string name="err_group_full">Groups can have up to 50 members.</string>
+    <string name="err_not_allowed">Only admins can do that.</string>
+    <string name="err_unknown">Something went wrong. Try again.</string>
+    <!-- setup guide (fresh installs only) -->
+    <string name="setup_skip_step">Not now</string>
+    <string name="setup_start">Get started</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_open">Open ChatOne</string>
+    <string name="setup_step">Step %1$d of %2$d</string>
+    <string name="setup_welcome_title">Welcome to ChatOne</string>
+    <string name="setup_welcome_body">A private chat app for you, your friends and your groups.</string>
+    <string name="setup_feature_1">Messages are end-to-end encrypted</string>
+    <string name="setup_feature_2">Chats and groups of up to 50 people</string>
+    <string name="setup_feature_3">Add friends by @username, QR code or invite link</string>
+    <string name="setup_notif_title">Know when friends message you</string>
+    <string name="setup_notif_body">Allow notifications so new messages show up even when ChatOne is closed.</string>
+    <string name="setup_notif_action">Show new messages</string>
+    <string name="setup_notif_done">Notifications are on</string>
+    <string name="setup_battery_title">Get messages on time</string>
+    <string name="setup_battery_body">Some phones stop apps in the background, so messages arrive late. Let ChatOne run in the background to avoid that.</string>
+    <string name="setup_battery_action">Run in the background</string>
+    <string name="setup_battery_done">ChatOne can run in the background</string>
+    <string name="setup_done_title">You are all set</string>
+    <string name="setup_done_body">Next, sign in or create your account.</string>
+    <!-- sign in -->
+    <string name="signin_title">Sign in to ChatOne</string>
+    <string name="signin_body">Use your email. Your friends find you by @username, never by your email.</string>
+    <string name="signin_tab">Sign in</string>
+    <string name="signup_tab">Create account</string>
+    <string name="email">Email</string>
+    <string name="email_invalid">Enter a valid email</string>
+    <string name="password">Password</string>
+    <string name="password_rule">At least %d characters</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="signin_action">Sign in</string>
+    <string name="signup_action">Create account</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="enter_email_first">Enter your email first</string>
+    <string name="reset_sent">Check your email for a link to set a new password</string>
+    <!-- profile -->
+    <string name="profile_setup_title">Your profile</string>
+    <string name="profile_setup_body">Pick the name friends see and a unique @username.</string>
+    <string name="display_name">Your name</string>
+    <string name="name_needed">Enter your name</string>
+    <string name="username">Username</string>
+    <string name="username_rule">3 to 24 letters, numbers, dots or underscores</string>
+    <string name="username_free">Available</string>
+    <string name="username_change_rule">Can be changed once every 30 days</string>
+    <string name="use_other_account">Use a different account</string>
+    <string name="profile">Profile</string>
+    <string name="bio">About you</string>
+    <!-- chats list -->
+    <string name="find_people">Find people</string>
+    <string name="my_qr">My QR code</string>
+    <string name="new_chat">New chat</string>
+    <string name="filter_all">All</string>
+    <string name="filter_unread">Unread</string>
+    <string name="filter_groups">Groups</string>
+    <string name="filter_personal">Personal</string>
+    <string name="filter_empty_title">No chats here</string>
+    <string name="filter_empty_body">Try another filter.</string>
+    <string name="archived">Archived</string>
+    <string name="archived_count">Archived (%d)</string>
+    <string name="archived_empty">Long-press a chat and tap Archive to move it here.</string>
+    <string name="chats_empty_title">No chats yet</string>
+    <string name="chats_empty_body">Find friends by their @username, scan their QR code or share your invite link.</string>
+    <plurals name="message_requests">
+        <item quantity="one">Message request (%d)</item>
+        <item quantity="other">Message requests (%d)</item>
+    </plurals>
+    <plurals name="unread_count">
+        <item quantity="one">%d unread message</item>
+        <item quantity="other">%d unread messages</item>
+    </plurals>
+    <string name="say_hi">Say hi 👋</string>
+    <string name="group_created">Group created</string>
+    <string name="pin">Pin</string>
+    <string name="unpin">Unpin</string>
+    <string name="pinned">Pinned</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="muted">Muted</string>
+    <string name="archive">Archive</string>
+    <string name="unarchive">Unarchive</string>
+    <string name="waiting_network">Waiting for network</string>
+    <!-- find / new chat -->
+    <string name="find_hint">Search @username</string>
+    <string name="find_none_title">No one found</string>
+    <string name="find_none_body">Check the spelling, or ask your friend for their QR code or invite link.</string>
+    <string name="scan_qr">Scan QR code</string>
+    <string name="scan_qr_sub">Add a friend from their ChatOne QR code</string>
+    <string name="my_qr_sub">Let a friend scan you</string>
+    <string name="new_group">New group</string>
+    <string name="new_group_sub">Up to 50 people</string>
+    <string name="qr_not_chatone">That is not a ChatOne QR code</string>
+    <string name="my_qr_hint">Friends can scan this in ChatOne to message you, even if you are hidden from search.</string>
+    <string name="cd_qr">QR code for @%s</string>
+    <string name="share_invite">Share invite link</string>
+    <string name="invite_share_text">Chat with %1$s on ChatOne: @%2$s\n%3$s</string>
+    <string name="group_share_text">Join %1$s on ChatOne:\n%2$s</string>
+    <string name="user_missing_title">Profile not found</string>
+    <string name="user_missing_body">This invite may be old, or the account was deleted.</string>
+    <string name="message_action">Message</string>
+    <string name="join_group">Join group</string>
+    <string name="join_sent_title">Request sent</string>
+    <string name="join_sent_body">A group admin needs to let you in. The group shows up in your chats once they do.</string>
+    <!-- new group -->
+    <string name="group_name">Group name</string>
+    <string name="group_picked">%d selected</string>
+    <string name="group_pick_someone">Pick at least one person</string>
+    <string name="create_group">Create</string>
+    <string name="group_nobody_title">No one to add yet</string>
+    <string name="group_nobody_body">Start a chat with a friend first; then you can add them to groups.</string>
+    <!-- requests -->
+    <string name="requests_title">Message requests</string>
+    <string name="requests_empty_title">No requests</string>
+    <string name="requests_empty_body">When someone new messages you, it waits here until you accept.</string>
+    <string name="request_bar">This person is not in your chats yet. Accept to reply.</string>
+    <string name="request_hint">Accept to start chatting</string>
+    <string name="accept">Accept</string>
+    <string name="block">Block</string>
+    <string name="block_name">Block %s</string>
+    <string name="block_title">Block %s?</string>
+    <string name="block_body">They will not be able to message you, and this chat is removed.</string>
+    <!-- chat -->
+    <string name="typing">typing…</string>
+    <string name="typing_named">%s is typing…</string>
+    <string name="online">online</string>
+    <string name="last_seen_today">last seen today at %s</string>
+    <string name="last_seen_yesterday">last seen yesterday at %s</string>
+    <string name="last_seen_on">last seen %s</string>
+    <string name="members_count">%d members</string>
+    <string name="message_hint">Message</string>
+    <string name="send">Send</string>
+    <string name="reply">Reply</string>
+    <string name="cancel_reply">Cancel reply</string>
+    <string name="copy_text">Copy text</string>
+    <string name="delete_unsent">Delete unsent message</string>
+    <string name="edited">edited</string>
+    <string name="msg_deleted">This message was deleted</string>
+    <string name="msg_unreadable">This message was sent before you signed in on this phone</string>
+    <string name="only_admins_send">Only admins can send messages</string>
+    <string name="tick_pending">Waiting to send</string>
+    <string name="tick_failed">Not sent, tap to try again</string>
+    <string name="tick_sent">Sent</string>
+    <string name="tick_delivered">Delivered</string>
+    <string name="tick_read">Read</string>
+    <!-- chat info -->
+    <string name="contact_info">Contact info</string>
+    <string name="group_info">Group info</string>
+    <string name="pin_chat">Pin chat</string>
+    <string name="mute_notifications">Mute notifications</string>
+    <string name="invite_link">Invite link</string>
+    <string name="invite_admin_note">People who open it ask to join; an admin approves</string>
+    <string name="members">Members</string>
+    <string name="admin">Admin</string>
+    <string name="leave">Leave</string>
+    <string name="leave_group">Leave group</string>
+    <string name="leave_title">Leave %s?</string>
+    <string name="leave_body">You will stop getting messages from this group.</string>
+    <!-- starred -->
+    <string name="starred_empty_title">No starred messages</string>
+    <string name="starred_empty_body">Messages you star will be kept here.</string>
+    <!-- settings -->
+    <string name="settings_privacy">Privacy</string>
+    <string name="hide_from_search">Hide me from search</string>
+    <string name="hide_from_search_sub">Friends can still add you by QR code or invite link</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="pure_black">Pure black</string>
+    <string name="pure_black_sub">Darker dark mode for OLED screens</string>
+    <string name="pure_black_sub_off">Available in dark mode</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="notif_settings">Notification settings</string>
+    <string name="notif_on">On</string>
+    <string name="notif_off">Off, tap to turn on</string>
+    <string name="battery_title">Messages may arrive late</string>
+    <string name="battery_fix">Let ChatOne run in the background</string>
+    <string name="settings_account">Account</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_title">Sign out?</string>
+    <string name="sign_out_body">Your chats are removed from this phone. Sign in again to get new messages.</string>
+    <string name="signed_out_elsewhere_title">Signed in on another phone</string>
+    <string name="signed_out_elsewhere_body">Your account is now used on a different phone, so it was signed out here.</string>
+    <string name="settings_about">About</string>
+    <!-- notifications -->
+    <string name="channel_chats">Chats</string>
+    <string name="channel_groups">Groups</string>
+    <string name="mark_read">Mark as read</string>
+    <!-- about (developer contact: name + email only) -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %s</string>
+    <string name="developed_by">Developed by</string>
+    <string name="developer_name" translatable="false">Sushant Kumar</string>
+    <string name="developer_email" translatable="false">sushant.sare@gmail.com</string>
+    <string name="no_mail_app">No email app found</string>
+    <string name="licences">Open-source licences</string>
+    <string name="licences_body">Built with Jetpack Compose, Material 3, AndroidX (Room, DataStore, Navigation, Lifecycle, WorkManager), Kotlin coroutines, supabase-kt, Ktor, Google Tink, ZXing and Firebase Cloud Messaging, all under the Apache License 2.0 (supabase-kt under the MIT License). Roboto Flex font under the SIL Open Font License 1.1.</string>
+    <!-- hidden diagnostics -->
+    <string name="diag_title">Diagnostics</string>
+    <string name="diag_device">This phone</string>
+    <string name="diag_counters">Usage counters</string>
+    <string name="diag_none">None yet</string>
+    <string name="diag_crashes">Crashes (%d)</string>
+    <string name="diag_no_crash">No crash recorded</string>
+    <string name="diag_export">Export bug report</string>
+    <string name="diag_share_title">Send bug report</string>
+    <string name="diag_clear">Clear log</string>
+    <string name="diag_cleared">Crash log cleared</string>
+</resources>

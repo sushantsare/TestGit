@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. Only settings back up: chats, keys and the sign-in belong to one phone (ChatOne is one device per account). -->
+<full-backup-content>
+    <exclude domain="file" path="datastore/device_state.preferences_pb" />
+    <exclude domain="file" path="crash.log" />
+    <exclude domain="file" path="counters.txt" />
+    <exclude domain="database" path="chatone.db" />
+    <exclude domain="sharedpref" path="." />
+</full-backup-content>
