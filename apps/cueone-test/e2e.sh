@@ -1,6 +1,7 @@
 #!/bin/bash
 # Overlay, mic sharing with the camera, turning, finger scroll and the offline engine on a real Android image.
 TAG=${1:-main}; OUT=/tmp/out; mkdir -p $OUT/screens $OUT/audit; PKG=com.sushant.cueone.test; LOG=$OUT/e2e-results-$TAG.txt
+ADB=$(command -v adb); adb() { timeout 40 "$ADB" "$@"; }   # a hung emulator must not hold the whole build
 shot() { adb exec-out screencap -p > $OUT/screens/${TAG}_$1.png; }
 size() { adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+'; }
 echo "== Android $TAG ==" > $LOG
