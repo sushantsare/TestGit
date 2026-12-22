@@ -163,6 +163,7 @@ fun SettingsScreen(vm: MainViewModel, authenticate: (onOk: () -> Unit) -> Unit, 
     LaunchedEffect(resumeTick) { vm.loadKeptUsage() }
     val canNotify = remember(resumeTick, s.alerts) { Notifier.canNotify(ctx) }
     val sp = LocalSpacing.current
+    val nothingHidden = stringResource(R.string.nothing_hidden)
 
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         vm.repo.prefs.notifAsked = true
@@ -243,7 +244,7 @@ fun SettingsScreen(vm: MainViewModel, authenticate: (onOk: () -> Unit) -> Unit, 
             },
             {
                 SettingRow(Icons.Rounded.Visibility, Color.Unspecified, stringResource(R.string.set_show_all), stringResource(R.string.set_show_all_d)) {
-                    scope.launch { hiddenCount = vm.repo.hiddenIds().size; if (hiddenCount == 0) vm.showSnack(ctx.getString(R.string.nothing_hidden)) else showAllAsk = true }
+                    scope.launch { hiddenCount = vm.repo.hiddenIds().size; if (hiddenCount == 0) vm.showSnack(nothingHidden) else showAllAsk = true }
                 }
             },
             {

@@ -374,7 +374,7 @@ class MainViewModel(app: Application, private val handle: SavedStateHandle) : An
             val uris = ArrayList<Uri>()
             for (m in items) {
                 val f = if (m.status != null) runCatching { repo.shareableCopy(m.status) }.getOrNull() else null
-                uris += contentUriFor(m, f)
+                uris += kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { contentUriFor(m, f) } // FileProvider reads disk
             }
             val mime = when {
                 items.all { it.kind == MediaKind.IMAGE } -> "image/*"

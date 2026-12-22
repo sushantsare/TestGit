@@ -417,6 +417,7 @@ fun ConnectContent(vm: MainViewModel) {
     var pending by rememberSaveable { mutableIntStateOf(-1) }
     var permTick by remember { mutableIntStateOf(0) }
     val sp = LocalSpacing.current
+    val wrongFolder = stringResource(R.string.wrong_folder)
 
     val treeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
         val source = Source.entries.getOrNull(pending) ?: return@rememberLauncherForActivityResult
@@ -428,7 +429,7 @@ fun ConnectContent(vm: MainViewModel) {
             }
             if (ref == null) {
                 runCatching { ctx.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-                vm.showSnack(ctx.getString(R.string.wrong_folder))
+                vm.showSnack(wrongFolder)
             } else vm.setFolder(source, ref)
         }
     }
@@ -479,7 +480,7 @@ fun ConnectContent(vm: MainViewModel) {
                         vm.setFolder(s, null)
                     } else {
                         pending = i
-                        runCatching { treeLauncher.launch(StatusScanner.initialUri(s)) }.onFailure { vm.showSnack(ctx.getString(R.string.wrong_folder)) }
+                        runCatching { treeLauncher.launch(StatusScanner.initialUri(s)) }.onFailure { vm.showSnack(wrongFolder) }
                     }
                 }
             }

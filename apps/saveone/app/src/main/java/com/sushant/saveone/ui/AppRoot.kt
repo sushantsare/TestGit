@@ -99,6 +99,7 @@ fun AppRoot(
     }
     var privateInfo by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
 
+    val noWhatsApp = stringResource(R.string.snack_no_whatsapp)
     LaunchedEffect(vm) {
         var snackJob: kotlinx.coroutines.Job? = null
         vm.events.collect { e ->
@@ -111,7 +112,7 @@ fun AppRoot(
                         if (r == SnackbarResult.ActionPerformed) e.onAction?.invoke()
                     }
                 }
-                is UiEvent.Launch -> runCatching { ctx.startActivity(e.intent) }.onFailure { vm.showSnack(ctx.getString(R.string.snack_no_whatsapp)) }
+                is UiEvent.Launch -> runCatching { ctx.startActivity(e.intent) }.onFailure { vm.showSnack(noWhatsApp) }
                 UiEvent.DismissSnack -> snackHost.currentSnackbarData?.dismiss()
                 is UiEvent.ConfirmDelete -> { vm.pendingDeleteIds = e.ids; vm.pendingIsHide = false; deleteLauncher.launch(IntentSenderRequest.Builder(e.sender).build()) }
                 is UiEvent.ConfirmHide -> { vm.pendingDeleteIds = e.ids; vm.pendingIsHide = true; deleteLauncher.launch(IntentSenderRequest.Builder(e.sender).build()) }
