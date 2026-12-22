@@ -47,6 +47,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -223,9 +224,9 @@ private class MorphShape(private val morph: androidx.graphics.shapes.Morph, priv
         // fit the shape's own bounds to the box, whatever coordinate space the polygons use
         val b = android.graphics.RectF().also { p.computeBounds(it, true) }
         if (b.width() > 0f && b.height() > 0f) {
-            p.transform(android.graphics.Matrix().apply {
-                setRectToPoly(floatArrayOf(b.left, b.top, b.right, b.top, b.right, b.bottom), 0, floatArrayOf(0f, 0f, size.width, 0f, size.width, size.height), 0, 3)
-            })
+            val m = android.graphics.Matrix()
+            m.setRectToRect(b, android.graphics.RectF(0f, 0f, size.width, size.height), android.graphics.Matrix.ScaleToFit.FILL)
+            p.transform(m)
         }
         return androidx.compose.ui.graphics.Outline.Generic(p.asComposePath())
     }

@@ -133,7 +133,7 @@ class ChatRepository(
         db.users().get(id)?.let { _account.value = AccountState.Ready(it) }
     }
 
-    private fun onSignedIn() = scope.launch {
+    private fun onSignedIn(): Job = scope.launch {
         val user = remote.auth.currentUserOrNull() ?: return@launch
         loadLocalMe()
         val row = runCatching { fetchProfile(user.id) }.onFailure { _online.value = false }.getOrElse {
