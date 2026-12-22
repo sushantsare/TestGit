@@ -191,7 +191,7 @@ fun Bars(bars: List<Pair<String, Long>>, bar: androidx.compose.ui.graphics.Color
         bars.map { (_, v) -> androidx.compose.animation.core.animateFloatAsState(v.toFloat() / max, androidx.compose.animation.core.tween(600), label = "bar") }
     }
     Column {
-        Canvas(Modifier.fillMaxWidth().height(height).semantics { contentDescription = bars.joinToString { "${it.first}: ${formatListen(it.second)}" } }) {
+        Canvas(Modifier.fillMaxWidth().height(height).testTag("bars").semantics { contentDescription = bars.joinToString { "${it.first}: ${formatListen(it.second)}" } }) {
             val n = bars.size; val slot = size.width / n; val w = (slot * 0.56f).coerceAtMost(28.dp.toPx())
             bars.forEachIndexed { i, (_, v) ->
                 val h = (if (v == 0L) 4.dp.toPx() else (size.height * parts[i].value).coerceAtLeast(6.dp.toPx())) * grow.value.coerceAtLeast(0.02f)

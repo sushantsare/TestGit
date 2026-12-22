@@ -1,5 +1,18 @@
 # Tarang changelog
 
+## 1.5.7 · 22 Dec 2026
+- Settings → Library & folders → Customise Library: choose and order Library's pills (Songs, Albums, Artists, Playlists, Genres) and its shortcut cards (up to 3), with a live preview.
+- Pausing fades the music out and resuming brings it up again (Settings → Playback, on by default).
+- Previous, Play/Pause and Next show no press shade anywhere, only their own squish. Press shades stay inside each element's shape across the app.
+- The player bar over Up next and Lyrics is now exactly the mini player: same size, same swipes. Pull it down to return to the player.
+- Moving background: colours travel further and faster.
+- Bottom bar: Home · Library · Folders. The top of Folders stays in place like Library's, with the pills at the same height.
+- Select all turns into Deselect all. A long press on any song starts selecting, also in Search, Most played and Top songs.
+- Stats: the bars no longer start over while music plays. Settings and Your stats keep their top bar while scrolling.
+- Undo after hiding a folder or deleting a playlist; short messages after adding, removing and liking songs.
+- What is playing is marked the same way on songs, albums, artists, playlists, folders and genres. Search results, playlist reordering and sheets use the same cards as the rest of the app.
+- Card contrast is fixed at Normal; its slider is gone.
+
 ## 1.5.6 · 19 Dec 2026
 - Landscape: Lyrics shows once — as the tab beside the player. The row under the controls is Sleep · Playlist (portrait keeps Sleep · Lyrics · Playlist).
 - Theme: "Follow phone" is now called "System" (Settings and the setup guide).
