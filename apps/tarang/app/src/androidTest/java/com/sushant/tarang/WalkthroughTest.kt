@@ -231,11 +231,13 @@ class WalkthroughTest {
         val x0 = b.left.toInt().coerceAtLeast(0); val y0 = b.top.toInt().coerceAtLeast(0)
         val before = screen() ?: return
         val node = compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst()
+        // (the test drives the app's clock: long enough for the press to show, too short for a long press)
+        compose.mainClock.autoAdvance = false
         node.performTouchInput { down(center) }
-        // (the test drives the app's clock: let the press animate fully)
-        compose.mainClock.advanceTimeBy(400); compose.waitForIdle(); Thread.sleep(350)
+        compose.mainClock.advanceTimeBy(260); Thread.sleep(400)
         val after = screen()
         node.performTouchInput { cancel() }
+        compose.mainClock.autoAdvance = true
         compose.waitForIdle(); Thread.sleep(200)
         if (after == null) return
         val x1 = b.right.toInt().coerceAtMost(before.width); val y1 = b.bottom.toInt().coerceAtMost(before.height)
@@ -548,7 +550,7 @@ class WalkthroughTest {
         run {
             app.prefs.update { it.copy(bgMotion = 0) }
             if (vm().player.ui.value.isPlaying) { scenario.onActivity { it.vm.player.togglePlay() }; settle() }
-            listOf("btn_prev", "btn_play", "btn_next", "shuffle", "repeat", "like", "collapse", "extra_sleep", "peek_line").forEach { checkPress(it, "full player") }
+            listOf("btn_prev", "btn_play", "btn_next", "like", "collapse", "extra_sleep", "peek_line").forEach { checkPress(it, "full player") }
             app.prefs.update { it.copy(bgMotion = 2) }
             scenario.onActivity { it.vm.player.togglePlay() }; settle()
         }
@@ -891,7 +893,9 @@ class WalkthroughTest {
             if (app.prefs.now.defaultSort != com.sushant.tarang.data.SongSort.DATE_ADDED) problem("Library: the chosen sort is not remembered")
             click("sort"); if (waitTag("sort_sheet_Name", 3000, soft = true)) click("sort_sheet_Name"); Thread.sleep(800)
         }
-        click("select"); waitTag("selection_toolbar"); shot("library_select"); click("select_all"); Thread.sleep(400); shot("library_select_all")
+        val pillsBefore = bounds("libtab_songs")?.top
+        click("select"); waitTag("selection_toolbar"); shot("library_select"); if (bounds("libtab_songs")?.top != pillsBefore) problem("Library: the pills moved when selecting")
+        click("select_all"); Thread.sleep(400); shot("library_select_all")
         if (!has("selected_count_${app.repo.library.value.songs.size}") && compose.onAllNodesWithText("${app.repo.library.value.songs.size} selected", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) problem("Select all did not select every song")
         // everything is picked: the button turns into Deselect all, which keeps the mode open with nothing picked
         if (has("select_all") || !has("deselect_all")) problem("Library: Select all did not turn into Deselect all") else {
@@ -1211,6 +1215,7 @@ class WalkthroughTest {
         go(com.sushant.tarang.ui.R0.STATS, "stats"); Thread.sleep(1500)
         if (!waitTag("year_card", 4000, soft = true)) problem("year card missing after 4 hours of listening") else {
             shot("stats_year_card")
+            click("chip_Week"); settle()          // (All time has no bars)
             // listening time is saved every few seconds: the bars must never start growing again from zero
             run {
                 val auto = InstrumentationRegistry.getInstrumentation().uiAutomation

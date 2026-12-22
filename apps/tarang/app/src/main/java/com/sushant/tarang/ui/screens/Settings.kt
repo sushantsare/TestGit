@@ -168,7 +168,7 @@ fun SettingsScreen() {
 
     when (dialog) {
         "library" -> CustomiseLibrarySheet { dialog = "" }
-        "short" -> PickerSheet("Skip short audio", listOf(0, 10, 30, 60), s.skipShortSec, { if (it == 0) "Show all" else "$it s" }, "short_sheet", { dialog = "" }) { v -> vm.setSettings { it.copy(skipShortSec = v) }; dialog = "" }
+        "short" -> PickerSheet("Skip short audio", listOf(0, 10, 30, 60), s.skipShortSec, { if (it == 0) "Show all" else "$it s" }, "short_sheet", { dialog = "" }, perRow = 4) { v -> vm.setSettings { it.copy(skipShortSec = v) }; dialog = "" }
         "reset" -> ConfirmDialog("Reset stats?", "All listening history, play counts and streaks are cleared. Your songs and playlists stay.", "Reset", { dialog = "" }, { dialog = ""; vm.resetStats() })
         "buttons" -> ExtraButtonsSheet(s.notifButtons, { dialog = "" }) { picked -> vm.setSettings { it.copy(notifButtons = picked) }; dialog = "" }
     }

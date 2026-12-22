@@ -63,11 +63,13 @@ fun CustomiseLibrarySheet(onDismiss: () -> Unit) {
     var picking by remember { mutableStateOf(false) }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, modifier = Modifier.testTag("library_sheet")) {
-        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 20.dp)) {
+        // the title and the picture stay in view while the choices scroll under them
+        Column {
             Text("Customise Library", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
             Spacer(Modifier.height(14.dp))
             Preview(tabs, cards.map { c -> cardIcon(c) to (LibraryLayout.playlistId(c)?.let { id -> lists.firstOrNull { it.id == id }?.name } ?: LibraryLayout.CARDS[c].orEmpty()) })
-
+        }
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 20.dp)) {
             Head("Pills at the top", "Show ${LibraryLayout.MIN_TABS} to ${LibraryLayout.MAX_TABS}. Library opens on the first one.")
             val tabRows = (tabs + LibraryLayout.TABS.keys.filter { it !in tabs }).map { id ->
                 val on = id in tabs

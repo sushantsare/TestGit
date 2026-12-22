@@ -283,7 +283,9 @@ internal fun hideFolder(vm: com.sushant.tarang.ui.MainVm, path: String, name: St
     toggleFolder(vm, path, true, vm.library.value.all.groupBy { it.folderPath }.map { (p, l) -> Folder(p, l.first().folderName, l) })
     vm.setSettings { st -> st.copy(pinnedFolders = st.pinnedFolders - path) }
     vm.offerUndo("$name hidden") {
-        vm.setSettings { it.copy(excludedFolders = was.excludedFolders, foldersCustomized = was.foldersCustomized, pinnedFolders = was.pinnedFolders) }
+        // only this folder comes back; anything else changed meanwhile stays
+        vm.setSettings { it.copy(excludedFolders = it.excludedFolders - path,
+            pinnedFolders = if (path in was.pinnedFolders && path !in it.pinnedFolders) it.pinnedFolders + path else it.pinnedFolders) }
     }
 }
 

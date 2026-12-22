@@ -39,6 +39,7 @@ fun SoundSheetContent() {
             Text("Sound", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TopActions(TopAction(Icons.Rounded.RestartAlt, "Reset sound", "sound_reset") { confirmReset = true })
         }
+        Spacer(Modifier.height(8.dp))
         Column(Modifier.fillMaxWidth()) {
             ListItemRow("Equalizer", if (s.eqEnabled) "On · ${s.eqPreset}" else "Off", Icons.Rounded.Equalizer, iconTone = 0,
                 onClick = { vm.setSettings { it.copy(eqEnabled = !it.eqEnabled) } }, modifier = Modifier.padding(horizontal = 14.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp))

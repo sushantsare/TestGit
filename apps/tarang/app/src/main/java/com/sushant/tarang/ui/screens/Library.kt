@@ -80,7 +80,7 @@ private fun LibraryPages(tabs: List<String>, s: Settings) {
 
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().testTag("library")) {
-        if (sel.active) SelectionBar(sel)
+        if (sel.active) SelectionBar(sel, 66.dp)          // as tall as the title row, so the pills below don't move
         else PageHeader("Library", Modifier.statusBarsPadding()) {
             TabTopActions(R0.LIBRARY, TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
                 if (tab == "songs" || tab == "albums" || tab == "artists") TopAction(Icons.AutoMirrored.Rounded.Sort, "Sort", "sort") { sortDialog = true } else null)
@@ -153,8 +153,8 @@ private fun ShortcutCards(cards: List<String>) {
 }
 
 @Composable
-fun SelectionBar(sel: SongSelection) {
-    Row(Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = 12.dp).testTag("selection_bar"), verticalAlignment = Alignment.CenterVertically) {
+fun SelectionBar(sel: SongSelection, height: androidx.compose.ui.unit.Dp = 64.dp) {
+    Row(Modifier.fillMaxWidth().statusBarsPadding().height(height).padding(horizontal = 12.dp).testTag("selection_bar"), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(onClickLabel = "Stop selecting") { sel.clear() }.testTag("sel_close"), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Close, "Stop selecting") }
         Spacer(Modifier.width(12.dp))

@@ -459,18 +459,18 @@ fun Modifier.describe(text: String) = semantics { contentDescription = text }
 
 
 /**
- * A small bottom sheet to pick one choice: a title and the choices as connected pill groups (up to 3 per row), the
+ * A small bottom sheet to pick one choice: a title and the choices as connected pill groups ([perRow] per row), the
  * current one filled. Picking closes it. Used for sorting.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun <T> PickerSheet(title: String, options: List<T>, selected: T, label: (T) -> String, tag: String, onDismiss: () -> Unit, onPick: (T) -> Unit) {
+fun <T> PickerSheet(title: String, options: List<T>, selected: T, label: (T) -> String, tag: String, onDismiss: () -> Unit, perRow: Int = 3, onPick: (T) -> Unit) {
     val state = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     val scope = rememberCoroutineScope()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, modifier = Modifier.testTag(tag)) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 20.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp))
-            options.chunked(3).forEachIndexed { row, chunk ->
+            options.chunked(perRow).forEachIndexed { row, chunk ->
                 if (row > 0) Spacer(Modifier.height(6.dp))
                 SegmentedRow(chunk.map(label), chunk.indexOf(selected), { i ->
                     val v = chunk[i]
