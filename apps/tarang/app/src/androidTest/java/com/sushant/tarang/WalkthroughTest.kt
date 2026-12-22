@@ -244,7 +244,12 @@ class WalkthroughTest {
         val page = before.getPixel((x0 - 3).coerceAtLeast(0), ((y0 + y1) / 2).coerceIn(0, before.height - 1))
         fun d(a: Int, c: Int) = maxOf(kotlin.math.abs((a shr 16 and 255) - (c shr 16 and 255)), kotlin.math.abs((a shr 8 and 255) - (c shr 8 and 255)), kotlin.math.abs((a and 255) - (c and 255)))
         var outside = 0; var shaded = 0
-        for (y in y0 until y1) for (x in x0 until x1) if (d(before.getPixel(x, y), page) <= 2) { outside++; if (d(after.getPixel(x, y), before.getPixel(x, y)) > 5) shaded++ }
+        // the button itself may stretch over the page (mini player): pixels that are the button's own colour, or its soft edge
+        // (within 2 px of it), are the button, not a shade
+        val own = before.getPixel(((x0 + x1) / 2).coerceIn(0, before.width - 1), (y0 + (y1 - y0) / 8).coerceIn(0, before.height - 1))
+        val solid = d(own, page) > 8
+        fun button(x: Int, y: Int) = solid && (-2..2).any { i -> (-2..2).any { j -> d(after.getPixel((x + i).coerceIn(0, after.width - 1), (y + j).coerceIn(0, after.height - 1)), own) <= 4 } }
+        for (y in y0 until y1) for (x in x0 until x1) if (d(before.getPixel(x, y), page) <= 2) { outside++; if (d(after.getPixel(x, y), before.getPixel(x, y)) > 5 && !button(x, y)) shaded++ }
         log("press $where $tag outside=$outside shaded=$shaded")
         if (outside > 40 && shaded > outside * 0.02f + 12) problem("$where: pressing $tag shades outside its own shape ($shaded of $outside px)")
     }
