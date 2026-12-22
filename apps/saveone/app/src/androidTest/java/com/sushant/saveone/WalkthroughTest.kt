@@ -254,7 +254,14 @@ class WalkthroughTest {
             Thread.sleep(1000); shot("12c_in_gallery_filter")
             tag("filter_in_gallery").performClick(); Thread.sleep(500)
         }
-        step("saved_select") { Thread.sleep(1200); click("select_btn"); waitTag("selection_toolbar"); Thread.sleep(500); shot("12d_saved_select"); back() }
+        step("saved_select") {
+            Thread.sleep(1200)
+            val w = ctx.resources.displayMetrics.widthPixels
+            val nodes = compose.onAllNodesWithTag("select_btn", useUnmergedTree = true).fetchSemanticsNodes()
+            Log.i("SaveOneWalk", "saved select buttons: " + nodes.joinToString { it.boundsInWindow.toString() })
+            val c = nodes.first { it.boundsInWindow.center.x in 0f..w.toFloat() }.boundsInWindow.center
+            device.click(c.x.toInt(), c.y.toInt())
+            waitTag("selection_toolbar"); Thread.sleep(500); shot("12d_saved_select"); back() }
         step("saved_viewer_delete") {
             compose.onAllNodesWithTag("saved_tile", useUnmergedTree = true).onFirst().performClick(); waitTag("viewer"); Thread.sleep(900)
             shot("13_saved_viewer")
