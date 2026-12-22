@@ -28,6 +28,7 @@ export interface Env {
 type Any = any;
 
 const CHANNEL_LINK = "https://t.me/bpsctrestet";
+const FB_QUIZ_TAGS = "#BPSCTRE #TRE4 #BiharTeacher #BiharGK #CurrentAffairs";
 const OWN_USERNAMES = ["bpsctrestet", "bpsctre4_admin_bot"];
 const WARN_LIMIT = 3;
 const MUTE_HOURS_ON_LIMIT = 24;
@@ -532,15 +533,11 @@ class Bot {
     const page = this.env.FB_PAGE_ID!;
     const text: string = msg.text ?? msg.caption ?? "";
     if (msg.poll) {
+      // Facebook gets a plain post: question, options and hashtags only — no answer, no link (Sushant, Dec 2026)
       const letters = "ABCDEFGHIJ";
       const q = msg.poll;
-      const body = `📊 ${q.question}\n\n${q.options.map((o: Any, i: number) => `${letters[i]}) ${o.text}`).join("\n")}\n\nअपना उत्तर कमेंट करें 👇`;
-      const post = await this.fb(`${page}/feed`, { message: this.withFooter(body) });
-      if (typeof q.correct_option_id === "number") {
-        const ans = `✅ सही उत्तर: ${letters[q.correct_option_id]}) ${q.options[q.correct_option_id].text}${q.explanation ? "\n💡 " + q.explanation : ""}`;
-        await this.fb(`${post.id}/comments`, { message: ans });
-      }
-      return post.id;
+      const body = `${q.question}\n\n${q.options.map((o: Any, i: number) => `${letters[i]}) ${o.text}`).join("\n")}\n\n${FB_QUIZ_TAGS}`;
+      return (await this.fb(`${page}/feed`, { message: body })).id;
     }
     if (msg.photo) return await this.fbPhoto(msg.photo[msg.photo.length - 1].file_id, this.withFooter(text));
     if (msg.document || msg.video || msg.audio || msg.voice || msg.animation) {

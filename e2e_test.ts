@@ -207,7 +207,7 @@ await send(pm(OWNER, "/post फेसबुक टेस्ट")); c = take();
 let f = fbCalls(c);
 check("fb: /post mirrors with footer", f.length === 1 && f[0].method === "fb:123/feed" && f[0].body.message.includes("फेसबुक टेस्ट") && f[0].body.message.includes("t.me/bpsctrestet") && f[0].body.access_token === "FBTOKEN", JSON.stringify(f));
 await send(pm(OWNER, "/quiz\n2+2?\nA) 3\nB) 4\nउत्तर: B\nव्याख्या: सरल जोड़")); c = take(); f = fbCalls(c);
-check("fb: quiz -> post + answer comment", f.length === 2 && f[0].body.message.includes("A) 3") && f[1].method.endsWith("/comments") && f[1].body.message.includes("B) 4") && f[1].body.message.includes("सरल जोड़"), JSON.stringify(f));
+check("fb: quiz -> question + options + hashtags only", f.length === 1 && f[0].body.message.includes("A) 3") && f[0].body.message.includes("B) 4") && f[0].body.message.includes("#BPSCTRE") && !f[0].body.message.includes("उत्तर") && !f[0].body.message.includes("सरल जोड़") && !f[0].body.message.includes("t.me/"), JSON.stringify(f));
 await send(pm(OWNER, "/post", { reply_to_message: { message_id: 56, photo: [{ file_id: "p" }] } })); c = take(); f = fbCalls(c);
 check("fb: copied photo -> photo upload", c.some((x) => x.method === "forwardMessage") && c.some((x) => x.method === "getFile" && x.body.file_id === "fwdbig") && f.some((x) => x.method === "fb:123/photos" && x.body.caption.includes("फोटो कैप्शन")), JSON.stringify(f));
 await send({ channel_post: { message_id: 300, chat: { id: CH, type: "channel" }, document: { file_name: "notes.pdf" }, caption: "आज के नोट्स" } }); c = take(); f = fbCalls(c);
