@@ -151,11 +151,11 @@ create policy "admins and requester read requests" on public.join_requests for s
 
 -- ---------- RPCs (all membership changes go through these) ----------
 create or replace function public.open_direct_chat(other uuid) returns uuid language plpgsql security definer set search_path = public as $$
-declare me uuid := auth.uid(); k text; cid uuid; blocked boolean;
+declare me uuid := auth.uid(); k text; cid uuid; is_blocked boolean;
 begin
   if me is null or other is null or other = me then raise exception 'BAD_USER'; end if;
-  select exists(select 1 from blocks where blocker = other and blocked = me) into blocked;
-  if blocked then raise exception 'BLOCKED'; end if;
+  select exists(select 1 from blocks b where b.blocker = other and b.blocked = me) into is_blocked;
+  if is_blocked then raise exception 'BLOCKED'; end if;
   k := least(me::text, other::text) || ':' || greatest(me::text, other::text);
   select id into cid from chats where direct_key = k;
   if cid is null then
