@@ -22,6 +22,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,7 +59,7 @@ fun FoldersScreen() {
     val grid = s.foldersGrid
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     ScrollTopOnReselect(R0.FOLDERS) { listState.animateScrollToItem(0) }
-    val collapse = rememberCollapse(listState)
+    val where = rememberPlayingWhere()
     val openMenu: (Folder) -> Unit = { f -> nav.sheet(com.sushant.tarang.ui.sheets.Sheet.FolderMenu(f)) }
     // swipe left / right on the list to move between Name · Songs · Recent (like Library's pages): the folders follow
     // the finger a little, then slide out and the next order slides in from that side; the pill moves with it
@@ -90,15 +92,16 @@ fun FoldersScreen() {
         ) { change, d -> change.consume(); dragX[0] += d; scope.launch { slide.snapTo((dragX[0] * 0.35f).coerceIn(-widthPx * 0.3f, widthPx * 0.3f)) } }
     }
     val slid = Modifier.graphicsLayer { translationX = slide.value; alpha = 1f - (kotlin.math.abs(slide.value) / (widthPx * 0.5f)).coerceIn(0f, 1f) * 0.8f }
-    Box(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().testTag("folders_page")) {
+    // fixed at the top exactly like Library: the title with Search | view, then the pills; only the list below scrolls
+    PageHeader("Folders", Modifier.statusBarsPadding()) {
+        TabTopActions(R0.FOLDERS, TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
+            TopAction(if (grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView, if (grid) "Show as list" else "Show as grid", "folders_view") {
+                vm.setSettings { it.copy(foldersGrid = !grid) } })
+    }
+    SegmentedRow(listOf("Name", "Songs", "Recent"), order, { if (it != order) changeOrder(it) }, modifier = Modifier.padding(bottom = 4.dp), check = false,
+        descriptions = listOf("Sort by name", "Most songs first", "Recently played first"))
     LazyColumn(Modifier.fillMaxSize().then(swipeSort).testTag("folders"), state = listState, contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
-        item {
-            PageHeader("Folders", Modifier.statusBarsPadding(), inlineTitle = true) {
-                TabTopActions(R0.FOLDERS, TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
-                    TopAction(if (grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView, if (grid) "Show as list" else "Show as grid", "folders_view") {
-                        vm.setSettings { it.copy(foldersGrid = !grid) } }, keepWhenScrolledAway = true)
-            }
-        }
         if (!lib.loaded) { items(6) { ShimmerRow(cs.surfaceContainerHigh) }; return@LazyColumn }
         if (lib.folders.isEmpty()) {
             item { EmptyState(Icons.Rounded.FolderOff, "No music folders", "Folders with songs show up here.") { OutlinedButton(onClick = { nav.go(R0.SCAN_FOLDERS) }) { Text("Folders to scan") } } }
@@ -108,39 +111,33 @@ fun FoldersScreen() {
             val songs = lib.folders.sumOf { it.songs.size }
             Text("${plural(lib.folders.size, "folder")} · ${plural(songs, "song")} · ${formatListen(lib.folders.sumOf { it.durationMs })}",
                 style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 4.dp).testTag("folders_summary"))
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp).testTag("folders_summary"))
         }
         if (pinned.isNotEmpty()) {
             item { FolderSection("Pinned") }
             item {
                 androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.testTag("pinned_row")) {
-                    items(pinned, key = { "pin" + it.path }) { f -> PinnedTile(f, { nav.go(R0.folder(f.path)) }, { openMenu(f) }) {
+                    items(pinned, key = { "pin" + it.path }) { f -> PinnedTile(f, where.folderPath == f.path, { nav.go(R0.folder(f.path)) }, { openMenu(f) }) {
                         vm.player.playList(f.songs, kind = "Folder", label = f.name) } }
                 }
             }
-            item { Spacer(Modifier.height(14.dp)) }
-        }
-        item {
-            SegmentedRow(listOf("Name", "Songs", "Recent"), order, { if (it != order) changeOrder(it) },
-                descriptions = listOf("Sort by name", "Most songs first", "Recently played first"))
         }
         item { FolderSection("All folders", "${folders.size}") }
         if (grid) {
             items(folders.chunked(2), key = { row -> "g" + row.first().path }) { row ->
                 Row(Modifier.fillMaxWidth().then(slid).padding(horizontal = 12.dp).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { f -> FolderGridCard(f, Modifier.weight(1f), { nav.go(R0.folder(f.path)) }, { openMenu(f) }) {
+                    row.forEach { f -> FolderGridCard(f, where.folderPath == f.path, Modifier.weight(1f), { nav.go(R0.folder(f.path)) }, { openMenu(f) }) {
                         vm.player.playList(f.songs, kind = "Folder", label = f.name) } }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         } else {
             itemsIndexed(folders, key = { _, f -> f.path }) { i, f ->
-                Box(slid) { FolderCard(f, i, folders.size, { nav.go(R0.folder(f.path)) }, { openMenu(f) }) { vm.player.playList(f.songs, kind = "Folder", label = f.name) } }
+                Box(slid) { FolderCard(f, i, folders.size, where.folderPath == f.path, { nav.go(R0.folder(f.path)) }, { openMenu(f) }) { vm.player.playList(f.songs, kind = "Folder", label = f.name) } }
             }
         }
     }
-    CollapsedTitleBar("Folders", collapse)
     }
 }
 
@@ -173,41 +170,31 @@ fun CoverMosaic(songs: List<Song>, size: androidx.compose.ui.unit.Dp, shape: and
     }
 }
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun FolderCard(f: Folder, index: Int, count: Int, onOpen: () -> Unit, onMenu: () -> Unit, onPlay: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    val c = groupCorners(index, count)
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 3.dp)
-        .testTag("folder_${f.name}")
-        .clip(androidx.compose.foundation.shape.RoundedCornerShape(c[0], c[1], c[3], c[2])).background(cs.surfaceContainer)
-        .combinedClickable(onClick = onOpen, onLongClick = onMenu, onClickLabel = "Open", onLongClickLabel = "Folder options")
-        .padding(start = 12.dp, end = 10.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun FolderCard(f: Folder, index: Int, count: Int, playing: Boolean, onOpen: () -> Unit, onMenu: () -> Unit, onPlay: () -> Unit) =
+    ListCard(index, count, "folder_${f.name}", onOpen, playing = playing, onLongClick = onMenu, longLabel = "Folder options") { fg, fg2 ->
         CoverMosaic(f.songs, 56.dp, 16.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(f.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${plural(f.songs.size, "song")} · ${formatListen(f.durationMs)}", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, maxLines = 1)
+            Text(f.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = fg)
+            Text("${plural(f.songs.size, "song")} · ${formatListen(f.durationMs)}", style = MaterialTheme.typography.bodyMedium, color = fg2, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.FolderOpen, null, tint = cs.onSurfaceVariant.copy(alpha = 0.75f), modifier = Modifier.size(13.dp))
+                Icon(Icons.Rounded.FolderOpen, null, tint = fg2.copy(alpha = 0.75f), modifier = Modifier.size(13.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(f.path, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(f.path, style = MaterialTheme.typography.bodySmall, color = fg2.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Spacer(Modifier.width(8.dp))
-        Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(cs.primaryContainer)
-            .clickable(onClickLabel = "Play ${f.name}", onClick = onPlay).testTag("fplay_${f.name}"), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.PlayArrow, "Play ${f.name}", tint = cs.onPrimaryContainer)
-        }
+        PlayCorner(Modifier, "Play ${f.name}", "fplay_${f.name}", onPlay)
     }
-}
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun FolderGridCard(f: Folder, modifier: Modifier, onOpen: () -> Unit, onMenu: () -> Unit, onPlay: () -> Unit) {
+private fun FolderGridCard(f: Folder, playing: Boolean, modifier: Modifier, onOpen: () -> Unit, onMenu: () -> Unit, onPlay: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    BoxWithConstraints(modifier.testTag("folder_${f.name}").clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(cs.surfaceContainer)
-        .combinedClickable(onClick = onOpen, onLongClick = onMenu, onClickLabel = "Open", onLongClickLabel = "Folder options").padding(10.dp)) {
+    BoxWithConstraints(modifier.testTag("folder_${f.name}").clip(RoundedCornerShape(24.dp)).background(if (playing) cs.primaryContainer else cs.surfaceContainer)
+        .combinedClickable(onClick = onOpen, onLongClick = onMenu, onClickLabel = "Open", onLongClickLabel = "Folder options")
+        .semantics { if (playing) stateDescription = "Playing now" }.padding(10.dp)) {
         val w = maxWidth
         Column {
             Box {
@@ -215,18 +202,18 @@ private fun FolderGridCard(f: Folder, modifier: Modifier, onOpen: () -> Unit, on
                 PlayCorner(Modifier.align(Alignment.BottomEnd).padding(6.dp), "Play ${f.name}", "fplay_${f.name}", onPlay)
             }
             Spacer(Modifier.height(8.dp))
-            Text(f.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${plural(f.songs.size, "song")} · ${formatListen(f.durationMs)}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1)
+            TileText(f.name, "${plural(f.songs.size, "song")} · ${formatListen(f.durationMs)}", playing)
         }
     }
 }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun PinnedTile(f: Folder, onOpen: () -> Unit, onMenu: () -> Unit, onPlay: () -> Unit) {
+private fun PinnedTile(f: Folder, playing: Boolean, onOpen: () -> Unit, onMenu: () -> Unit, onPlay: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Column(Modifier.width(150.dp).testTag("pinned_${f.name}").clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(cs.surfaceContainer)
-        .combinedClickable(onClick = onOpen, onLongClick = onMenu, onClickLabel = "Open", onLongClickLabel = "Folder options").padding(10.dp)) {
+    Column(Modifier.width(150.dp).testTag("pinned_${f.name}").clip(RoundedCornerShape(24.dp)).background(if (playing) cs.primaryContainer else cs.surfaceContainer)
+        .combinedClickable(onClick = onOpen, onLongClick = onMenu, onClickLabel = "Open", onLongClickLabel = "Folder options")
+        .semantics { if (playing) stateDescription = "Playing now" }.padding(10.dp)) {
         Box {
             CoverMosaic(f.songs, 130.dp, 18.dp)
             Box(Modifier.padding(6.dp).size(26.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
@@ -235,11 +222,11 @@ private fun PinnedTile(f: Folder, onOpen: () -> Unit, onMenu: () -> Unit, onPlay
             PlayCorner(Modifier.align(Alignment.BottomEnd).padding(6.dp), "Play ${f.name}", "pinplay_${f.name}", onPlay)
         }
         Spacer(Modifier.height(8.dp))
-        Text(f.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(plural(f.songs.size, "song"), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+        TileText(f.name, plural(f.songs.size, "song"), playing)
     }
 }
 
+/** The one Play button folders have, in the list, the grid and the Pinned row. */
 @Composable
 private fun PlayCorner(modifier: Modifier, desc: String, tag: String, onPlay: () -> Unit) {
     val cs = MaterialTheme.colorScheme
@@ -287,6 +274,16 @@ fun ScanFoldersScreen() {
                 FilledTonalButton(onClick = { vm.rescan() }, Modifier.padding(16.dp).testTag("scan_rescan")) { Icon(Icons.Rounded.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Rescan now") }
             }
         }
+    }
+}
+
+/** Hides a folder everywhere (list menu and the folder's own page): it also leaves Pinned, and Undo puts both back. */
+internal fun hideFolder(vm: com.sushant.tarang.ui.MainVm, path: String, name: String) {
+    val was = vm.settings.value
+    toggleFolder(vm, path, true, vm.library.value.all.groupBy { it.folderPath }.map { (p, l) -> Folder(p, l.first().folderName, l) })
+    vm.setSettings { st -> st.copy(pinnedFolders = st.pinnedFolders - path) }
+    vm.offerUndo("$name hidden") {
+        vm.setSettings { it.copy(excludedFolders = was.excludedFolders, foldersCustomized = was.foldersCustomized, pinnedFolders = was.pinnedFolders) }
     }
 }
 

@@ -66,6 +66,7 @@ import com.sushant.tarang.ui.player.SheetState
 import com.sushant.tarang.ui.player.rememberSheetState
 import com.sushant.tarang.ui.screens.*
 import com.sushant.tarang.ui.sheets.*
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -83,7 +84,7 @@ object R0 {
     fun mix(kind: String) = "mix/$kind"
     fun edit(id: Long) = "edit/$id"
     fun lyrics(id: Long) = "lyrics/$id"
-    val TABS = listOf(HOME, FOLDERS, LIBRARY)
+    val TABS = listOf(HOME, LIBRARY, FOLDERS)
 }
 
 /** Everything a screen needs to move around and open sheets. */
@@ -192,7 +193,15 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
     val openPlayer: () -> Unit = { scope.launch { sheetState.progress.animateTo(1f, spring(dampingRatio = 0.86f, stiffness = 380f)) } }
     val appNav = remember(nav) { AppNav(nav, { sheet = it }, sheetState, openPlayer, scope) }
 
-    LaunchedEffect(Unit) { vm.snack.collect { snackHost.currentSnackbarData?.dismiss(); snackHost.showSnackbar(it) } }
+    // (the newest message replaces the one showing, so quick actions never queue up old messages)
+    LaunchedEffect(Unit) { vm.snack.collectLatest { snackHost.currentSnackbarData?.dismiss(); snackHost.showSnackbar(it) } }
+    // something was hidden or deleted: Undo brings it back
+    LaunchedEffect(Unit) {
+        vm.undos.collectLatest { u ->
+            snackHost.currentSnackbarData?.dismiss()
+            if (snackHost.showSnackbar(u.text, actionLabel = "Undo", duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) u.undo()
+        }
+    }
     // tapping a song replaced the queue: offer Undo for a few seconds
     LaunchedEffect(Unit) {
         vm.player.replaced.collect { snap ->
@@ -369,12 +378,12 @@ private fun SwipeSnackbar(data: SnackbarData) {
     }
 }
 
-private val TAB_ORDER = mapOf(R0.HOME to 0, R0.FOLDERS to 1, R0.LIBRARY to 2)
+private val TAB_ORDER = mapOf(R0.HOME to 0, R0.LIBRARY to 1, R0.FOLDERS to 2)
 
 /**
  * The three tabs' Search | … pill, drawn once and never faded by tab changes. It sits where the open tab keeps its
- * empty spot (following it, e.g. when Folders scrolls); on a tab change it glides to the new spot, Search stays still
- * and the right-hand button rolls to the new icon like an odometer: up when moving right (Home → Folders → Library),
+ * empty spot; on a tab change it glides to the new spot, Search stays still
+ * and the right-hand button rolls to the new icon like an odometer: up when moving right (Home → Library → Folders),
  * down when moving left. It fades away off the tabs and while the player opens.
  */
 @Composable
@@ -480,8 +489,8 @@ private fun Routes(nav: NavHostController, vm: MainVm) {
 private data class TabItem(val route: String, val label: String, val on: ImageVector, val off: ImageVector)
 private val TAB_ITEMS = listOf(
     TabItem(R0.HOME, "Home", Icons.Rounded.Home, Icons.Outlined.Home),
-    TabItem(R0.FOLDERS, "Folders", Icons.Rounded.Folder, Icons.Outlined.Folder),
     TabItem(R0.LIBRARY, "Library", Icons.Rounded.LibraryMusic, Icons.Outlined.LibraryMusic),
+    TabItem(R0.FOLDERS, "Folders", Icons.Rounded.Folder, Icons.Outlined.Folder),
 )
 
 /** Android 8–9: after the storage permission was granted. */

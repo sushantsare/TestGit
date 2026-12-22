@@ -46,6 +46,10 @@ class MainVm(application: Application) : AndroidViewModel(application) {
     val scanning = repo.scanning
 
     val snack = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    /** A message with an Undo button. */
+    class UndoAsk(val text: String, val undo: () -> Unit)
+    val undos = MutableSharedFlow<UndoAsk>(extraBufferCapacity = 2)
+    fun offerUndo(text: String, undo: () -> Unit) { undos.tryEmit(UndoAsk(text, undo)) }
     val systemAsk = MutableStateFlow<SystemAsk?>(null)
 
     val currentSong: StateFlow<Song?> = combine(player.ui.map { it.currentId }.distinctUntilChanged(), library) { id, lib ->
@@ -81,20 +85,35 @@ class MainVm(application: Application) : AndroidViewModel(application) {
         snack.tryEmit("Playlist “${name.trim()}” created")
     }
     fun setPlaylistMembership(songIds: List<Long>, wanted: Set<Long>) = viewModelScope.launch {
+        val added = ArrayList<String>(); val removed = ArrayList<String>()
         playlists.value.forEach { p ->
             songIds.forEach { sid ->
                 val inIt = sid in p.songIds
-                if (p.id in wanted && !inIt) repo.addToPlaylist(p.id, listOf(sid))
-                if (p.id !in wanted && inIt && songIds.size == 1) repo.removeFromPlaylist(p.id, sid)
+                if (p.id in wanted && !inIt) { repo.addToPlaylist(p.id, listOf(sid)); if (p.name !in added) added += p.name }
+                if (p.id !in wanted && inIt && songIds.size == 1) { repo.removeFromPlaylist(p.id, sid); removed += p.name }
             }
+        }
+        fun names(l: List<String>) = if (l.size == 1) "“${l[0]}”" else "${l.size} playlists"
+        when {
+            added.isNotEmpty() && removed.isNotEmpty() -> snack.tryEmit("Playlists updated")
+            added.isNotEmpty() -> snack.tryEmit("Added to ${names(added)}")
+            removed.isNotEmpty() -> snack.tryEmit("Removed from ${names(removed)}")
         }
     }
     fun likeMany(ids: List<Long>, like: Boolean) = viewModelScope.launch {
-        ids.forEach { if (repo.isLiked(it) != like) repo.toggleLike(it) }
+        val change = ids.filter { repo.isLiked(it) != like }
+        change.forEach { repo.toggleLike(it) }
+        snack.tryEmit(if (change.isEmpty()) "Already in Liked songs" else if (like) "Added ${plural(change.size, "song")} to Liked songs" else "Removed ${plural(change.size, "song")} from Liked songs")
     }
     fun renamePlaylist(id: Long, name: String) = viewModelScope.launch { repo.renamePlaylist(id, name) }
-    fun deletePlaylist(id: Long) = viewModelScope.launch { repo.deletePlaylist(id); snack.tryEmit("Playlist deleted") }
-    fun removeFromPlaylist(pid: Long, sid: Long) = viewModelScope.launch { repo.removeFromPlaylist(pid, sid) }
+    fun deletePlaylist(p: Playlist) = viewModelScope.launch {
+        repo.deletePlaylist(p.id)
+        offerUndo("“${p.name}” deleted") { viewModelScope.launch { repo.restorePlaylist(p) } }
+    }
+    fun removeFromPlaylist(pid: Long, sid: Long) = viewModelScope.launch {
+        val name = playlists.value.firstOrNull { it.id == pid }?.name
+        repo.removeFromPlaylist(pid, sid); snack.tryEmit(if (name != null) "Removed from “$name”" else "Removed from the playlist")
+    }
     fun reorderPlaylist(pid: Long, ids: List<Long>) = viewModelScope.launch { repo.reorderPlaylist(pid, ids) }
 
     // ---- delete the real file (Android shows its own "Allow" box first on Android 11+)

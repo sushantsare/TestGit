@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.media3.common.util.UnstableApi
 import com.sushant.tarang.data.*
 import com.sushant.tarang.ui.LocalDockPadding
@@ -80,35 +81,31 @@ fun SongListScreen(kind: ListKind) {
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
-    var hiding by remember { mutableStateOf(false) }
     var reorder by remember { mutableStateOf(false) }
     var order by remember(model.songs) { mutableStateOf(model.songs) }
-    var selected by remember { mutableStateOf(setOf<Long>()) }
-    BackHandler(selected.isNotEmpty()) { selected = emptySet() }
+    val sel = rememberSongSelection()
     BackHandler(reorder) { reorder = false }
     val label = model.title
     val play: (Int, Boolean) -> Unit = { i, shuffle -> vm.player.playList(model.songs, i, shuffle, model.kind, label) }
 
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().testTag("song_list")) {
-        if (selected.isNotEmpty()) SelectionBar(selected, model.songs.map { it.id }, onClear = { selected = emptySet() }, onAll = { selected = model.songs.map { it.id }.toSet() })
+        if (sel.active) SelectionBar(sel)
         else InnerTopBar(if (reorder) "Reorder" else "", { if (reorder) reorder = false else nav.back() }) {
             if (reorder) TextButton(onClick = { playlist?.let { vm.reorderPlaylist(it.id, order.map { s -> s.id }) }; reorder = false }, Modifier.testTag("reorder_done")) { Text("Done") }
             else if (kind is ListKind.PlaylistList || kind is ListKind.FolderList) Box {
-                TopActions(TopAction(Icons.Rounded.MoreVert, "More options", "list_menu") { menu = true })
+                TopActions(TopAction(Icons.Rounded.MoreVert, "More options", "list_menu") {
+                    // a folder has the same full menu here as on a long press in Folders
+                    if (kind is ListKind.FolderList) lib.folders.firstOrNull { it.path == kind.path }?.let { nav.sheet(com.sushant.tarang.ui.sheets.Sheet.FolderMenu(it)) } else menu = true })
                 // rounded Expressive menu: soft container colour, round corners, an icon on every item
                 DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(20.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                    if (kind is ListKind.PlaylistList) {
                         DropdownMenuItem(text = { Text("Rename") }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; renaming = true })
                         if (model.songs.size > 1) DropdownMenuItem(text = { Text("Reorder songs") }, leadingIcon = { Icon(Icons.Rounded.SwapVert, null) }, onClick = { menu = false; order = model.songs; reorder = true })
                         DropdownMenuItem(text = { Text("Delete playlist") }, leadingIcon = { Icon(Icons.Rounded.DeleteOutline, null) }, onClick = { menu = false; deleting = true })
-                    } else {
-                        DropdownMenuItem(text = { Text("Hide this folder") }, leadingIcon = { Icon(Icons.Rounded.VisibilityOff, null) }, onClick = { menu = false; hiding = true })
-                    }
                 }
             }
         }
-        val rowH = with(LocalDensity.current) { 60.dp.toPx() }
+        val rowH = with(LocalDensity.current) { 66.dp.toPx() }
         var dragFrom by remember { mutableIntStateOf(-1) }
         var dragY by remember { mutableFloatStateOf(0f) }
         LazyColumn(Modifier.fillMaxSize().testTag("song_rows"), contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
@@ -139,14 +136,17 @@ fun SongListScreen(kind: ListKind) {
             }
             if (model.songs.isEmpty()) item {
                 EmptyState(if (kind is ListKind.Liked) Icons.Rounded.FavoriteBorder else Icons.Rounded.MusicNote,
-                    when (kind) { ListKind.Liked -> "No liked songs yet"; is ListKind.PlaylistList -> "This playlist is empty"; is ListKind.Mix -> "Nothing here yet"; else -> "No songs" },
-                    when (kind) { ListKind.Liked -> "Tap the heart in the player to keep songs here."; is ListKind.PlaylistList -> "Add songs from any song's ⋮ menu."; is ListKind.Mix -> "Play some music and this mix fills itself."; else -> "" })
+                    when (kind) { ListKind.Liked -> "No liked songs yet"; is ListKind.PlaylistList -> "This playlist is empty"; is ListKind.Mix -> if (kind.kind == MixKind.NEVER.name) "All played" else "Nothing here yet"; else -> "No songs" },
+                    when (kind) { ListKind.Liked -> "Tap the heart in the player to keep songs here."; is ListKind.PlaylistList -> "Add songs from any song's ⋮ menu."; is ListKind.Mix -> if (kind.kind == MixKind.NEVER.name) "You have heard every song at least once." else "Play some music and this mix fills itself."; else -> "" })
             }
             val rows = if (reorder) order else model.songs
             itemsIndexed(rows, key = { _, s -> s.id }) { i, s ->
                 if (reorder) Row(
-                    Modifier.fillMaxWidth().height(60.dp).graphicsLayer { if (dragFrom == i) { translationY = dragY; shadowElevation = 12f } }
-                        .background(cs.background).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically,
+                    // connected cards like Up next
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 3.dp).height(63.dp).zIndex(if (dragFrom == i) 1f else 0f)
+                        .graphicsLayer { if (dragFrom == i) { translationY = dragY; shadowElevation = 12f; shape = RoundedCornerShape(16.dp) } }
+                        .clip(groupCorners(i, rows.size).let { c -> RoundedCornerShape(c[0], c[1], c[3], c[2]) })
+                        .background(cs.surfaceContainer).padding(start = 14.dp).testTag("reorder_row_$i"), verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Cover(s, 44.dp, RoundedCornerShape(12.dp)); Spacer(Modifier.width(14.dp))
                     Text(s.title, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -159,30 +159,20 @@ fun SongListScreen(kind: ListKind) {
                             }, onDragCancel = { dragFrom = -1; dragY = 0f }) { c, a -> c.consume(); dragY += a.y }
                     }.testTag("drag_$i"), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.DragHandle, "Drag to reorder") }
                 } else SongRow(
-                    s, index = i, count = rows.size, number = if (model.numbered) i + 1 else null, selected = s.id in selected,
-                    onClick = { if (selected.isNotEmpty()) selected = if (s.id in selected) selected - s.id else selected + s.id else vm.player.tapSong(s, model.songs, model.kind, label) },
-                    onLongClick = { selected = selected + s.id },
+                    s, index = i, count = rows.size, number = if (model.numbered) i + 1 else null, selected = s.id in sel.ids,
+                    onClick = { if (sel.active) sel.toggle(s.id) else vm.player.tapSong(s, model.songs, model.kind, label) },
+                    onLongClick = { sel.start(s.id) },
                     onMore = { nav.songMenu(s, (kind as? ListKind.PlaylistList)?.id) },
                     meta = if (model.numbered) "${s.artist} · ${formatDuration(s.durationMs)}" else null,
                 )
             }
         }
     }
-    if (selected.isNotEmpty()) SelectionToolbar(selected, model.songs.map { it.id }, onClear = { selected = emptySet() }, onAll = { selected = model.songs.map { it.id }.toSet() },
-        modifier = Modifier.align(Alignment.BottomCenter))
+    if (sel.active) SelectionToolbar(sel, model.songs.map { it.id }, modifier = Modifier.align(Alignment.BottomCenter))
     }
     if (renaming && playlist != null) TextInputDialog("Rename playlist", playlist.name, "Rename", onDismiss = { renaming = false }, onConfirm = { n -> renaming = false; if (n.isNotBlank()) vm.renamePlaylist(playlist.id, n) })
     if (deleting && playlist != null) ConfirmDialog("Delete “${playlist.name}”?", "Only the playlist is deleted. The songs stay on your phone.", "Delete",
-        { deleting = false }, { deleting = false; vm.deletePlaylist(playlist.id); nav.back() })
-    if (hiding && kind is ListKind.FolderList) ConfirmDialog("Hide “${model.title}”?", "Its songs won't show anywhere in Tarang. You can switch it back on in Settings → Folders to scan.", "Hide",
-        { hiding = false }, {
-            hiding = false
-            vm.setSettings { st ->
-                val base = if (st.foldersCustomized) st.excludedFolders else lib.all.map { it.folderPath }.distinct().filter { Prefs.hiddenByDefault(it) }.toSet()
-                st.copy(foldersCustomized = true, excludedFolders = base + kind.path)
-            }
-            nav.back()
-        }, destructive = false)
+        { deleting = false }, { deleting = false; vm.deletePlaylist(playlist); nav.back() })
 }
 
 /** The page's cover grows in from smaller when the page opens. */

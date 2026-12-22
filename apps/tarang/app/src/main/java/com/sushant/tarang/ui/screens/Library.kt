@@ -3,7 +3,6 @@
 package com.sushant.tarang.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.launch
@@ -26,10 +25,11 @@ import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.testTag
@@ -45,145 +45,185 @@ import com.sushant.tarang.ui.R0
 import com.sushant.tarang.ui.components.*
 import com.sushant.tarang.ui.sheets.Sheet
 
-private val LIB_TABS = listOf("Songs", "Albums", "Artists", "Playlists")
+/** Songs picked in a list. [active] stays on with nothing picked ("0 selected"), so Deselect all doesn't leave the mode. */
+class SongSelection {
+    var active by mutableStateOf(false); private set
+    var ids by mutableStateOf(setOf<Long>()); private set
+    fun start(id: Long? = null) { active = true; if (id != null) ids = ids + id }
+    fun toggle(id: Long) { ids = if (id in ids) ids - id else ids + id }
+    fun pick(all: Collection<Long>) { ids = all.toSet() }
+    fun clear() { active = false; ids = emptySet() }
+}
+@Composable
+fun rememberSongSelection(): SongSelection { val s = remember { SongSelection() }; BackHandler(s.active) { s.clear() }; return s }
 
 @Composable
 fun LibraryScreen() {
+    val s by LocalVm.current.settings.collectAsState()
+    // a new choice in Customise Library starts the page fresh on its first pill
+    key(s.libTabs) { LibraryPages(s.libTabs, s) }
+}
+
+@Composable
+private fun LibraryPages(tabs: List<String>, s: Settings) {
     val vm = LocalVm.current
     val nav = LocalNav.current
     val lib by vm.library.collectAsState()
-    val s by vm.settings.collectAsState()
-    var selected by remember { mutableStateOf(setOf<Long>()) }
-    var savedTab by rememberSaveable { mutableIntStateOf(0) }
-    val pager = androidx.compose.foundation.pager.rememberPagerState(savedTab) { LIB_TABS.size }
-    val tab = pager.currentPage
+    val sel = rememberSongSelection()
+    val pager = androidx.compose.foundation.pager.rememberPagerState { tabs.size }
+    val tab = tabs[pager.currentPage.coerceIn(tabs.indices)]
     val scope = rememberCoroutineScope()
-    LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { savedTab = it; selected = emptySet() } }
+    LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { sel.clear() } }
     // the sort you pick is remembered (it is the same order the next time Library opens)
-    val songSort = s.defaultSort
-    val albumSort = s.albumSort
-    val artistSort = s.artistSort
     var sortDialog by remember { mutableStateOf(false) }
-    val selecting = selected.isNotEmpty()
-    BackHandler(selecting) { selected = emptySet() }
+    val sorted = vm.repo.sort(lib.songs, s.defaultSort)
 
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().testTag("library")) {
-        if (selecting) SelectionBar(selected, lib.songs.map { it.id }, onClear = { selected = emptySet() }, onAll = { selected = lib.songs.map { it.id }.toSet() })
-        else PageHeader("Library", Modifier.statusBarsPadding(), inlineTitle = true) {
+        if (sel.active) SelectionBar(sel)
+        else PageHeader("Library", Modifier.statusBarsPadding()) {
             TabTopActions(R0.LIBRARY, TopAction(Icons.Rounded.Search, "Search", "open_search") { nav.go(R0.SEARCH) },
-                if (tab != 3) TopAction(Icons.AutoMirrored.Rounded.Sort, "Sort", "sort") { sortDialog = true } else null)
+                if (tab == "songs" || tab == "albums" || tab == "artists") TopAction(Icons.AutoMirrored.Rounded.Sort, "Sort", "sort") { sortDialog = true } else null)
         }
         // connected pill group: the selected section fills and rounds out fully (no tick); swiping the
         // pages below moves the selection with it
-        SegmentedRow(LIB_TABS, tab, { i -> scope.launch { pager.animateScrollToPage(i) } }, check = false,
-            tagPrefix = "libtab_", modifier = Modifier.padding(bottom = 4.dp), tags = LIB_TABS.map { it.lowercase() })
+        SegmentedRow(tabs.map { LibraryLayout.TABS.getValue(it) }, pager.currentPage, { i -> scope.launch { pager.animateScrollToPage(i) } }, check = false,
+            tagPrefix = "libtab_", modifier = Modifier.padding(bottom = 4.dp), tags = tabs)
         androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.fillMaxSize().testTag("library_pager"), beyondViewportPageCount = 0,
-            userScrollEnabled = !selecting, key = { it }) { page ->
-            when (page) {
-                0 -> SongsTab(vm.repo.sort(lib.songs, songSort), songSort, selected, { selected = it })
-                1 -> AlbumsTab(when (albumSort) { 1 -> lib.albums.sortedBy { it.artist.lowercase() }; 2 -> lib.albums.sortedByDescending { it.year }; else -> lib.albums.sortedBy { it.name.lowercase() } })
-                2 -> ArtistsTab(if (artistSort == 1) lib.artists.sortedByDescending { it.songs.size } else lib.artists, artistSort)
-                else -> PlaylistsTab()
+            userScrollEnabled = !sel.active, key = { tabs[it] }) { page ->
+            // the shortcut cards sit at the top of the first page
+            val cards: (@Composable () -> Unit)? = if (page == 0 && s.libCards.isNotEmpty() && lib.songs.isNotEmpty()) { { ShortcutCards(s.libCards) } } else null
+            when (tabs[page]) {
+                "songs" -> SongsTab(sorted, s.defaultSort, sel, cards)
+                "albums" -> AlbumsTab(when (s.albumSort) { 1 -> lib.albums.sortedBy { it.artist.lowercase() }; 2 -> lib.albums.sortedByDescending { it.year }; else -> lib.albums.sortedBy { it.name.lowercase() } }, s.albumSort, cards)
+                "artists" -> ArtistsTab(if (s.artistSort == 1) lib.artists.sortedByDescending { it.songs.size } else lib.artists, s.artistSort, cards)
+                "genres" -> GenreList(cards, Modifier.testTag("genres_tab"))
+                else -> PlaylistsTab(cards)
             }
         }
     }
-    if (selecting) SelectionToolbar(selected, lib.songs.map { it.id }, onClear = { selected = emptySet() }, onAll = { selected = lib.songs.map { it.id }.toSet() },
-        modifier = Modifier.align(Alignment.BottomCenter))
+    if (sel.active) SelectionToolbar(sel, sorted.map { it.id }, modifier = Modifier.align(Alignment.BottomCenter))
     }
     // sorting: a small bottom sheet with pill buttons
     if (sortDialog) when (tab) {
-        0 -> PickerSheet("Sort songs", SongSort.entries, songSort, { it.short }, "sort_sheet", { sortDialog = false }) { v -> vm.setSettings { it.copy(defaultSort = v) }; sortDialog = false }
-        1 -> PickerSheet("Sort albums", listOf(0, 1, 2), albumSort, { listOf("Name", "Artist", "Newest")[it] }, "sort_sheet", { sortDialog = false }) { v -> vm.setSettings { it.copy(albumSort = v) }; sortDialog = false }
-        2 -> PickerSheet("Sort artists", listOf(0, 1), artistSort, { listOf("Name", "Most songs")[it] }, "sort_sheet", { sortDialog = false }) { v -> vm.setSettings { it.copy(artistSort = v) }; sortDialog = false }
+        "songs" -> PickerSheet("Sort songs", SongSort.entries, s.defaultSort, { it.short }, "sort_sheet", { sortDialog = false }) { v -> vm.setSettings { it.copy(defaultSort = v) }; sortDialog = false }
+        "albums" -> PickerSheet("Sort albums", listOf(0, 1, 2), s.albumSort, { ALBUM_SORTS[it] }, "sort_sheet", { sortDialog = false }) { v -> vm.setSettings { it.copy(albumSort = v) }; sortDialog = false }
+        "artists" -> PickerSheet("Sort artists", listOf(0, 1), s.artistSort, { listOf("Name", "Most songs")[it] }, "sort_sheet", { sortDialog = false }) { v -> vm.setSettings { it.copy(artistSort = v) }; sortDialog = false }
+    }
+}
+private val ALBUM_SORTS = listOf("Name", "Artist", "Newest")
+
+/** The small picture of each shortcut card. */
+fun cardIcon(id: String): androidx.compose.ui.graphics.vector.ImageVector = when (id) {
+    "liked" -> Icons.Rounded.Favorite; "genres" -> Icons.Rounded.Category; "shuffle" -> Icons.Rounded.Shuffle
+    "recent" -> Icons.Rounded.NewReleases; "played" -> Icons.Rounded.History; "repeat" -> Icons.Rounded.Repeat
+    "forgotten" -> Icons.Rounded.AutoAwesome; "never" -> Icons.Rounded.HeadsetOff; else -> Icons.AutoMirrored.Rounded.QueueMusic
+}
+
+/** The row of up to 3 shortcut cards the user picked in Settings → Customise Library. */
+@Composable
+private fun ShortcutCards(cards: List<String>) {
+    val vm = LocalVm.current
+    val nav = LocalNav.current
+    val lib by vm.library.collectAsState()
+    val liked by vm.liked.collectAsState()
+    val counts by vm.counts.collectAsState()
+    val lists by vm.playlists.collectAsState()
+    val cs = MaterialTheme.colorScheme
+    val tones = listOf(cs.primaryContainer to cs.onPrimaryContainer, cs.secondaryContainer to cs.onSecondaryContainer, cs.tertiaryContainer to cs.onTertiaryContainer)
+    // a card whose playlist was deleted is simply left out
+    val shown = cards.filter { c -> LibraryLayout.playlistId(c)?.let { id -> lists.any { it.id == id } } ?: true }
+    if (shown.isEmpty()) return
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp).height(IntrinsicSize.Max).testTag("library_cards"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        shown.forEachIndexed { i, id ->
+            val (bg, fg) = tones[i % 3]
+            val m = Modifier.weight(1f).testTag("tile_" + id.replace(':', '_'))
+            val mixKind = when (id) { "recent" -> MixKind.RECENT; "played" -> MixKind.PLAYED; "repeat" -> MixKind.ON_REPEAT; "forgotten" -> MixKind.FORGOTTEN; "never" -> MixKind.NEVER; else -> null }
+            val mixSize = remember(lib, counts, liked, mixKind) { mixKind?.let { vm.repo.mix(it, lib).size } ?: 0 }
+            when {
+                id == "liked" -> Tile(cardIcon(id), "Liked", plural(liked.size, "song"), bg, fg, m) { nav.go(R0.LIKED) }
+                id == "genres" -> Tile(cardIcon(id), "Genres", plural(lib.genres.size, "genre"), bg, fg, m) { nav.go(R0.GENRES) }
+                id == "shuffle" -> Tile(cardIcon(id), "Shuffle all", plural(lib.songs.size, "song"), bg, fg, m) { vm.player.playList(lib.songs, shuffle = true, kind = "Library", label = "All songs") }
+                mixKind != null -> Tile(cardIcon(id), LibraryLayout.CARDS.getValue(id), plural(mixSize, "song"), bg, fg, m) { nav.go(R0.mix(mixKind.name)) }
+                else -> lists.firstOrNull { it.id == LibraryLayout.playlistId(id) }?.let { p ->
+                    Tile(cardIcon(id), p.name, plural(p.songIds.count { it in lib.byId }, "song"), bg, fg, m) { nav.go(R0.playlist(p.id)) } }
+            }
+        }
     }
 }
 
 @Composable
-fun SelectionBar(selected: Set<Long>, @Suppress("UNUSED_PARAMETER") all: List<Long>, onClear: () -> Unit, @Suppress("UNUSED_PARAMETER") onAll: () -> Unit) {
+fun SelectionBar(sel: SongSelection) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = 12.dp).testTag("selection_bar"), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .clickable(onClickLabel = "Stop selecting", onClick = onClear), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Close, "Stop selecting") }
+        Box(Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(onClickLabel = "Stop selecting") { sel.clear() }.testTag("sel_close"), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Close, "Stop selecting") }
         Spacer(Modifier.width(12.dp))
-        Text("${selected.size} selected", style = com.sushant.tarang.ui.theme.RoundTitle, fontSize = 22.sp, modifier = Modifier.weight(1f))
+        Text("${sel.ids.size} selected", style = com.sushant.tarang.ui.theme.RoundTitle, fontSize = 22.sp, modifier = Modifier.weight(1f).testTag("sel_count"))
     }
 }
 
-/** Floating toolbar at the bottom while songs are selected (in thumb reach); Delete is the red one. */
 /** Whether the floating selection toolbar is on screen (the app lifts snackbars above it). */
 object SelectionBarState { var shown by androidx.compose.runtime.mutableStateOf(false) }
 
+/**
+ * Floating toolbar at the bottom while songs are selected (in thumb reach); Delete is the red one. Select all turns into
+ * Deselect all once everything is picked; with nothing picked the actions are dimmed and × (or Back) leaves.
+ */
 @Composable
-fun SelectionToolbar(selected: Set<Long>, all: List<Long>, onClear: () -> Unit, onAll: () -> Unit, modifier: Modifier = Modifier) {
+fun SelectionToolbar(sel: SongSelection, all: List<Long>, modifier: Modifier = Modifier) {
     val vm = LocalVm.current
     val nav = LocalNav.current
     val lib by vm.library.collectAsState()
     val cs = MaterialTheme.colorScheme
-    val songs = all.filter { it in selected }.mapNotNull { lib.byId[it] }
+    val songs = all.filter { it in sel.ids }.mapNotNull { lib.byId[it] }
     var confirm by remember { mutableStateOf(false) }
     // lift messages (snackbars) above this toolbar while it is shown, so they never cover its buttons
     androidx.compose.runtime.DisposableEffect(Unit) { SelectionBarState.shown = true; onDispose { SelectionBarState.shown = false } }
     Box(modifier.fillMaxWidth().padding(bottom = LocalDockPadding.current), contentAlignment = Alignment.Center) {
         Row(Modifier.shadow(10.dp, androidx.compose.foundation.shape.CircleShape).clip(androidx.compose.foundation.shape.CircleShape)
             .background(cs.inverseSurface).padding(6.dp).testTag("selection_toolbar"), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            @Composable fun Btn(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, tag: String, danger: Boolean = false, onClick: () -> Unit) {
-                Box(Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (danger) cs.error else androidx.compose.ui.graphics.Color.Transparent)
-                    .clickable(onClickLabel = desc, onClick = onClick).testTag(tag), contentAlignment = Alignment.Center) {
+            @Composable fun Btn(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, tag: String, danger: Boolean = false, enabled: Boolean = songs.isNotEmpty(), onClick: () -> Unit) {
+                Box(Modifier.size(48.dp).graphicsLayer { alpha = if (enabled) 1f else 0.38f }.clip(androidx.compose.foundation.shape.CircleShape).background(if (danger) cs.error else androidx.compose.ui.graphics.Color.Transparent)
+                    .clickable(enabled = enabled, onClickLabel = desc, onClick = onClick).testTag(tag), contentAlignment = Alignment.Center) {
                     Icon(icon, desc, tint = if (danger) cs.onError else cs.inverseOnSurface)
                 }
             }
-            Btn(Icons.Rounded.PlayArrow, "Play selected", "sel_play") { vm.player.playList(songs, kind = "Library", label = "Selected songs"); onClear() }
-            Btn(Icons.AutoMirrored.Rounded.QueueMusic, "Add to queue", "sel_queue") { vm.player.addToQueue(songs); vm.snack.tryEmit("Added ${plural(songs.size, "song")} to the queue"); onClear() }
-            Btn(Icons.AutoMirrored.Rounded.PlaylistAdd, "Add to playlist", "sel_playlist") { nav.sheet(Sheet.AddToPlaylist(songs.map { it.id })); onClear() }
-            Btn(Icons.Rounded.FavoriteBorder, "Like selected", "sel_like") { vm.likeMany(songs.map { it.id }, true); onClear() }
-            Btn(Icons.Rounded.SelectAll, "Select all", "select_all") { onAll() }
+            Btn(Icons.Rounded.PlayArrow, "Play selected", "sel_play") { vm.player.playList(songs, kind = "Library", label = "Selected songs"); sel.clear() }
+            Btn(Icons.AutoMirrored.Rounded.QueueMusic, "Add to queue", "sel_queue") { vm.player.addToQueue(songs); vm.snack.tryEmit("Added ${plural(songs.size, "song")} to the queue"); sel.clear() }
+            Btn(Icons.AutoMirrored.Rounded.PlaylistAdd, "Add to playlist", "sel_playlist") { nav.sheet(Sheet.AddToPlaylist(songs.map { it.id })); sel.clear() }
+            Btn(Icons.Rounded.FavoriteBorder, "Like selected", "sel_like") { vm.likeMany(songs.map { it.id }, true); sel.clear() }
+            val every = all.isNotEmpty() && sel.ids.size >= all.size
+            Btn(if (every) Icons.Rounded.Deselect else Icons.Rounded.SelectAll, if (every) "Deselect all" else "Select all", if (every) "deselect_all" else "select_all", enabled = true) {
+                sel.pick(if (every) emptyList() else all) }
             Btn(Icons.Rounded.Delete, "Delete selected", "sel_delete", danger = true) { confirm = true }
         }
     }
     if (confirm) ConfirmDialog("Delete ${plural(songs.size, "song")}?", "The song files are removed from your phone for good. This can't be undone.", "Delete",
-        { confirm = false }, { confirm = false; vm.requestDeleteMany(songs); onClear() }, icon = Icons.Rounded.Delete)
+        { confirm = false }, { confirm = false; vm.requestDeleteMany(songs); sel.clear() }, icon = Icons.Rounded.Delete)
 }
 
 @Composable
-private fun SongsTab(songs: List<Song>, sort: SongSort, selected: Set<Long>, setSelected: (Set<Long>) -> Unit) {
+private fun SongsTab(songs: List<Song>, sort: SongSort, sel: SongSelection, cards: (@Composable () -> Unit)?) {
     val vm = LocalVm.current
     val nav = LocalNav.current
-    val ui by vm.player.ui.collectAsState()
-    val liked by vm.liked.collectAsState()
     val cs = MaterialTheme.colorScheme
-    var longFor by remember { mutableStateOf<Long?>(null) }
     val ls = androidx.compose.foundation.lazy.rememberLazyListState()
     ScrollTopOnReselect(R0.LIBRARY) { ls.animateScrollToItem(0) }
     LazyColumn(Modifier.fillMaxSize().testTag("songs_list"), state = ls, contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
         if (songs.isEmpty()) { item { EmptyState(Icons.Rounded.MusicOff, "No songs yet", "Songs on your phone show up here.") }; return@LazyColumn }
+        if (cards != null) item { cards() }
         item {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val genres = vm.library.collectAsState().value.genres
-                Tile(Icons.Rounded.Favorite, "Liked", plural(liked.size, "song"), cs.primaryContainer, cs.onPrimaryContainer, Modifier.weight(1f).testTag("tile_liked")) { nav.go(R0.LIKED) }
-                Tile(Icons.Rounded.Category, "Genres", plural(genres.size, "genre"), cs.secondaryContainer, cs.onSecondaryContainer, Modifier.weight(1f).testTag("tile_genres")) { nav.go(R0.GENRES) }
-                Tile(Icons.Rounded.Shuffle, "Shuffle all", plural(songs.size, "song"), cs.tertiaryContainer, cs.onTertiaryContainer, Modifier.weight(1f).testTag("tile_shuffle")) {
-                    vm.player.playList(songs, shuffle = true, kind = "Library", label = "All songs")
-                }
-            }
-        }
-        item {
-            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${plural(songs.size, "song")} · ${sort.label}", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.weight(1f))
-                TextButton(onClick = { setSelected(if (selected.isEmpty()) setOf(songs.first().id) else emptySet()) }, Modifier.testTag("select")) { Text(if (selected.isEmpty()) "Select" else "Done") }
+                // (while selecting, × at the top leaves; no second button for it here)
+                if (!sel.active) TextButton(onClick = { sel.start() }, Modifier.testTag("select")) { Text("Select") }
             }
         }
         itemsIndexed(songs, key = { _, s -> s.id }) { i, s ->
-            Box {
-                SongRow(s, index = i, count = songs.size, selected = s.id in selected,
-                    onClick = { if (selected.isNotEmpty()) setSelected(if (s.id in selected) selected - s.id else selected + s.id) else vm.player.tapSong(s, songs, "Library", "All songs") },
-                    onLongClick = { if (selected.isNotEmpty()) setSelected(selected + s.id) else longFor = s.id },
-                    onMore = { nav.songMenu(s) })
-                DropdownMenu(longFor == s.id, { longFor = null }, offset = androidx.compose.ui.unit.DpOffset(72.dp, 0.dp)) {
-                    DropdownMenuItem(text = { Text("Play from here") }, leadingIcon = { Icon(Icons.Rounded.PlayArrow, null) },
-                        onClick = { longFor = null; vm.player.playList(songs, i, kind = "Library", label = "All songs") }, modifier = Modifier.testTag("play_from_here"))
-                    DropdownMenuItem(text = { Text("Select") }, leadingIcon = { Icon(Icons.Rounded.CheckCircleOutline, null) }, onClick = { longFor = null; setSelected(setOf(s.id)) })
-                }
-            }
+            SongRow(s, index = i, count = songs.size, selected = s.id in sel.ids,
+                onClick = { if (sel.active) sel.toggle(s.id) else vm.player.tapSong(s, songs, "Library", "All songs") },
+                onLongClick = { sel.start(s.id) },
+                onMore = { nav.songMenu(s) })
         }
     }
 }
@@ -194,68 +234,81 @@ private fun Tile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: S
     com.sushant.tarang.ui.components.FixedFontScale { Column(modifier.fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(bg).clickable(onClickLabel = title, onClick = onClick).padding(14.dp)) {
         Icon(icon, null, tint = fg)
         Spacer(Modifier.height(10.dp))
-        Text(title, color = fg, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, color = fg, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.weight(1f))          // the counts line up even when one name needs two lines
         Text(sub, color = fg.copy(alpha = 0.8f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     }
 }
 
 @Composable
-private fun AlbumsTab(albums: List<Album>) {
+private fun AlbumsTab(albums: List<Album>, sort: Int, cards: (@Composable () -> Unit)?) {
     val nav = LocalNav.current
+    val where = rememberPlayingWhere()
     val cs = MaterialTheme.colorScheme
     if (albums.isEmpty()) { EmptyState(Icons.Rounded.Album, "No albums", "Albums appear when your songs have album details."); return }
     val gs = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     ScrollTopOnReselect(R0.LIBRARY) { gs.animateScrollToItem(0) }
     LazyVerticalGrid(GridCells.Adaptive(156.dp), Modifier.fillMaxSize().testTag("albums_grid"), state = gs,
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = LocalDockPadding.current), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = LocalDockPadding.current),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // (the cards bring their own 12dp side space and the grid already has it, so they are laid out over it)
+        if (cards != null) item(span = { GridItemSpan(maxLineSpan) }) {
+            Box(Modifier.layout { m, c ->
+                val side = 12.dp.roundToPx(); val w = c.maxWidth + 2 * side
+                val pl = m.measure(c.copy(minWidth = w, maxWidth = w))
+                layout(c.maxWidth, pl.height) { pl.place(-side, 0) }
+            }) { cards() }
+        }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Text(plural(albums.size, "album"), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(8.dp))
+            Text("${plural(albums.size, "album")} · ${ALBUM_SORTS[sort.coerceIn(0, 2)]}", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp).padding(top = 12.dp, bottom = 4.dp).testTag("albums_summary"))
         }
         items(albums, key = { it.id }) { a ->
-            Column(Modifier.clip(RoundedCornerShape(20.dp)).clickable { nav.go(R0.album(a.id)) }.padding(8.dp).testTag("album_${a.id}")) {
-                BoxWithConstraints { Cover(a.songs.first(), maxWidth, RoundedCornerShape(20.dp)) }
+            val on = where.albumId == a.id
+            Column(Modifier.testTag("album_${a.id}").clip(RoundedCornerShape(24.dp)).background(if (on) cs.primaryContainer else cs.surfaceContainer)
+                .clickable { nav.go(R0.album(a.id)) }.semantics { if (on) stateDescription = "Playing now" }.padding(10.dp)) {
+                BoxWithConstraints { Cover(a.songs.first(), maxWidth, RoundedCornerShape(18.dp)) }
                 Spacer(Modifier.height(8.dp))
-                Text(a.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(a.artist + if (a.year > 0) " · ${a.year}" else "", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TileText(a.name, a.artist + if (a.year > 0) " · ${a.year}" else "", on)
             }
         }
     }
 }
 
+/** Name + one line under a cover tile (albums, folders); the one playing now shows dancing bars. */
 @Composable
-private fun ArtistsTab(artists: List<Artist>, sort: Int) {
+fun TileText(title: String, sub: String, playing: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (playing) cs.onPrimaryContainer else cs.onSurface)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = if (playing) cs.onPrimaryContainer.copy(alpha = 0.8f) else cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (playing) DancingBars(cs.onPrimaryContainer, LocalNowPlaying.current.isPlaying, Modifier.padding(start = 6.dp), height = 16.dp)
+    }
+}
+
+@Composable
+private fun ArtistsTab(artists: List<Artist>, sort: Int, cards: (@Composable () -> Unit)?) {
     val nav = LocalNav.current
-    val vm = LocalVm.current
-    val now = LocalNowPlaying.current
-    val lib by vm.library.collectAsState()
-    // the artist(s) of the song playing now get an accent card
-    val nowArtists = remember(now.songId, lib) { now.songId?.let { lib.byId[it]?.artists } ?: emptyList() }
+    val where = rememberPlayingWhere()
     val cs = MaterialTheme.colorScheme
     val ls = androidx.compose.foundation.lazy.rememberLazyListState()
     ScrollTopOnReselect(R0.LIBRARY) { ls.animateScrollToItem(0) }
     LazyColumn(Modifier.fillMaxSize().testTag("artists_list"), state = ls, contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
         if (artists.isEmpty()) { item { EmptyState(Icons.Rounded.Person, "No artists", "Artists appear when your songs have artist details.") }; return@LazyColumn }
+        if (cards != null) item { cards() }
         item {
-            Text("${plural(artists.size, "artist")} · ${if (sort == 1) "Most songs" else "A–Z"}", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
+            Text("${plural(artists.size, "artist")} · ${if (sort == 1) "Most songs" else "Name"}", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
         }
         itemsIndexed(artists, key = { _, a -> a.name }) { i, a ->
-            val playingHere = nowArtists.any { it == a.name }
-            val c = groupCorners(i, artists.size)
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 3.dp).testTag("artist_${a.name}")
-                .clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(if (playingHere) cs.primaryContainer else cs.surfaceContainer)
-                .clickable { nav.go(R0.artist(a.name)) }.padding(horizontal = 14.dp, vertical = 10.dp)
-                .semantics { if (playingHere) stateDescription = "Playing now" }, verticalAlignment = Alignment.CenterVertically) {
+            // the artist(s) of the song playing now get the accent pill
+            ListCard(i, artists.size, "artist_${a.name}", { nav.go(R0.artist(a.name)) }, playing = a.name in where.artists) { fg, fg2 ->
                 ArtistAvatar(a.name, 48.dp)
                 Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(a.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        color = if (playingHere) cs.onPrimaryContainer else cs.onSurface)
-                    Text("${plural(a.songs.size, "song")} · ${plural(a.albumCount, "album")}", style = MaterialTheme.typography.bodyMedium,
-                        color = if (playingHere) cs.onPrimaryContainer.copy(alpha = 0.8f) else cs.onSurfaceVariant)
-                }
-                if (playingHere) DancingBars(cs.onPrimaryContainer, now.isPlaying, Modifier.testTag("artist_playing"))
+                CardText(a.name, "${plural(a.songs.size, "song")} · ${plural(a.albumCount, "album")}", fg, fg2)
             }
         }
     }
@@ -284,7 +337,8 @@ fun LetterAvatar(name: String, size: androidx.compose.ui.unit.Dp) {
 }
 
 @Composable
-private fun PlaylistsTab() {
+private fun PlaylistsTab(cards: (@Composable () -> Unit)?) {
+    val where = rememberPlayingWhere()
     val vm = LocalVm.current
     val nav = LocalNav.current
     val lists by vm.playlists.collectAsState()
@@ -294,8 +348,9 @@ private fun PlaylistsTab() {
     val ls = androidx.compose.foundation.lazy.rememberLazyListState()
     ScrollTopOnReselect(R0.LIBRARY) { ls.animateScrollToItem(0) }
     LazyColumn(Modifier.fillMaxSize().testTag("playlists"), state = ls, contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
+        if (cards != null) item { cards() }
         item {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 4.dp, bottom = 12.dp).testTag("create_playlist")
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = if (cards != null) 0.dp else 12.dp, bottom = 12.dp).testTag("create_playlist")
                 .clip(RoundedCornerShape(24.dp)).background(cs.primaryContainer).clickable(onClickLabel = "Create playlist") { creating = true }
                 .padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(cs.primary), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Add, null, tint = cs.onPrimary) }
@@ -303,54 +358,51 @@ private fun PlaylistsTab() {
                 Text("Create playlist", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = cs.onPrimaryContainer)
             }
         }
-        if (lists.isEmpty()) item { Text("Make a playlist to keep songs together. Add songs from any song's ⋮ menu.", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(20.dp)) }
+        if (lists.isEmpty()) item { EmptyState(Icons.AutoMirrored.Rounded.QueueMusic, "No playlists yet", "Make one to keep songs together. Add songs from any song's ⋮ menu.", Modifier.testTag("playlists_empty")) }
         itemsIndexed(lists, key = { _, p -> p.id }) { i, p ->
             val songs = p.songIds.mapNotNull { lib.byId[it] }
-            val c = groupCorners(i, lists.size)
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 3.dp).testTag("playlist_${p.id}")
-                .clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(cs.surfaceContainer)
-                .clickable { nav.go(R0.playlist(p.id)) }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            ListCard(i, lists.size, "playlist_${p.id}", { nav.go(R0.playlist(p.id)) }, playing = where.playlist == p.name) { fg, fg2 ->
                 CoverStack(songs, 52.dp)
                 Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(p.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${plural(songs.size, "song")} · ${formatListen(songs.sumOf { it.durationMs })}", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
-                }
+                CardText(p.name, "${plural(songs.size, "song")} · ${formatListen(songs.sumOf { it.durationMs })}", fg, fg2)
             }
         }
     }
     if (creating) TextInputDialog("New playlist", "", "Create", onDismiss = { creating = false }, onConfirm = { n -> creating = false; if (n.isNotBlank()) vm.createPlaylist(n) })
 }
 
-/** Library → Songs → Genres: every genre as connected cards with song counts. */
+/** Every genre as connected cards with song counts: Library's Genres pill, or its own page from the Genres card. */
 @Composable
-fun GenresScreen() {
+private fun GenreList(cards: (@Composable () -> Unit)?, modifier: Modifier = Modifier) {
     val vm = LocalVm.current
     val nav = LocalNav.current
     val lib by vm.library.collectAsState()
+    val where = rememberPlayingWhere()
     val cs = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize()) {
-        InnerTopBar("Genres", nav::back)
-        LazyColumn(Modifier.fillMaxSize().testTag("genres"), contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
-            if (lib.genres.isEmpty()) { item { EmptyState(Icons.Rounded.Category, "No genres", "Genres appear when your songs have genre details.") }; return@LazyColumn }
-            item {
-                Text(plural(lib.genres.size, "genre"), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
-            }
-            itemsIndexed(lib.genres, key = { _, g -> g.name }) { i, g ->
-                val c = groupCorners(i, lib.genres.size)
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 3.dp).testTag("genre_${g.name}")
-                    .clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(cs.surfaceContainer)
-                    .clickable { nav.go(R0.genre(g.name)) }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CoverStack(g.songs, 52.dp)
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(g.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("${plural(g.songs.size, "song")} · ${formatListen(g.durationMs)}", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
-                    }
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = cs.onSurfaceVariant)
-                }
+    val ls = androidx.compose.foundation.lazy.rememberLazyListState()
+    ScrollTopOnReselect(R0.LIBRARY) { ls.animateScrollToItem(0) }
+    LazyColumn(modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
+        if (lib.genres.isEmpty()) { item { EmptyState(Icons.Rounded.Category, "No genres", "Genres appear when your songs have genre details.") }; return@LazyColumn }
+        if (cards != null) item { cards() }
+        item {
+            Text(plural(lib.genres.size, "genre"), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+        }
+        itemsIndexed(lib.genres, key = { _, g -> g.name }) { i, g ->
+            ListCard(i, lib.genres.size, "genre_${g.name}", { nav.go(R0.genre(g.name)) }, playing = where.genre == g.name) { fg, fg2 ->
+                CoverStack(g.songs, 52.dp)
+                Spacer(Modifier.width(14.dp))
+                CardText(g.name, "${plural(g.songs.size, "song")} · ${formatListen(g.durationMs)}", fg, fg2)
             }
         }
+    }
+}
+
+@Composable
+fun GenresScreen() {
+    val nav = LocalNav.current
+    Column(Modifier.fillMaxSize()) {
+        InnerTopBar("Genres", nav::back)
+        GenreList(null, Modifier.testTag("genres"))
     }
 }
