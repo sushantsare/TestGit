@@ -283,7 +283,7 @@ fun MediaTile(
         modifier
             .aspectRatio(0.8f)
             .then(if (ring) Modifier.border(3.dp, cs.primary, RoundedCornerShape(corner + 6.dp)) else Modifier)
-            .padding(inset)
+            .padding(inset.coerceAtLeast(0.dp)) // the bouncy select spring overshoots below 0
             .clip(RoundedCornerShape(corner))
             .background(cs.surfaceContainerHigh)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
