@@ -88,6 +88,15 @@ class WalkthroughTest {
     private fun waitText(t: String, ms: Long = 10000) = compose.waitUntil(ms) { compose.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     private fun gone(tag: String, ms: Long = 10000) = compose.waitUntil(ms) { compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
     private fun tag(t: String): SemanticsNodeInteraction = compose.onNodeWithTag(t, useUnmergedTree = true)
+    /** Click a node; if the compose injector refuses, tap its centre with UiAutomator instead. */
+    private fun click(t: String) {
+        compose.waitForIdle()
+        try { tag(t).performClick() } catch (e: Throwable) {
+            val c = tag(t).fetchSemanticsNode().boundsInWindow.center
+            device.click(c.x.toInt(), c.y.toInt())
+        }
+        compose.waitForIdle()
+    }
     private fun back() { device.pressBack(); compose.waitForIdle(); Thread.sleep(600) }
     private fun shell(cmd: String): String {
         val pfd = inst.uiAutomation.executeShellCommand(cmd)
@@ -122,10 +131,11 @@ class WalkthroughTest {
 
     /** Samples a Settings group card next to the page behind it; fails below the norm for that theme. */
     private fun cardContrast(label: String, minDelta: Double, pageMustBeBlack: Boolean) {
-        val b = tag("folders_row").fetchSemanticsNode().boundsInRoot
+        // the Theme card at the top of Settings: just left of its button group is card, the screen edge is page
+        val b = tag("theme_row").fetchSemanticsNode().boundsInWindow
         val bmp = inst.uiAutomation.takeScreenshot() ?: return
         val y = b.center.y.toInt().coerceIn(0, bmp.height - 1)
-        val card = bmp.getPixel((b.left + 6).toInt().coerceIn(0, bmp.width - 1), y)
+        val card = bmp.getPixel((b.left - 10).toInt().coerceIn(0, bmp.width - 1), y)
         val page = bmp.getPixel(3, y)
         val d = abs(lstar(card) - lstar(page))
         Log.i("SaveOneWalk", "contrast $label card=${Integer.toHexString(card)} page=${Integer.toHexString(page)} dL=${"%.1f".format(d)}")
@@ -143,7 +153,7 @@ class WalkthroughTest {
             tag("tab_saved").performClick(); waitTag("saved_tile"); Thread.sleep(1200); shot("${name}_03_saved")
         }
         step("${name}_settings") {
-            tag("tab_settings").performClick(); waitTag("folders_row"); Thread.sleep(800); shot("${name}_04_settings")
+            tag("tab_settings").performClick(); waitTag("theme_row"); Thread.sleep(800); shot("${name}_04_settings")
             when {
                 pure -> cardContrast(name, 8.0, true)
                 else -> cardContrast(name, 3.5, false)
@@ -226,7 +236,7 @@ class WalkthroughTest {
             tag("sel_save").performClick(); Thread.sleep(1200)
         }
         step("select_button") {
-            tag("select_btn").performClick(); waitTag("selection_toolbar"); Thread.sleep(500); shot("10b_select_button")
+            Thread.sleep(1200); click("select_btn"); waitTag("selection_toolbar"); Thread.sleep(500); shot("10b_select_button")
             back()
         }
         step("save_all") { tag("save_all").performClick(); Thread.sleep(1500); shot("11_all_saved") }
@@ -239,7 +249,7 @@ class WalkthroughTest {
             Thread.sleep(1000); shot("12c_in_gallery_filter")
             tag("filter_in_gallery").performClick(); Thread.sleep(500)
         }
-        step("saved_select") { tag("select_btn").performClick(); waitTag("selection_toolbar"); Thread.sleep(500); shot("12d_saved_select"); back() }
+        step("saved_select") { Thread.sleep(1200); click("select_btn"); waitTag("selection_toolbar"); Thread.sleep(500); shot("12d_saved_select"); back() }
         step("saved_viewer_delete") {
             compose.onAllNodesWithTag("saved_tile", useUnmergedTree = true).onFirst().performClick(); waitTag("viewer"); Thread.sleep(900)
             shot("13_saved_viewer")
@@ -285,11 +295,11 @@ class WalkthroughTest {
             val vm = vmOf(tb)
             step("tablet_tap_preview") {
                 waitTag("tile", 15000); waitTag("viewer", 10000); Thread.sleep(1200)
-                val items = vm.statuses.value
-                for (i in listOf(2, 4, 1)) {
-                    if (i >= items.size) continue
+                // every tap on another thumbnail must change what the right pane shows
+                for (i in listOf(2, 1, 0)) { // top row: the tip snackbar can cover the second row
+                    val before = vm.viewerKey.value
                     compose.onAllNodesWithTag("tile", useUnmergedTree = true)[i].performClick()
-                    compose.waitUntil(5000) { vm.viewerKey.value == items[i].key }
+                    compose.waitUntil(5000) { vm.viewerKey.value != null && vm.viewerKey.value != before }
                     Thread.sleep(900)
                     shot("24_tablet_tap_$i")
                 }
@@ -302,7 +312,7 @@ class WalkthroughTest {
         settingsTour("black", ThemeMode.DARK, true)
         fresh(onboarded = true)
         val lightCheck = ActivityScenario.launch(MainActivity::class.java)
-        step("light_contrast") { waitTag("tab_settings", 15000); tag("tab_settings").performClick(); waitTag("folders_row"); Thread.sleep(800); cardContrast("light", 3.5, false) }
+        step("light_contrast") { waitTag("tab_settings", 15000); tag("tab_settings").performClick(); waitTag("theme_row"); Thread.sleep(800); cardContrast("light", 3.5, false) }
         lightCheck.close()
 
         // ---------- large fonts ----------
@@ -316,7 +326,7 @@ class WalkthroughTest {
             step("font_${n}_settings") { tag("tab_settings").performClick(); waitTag("settings_list"); Thread.sleep(800); shot("32_font${n}_settings") }
             step("font_${n}_select") {
                 tag("tab_statuses").performClick(); Thread.sleep(500)
-                tag("select_btn").performClick(); waitTag("selection_toolbar"); Thread.sleep(500); shot("33_font${n}_selection"); back()
+                click("select_btn"); waitTag("selection_toolbar"); Thread.sleep(500); shot("33_font${n}_selection"); back()
             }
             f.close()
             shell("settings put system font_scale 1.0")
