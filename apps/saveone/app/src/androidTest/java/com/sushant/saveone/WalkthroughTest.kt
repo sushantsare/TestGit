@@ -91,7 +91,11 @@ class WalkthroughTest {
     /** Click a node; if the compose injector refuses, tap its centre with UiAutomator instead. */
     private fun click(t: String) {
         compose.waitForIdle()
-        val node = compose.onAllNodesWithTag(t, useUnmergedTree = true).onFirst()
+        // the other tab can stay composed off-screen: use the copy that is on screen
+        val w = ctx.resources.displayMetrics.widthPixels
+        val all = compose.onAllNodesWithTag(t, useUnmergedTree = true)
+        val idx = all.fetchSemanticsNodes().indexOfFirst { it.boundsInWindow.center.x in 0f..w.toFloat() }.coerceAtLeast(0)
+        val node = all[idx]
         try { node.performClick() } catch (e: Throwable) {
             val c = node.fetchSemanticsNode().boundsInWindow.center
             device.click(c.x.toInt(), c.y.toInt())
