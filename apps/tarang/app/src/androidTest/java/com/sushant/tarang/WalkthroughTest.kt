@@ -481,7 +481,8 @@ class WalkthroughTest {
             fun px(x: Float, y: Float) = b.getPixel((pill.left + x * dp).toInt(), (pill.top + y * dp).toInt())
             val own = px(22f, 2.5f)
             listOf(7f to 7f, 37f to 7f, 7f to 37f, 37f to 37f).forEach { (x, y) -> if (px(x, y) != own) problem("$where: the picture in the pill is not round (${Integer.toHexString(px(x, y))} at $x,$y, pill ${Integer.toHexString(own)})") }
-            if (px(22f, 8f) == own && px(22f, 36f) == own && px(8f, 22f) == own) problem("$where: no picture in the pill")
+            if (px(15f, 15f) == own && px(29f, 29f) == own)   // off-centre: a mosaic has a gap through its middle
+                problem("$where: no picture in the pill")
         }
         val back = bounds("back"); val menu = bounds("list_menu"); val text = bounds("pill_name"); val act = bounds("play_all") ?: bounds("pill_bars")
         if (kotlin.math.abs(pill.height - 44f * dp) > 2f) problem("$where: the pill is ${pill.height / dp} dp high")
