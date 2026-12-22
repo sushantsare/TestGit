@@ -219,6 +219,9 @@ class PlayerConnection(private val ctx: Context, private val scope: CoroutineSco
     fun sleep(minutes: Int, songs: Int, fade: Boolean) =
         cmd(Cmd.SLEEP, Bundle().apply { putInt("minutes", minutes); putInt("songs", songs); putBoolean("fade", fade) })
 
+    /** Changes only Fade out; the running timer keeps counting. */
+    fun sleepFadeOnly(fade: Boolean) = cmd(Cmd.SLEEP, Bundle().apply { putBoolean("fadeOnly", true); putBoolean("fade", fade) })
+
     /** Remove deleted songs from the queue. */
     fun dropSong(id: Long) {
         val c = controller ?: return

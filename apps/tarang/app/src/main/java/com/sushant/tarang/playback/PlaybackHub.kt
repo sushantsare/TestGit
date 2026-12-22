@@ -14,6 +14,8 @@ class PlaybackHub {
     /** Sleep after songs: how many songs still play to their end, this one included; 0 = off. Skipped songs don't count. */
     val sleepSongs = MutableStateFlow(0)
     val sleepFade = MutableStateFlow(true)
+    /** What was chosen for the running timer: minutes (30), or songs as a minus number (-3); 0 = off. */
+    val sleepPick = MutableStateFlow(0)
     /** True once the user pressed play since the app started (Home hides its "Continue listening" card then). */
     val playedThisSession = MutableStateFlow(false)
     /** The volume the player is really at now, 0..1 (fades, sleep timer, crossfade); the tests read it. */
@@ -35,7 +37,7 @@ object Cmd {
     const val LIKE = "tarang.LIKE"
     const val SHUFFLE = "tarang.SHUFFLE"
     const val REPEAT = "tarang.REPEAT"
-    const val SLEEP = "tarang.SLEEP"                   // args "minutes" (0 = cancel), "songs", "fade"
+    const val SLEEP = "tarang.SLEEP"                   // args "minutes" (0 = cancel), "songs", "fade"; with "fadeOnly" the running timer keeps counting
     const val END_QUEUE = "tarang.END_QUEUE"
     const val CONTEXT = "tarang.CONTEXT"               // args "kind", "label"
     const val CLEAR_QUEUE = "tarang.CLEAR_QUEUE"       // removes everything except the song playing now

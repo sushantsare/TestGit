@@ -303,7 +303,7 @@ class WalkthroughTest {
         fun toEnd() { scenario.onActivity { p.seekTo((p.ui.value.durationMs - 1_500).coerceAtLeast(0)) } }
         if (p.ui.value.queueIds.size < 4) { log("sleep songs: short queue ${p.ui.value.queueIds.size}") }
         scenario.onActivity { p.playAt(0) }; settle()
-        click("extra_sleep"); waitTag("sleep_songs_2"); click("sleep_songs_2"); Thread.sleep(1000)
+        click("extra_sleep"); waitTag("sleep_songs_2"); click("sleep_songs_2"); click("sleep_start"); Thread.sleep(1000)
         if (sleepLabel() != "2 songs") problem("Sleep after songs: the button says '${sleepLabel()}' instead of '2 songs'")
         shot("player_sleep_songs")
         p.next(); settle()
@@ -313,7 +313,9 @@ class WalkthroughTest {
         settle()
         if (sleepLabel() != "Last song") problem("Sleep after songs: the button says '${sleepLabel()}' instead of 'Last song'")
         click("extra_sleep"); waitTag("sleep_status"); shot("sheet_sleep_last_song"); back()
-        val b = current(); toEnd()
+        // Fade out works for songs too: the last seconds of the last song get softer and softer
+        val b = current(); val loud = app.hub.volume; scenario.onActivity { p.seekTo((p.ui.value.durationMs - 6_000).coerceAtLeast(0)) }; Thread.sleep(4_300); val soft = app.hub.volume
+        log("sleep fade on the last song: $loud -> $soft"); if (soft > 0.75f || loud < 0.95f) problem("Sleep after songs: the last song did not fade out ($loud -> $soft)")
         runCatching { compose.waitUntil(9_000) { !p.ui.value.isPlaying } }.onFailure { problem("Sleep after songs: the music did not stop") }
         settle()
         if (current() != b) problem("Sleep after songs: it went on to the next song before stopping")
@@ -323,9 +325,16 @@ class WalkthroughTest {
         scenario.onActivity { p.play() }; Thread.sleep(2500)
         if (current() == b || !p.ui.value.isPlaying) problem("Sleep after songs: Play did not go on with the next song")
         // choosing minutes replaces songs, and the other way round
-        click("extra_sleep"); click("sleep_songs_5"); Thread.sleep(600); click("extra_sleep"); click("sleep_15"); Thread.sleep(800)
+        click("extra_sleep"); click("sleep_songs_5"); click("sleep_start"); Thread.sleep(800); click("extra_sleep"); waitTag("sleep_update")
+        if (runCatching { compose.onNodeWithTag("sleep_update").assertIsNotEnabled() }.isFailure) problem("Sleep: Update is on before anything changed")
+        shot("sheet_sleep_running"); checkPills(listOf("sleep_off", "sleep_update"), "Sleep: Turn off and Update")
+        click("sleep_15"); click("sleep_update"); Thread.sleep(800)
         if (app.hub.sleepSongs.value != 0 || app.hub.sleepEndsAt.value == 0L) problem("Sleep: minutes did not replace songs")
-        click("extra_sleep"); click("sleep_songs_3"); Thread.sleep(800)
+        // only Fade out changed: the minutes keep counting from where they were
+        val ends = app.hub.sleepEndsAt.value; click("extra_sleep"); click("sleep_fade"); click("sleep_update"); Thread.sleep(800)
+        if (app.hub.sleepEndsAt.value != ends || app.hub.sleepFade.value) problem("Sleep: switching Fade out restarted the timer or did not stick")
+        if (app.prefs.now.sleepFade) problem("Sleep: Fade out is not remembered")
+        click("extra_sleep"); click("sleep_fade"); click("sleep_songs_3"); click("sleep_update"); Thread.sleep(800)
         if (app.hub.sleepSongs.value != 3 || app.hub.sleepEndsAt.value != 0L) problem("Sleep: songs did not replace minutes")
         click("extra_sleep"); if (waitTag("sleep_off", 4000)) click("sleep_off") else back()
         Thread.sleep(600)
@@ -447,6 +456,36 @@ class WalkthroughTest {
         runCatching { app.contentResolver.delete(pic, null, null) }
     }
 
+    /** The card of a list page shrinks into a pill between Back and ⋮ with the scroll, keeps the name readable, and opens up again. */
+    private fun checkPill(where: String) {
+        if (!waitTag("song_rows", 5000)) return
+        runCatching { compose.onNodeWithTag("song_rows").performScrollToIndex(0) }; settle()
+        val name = where.replace(' ', '_'); val dp = app.resources.displayMetrics.density
+        val card = bounds("list_card") ?: run { problem("$where: no header card"); return }
+        // a finger moving up slowly: the card must follow in small steps, with no jump
+        val seen = ArrayList<androidx.compose.ui.geometry.Rect>()
+        compose.onNodeWithTag("song_rows").performTouchInput { down(Offset(centerX, height * 0.75f)) }
+        repeat(30) { k ->
+            compose.onNodeWithTag("song_rows").performTouchInput { moveBy(Offset(0f, -9f * dp), delayMillis = 16) }
+            compose.waitForIdle(); (bounds("list_card") ?: bounds("list_pill"))?.let { seen += it }
+            if (k == 14) shot("pill_half_$name")
+        }
+        compose.onNodeWithTag("song_rows").performTouchInput { up() }; settle()
+        val pill = bounds("list_pill")
+        if (pill == null) { log("$where: list too short to scroll (${bounds("list_card")} of $card)"); if (bounds("list_card") != card) problem("$where: the card stopped half way"); return }
+        if (seen.zipWithNext().any { (a, b) -> a.height - b.height > 14f * dp || b.height > a.height + 2f }) problem("$where: the card did not shrink evenly (${seen.map { it.height.toInt() }})")
+        shot("pill_$name")
+        val back = bounds("back"); val menu = bounds("list_menu"); val text = bounds("pill_name"); val act = bounds("play_all") ?: bounds("pill_bars")
+        if (kotlin.math.abs(pill.height - 44f * dp) > 2f) problem("$where: the pill is ${pill.height / dp} dp high")
+        if (back == null || back.right > pill.left || kotlin.math.abs(back.top - pill.top) > 2f || (menu != null && menu.left < pill.right)) problem("$where: the pill does not sit between Back and the menu ($back $pill $menu)")
+        if (text == null || text.width < 10f || text.left < pill.left || (act != null && text.right > act.left)) problem("$where: the name does not fit in the pill ($text in $pill, button $act)")
+        if (act != null && (act.right > pill.right || act.top < pill.top || act.bottom > pill.bottom)) problem("$where: the button sticks out of the pill")
+        // a tap on the pill goes back to the top and the card opens up again
+        compose.onNodeWithTag("list_pill").performTouchInput { click(Offset(width * 0.4f, height / 2f)) }; settle(); Thread.sleep(600)
+        val again = bounds("list_card")
+        if (again == null || kotlin.math.abs(again.height - card.height) > 2f || kotlin.math.abs(again.top - card.top) > 2f) problem("$where: the card did not come back ($again, was $card)")
+    }
+
     private fun setupGuide() {
         app.prefs.setupDone = false
         scenario = ActivityScenario.launch(MainActivity::class.java)
@@ -561,13 +600,11 @@ class WalkthroughTest {
         clickTo("folder_Bollywood", "song_list"); Thread.sleep(700); shot("folder_detail")
         // header card: clear gap before the first song, same side edges as the song cards
         run {
-            val h = bounds("list_header"); val first = song("Kesariya.mp3")?.let { bounds("song_${it.id}") }
+            val h = bounds("list_card"); val first = song("Kesariya.mp3")?.let { bounds("song_${it.id}") }
             val dp = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
             if (h == null || first == null) problem("folder page: header or first song missing")
             else {
-                // the header's tag sits inside its 20dp padding, so step back out to its visible edge;
-                // the song card's tag is on the card's own edge
-                val hl = h.left - 20f * dp; val hr = h.right + 20f * dp; val hb = h.bottom + 20f * dp
+                val hl = h.left; val hr = h.right; val hb = h.bottom
                 val sl = first.left; val sr = first.right; val st = first.top
                 val gapDp = (st - hb) / dp
                 if (gapDp < 12f) problem("folder page: first song card too close to the header ($gapDp dp)")
@@ -582,6 +619,22 @@ class WalkthroughTest {
         if (!waitTag("mini_player", 10_000)) return
         Thread.sleep(2500); shot("folder_playing_mini")
         checkMarked("song_rows", "folder")
+        checkPill("folder")
+        // the folder playing now: ▶ has become the bars, in the same place, and a tap on them does nothing
+        back(); settle()
+        run {
+            val bars = bounds("fbars_Bollywood"); val play = bounds("fplay_Old Hindi")
+            if (bars == null || play == null) problem("Folders: the playing folder has no bars in place of its play button")
+            else if (kotlin.math.abs(bars.left - play.left) > 1f || kotlin.math.abs(bars.right - play.right) > 1f) problem("Folders: the bars ($bars) are not in line with the play buttons ($play)")
+            shot("folder_bars_playing")
+            val q = queue(); val c = current(); click("fbars_Bollywood"); settle()
+            if (!has("folders") || queue() != q || current() != c || !vm().player.ui.value.isPlaying) problem("Folders: tapping the bars did something")
+            scenario.onActivity { vm().player.togglePlay() }; Thread.sleep(1200); shot("folder_bars_paused")
+            if (compose.onAllNodes(hasTestTag("dancing_bars_paused") and hasAnyAncestor(hasTestTag("fbars_Bollywood")), useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) problem("Folders: the bars don't stand still while paused")
+            scenario.onActivity { vm().player.togglePlay() }; Thread.sleep(800)
+            click("folders_view"); Thread.sleep(700); shot("folders_grid_bars"); if (!has("fbars_Bollywood")) problem("Folders grid: no bars on the playing folder"); click("folders_view"); Thread.sleep(500)
+        }
+        clickTo("folder_Bollywood", "song_list"); settle()
         song("Kesariya.mp3")?.let { s -> click("more_${s.id}"); waitTag("sheet"); shot("song_menu"); back() }
 
         val miniParts = playerParts("mini_player")
@@ -980,11 +1033,21 @@ class WalkthroughTest {
             }
         }
         click("extra_sleep"); waitTag("sleep_30"); shot("sheet_sleep")
+        // nothing chosen: Fade out and Start timer are grey; choosing lights them up but starts nothing
+        fun off(t: String) = runCatching { compose.onNodeWithTag(t).assertIsNotEnabled() }.isSuccess
+        if (!off("sleep_fade") || !off("sleep_start") || has("sleep_off")) problem("Sleep: Fade out / Start timer should be grey with nothing chosen")
+        run { val a = bounds("sleep_90"); val b = bounds("sleep_songs_10"); val f = bounds("sleep_fade"); val g = bounds("sleep_start")
+            if (a == null || b == null || f == null || g == null || !(a.bottom < b.top && b.bottom < f.top && f.bottom < g.top)) problem("Sleep: order should be time, songs, Fade out, button") }
+        click("sleep_songs_3"); if (off("sleep_fade") || off("sleep_start")) problem("Sleep: choosing did not light up Fade out and Start timer")
+        shot("sheet_sleep_chosen")
+        if (app.hub.sleepSongs.value != 0) problem("Sleep: the timer started before Start timer was tapped")
+        back(); Thread.sleep(500); if (app.hub.sleepSongs.value != 0 || app.hub.sleepEndsAt.value != 0L) problem("Sleep: leaving without Start timer still set one")
+        click("extra_sleep"); waitTag("sleep_30")
         checkPills(listOf("sleep_15", "sleep_30", "sleep_45"), "Sleep timer first row")
         checkPills(listOf("sleep_60", "sleep_90"), "Sleep timer second row")
         checkPills(listOf("sleep_songs_1", "sleep_songs_2", "sleep_songs_3"), "Sleep after songs first row")
         checkPills(listOf("sleep_songs_5", "sleep_songs_10"), "Sleep after songs second row")
-        click("sleep_30"); Thread.sleep(1500)
+        click("sleep_30"); click("sleep_start"); Thread.sleep(1500)
         run {
             val label = runCatching { compose.onNodeWithTag("extra_sleep_label", useUnmergedTree = true).fetchSemanticsNode()
                 .config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text } }.getOrDefault("")
@@ -1097,7 +1160,7 @@ class WalkthroughTest {
             clickTo("tile_genres", "genres"); Thread.sleep(600); shot("genres")
             val g = app.repo.library.value.genres.firstOrNull()
             if (g == null) problem("no genres (songs without a genre should be under Unknown)")
-            else { click("genre_${g.name}"); waitTag("list_header"); Thread.sleep(600); shot("genre_detail")
+            else { click("genre_${g.name}"); waitTag("list_header"); Thread.sleep(600); shot("genre_detail"); checkPill("genre")
                 if (!has("header_mosaic")) problem("genre page header has no cover mosaic")
                 val dur = com.sushant.tarang.data.formatListen(g.durationMs)
                 val n = compose.onAllNodes(hasText(dur, substring = true) and hasAnyAncestor(hasTestTag("list_header")), useUnmergedTree = true).fetchSemanticsNodes().size
@@ -1107,7 +1170,7 @@ class WalkthroughTest {
             back(); waitTag("library")
         }
         click("libtab_albums"); waitTag("albums_grid"); shot("library_albums")
-        app.repo.library.value.albums.firstOrNull()?.let { a -> click("album_${a.id}"); waitTag("list_header"); shot("album_detail"); back() }
+        app.repo.library.value.albums.firstOrNull()?.let { a -> click("album_${a.id}"); waitTag("list_header"); shot("album_detail"); checkPill("album"); back() }
         click("libtab_artists"); waitTag("artists_list"); shot("library_artists")
         if (!has("artist_mosaic")) problem("artists show letter circles instead of their cover mosaics")
         // the artist of the song playing now is highlighted
@@ -1118,7 +1181,7 @@ class WalkthroughTest {
             else shot("library_artist_playing")
             runCatching { compose.onNodeWithTag("artists_list", useUnmergedTree = true).performScrollToIndex(0) }
         }
-        app.repo.library.value.artists.firstOrNull()?.let { a -> click("artist_${a.name}"); waitTag("list_header"); Thread.sleep(600); shot("artist_detail")
+        app.repo.library.value.artists.firstOrNull()?.let { a -> click("artist_${a.name}"); waitTag("list_header"); Thread.sleep(600); shot("artist_detail"); checkPill("artist")
             if (!has("header_mosaic")) problem("artist page header has no cover mosaic"); back() }
         click("libtab_playlists"); waitTag("playlists"); shot("library_playlists_empty")
         if (!has("playlists_empty")) problem("Playlists: the empty page has no picture and title")
@@ -1129,7 +1192,7 @@ class WalkthroughTest {
         app.repo.playlists.value.firstOrNull()?.let { p ->
             song("Iktara.opus")?.let { s -> runCatching { kotlinx.coroutines.runBlocking { app.repo.addToPlaylist(p.id, listOf(s.id)) } } }
             song("Lag Jaa Gale.opus")?.let { s -> runCatching { kotlinx.coroutines.runBlocking { app.repo.addToPlaylist(p.id, listOf(s.id)) } } }
-            click("playlist_${p.id}"); waitTag("list_header"); Thread.sleep(800); shot("playlist_detail")
+            click("playlist_${p.id}"); waitTag("list_header"); Thread.sleep(800); shot("playlist_detail"); checkPill("playlist")
             click("list_menu"); shot("playlist_menu")
             compose.onNodeWithText("Reorder songs", useUnmergedTree = true).performClick(); settle(); shot("playlist_reorder")
             if (!has("reorder_row_0")) problem("playlist: reorder rows missing"); back(); settle()
@@ -1142,13 +1205,28 @@ class WalkthroughTest {
             }
             waitTag("playlists")
         }
-        click("libtab_songs"); click("tile_liked"); waitTag("list_header"); shot("liked_songs"); back()
+        click("libtab_songs"); click("tile_liked"); waitTag("list_header"); shot("liked_songs"); checkPill("liked songs"); back()
 
         // ---- Customise Library: pills and cards, live preview, limits, order, reset
         run {
             go(com.sushant.tarang.ui.R0.SETTINGS, "settings"); click("set_library")
             if (!waitTag("library_sheet", 4000, soft = true)) { problem("Settings: Customise Library did not open"); return@run }
             Thread.sleep(700); shot("customise_library")
+            if (app.repo.playlists.value.isEmpty() && has("lc_playlist")) problem("Customise Library: the playlist row shows without any playlist")
+            run {   // ticking glides: the row passes through places between its old and its new one
+                val inst = InstrumentationRegistry.getInstrumentation().uiAutomation
+                inst.executeShellCommand("settings put global animator_duration_scale 1.0").close(); Thread.sleep(800)
+                compose.onNodeWithTag("lc_shuffle", useUnmergedTree = true).performScrollTo(); compose.waitForIdle()
+                compose.mainClock.autoAdvance = false
+                compose.onNodeWithTag("lc_liked", useUnmergedTree = true).performClick()       // untick: it glides down below the ticked ones
+                val tops = (0 until 40).mapNotNull { compose.mainClock.advanceTimeBy(16); val a = bounds("lc_liked"); val b = bounds("lc_genres"); if (a == null || b == null) null else a.top - b.top }
+                compose.mainClock.autoAdvance = true; compose.waitForIdle(); Thread.sleep(500)
+                log("customise glide $tops")
+                if (tops.map { it.toInt() }.distinct().size < 6) problem("Customise Library: the row jumped instead of gliding ($tops)")
+                shot("customise_unticked"); click("lc_liked"); Thread.sleep(700)
+                inst.executeShellCommand("settings put global animator_duration_scale 0").close(); Thread.sleep(500)
+                app.prefs.update { it.copy(libCards = com.sushant.tarang.data.LibraryLayout.DEFAULT_CARDS) }; settle()
+            }
             click("lc_genres"); click("lc_never"); click("lt_albums"); click("lt_genres"); Thread.sleep(500)
             var st = app.prefs.now
             if (st.libTabs != listOf("songs", "artists", "playlists", "genres")) problem("Customise Library: pills are ${st.libTabs}")
@@ -1164,7 +1242,7 @@ class WalkthroughTest {
             if (!has("genres_tab")) problem("Library does not open on the first pill (Genres)")
             if (!has("tile_never") || !has("tile_liked") || !has("tile_shuffle") || has("tile_genres")) problem("Library cards don't match the choice")
             checkPills(listOf("libtab_genres", "libtab_songs", "libtab_artists", "libtab_playlists"), "Library customised")
-            clickTo("tile_never", "song_list"); shot("never_played"); back(); settle()
+            clickTo("tile_never", "song_list"); shot("never_played"); checkPill("mix"); back(); settle()
             // no cards: the row goes away
             app.prefs.update { it.copy(libCards = emptyList()) }; settle(); if (has("library_cards")) problem("Library still shows a card row with no cards chosen")
             go(com.sushant.tarang.ui.R0.SETTINGS, "settings"); click("set_library"); waitTag("library_sheet"); click("library_reset"); Thread.sleep(600)
@@ -1705,6 +1783,7 @@ class WalkthroughTest {
                     if (ar != null && sk != null && ar.bottom > sk.top + 6f) problem("artist line touches the seek bar at $pct% font (${ar.bottom} vs ${sk.top})")
                 }
                 click("collapse"); waitTag("mini_player")
+                app.repo.library.value.folders.maxByOrNull { it.songs.size }?.let { f -> go(com.sushant.tarang.ui.R0.folder(f.path), "song_list"); Thread.sleep(800); shot("folder"); checkPill("folder at $pct%") }
                 go(com.sushant.tarang.ui.R0.STATS, "stats"); Thread.sleep(800); shot("stats")
                 checkPills(listOf("chip_Week", "chip_Month", "chip_Year", "chip_All time"), "Stats periods at $pct%")
                 suffix = ""

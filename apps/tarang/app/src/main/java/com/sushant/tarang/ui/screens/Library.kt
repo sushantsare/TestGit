@@ -278,14 +278,14 @@ private fun AlbumsTab(albums: List<Album>, sort: Int, cards: (@Composable () -> 
 
 /** Name + one line under a cover tile (albums, folders); the one playing now shows dancing bars. */
 @Composable
-fun TileText(title: String, sub: String, playing: Boolean) {
+fun TileText(title: String, sub: String, playing: Boolean, bars: Boolean = true) {
     val cs = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (playing) cs.onPrimaryContainer else cs.onSurface)
             Text(sub, style = MaterialTheme.typography.bodySmall, color = if (playing) cs.onPrimaryContainer.copy(alpha = 0.8f) else cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (playing) DancingBars(cs.onPrimaryContainer, LocalNowPlaying.current.isPlaying, Modifier.padding(start = 6.dp), height = 16.dp)
+        if (playing && bars) DancingBars(cs.onPrimaryContainer, LocalNowPlaying.current.isPlaying, Modifier.padding(start = 6.dp), height = 16.dp)
     }
 }
 

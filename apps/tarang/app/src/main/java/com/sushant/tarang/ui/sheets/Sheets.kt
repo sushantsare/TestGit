@@ -9,6 +9,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -194,41 +196,62 @@ private fun SongMenu(song: Song, playlistId: Long?, vm: MainVm, close: () -> Uni
     }, confirmButton = { TextButton(onClick = { pickArtist = false }) { Text("Cancel") } })
 }
 
+/**
+ * Choose when the music stops (minutes or songs), then how (Fade out), then Start timer. Nothing changes until that button;
+ * while a timer runs the button's place holds Turn off and Update.
+ */
 @Composable
 private fun SleepSheet(vm: MainVm, close: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
     val endsAt by vm.hub.sleepEndsAt.collectAsState()
     val songs by vm.hub.sleepSongs.collectAsState()
-    var fade by remember { mutableStateOf(vm.hub.sleepFade.value) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1000); now = System.currentTimeMillis() } }
     val active = endsAt > now || songs > 0
+    val set by vm.hub.sleepPick.collectAsState()
+    val running = if (active) set else 0
+    val runningFade by vm.hub.sleepFade.collectAsState()
+    var pick by remember { mutableIntStateOf(running) }            // minutes, or songs as a minus number (see PlaybackHub.sleepPick)
+    var fade by remember { mutableStateOf(if (active) runningFade else vm.prefs.now.sleepFade) }
+    val chosen = pick != 0
     Text("Sleep timer", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
     Text(
         when { songs == 1 -> "Music stops when this song ends"; songs > 1 -> "Music stops after $songs songs, this one included"
             endsAt > now -> "Music stops in ${((endsAt - now) / 60000) + 1} min"; else -> "Stop the music after a while" },
-        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp).testTag("sleep_status"))
-    // connected pill groups (Material 3 Expressive); a tap starts the timer and closes the sheet
-    @Composable fun label(t: String) = Text(t, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 24.dp, top = 16.dp, bottom = 8.dp))
-    @Composable fun minutes(l: List<Int>) = com.sushant.tarang.ui.components.SegmentedRow(l.map { "$it min" }, -1, { i -> vm.player.sleep(l[i], 0, fade); close() },
+        style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp).testTag("sleep_status"))
+    @Composable fun label(t: String) = Text(t, style = MaterialTheme.typography.titleSmall, color = cs.primary, modifier = Modifier.padding(start = 24.dp, top = 14.dp, bottom = 8.dp))
+    @Composable fun minutes(l: List<Int>) = com.sushant.tarang.ui.components.SegmentedRow(l.map { "$it min" }, l.indexOf(pick), { i -> pick = l[i] },
         check = false, tagPrefix = "sleep_", tags = l.map { "$it" }, height = 48.dp, descriptions = l.map { "Stop the music in $it minutes" })
-    @Composable fun count(l: List<Int>) = com.sushant.tarang.ui.components.SegmentedRow(l.map { if (it == 1) "This song" else "$it songs" }, -1, { i -> vm.player.sleep(0, l[i], fade); close() },
+    @Composable fun count(l: List<Int>) = com.sushant.tarang.ui.components.SegmentedRow(l.map { if (it == 1) "This song" else "$it songs" }, l.indexOf(-pick), { i -> pick = -l[i] },
         check = false, tagPrefix = "sleep_songs_", tags = l.map { "$it" }, height = 48.dp,
         descriptions = l.map { if (it == 1) "Stop the music when this song ends" else "Stop the music after $it songs, this one included" })
     label("After some time")
     minutes(listOf(15, 30, 45)); Spacer(Modifier.height(6.dp)); minutes(listOf(60, 90))
-    Spacer(Modifier.height(8.dp))
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-        .clickable { fade = !fade }.testTag("sleep_fade").padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text("Fade out", style = MaterialTheme.typography.bodyLarge)
-            Text("Lower the volume slowly over the last 30 seconds", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(fade, { fade = it })
-    }
     label("After some songs")
     count(listOf(1, 2, 3)); Spacer(Modifier.height(6.dp)); count(listOf(5, 10))
-    if (active) TextButton(onClick = { vm.player.sleep(0, 0, fade); close() }, modifier = Modifier.padding(horizontal = 12.dp).padding(top = 8.dp).testTag("sleep_off")) {
-        Icon(Icons.Rounded.TimerOff, null); Spacer(Modifier.width(8.dp)); Text("Turn off timer")
+    Spacer(Modifier.height(16.dp))
+    // grey until a time or a number of songs is chosen
+    val lit by androidx.compose.animation.core.animateFloatAsState(if (chosen) 1f else 0.38f, label = "fadeRow")
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(22.dp)).background(cs.surfaceContainerHigh)
+        .toggleable(fade, enabled = chosen, role = androidx.compose.ui.semantics.Role.Switch) { fade = it }.testTag("sleep_fade").padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).graphicsLayer { alpha = lit }) {
+            Text("Fade out", style = MaterialTheme.typography.bodyLarge)
+            Text("Lower the volume slowly over the last 30 seconds", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+        }
+        Switch(fade, null, enabled = chosen)
+    }
+    Spacer(Modifier.height(16.dp))
+    fun start() {
+        vm.setSettings { it.copy(sleepFade = fade) }
+        // only Fade out changed: the timer keeps counting from where it is
+        if (active && pick == running) vm.player.sleepFadeOnly(fade) else vm.player.sleep(pick.coerceAtLeast(0), (-pick).coerceAtLeast(0), fade)
+        close()
+    }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp).height(52.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (active) {
+            FilledTonalButton({ vm.player.sleep(0, 0, fade); close() }, Modifier.weight(1f).fillMaxHeight().testTag("sleep_off")) { Text("Turn off") }
+            Button(::start, Modifier.weight(1f).fillMaxHeight().testTag("sleep_update"), enabled = pick != running || fade != runningFade) { Text("Update") }
+        } else Button(::start, Modifier.weight(1f).fillMaxHeight().testTag("sleep_start"), enabled = chosen) { Text("Start timer") }
     }
 }
 

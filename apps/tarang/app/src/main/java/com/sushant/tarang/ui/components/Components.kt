@@ -283,7 +283,7 @@ fun SongRow(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ListCard(index: Int, count: Int, tag: String, onClick: () -> Unit, modifier: Modifier = Modifier, playing: Boolean = false, onLongClick: (() -> Unit)? = null,
-             longLabel: String? = null, content: @Composable RowScope.(Color, Color) -> Unit) {
+             longLabel: String? = null, bars: Boolean = true, content: @Composable RowScope.(Color, Color) -> Unit) {
     val cs = MaterialTheme.colorScheme
     val p by androidx.compose.animation.core.animateFloatAsState(if (playing) 1f else 0f,
         androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 500f), label = "cardNow")
@@ -296,7 +296,7 @@ fun ListCard(index: Int, count: Int, tag: String, onClick: () -> Unit, modifier:
         .semantics { if (playing) stateDescription = "Playing now" }
         .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         content(fg, fg2)
-        if (playing) DancingBars(fg, LocalNowPlaying.current.isPlaying, Modifier.padding(start = 8.dp).testTag("card_playing"), height = 16.dp)
+        if (playing && bars) DancingBars(fg, LocalNowPlaying.current.isPlaying, Modifier.padding(start = 8.dp).testTag("card_playing"), height = 16.dp)
     }
 }
 

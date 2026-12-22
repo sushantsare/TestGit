@@ -330,15 +330,16 @@ private fun MixCard(title: String, sub: String, icon: ImageVector?, tone: Int, s
 
 /** Up to three covers fanned out (folder / playlist art). */
 @Composable
-fun CoverStack(songs: List<Song>, size: androidx.compose.ui.unit.Dp) {
+fun CoverStack(songs: List<Song>, size: androidx.compose.ui.unit.Dp, gather: () -> Float = { 0f }) {
     val picks = songs.distinctBy { it.albumId }.take(3)
     Box(Modifier.size(size)) {
         if (picks.size >= 3) {
-            Box(Modifier.align(Alignment.TopEnd).size(size * 0.62f)) { Cover(picks[2], size * 0.62f, RoundedCornerShape(16.dp)) }
-            Box(Modifier.align(Alignment.BottomStart).size(size * 0.62f)) { Cover(picks[1], size * 0.62f, RoundedCornerShape(16.dp)) }
-            Box(Modifier.align(Alignment.Center).size(size * 0.64f).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.background).padding(3.dp)) {
-                Cover(picks[0], size * 0.64f - 6.dp, RoundedCornerShape(16.dp))
-            }
+            // [gather] 0 = fanned out, 1 = the front cover alone, filling the whole square
+            val side = size * 0.62f; val front = size * 0.64f
+            Box(Modifier.align(Alignment.TopEnd).size(side).graphicsLayer { val g = gather(); alpha = (1f - 1.6f * g).coerceAtLeast(0f); val m = (size - side).toPx() / 2 * g; translationX = -m; translationY = m }) { Cover(picks[2], side, RoundedCornerShape(16.dp)) }
+            Box(Modifier.align(Alignment.BottomStart).size(side).graphicsLayer { val g = gather(); alpha = (1f - 1.6f * g).coerceAtLeast(0f); val m = (size - side).toPx() / 2 * g; translationX = m; translationY = -m }) { Cover(picks[1], side, RoundedCornerShape(16.dp)) }
+            Box(Modifier.align(Alignment.Center).size(front).graphicsLayer { alpha = (1f - 1.6f * gather()).coerceAtLeast(0f) }.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.background))
+            Box(Modifier.align(Alignment.Center).graphicsLayer { val k = 1f + (size / (front - 6.dp) - 1f) * gather(); scaleX = k; scaleY = k }) { Cover(picks[0], front - 6.dp, RoundedCornerShape(16.dp)) }
         } else if (picks.isNotEmpty()) Cover(picks[0], size, RoundedCornerShape(20.dp))
         else Box(Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.MusicNote, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

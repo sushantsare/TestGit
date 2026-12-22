@@ -4,16 +4,21 @@ package com.sushant.tarang.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +37,7 @@ import com.sushant.tarang.ui.LocalNav
 import com.sushant.tarang.ui.LocalVm
 import com.sushant.tarang.ui.components.*
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 sealed class ListKind {
     data object Liked : ListKind()
@@ -88,52 +94,50 @@ fun SongListScreen(kind: ListKind) {
     val label = model.title
     val play: (Int, Boolean) -> Unit = { i, shuffle -> vm.player.playList(model.songs, i, shuffle, model.kind, label) }
 
-    Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().testTag("song_list")) {
-        if (sel.active) SelectionBar(sel)
-        else InnerTopBar(if (reorder) "Reorder" else "", { if (reorder) reorder = false else nav.back() }) {
-            if (reorder) TextButton(onClick = { playlist?.let { vm.reorderPlaylist(it.id, order.map { s -> s.id }) }; reorder = false }, Modifier.testTag("reorder_done")) { Text("Done") }
-            else if (kind is ListKind.PlaylistList || kind is ListKind.FolderList) Box {
-                TopActions(TopAction(Icons.Rounded.MoreVert, "More options", "list_menu") {
-                    // a folder has the same full menu here as on a long press in Folders
-                    if (kind is ListKind.FolderList) lib.folders.firstOrNull { it.path == kind.path }?.let { nav.sheet(com.sushant.tarang.ui.sheets.Sheet.FolderMenu(it)) } else menu = true })
-                // rounded Expressive menu: soft container colour, round corners, an icon on every item
-                DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(20.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                        DropdownMenuItem(text = { Text("Rename") }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; renaming = true })
-                        if (model.songs.size > 1) DropdownMenuItem(text = { Text("Reorder songs") }, leadingIcon = { Icon(Icons.Rounded.SwapVert, null) }, onClick = { menu = false; order = model.songs; reorder = true })
-                        DropdownMenuItem(text = { Text("Delete playlist") }, leadingIcon = { Icon(Icons.Rounded.DeleteOutline, null) }, onClick = { menu = false; deleting = true })
-                }
-            }
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val d = LocalDensity.current
+    val cardH = rememberSaveable { mutableIntStateOf(with(d) { 220.dp.roundToPx() }) }
+    val status = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val dock = LocalDockPadding.current
+    val special = sel.active || reorder
+    // A list only a little longer than the screen would stop with the card half shrunk: it gets just enough room below to finish.
+    val count = model.songs.size
+    val extra by remember(count, dock, status) { derivedStateOf {
+        val info = list.layoutInfo
+        val row = info.visibleItemsInfo.firstOrNull { it.index in 1..count }?.size ?: return@derivedStateOf 0
+        val room = with(d) { (status + PILL_BAR + 16.dp + dock).toPx() } + cardH.intValue + count * row - info.viewportSize.height
+        val need = pillTravel(cardH.intValue, d.density)
+        if (room > 1f && room < need) (need - room).roundToInt() + 1 else 0
+    } }
+    // let go half way: it finishes to the nearer side
+    LaunchedEffect(list) {
+        snapshotFlow { list.isScrollInProgress }.collect { busy ->
+            val at = list.firstVisibleItemScrollOffset; val end = pillTravel(cardH.intValue, d.density)
+            if (!busy && list.firstVisibleItemIndex == 0 && at > 0 && at < end - 1f)
+                list.animateScrollBy(if (at < end / 2) -at.toFloat() else end - at + 1f, androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 380f))
         }
+    }
+    val where = rememberPlayingWhere()
+    val from by vm.hub.contextKind.collectAsState(); val fromLabel by vm.hub.contextLabel.collectAsState()
+    val playingHere = when (kind) {
+        is ListKind.FolderList -> where.folderPath == kind.path
+        is ListKind.AlbumList -> where.albumId == kind.id
+        is ListKind.ArtistList -> where.artists.any { it.equals(kind.name, true) }
+        is ListKind.PlaylistList -> where.playlist == model.title
+        is ListKind.GenreList -> where.genre == kind.name
+        ListKind.Liked, is ListKind.Mix -> ui.hasSong && from == model.kind && fromLabel == model.title
+    }
+    val hasMenu = kind is ListKind.PlaylistList || kind is ListKind.FolderList
+
+    Box(Modifier.fillMaxSize().testTag("song_list")) {
         val rowH = with(LocalDensity.current) { 66.dp.toPx() }
         var dragFrom by remember { mutableIntStateOf(-1) }
         var dragY by remember { mutableFloatStateOf(0f) }
-        LazyColumn(Modifier.fillMaxSize().testTag("song_rows"), contentPadding = PaddingValues(bottom = LocalDockPadding.current)) {
-            item {
-                // header card
-                // same side edges as the song cards below (12dp), and a clear 16dp gap before the first song
-                Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(28.dp)).background(cs.surfaceContainer).padding(20.dp).testTag("list_header")) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        // artists: a round mosaic of their covers; genres: a mosaic of the genre's covers
-                        if (kind is ListKind.ArtistList && model.songs.isNotEmpty()) GrowIn { Box(Modifier.testTag("header_mosaic")) { CoverMosaic(model.songs, 112.dp, CircleShape) } }
-                        else if (kind is ListKind.GenreList && model.songs.isNotEmpty()) GrowIn { Box(Modifier.testTag("header_mosaic")) { CoverMosaic(model.songs, 112.dp, 24.dp) } }
-                        else if (model.icon != null && kind !is ListKind.Mix) GrowIn { Box(Modifier.size(112.dp).clip(RoundedCornerShape(24.dp)).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
-                            if (kind is ListKind.ArtistList) LetterAvatar(model.title, 96.dp) else Icon(model.icon, null, tint = cs.onPrimaryContainer, modifier = Modifier.size(48.dp))
-                        } } else GrowIn { CoverStack(model.songs, 112.dp) }
-                        Spacer(Modifier.width(18.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(model.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            if (model.subtitle.isNotBlank()) Text(model.subtitle, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text("${plural(model.songs.size, "song")} · ${formatListen(model.songs.sumOf { it.durationMs })}", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
-                        }
-                    }
-                    if (model.songs.isNotEmpty() && !reorder) {
-                        Spacer(Modifier.height(16.dp))
-                        PlayButtons(onPlay = { play(0, false) }, onShuffle = { play(0, true) }, compactShuffle = true, sidePadding = 0.dp)
-                    }
-                }
-                Spacer(Modifier.height(16.dp))
-            }
+        LazyColumn(Modifier.fillMaxSize().testTag("song_rows"), state = list,
+            contentPadding = PaddingValues(top = status + PILL_BAR, bottom = dock + with(d) { extra.toDp() })) {
+            // the header card is drawn over this empty space (see PillHeader)
+            item { Spacer(Modifier.fillMaxWidth().height(with(d) { cardH.intValue.toDp() } + 16.dp)) }
             if (model.songs.isEmpty()) item {
                 EmptyState(if (kind is ListKind.Liked) Icons.Rounded.FavoriteBorder else Icons.Rounded.MusicNote,
                     when (kind) { ListKind.Liked -> "No liked songs yet"; is ListKind.PlaylistList -> "This playlist is empty"; is ListKind.Mix -> if (kind.kind == MixKind.NEVER.name) "All played" else "Nothing here yet"; else -> "No songs" },
@@ -167,8 +171,44 @@ fun SongListScreen(kind: ListKind) {
                 )
             }
         }
-    }
-    if (sel.active) SelectionToolbar(sel, model.songs.map { it.id }, modifier = Modifier.align(Alignment.BottomCenter))
+        // selecting or reordering: the card scrolls away under the bar; otherwise it shrinks into the bar
+        Box(Modifier.zIndex(if (special) 1f else 3f)) {
+            PillHeader(list, cardH, !special, model.title,
+                listOfNotNull(model.subtitle.takeIf { it.isNotBlank() }, "${plural(model.songs.size, "song")} · ${formatListen(model.songs.sumOf { it.durationMs })}"),
+                menu = hasMenu, buttons = model.songs.isNotEmpty() && !reorder, playing = playingHere, onPlay = { play(0, false) }, onShuffle = { play(0, true) },
+                onTop = { scope.launch { if (list.firstVisibleItemIndex > 12) list.scrollToItem(12); list.animateScrollToItem(0) } }) { gather ->
+                GrowIn {
+                    // artists: a round mosaic of their covers; genres: a mosaic of the genre's covers
+                    if (kind is ListKind.ArtistList && model.songs.isNotEmpty()) Box(Modifier.testTag("header_mosaic")) { CoverMosaic(model.songs, 112.dp, CircleShape) }
+                    else if (kind is ListKind.GenreList && model.songs.isNotEmpty()) Box(Modifier.testTag("header_mosaic")) { CoverMosaic(model.songs, 112.dp, 28.dp) }
+                    else if (model.icon != null && kind !is ListKind.Mix) Box(Modifier.size(112.dp).clip(RoundedCornerShape(28.dp)).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
+                        if (kind is ListKind.ArtistList) LetterAvatar(model.title, 96.dp) else Icon(model.icon, null, tint = cs.onPrimaryContainer, modifier = Modifier.size(48.dp))
+                    } else CoverStack(model.songs, 112.dp, gather)
+                }
+            }
+        }
+        Box(Modifier.zIndex(2f).fillMaxWidth().height(status + PILL_BAR).background(cs.background).pointerInput(Unit) { detectTapGestures { } })
+        Box(Modifier.zIndex(4f)) { when {
+            sel.active -> SelectionBar(sel)
+            reorder -> InnerTopBar("Reorder", { reorder = false }) {
+                TextButton(onClick = { playlist?.let { vm.reorderPlaylist(it.id, order.map { s -> s.id }) }; reorder = false }, Modifier.testTag("reorder_done")) { Text("Done") }
+            }
+            else -> Row(Modifier.fillMaxWidth().padding(top = status + 10.dp, start = 12.dp, end = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                TopActions(TopAction(Icons.AutoMirrored.Rounded.ArrowBack, "Back", "back") { nav.back() })
+                if (hasMenu) Box {
+                    TopActions(TopAction(Icons.Rounded.MoreVert, "More options", "list_menu") {
+                        // a folder has the same full menu here as on a long press in Folders
+                        if (kind is ListKind.FolderList) lib.folders.firstOrNull { it.path == kind.path }?.let { nav.sheet(com.sushant.tarang.ui.sheets.Sheet.FolderMenu(it)) } else menu = true })
+                    // rounded Expressive menu: soft container colour, round corners, an icon on every item
+                    DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(20.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                        DropdownMenuItem(text = { Text("Rename") }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; renaming = true })
+                        if (model.songs.size > 1) DropdownMenuItem(text = { Text("Reorder songs") }, leadingIcon = { Icon(Icons.Rounded.SwapVert, null) }, onClick = { menu = false; order = model.songs; reorder = true })
+                        DropdownMenuItem(text = { Text("Delete playlist") }, leadingIcon = { Icon(Icons.Rounded.DeleteOutline, null) }, onClick = { menu = false; deleting = true })
+                    }
+                }
+            }
+        } }
+    if (sel.active) SelectionToolbar(sel, model.songs.map { it.id }, modifier = Modifier.zIndex(5f).align(Alignment.BottomCenter))
     }
     if (renaming && playlist != null) TextInputDialog("Rename playlist", playlist.name, "Rename", onDismiss = { renaming = false }, onConfirm = { n -> renaming = false; if (n.isNotBlank()) vm.renamePlaylist(playlist.id, n) })
     if (deleting && playlist != null) ConfirmDialog("Delete “${playlist.name}”?", "Only the playlist is deleted. The songs stay on your phone.", "Delete",

@@ -1,5 +1,11 @@
 # Tarang changelog
 
+## 1.5.9 · 22 Dec 2026
+- Sleep timer: choose a time or a number of songs, then Fade out, then Start timer. While one runs: Turn off and Update. Fade out now works for songs too and is remembered.
+- Folders: in the folder playing now, the play button turns into the moving bars.
+- Folders, albums, artists, playlists, genres, Liked songs and mixes: while scrolling, the card at the top shrinks into a pill with the cover, name and Play. Tap it to go back to the top.
+- Customise Library: rows glide to their place when ticked, and the preview changes smoothly. The playlist choice shows only once there is a playlist.
+
 ## 1.5.8 · 22 Dec 2026
 - OPUS songs: Edit details, new covers and lyrics now save into the file, and lyrics already inside an OPUS song show up.
 - Edit details: a File name box renames the file. A file that can't hold details says so before you type.

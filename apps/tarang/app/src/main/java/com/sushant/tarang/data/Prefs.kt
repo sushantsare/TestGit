@@ -49,6 +49,8 @@ data class Settings(
     val albumSort: Int = 0, val artistSort: Int = 0,
     /** A short fade out on pause and fade in on resume. */
     val fadePause: Boolean = true,
+    /** The sleep timer's "Fade out" switch, as it was left last time. */
+    val sleepFade: Boolean = true,
     /** Library's pills and shortcut cards, in order (see [LibraryLayout]). */
     val libTabs: List<String> = LibraryLayout.DEFAULT_TABS, val libCards: List<String> = LibraryLayout.DEFAULT_CARDS,
 )
@@ -96,7 +98,7 @@ class Prefs(ctx: Context) {
         volumeLevelling = p.getBoolean("volumeLevelling", false),
         bgMotion = p.getInt("bgMotion", 2).coerceIn(0, 4),
         albumSort = p.getInt("albumSort", 0).coerceIn(0, 2), artistSort = p.getInt("artistSort", 0).coerceIn(0, 1),
-        fadePause = p.getBoolean("fadePause", true),
+        fadePause = p.getBoolean("fadePause", true), sleepFade = p.getBoolean("sleepFade", true),
         libTabs = LibraryLayout.tabs(p.getString("libTabs", null)?.split(",") ?: LibraryLayout.DEFAULT_TABS),
         libCards = p.getString("libCards", null)?.split(",")?.filter { it.isNotEmpty() } ?: LibraryLayout.DEFAULT_CARDS,
     ).let { it.copy(libCards = LibraryLayout.cards(it.libCards, it.libTabs)) }
@@ -118,7 +120,7 @@ class Prefs(ctx: Context) {
             .putBoolean("carouselPeek", n.carouselPeek).putBoolean("alwaysSaveLyrics", n.alwaysSaveLyrics)
             .putString("pinnedFolders", n.pinnedFolders.joinToString("\u0001")).putBoolean("foldersGrid", n.foldersGrid)
             .putBoolean("swipeToStop", n.swipeToStop).putBoolean("volumeLevelling", n.volumeLevelling).putInt("bgMotion", n.bgMotion).remove("cardContrast").putInt("albumSort", n.albumSort).putInt("artistSort", n.artistSort)
-            .putBoolean("fadePause", n.fadePause).putString("libTabs", n.libTabs.joinToString(",")).putString("libCards", n.libCards.joinToString(","))
+            .putBoolean("fadePause", n.fadePause).putBoolean("sleepFade", n.sleepFade).putString("libTabs", n.libTabs.joinToString(",")).putString("libCards", n.libCards.joinToString(","))
             .apply()
         _s.value = n
     }

@@ -180,10 +180,13 @@ class PlaybackService : MediaSessionService() {
             Cmd.SET_SHUFFLE -> setShuffle(args.getString("mode") ?: "toggle")
             Cmd.REPEAT -> exo.repeatMode = when (exo.repeatMode) { Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL; Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE; else -> Player.REPEAT_MODE_OFF }
             Cmd.SLEEP -> {
-                val min = args.getInt("minutes", 0)
                 hub.sleepFade.value = args.getBoolean("fade", true)
-                setSleepSongs(args.getInt("songs", 0))
-                hub.sleepEndsAt.value = if (min > 0) System.currentTimeMillis() + min * 60_000L else 0L
+                if (!args.getBoolean("fadeOnly")) {
+                    val min = args.getInt("minutes", 0); val songs = args.getInt("songs", 0)
+                    setSleepSongs(songs)
+                    hub.sleepEndsAt.value = if (min > 0) System.currentTimeMillis() + min * 60_000L else 0L
+                    hub.sleepPick.value = if (min > 0) min else -songs
+                }
             }
             Cmd.END_QUEUE -> {
                 flushStats(); player.stop(); exo.clearMediaItems()
@@ -346,6 +349,14 @@ class PlaybackService : MediaSessionService() {
     private fun currentId(): Long? = exo.currentMediaItem?.mediaId?.toLongOrNull()
 
     // ------------------------------------------------------------------ ticking: stats, sleep timer, crossfade
+    private var sleepSpan = 0L
+    /** 1 until the last 30 seconds, then down to 0. Started later than that (or moved ahead), it fades over what is left, with no sudden drop. */
+    private fun sleepFade(left: Long): Float {
+        if (!hub.sleepFade.value || left >= 30_000) { sleepSpan = 0; return 1f }
+        if (sleepSpan == 0L) sleepSpan = left.coerceAtLeast(1)
+        return (left.toFloat() / sleepSpan).coerceIn(0f, 1f)
+    }
+
     private suspend fun tickLoop() {
         lastTick = SystemClock.elapsedRealtime()
         while (scope.isActive) {
@@ -372,8 +383,11 @@ class PlaybackService : MediaSessionService() {
             if (ends > 0) {
                 val left = ends - System.currentTimeMillis()
                 if (left <= 0) { player.reset(); exo.pause(); hub.sleepEndsAt.value = 0 }
-                else if (hub.sleepFade.value && left < 30_000) sleepVol = (left / 30_000f).coerceIn(0f, 1f)
-            }
+                else sleepVol = sleepFade(left)
+            } else if (hub.sleepSongs.value == 1 && exo.duration > 0) {
+                // the last song plays to its end, softer and softer over its final 30 seconds
+                sleepVol = sleepFade(((exo.duration - exo.currentPosition) / exo.playbackParameters.speed).toLong())
+            } else sleepSpan = 0
             // crossfade (fade the end of a song out and the next one in)
             var crossVol = 1f
             val s = app.prefs.now

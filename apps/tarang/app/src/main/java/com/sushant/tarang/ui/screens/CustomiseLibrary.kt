@@ -2,6 +2,16 @@
 
 package com.sushant.tarang.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -16,11 +26,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -34,7 +44,10 @@ import com.sushant.tarang.data.LibraryLayout
 import com.sushant.tarang.data.plural
 import com.sushant.tarang.ui.LocalVm
 import com.sushant.tarang.ui.components.FixedFontScale
+import com.sushant.tarang.ui.components.GlideRow
+import com.sushant.tarang.ui.components.glideY
 import com.sushant.tarang.ui.components.groupCorners
+import kotlinx.coroutines.launch
 
 private class Choice(val id: String, val icon: ImageVector, val name: String, val note: String? = null, val on: Boolean, val enabled: Boolean)
 
@@ -80,11 +93,11 @@ fun CustomiseLibrarySheet(onDismiss: () -> Unit) {
             Head("Cards below", "Show up to ${LibraryLayout.MAX_CARDS}, or none to hide the row.")
             val room = cards.size < LibraryLayout.MAX_CARDS
             val mine = cards.firstOrNull { LibraryLayout.playlistId(it) != null }
-            val all = cards + LibraryLayout.CARDS.keys.filter { it !in cards } + (if (mine == null) listOf("playlist") else emptyList())
+            val all = cards + LibraryLayout.CARDS.keys.filter { it !in cards } + (if (mine == null && lists.isNotEmpty()) listOf("playlist") else emptyList())
             val cardRows = all.map { id ->
                 val on = id in cards
                 when {
-                    id == "playlist" -> Choice(id, cardIcon(id), "One of your playlists", if (lists.isEmpty()) "Make a playlist first" else null, false, room && lists.isNotEmpty())
+                    id == "playlist" -> Choice(id, cardIcon(id), "One of your playlists", null, false, room)
                     LibraryLayout.playlistId(id) != null -> Choice(id, cardIcon(id), lists.firstOrNull { it.id == LibraryLayout.playlistId(id) }?.name.orEmpty(), "Playlist", true, true)
                     id == "genres" && "genres" in tabs -> Choice(id, cardIcon(id), "Genres", "Already a pill", false, false)
                     else -> Choice(id, cardIcon(id), LibraryLayout.CARDS.getValue(id), null, on, on || room)
@@ -107,13 +120,13 @@ fun CustomiseLibrarySheet(onDismiss: () -> Unit) {
                     }
                 }
             }
-            if (tabs != LibraryLayout.DEFAULT_TABS || cards != LibraryLayout.DEFAULT_CARDS) {
+            AnimatedVisibility(tabs != LibraryLayout.DEFAULT_TABS || cards != LibraryLayout.DEFAULT_CARDS, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) { Column {
                 Spacer(Modifier.height(16.dp))
                 FilledTonalButton(onClick = { picking = false; save(LibraryLayout.DEFAULT_TABS, LibraryLayout.DEFAULT_CARDS) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(52.dp).testTag("library_reset")) {
                     Icon(Icons.Rounded.RestartAlt, null); Spacer(Modifier.width(8.dp)); Text("Reset")
                 }
-            }
+            } }
         }
     }
 }
@@ -126,38 +139,53 @@ private fun Head(title: String, note: String?) {
     }
 }
 
-/** Ticked rows first (in their order, with a drag handle), then the rest. Rows swap places as the finger passes them. */
+/**
+ * Ticked rows first (in their order, with a drag handle), then the rest. A ticked row fills its box, then glides up to its
+ * place while the rows it passes slide down; the same the other way, while dragging, and on Reset.
+ */
 @Composable
 private fun ChoiceList(rows: List<Choice>, tag: String, order: List<String>, onToggle: (String) -> Unit, onOrder: (List<String>) -> Unit) {
     val cs = MaterialTheme.colorScheme
     var drag by remember { mutableStateOf<String?>(null) }
     var dy by remember { mutableFloatStateOf(0f) }
+    val scope = rememberCoroutineScope()
+    var last by remember { mutableStateOf<String?>(null) }           // the row just ticked: it glides above the others
     val now by rememberUpdatedState(order)
     val apply by rememberUpdatedState(onOrder)
-    Column(Modifier.padding(horizontal = 14.dp)) {
+    val step = with(LocalDensity.current) { 59.dp.toPx() }           // one row and its gap
+    val height by animateDpAsState(59.dp * rows.size, spring(1f, 380f), label = "rows")
+    Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(height)) {
         rows.forEachIndexed { i, r ->
             key(r.id) {
-                val c = groupCorners(i, rows.size, big = 22.dp)
+                val g = groupCorners(i, rows.size, big = 22.dp)
+                val top by animateDpAsState(g[0], label = "top"); val bottom by animateDpAsState(g[2], label = "bottom")
                 val up = drag == r.id
-                Row(Modifier.zIndex(if (up) 1f else 0f).graphicsLayer { if (up) { translationY = dy; shadowElevation = 12f; shape = RoundedCornerShape(16.dp) } }
-                    .padding(bottom = 3.dp).fillMaxWidth().height(56.dp).clip(RoundedCornerShape(c[0], c[1], c[3], c[2])).background(cs.surfaceContainerHigh)
-                    .clickable(enabled = r.enabled) { onToggle(r.id) }.testTag(tag + r.id.replace(':', '_')), verticalAlignment = Alignment.CenterVertically) {
-                    Row(Modifier.weight(1f).alpha(if (r.enabled || r.on) 1f else 0.4f).padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(r.on, { onToggle(r.id) }, enabled = r.enabled)
+                val at by rememberUpdatedState(i)
+                val y = remember { Animatable(i * step) }
+                LaunchedEffect(i, up, step) { if (!up) { if (last != null && drag == null) kotlinx.coroutines.delay(90); y.animateTo(i * step, spring(0.86f, 340f)) } }
+                fun toggle() { last = r.id; onToggle(r.id) }
+                Row(Modifier.zIndex(if (up) 2f else if (last == r.id) 1f else 0f).glideY { if (up) at * step + dy else y.value }
+                    .graphicsLayer { if (up) { shadowElevation = 12f; shape = RoundedCornerShape(16.dp) } }
+                    .fillMaxWidth().height(56.dp).clip(RoundedCornerShape(top, top, bottom, bottom)).background(cs.surfaceContainerHigh)
+                    .clickable(enabled = r.enabled) { toggle() }.testTag(tag + r.id.replace(':', '_')), verticalAlignment = Alignment.CenterVertically) {
+                    val lit by animateFloatAsState(if (r.enabled || r.on) 1f else 0.4f, label = "lit")
+                    Row(Modifier.weight(1f).graphicsLayer { alpha = lit }.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(r.on, { toggle() }, enabled = r.enabled)
                         Icon(r.icon, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(12.dp))
                         Text(r.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (r.note != null) Text(r.note, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(start = 10.dp), maxLines = 1)
+                        if (r.note != null) Text(r.note, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(start = 10.dp, end = 16.dp), maxLines = 1)
                     }
-                    if (r.on && order.size > 1) Box(Modifier.size(52.dp).pointerInput(r.id) {
-                        val step = 59.dp.toPx()          // one row and its gap
-                        detectDragGestures(onDragStart = { drag = r.id; dy = 0f }, onDragEnd = { drag = null; dy = 0f }, onDragCancel = { drag = null; dy = 0f }) { ch, a ->
+                    AnimatedVisibility(r.on && order.size > 1, enter = fadeIn(), exit = fadeOut()) { Box(Modifier.size(52.dp).pointerInput(r.id, step) {
+                        // let go: the row settles from exactly where the finger left it
+                        fun drop() { val from = at * step + dy; scope.launch { y.snapTo(from); drag = null; dy = 0f } }
+                        detectDragGestures(onDragStart = { last = null; drag = r.id; dy = 0f }, onDragEnd = { drop() }, onDragCancel = { drop() }) { ch, a ->
                             ch.consume(); dy += a.y
-                            val at = now.indexOf(r.id)
-                            if (dy > step / 2 && at in 0 until now.lastIndex) { apply(now.toMutableList().apply { add(at + 1, removeAt(at)) }); dy -= step }
-                            else if (dy < -step / 2 && at > 0) { apply(now.toMutableList().apply { add(at - 1, removeAt(at)) }); dy += step }
+                            val p = now.indexOf(r.id)
+                            if (dy > step / 2 && p in 0 until now.lastIndex) { apply(now.toMutableList().apply { add(p + 1, removeAt(p)) }); dy -= step }
+                            else if (dy < -step / 2 && p > 0) { apply(now.toMutableList().apply { add(p - 1, removeAt(p)) }); dy += step }
                         }
-                    }.testTag("${tag}drag_${r.id.replace(':', '_')}"), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.DragHandle, "Drag to reorder ${r.name}", tint = cs.onSurfaceVariant) }
+                    }.testTag("${tag}drag_${r.id.replace(':', '_')}"), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.DragHandle, "Drag to reorder ${r.name}", tint = cs.onSurfaceVariant) } }
                 }
             }
         }
@@ -174,25 +202,22 @@ private fun Preview(tabs: List<String>, cards: List<Pair<ImageVector, String>>) 
             .clearAndSetSemantics { contentDescription = "Preview: " + (tabs.map { LibraryLayout.TABS[it] } + cards.map { it.second }).joinToString() }.testTag("library_preview")) {
             Text("Library", style = com.sushant.tarang.ui.theme.RoundTitle, fontSize = 18.sp, color = cs.onSurface)
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                tabs.forEachIndexed { i, t ->
-                    val l = if (i == 0) 14.dp else 5.dp; val r = if (i == tabs.lastIndex) 14.dp else 5.dp
-                    Box(Modifier.weight(1f).height(28.dp).clip(if (i == 0) RoundedCornerShape(14.dp) else RoundedCornerShape(l, r, r, l)).background(if (i == 0) cs.primary else cs.surfaceContainerHigh),
-                        contentAlignment = Alignment.Center) {
-                        Text(LibraryLayout.TABS[t].orEmpty(), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold, color = if (i == 0) cs.onPrimary else cs.onSurface, maxLines = 1)
-                    }
+            GlideRow(tabs, { it }, 2.dp, 28.dp) { t, i ->
+                val first = i == 0
+                val l by animateDpAsState(if (first) 14.dp else 5.dp, label = "l"); val r by animateDpAsState(if (first || i == tabs.lastIndex) 14.dp else 5.dp, label = "r")
+                val bg by animateColorAsState(if (first) cs.primary else cs.surfaceContainerHigh, label = "bg"); val fg by animateColorAsState(if (first) cs.onPrimary else cs.onSurface, label = "fg")
+                Box(Modifier.fillMaxSize().clip(RoundedCornerShape(l, r, r, l)).background(bg), contentAlignment = Alignment.Center) {
+                    Text(LibraryLayout.TABS[t].orEmpty(), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1)
                 }
             }
-            if (cards.isNotEmpty()) {
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    cards.forEachIndexed { i, (ic, name) ->
-                        val (bg, fg) = tones[i % 3]
-                        Column(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(14.dp)).background(bg).padding(horizontal = 6.dp), verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(ic, null, tint = fg, modifier = Modifier.size(16.dp))
-                            Text(name, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                        }
+            AnimatedVisibility(cards.isNotEmpty(), enter = expandVertically(spring(1f, 380f)) + fadeIn(), exit = shrinkVertically(spring(1f, 380f)) + fadeOut()) {
+                GlideRow(cards, { it.second }, 6.dp, 52.dp, Modifier.padding(top = 8.dp)) { (ic, name), i ->
+                    val (tb, tf) = tones[i.coerceAtLeast(0) % 3]
+                    val bg by animateColorAsState(tb, label = "bg"); val fg by animateColorAsState(tf, label = "fg")
+                    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp)).background(bg).padding(horizontal = 6.dp), verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(ic, null, tint = fg, modifier = Modifier.size(16.dp))
+                        Text(name, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                     }
                 }
             }
