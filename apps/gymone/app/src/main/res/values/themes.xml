@@ -1,0 +1,12 @@
+<resources>
+    <style name="Theme.GymOne" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/window_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <style name="Theme.GymOne.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/hero</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_mono</item>
+        <item name="postSplashScreenTheme">@style/Theme.GymOne</item>
+    </style>
+</resources>

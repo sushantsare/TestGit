@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English only (his choice); screen text lives in the screens, this file holds what the system reads. -->
+<resources>
+    <string name="app_name" translatable="false">GymOne</string>
+    <string name="channel_reminder">Morning reminder</string>
+    <string name="reminder_title">Today: %1$s</string>
+    <string name="reminder_body">%1$d exercises, about %2$d min</string>
+    <string name="developer_name" translatable="false">Sushant Kumar</string>
+    <string name="developer_email" translatable="false">sushant.sare@gmail.com</string>
+    <string name="licences_body">Jetpack Compose, Material 3, Media3, AndroidX (Room, DataStore, Navigation, Lifecycle) and Kotlin coroutines: Apache License 2.0.\n\nMaterial Symbols icons: Apache License 2.0.\n\nGoogle Sans Flex font: SIL Open Font License 1.1.\n\n3D body made with MakeHuman: CC0, public domain.</string>
+    <!-- hidden diagnostics -->
+    <string name="diag_title">Diagnostics</string>
+    <string name="diag_device">This phone</string>
+    <string name="diag_counters">Usage counters</string>
+    <string name="diag_none">None yet</string>
+    <string name="diag_crashes">Crashes (%d)</string>
+    <string name="diag_no_crash">No crash recorded</string>
+    <string name="diag_export">Export bug report</string>
+    <string name="diag_share_title">Send bug report</string>
+    <string name="diag_clear">Clear log</string>
+    <string name="diag_cleared">Crash log cleared</string>
+</resources>

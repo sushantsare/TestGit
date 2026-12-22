@@ -1,0 +1,6 @@
+<resources>
+    <color name="hero">#26313D</color>
+    <color name="ice">#9BE4FF</color>
+    <color name="window_bg">#F8F9FE</color>
+    <color name="launcher_bg">#F4F8FB</color>
+</resources>

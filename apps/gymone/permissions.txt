@@ -1,0 +1,7 @@
+# allowed permissions (one per line) — verify_apk.sh fails on anything else in the APK
+android.permission.POST_NOTIFICATIONS
+android.permission.USE_EXACT_ALARM
+android.permission.SCHEDULE_EXACT_ALARM
+android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.VIBRATE
+com.sushant.gymone.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
