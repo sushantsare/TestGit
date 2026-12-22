@@ -131,8 +131,8 @@ private suspend fun readInfo(ctx: android.content.Context, uri: Uri): QuickInfo 
     val r = MediaMetadataRetriever()
     try {
         r.setDataSource(ctx, uri)
-        val title = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)?.takeIf { it.isNotBlank() } ?: name ?: "Song"
-        val artist = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)?.takeIf { it.isNotBlank() } ?: ""
+        val title = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)?.takeIf { it.isNotBlank() }?.let(com.sushant.tarang.data.Names::show) ?: name ?: "Song"
+        val artist = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)?.takeIf { it.isNotBlank() }?.let(com.sushant.tarang.data.Names::showArtist) ?: ""
         val dur = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
         val art = r.embeddedPicture?.let { b -> runCatching { BitmapFactory.decodeByteArray(b, 0, b.size) }.getOrNull() }
         val seed = art?.let { bmp -> runCatching { val p = Palette.from(bmp).maximumColorCount(16).generate(); (p.vibrantSwatch ?: p.dominantSwatch ?: p.mutedSwatch)?.rgb }.getOrNull() }

@@ -197,27 +197,27 @@ private fun SongMenu(song: Song, playlistId: Long?, vm: MainVm, close: () -> Uni
 @Composable
 private fun SleepSheet(vm: MainVm, close: () -> Unit) {
     val endsAt by vm.hub.sleepEndsAt.collectAsState()
-    val afterSong by vm.hub.sleepAfterSong.collectAsState()
+    val songs by vm.hub.sleepSongs.collectAsState()
     var fade by remember { mutableStateOf(vm.hub.sleepFade.value) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1000); now = System.currentTimeMillis() } }
-    val active = endsAt > now || afterSong
+    val active = endsAt > now || songs > 0
     Text("Sleep timer", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
     Text(
-        when { afterSong -> "Music stops when this song ends"; endsAt > now -> "Music stops in ${((endsAt - now) / 60000) + 1} min"; else -> "Stop the music after a while" },
-        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp))
-    Spacer(Modifier.height(12.dp))
-    // two connected pill groups (Material 3 Expressive); a tap starts the timer and closes the sheet
-    val first = listOf(15, 30, 45); val second = listOf(60, 90)
-    com.sushant.tarang.ui.components.SegmentedRow(first.map { "$it min" }, -1, { i -> vm.player.sleep(first[i], false, fade); close() },
-        check = false, tagPrefix = "sleep_", tags = first.map { "$it" }, height = 48.dp, descriptions = first.map { "Stop the music in $it minutes" })
-    Spacer(Modifier.height(6.dp))
-    com.sushant.tarang.ui.components.SegmentedRow(second.map { "$it min" } + "End of song", -1, { i ->
-        if (i < second.size) vm.player.sleep(second[i], false, fade) else vm.player.sleep(0, true, fade); close()
-    }, check = false, tagPrefix = "sleep_", tags = second.map { "$it" } + "end", height = 48.dp,
-        descriptions = second.map { "Stop the music in $it minutes" } + "Stop the music when this song ends")
+        when { songs == 1 -> "Music stops when this song ends"; songs > 1 -> "Music stops after $songs songs, this one included"
+            endsAt > now -> "Music stops in ${((endsAt - now) / 60000) + 1} min"; else -> "Stop the music after a while" },
+        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp).testTag("sleep_status"))
+    // connected pill groups (Material 3 Expressive); a tap starts the timer and closes the sheet
+    @Composable fun label(t: String) = Text(t, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 24.dp, top = 16.dp, bottom = 8.dp))
+    @Composable fun minutes(l: List<Int>) = com.sushant.tarang.ui.components.SegmentedRow(l.map { "$it min" }, -1, { i -> vm.player.sleep(l[i], 0, fade); close() },
+        check = false, tagPrefix = "sleep_", tags = l.map { "$it" }, height = 48.dp, descriptions = l.map { "Stop the music in $it minutes" })
+    @Composable fun count(l: List<Int>) = com.sushant.tarang.ui.components.SegmentedRow(l.map { if (it == 1) "This song" else "$it songs" }, -1, { i -> vm.player.sleep(0, l[i], fade); close() },
+        check = false, tagPrefix = "sleep_songs_", tags = l.map { "$it" }, height = 48.dp,
+        descriptions = l.map { if (it == 1) "Stop the music when this song ends" else "Stop the music after $it songs, this one included" })
+    label("After some time")
+    minutes(listOf(15, 30, 45)); Spacer(Modifier.height(6.dp)); minutes(listOf(60, 90))
     Spacer(Modifier.height(8.dp))
-    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
         .clickable { fade = !fade }.testTag("sleep_fade").padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("Fade out", style = MaterialTheme.typography.bodyLarge)
@@ -225,7 +225,9 @@ private fun SleepSheet(vm: MainVm, close: () -> Unit) {
         }
         Switch(fade, { fade = it })
     }
-    if (active) TextButton(onClick = { vm.player.sleep(0, false, fade); close() }, modifier = Modifier.padding(horizontal = 12.dp).testTag("sleep_off")) {
+    label("After some songs")
+    count(listOf(1, 2, 3)); Spacer(Modifier.height(6.dp)); count(listOf(5, 10))
+    if (active) TextButton(onClick = { vm.player.sleep(0, 0, fade); close() }, modifier = Modifier.padding(horizontal = 12.dp).padding(top = 8.dp).testTag("sleep_off")) {
         Icon(Icons.Rounded.TimerOff, null); Spacer(Modifier.width(8.dp)); Text("Turn off timer")
     }
 }

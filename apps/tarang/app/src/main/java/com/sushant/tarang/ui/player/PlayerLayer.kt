@@ -159,7 +159,7 @@ fun PlayerLayer(
     navShown: Float,      // how far the bottom bar is shown: 1 on the tabs, 0 elsewhere; glides between them
     wide: Boolean,
     sleepActive: Boolean,
-    sleepEndsAt: Long = 0L, sleepAfterSong: Boolean = false,
+    sleepEndsAt: Long = 0L, sleepSongs: Int = 0,
     onOpenMenu: () -> Unit,
     onSleep: () -> Unit, onPlaylist: () -> Unit,
     navBar: @Composable (Modifier, Color?, Float) -> Unit,
@@ -173,7 +173,8 @@ fun PlayerLayer(
     val covers = LocalCovers.current
     val haptic = rememberHaptic()
     val settings by vm.settings.collectAsState()
-    val seed by produceState<Int?>(null, song?.id) { value = song?.let { covers.seed(it) } }
+    val edited by covers.changes.collectAsState()
+    val seed by produceState<Int?>(null, song?.id, song?.id?.let { edited[it] }) { value = song?.let { covers.seed(it) } }
     val target = remember(seed, dark, fallback) { coverColors(seed, dark, fallback) }
     val colors = animateCoverColors(target)
 
@@ -510,7 +511,7 @@ fun PlayerLayer(
             }) { androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides scaledDensity) {
                 val density = scaledDensity   // px from the geometry convert back to the same px at this scale
                 // ---------- full-player-only content (fades in late, fades out when Up next / Lyrics opens)
-                if (fullAlpha > 0f) FullChrome(g, colors, ui, song, liked, sleepActive, lyrics, fullAlpha, state, scope, onOpenMenu, onSleep, onPlaylist, haptic, sleepEndsAt, sleepAfterSong)
+                if (fullAlpha > 0f) FullChrome(g, colors, ui, song, liked, sleepActive, lyrics, fullAlpha, state, scope, onOpenMenu, onSleep, onPlaylist, haptic, sleepEndsAt, sleepSongs)
 
                 // ---------- the bar at the top while Up next / Lyrics is open
                 if (q > 0f && !g.twoPane) Box(Modifier.offset { IntOffset(g.bar.left.roundToInt(), g.bar.top.roundToInt()) }
@@ -975,7 +976,7 @@ private fun FullChrome(
     g: Geometry, c: CoverColors, ui: PlayerUi, song: Song, liked: Boolean, sleepActive: Boolean, lyrics: Lyrics?,
     alpha: Float, state: SheetState, scope: kotlinx.coroutines.CoroutineScope, onOpenMenu: () -> Unit, onSleep: () -> Unit, onPlaylist: () -> Unit,
     haptic: (HapticFeedbackType) -> Unit,
-    sleepEndsAt: Long = 0L, sleepAfterSong: Boolean = false,
+    sleepEndsAt: Long = 0L, sleepSongs: Int = 0,
 ) {
     val act = LocalPlayerActions.current
     val d = LocalDensity.current
@@ -1029,7 +1030,8 @@ private fun FullChrome(
             }
         }
         val sleepLabel = when {
-            sleepAfterSong -> "End of song"
+            sleepSongs == 1 -> "Last song"
+            sleepSongs > 1 -> "$sleepSongs songs"
             sleepActive && minutesLeft > 0 -> "$minutesLeft min"
             else -> "Sleep"
         }
@@ -1037,7 +1039,7 @@ private fun FullChrome(
             com.sushant.tarang.ui.components.FixedFontScale {
                 Row(Modifier.padding(horizontal = 16.dp).height(52.dp).testTag("player_toolbar"), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     ToolItem(Icons.Rounded.Bedtime, sleepLabel, sleepActive, c, "extra_sleep", 0,
-                        if (sleepActive) "Sleep timer on, $sleepLabel left" else "Sleep timer", onSleep)
+                        if (sleepSongs == 1) "Sleep timer on, last song" else if (sleepActive) "Sleep timer on, $sleepLabel left" else "Sleep timer", onSleep)
                     // landscape / tablet: Lyrics is already a tab in the panel beside the controls, so no second Lyrics here
                     // (and the portrait slide-up would fade the controls out)
                     if (!g.twoPane) ToolItem(Icons.Rounded.Lyrics, "Lyrics", false, c, "extra_lyrics", 1, "Lyrics") {

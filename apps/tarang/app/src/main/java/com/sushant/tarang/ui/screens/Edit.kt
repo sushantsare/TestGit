@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -56,7 +57,12 @@ fun EditDetailsScreen(songId: Long) {
     var genre by rememberSaveable { mutableStateOf<String?>(null) }
     var genreOrig by rememberSaveable { mutableStateOf<String?>(null) }
     var cover by rememberSaveable { mutableStateOf<String?>(null) }
+    val ext = song.fileName.substringAfterLast('.', "")
+    val baseName = if (ext.isEmpty()) song.fileName else song.fileName.dropLast(ext.length + 1)
+    var fileName by rememberSaveable { mutableStateOf(baseName) }
     var leave by remember { mutableStateOf(false) }
+    // null = still looking, "" = details can be saved, else why they can't (told before anything is typed)
+    val blocked by produceState<String?>(null, song.id) { value = withContext(Dispatchers.IO) { TagWriter.cannotEdit(ctx, song) } ?: "" }
     LaunchedEffect(song.id) {
         if (genreOrig == null) genreOrig = withContext(Dispatchers.IO) {
             runCatching { val r = MediaMetadataRetriever(); try { r.setDataSource(ctx, song.uri); r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_GENRE) } finally { r.release() } }.getOrNull() ?: ""
@@ -67,8 +73,11 @@ fun EditDetailsScreen(songId: Long) {
     val picked by produceState<android.graphics.Bitmap?>(null, cover) {
         value = cover?.let { c -> withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openInputStream(Uri.parse(c))?.use { android.graphics.BitmapFactory.decodeStream(it) } }.getOrNull() } }
     }
-    val changed = title != song.title || artist != (song.artist.takeIf { it != UNKNOWN_ARTIST } ?: "") || album != (song.album.takeIf { it != UNKNOWN_ALBUM } ?: "") ||
+    val details = title != song.title || artist != (song.artist.takeIf { it != UNKNOWN_ARTIST } ?: "") || album != (song.album.takeIf { it != UNKNOWN_ALBUM } ?: "") ||
         albumArtist != (song.albumArtist.takeIf { it != UNKNOWN_ARTIST } ?: "") || year != (song.year.takeIf { it > 0 }?.toString() ?: "") || cover != null || (genre != null && genre != genreOrig)
+    val renamed = fileName.trim() != baseName
+    val nameError = if (renamed) TagWriter.nameProblem(fileName) else null
+    val changed = details || renamed
     BackHandler(changed) { leave = true }
     val yearOk = year.isEmpty() || (year.length == 4 && year.all { it.isDigit() })
 
@@ -76,10 +85,18 @@ fun EditDetailsScreen(songId: Long) {
         InnerTopBar("Edit details", { if (changed) leave = true else nav.back() }) {
             // a real filled Save button: it lights up once something has changed
             Button(onClick = {
-                vm.requestEdit(song, TagEdit(title.ifBlank { song.title }, artist, album, albumArtist, year, genre ?: "", cover?.let(Uri::parse))); nav.back()
-            }, enabled = changed && genreOrig != null && title.isNotBlank() && yearOk, modifier = Modifier.padding(end = 8.dp).testTag("edit_save")) { Text("Save") }
+                vm.requestEdit(song, TagEdit(title.ifBlank { song.title }, artist, album, albumArtist, year, genre ?: "", cover?.let(Uri::parse),
+                    fileName = fileName.trim().takeIf { renamed }, details = details)); nav.back()
+            }, enabled = changed && genreOrig != null && title.isNotBlank() && yearOk && nameError == null && blocked != null, modifier = Modifier.padding(end = 8.dp).testTag("edit_save")) { Text("Save") }
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = LocalDockPadding.current)) {
+            if (!blocked.isNullOrEmpty()) {
+                Row(Modifier.fillMaxWidth().padding(bottom = 16.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(16.dp).testTag("edit_blocked"),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Info, null, tint = MaterialTheme.colorScheme.onSecondaryContainer); Spacer(Modifier.width(12.dp))
+                    Text(blocked!!, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
+            } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(120.dp).clip(RoundedCornerShape(24.dp)).clickable { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }.testTag("edit_cover")) {
                     val b = picked
@@ -97,13 +114,16 @@ fun EditDetailsScreen(songId: Long) {
             OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth().testTag("edit_title"), label = { Text("Title") }, singleLine = true, isError = title.isBlank())
             OutlinedTextField(artist, { artist = it }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("edit_artist"), label = { Text("Artist") }, singleLine = true,
                 supportingText = { Text("Separate several artists with commas") })
-            OutlinedTextField(album, { album = it }, Modifier.fillMaxWidth().padding(top = 4.dp), label = { Text("Album") }, singleLine = true)
+            OutlinedTextField(album, { album = it }, Modifier.fillMaxWidth().padding(top = 4.dp).testTag("edit_album"), label = { Text("Album") }, singleLine = true)
             OutlinedTextField(albumArtist, { albumArtist = it }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Album artist") }, singleLine = true)
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(year, { if (it.length <= 4) year = it.filter { c -> c.isDigit() } }, Modifier.weight(1f), label = { Text("Year") }, singleLine = true,
+                OutlinedTextField(year, { if (it.length <= 4) year = it.filter { c -> c.isDigit() } }, Modifier.weight(1f).testTag("edit_year"), label = { Text("Year") }, singleLine = true,
                     isError = !yearOk, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                OutlinedTextField(genre ?: "", { genre = it }, Modifier.weight(1f), label = { Text("Genre") }, singleLine = true)
+                OutlinedTextField(genre ?: "", { genre = it }, Modifier.weight(1f).testTag("edit_genre"), label = { Text("Genre") }, singleLine = true)
             }
+            }
+            OutlinedTextField(fileName, { fileName = it }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("edit_file_name"), label = { Text("File name") }, singleLine = true,
+                isError = nameError != null, suffix = if (ext.isEmpty()) null else ({ Text(".$ext") }), supportingText = nameError?.let { { Text(it) } })
             Text("Changes are saved into the song file, so other music apps see them too. Android asks for your permission first.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
         }

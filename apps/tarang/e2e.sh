@@ -211,7 +211,7 @@ if [ -n "$QID" ]; then
   QD0=$(desc)
   adb exec-out screencap > /tmp/qp_before.raw
   # the way a file manager opens a song (no Tarang component named: Android picks the quick player)
-  adb shell am start -a android.intent.action.VIEW -d "content://media/external/audio/media/$QID" -t audio/mpeg -p $PKG >/dev/null 2>&1; sleep 5
+  adb shell am start -a android.intent.action.VIEW -d "content://media/external/audio/media/$QID" -t audio/ogg -p $PKG >/dev/null 2>&1; sleep 5
   shot quick_player
   # the app behind must show through (light shade + blur), not a solid white/black page: compare a busy area of
   # Tarang's Home (cards) before and with the quick player open
@@ -248,6 +248,29 @@ PY
   [ "$QSEEOK" = yes ] && [ "$QSHOWN" = yes ] && [ "$QPLAYING" = yes ] && [ "$QOUT" = yes ] && [ "$QGONE" = yes ] && [ "$QD0" = "$QD1" ] && QP=PASSED
 fi
 echo "quick_player=$QP" >> $LOG
+
+# ---------- edit details in the release app (what he installs), on files Tarang didn't make: Android asks, Allow, then the file is read
+EDIT=PASSED
+adb shell pm grant $PKG $(perm)
+for want in "Lag Jaa Gale.opus" "Kesariya.mp3" "Agar Tum Saath Ho.m4a"; do
+  EID=$(adb shell content query --uri content://media/external/audio/media --projection _id:_display_name 2>/dev/null | grep "$want" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
+  EPATH=$(adb shell content query --uri content://media/external/audio/media/$EID --projection _data 2>/dev/null | tr -d '\r' | sed -n 's/.*_data=//p')
+  adb shell am start -n $ACT --es route edit/$EID >/dev/null 2>&1; sleep 4
+  tapid edit_title; sleep 1; adb shell input keyevent KEYCODE_MOVE_END; adb shell input text "Edited"; sleep 1
+  shot edit_${want##*.}
+  tapid edit_save; sleep 3; shot edit_allow_${want##*.}
+  taptext Allow || taptext ALLOW; sleep 5; shot edit_done_${want##*.}
+  adb pull "$EPATH" /tmp/edited.song >/dev/null 2>&1
+  T=$(python3 - /tmp/edited.song <<'PY'
+import sys
+b = open(sys.argv[1], 'rb').read()
+print("yes" if b"Edited" in b or "Edited".encode("utf-16-le") in b else "no")
+PY
+)
+  echo "edit_details $want id=$EID title_in_file=$T" >> $LOG
+  [ "$T" = yes ] || EDIT=FAILED
+done
+echo "edit_details=$EDIT" >> $LOG
 
 # ---------- home-screen shortcuts: Shuffle all · Liked songs · Search
 SC=$(adb shell dumpsys shortcut 2>/dev/null | tr -d '\r' | grep -A200 "Package: $PKG" | grep -cE "id=(shuffle_all|liked|search),")
@@ -323,5 +346,5 @@ if [ $MAIN = 1 ]; then
   $BT/aapt dump badging $REL | head -3 > $A/badging.txt 2>&1
   cat $A/summary.txt >> $LOG
 fi
-grep -q "launch=PASSED" $LOG && grep -q "quick_player=PASSED" $LOG && grep -q "shortcuts=PASSED" $LOG && grep -q "playback=PASSED" $LOG && grep -q "gestures=PASSED" $LOG && grep -q "resume=PASSED" $LOG && grep -q "setup_guide=PASSED" $LOG && grep -q "monkey_crashes_$TAG=0" $LOG && echo PASSED > $OUT/E2E || echo FAILED > $OUT/E2E
+grep -q "launch=PASSED" $LOG && grep -q "quick_player=PASSED" $LOG && grep -q "edit_details=PASSED" $LOG && grep -q "shortcuts=PASSED" $LOG && grep -q "playback=PASSED" $LOG && grep -q "gestures=PASSED" $LOG && grep -q "resume=PASSED" $LOG && grep -q "setup_guide=PASSED" $LOG && grep -q "monkey_crashes_$TAG=0" $LOG && echo PASSED > $OUT/E2E || echo FAILED > $OUT/E2E
 exit 0

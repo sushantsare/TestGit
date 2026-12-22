@@ -1,5 +1,13 @@
 # Tarang changelog
 
+## 1.5.8 · 22 Dec 2026
+- OPUS songs: Edit details, new covers and lyrics now save into the file, and lyrics already inside an OPUS song show up.
+- Edit details: a File name box renames the file. A file that can't hold details says so before you type.
+- A saved change shows at once in lists, the player, the notification, the lock screen and the widget, new cover and genre included.
+- "Saved" appears only after the file was read back and its sound found unchanged; otherwise the song stays as it was.
+- Sleep timer: stop after this song, 2, 3, 5 or 10 songs. Skipped songs don't count, and the last one plays to its end.
+- Names look right even when the file's details don't: wide commas and double spaces are cleaned, every word starts with a capital, and each singer is listed separately.
+
 ## 1.5.7 · 22 Dec 2026
 - Settings → Library & folders → Customise Library: choose and order Library's pills (Songs, Albums, Artists, Playlists, Genres) and its shortcut cards (up to 3), with a live preview.
 - Pausing fades the music out and resuming brings it up again (Settings → Playback, on by default).

@@ -216,8 +216,8 @@ class PlayerConnection(private val ctx: Context, private val scope: CoroutineSco
     /** Removes every song from the queue except the one playing now. */
     fun clearQueue() = cmd(Cmd.CLEAR_QUEUE)
     fun endQueue() = cmd(Cmd.END_QUEUE)
-    fun sleep(minutes: Int, afterSong: Boolean, fade: Boolean) =
-        cmd(Cmd.SLEEP, Bundle().apply { putInt("minutes", minutes); putBoolean("afterSong", afterSong); putBoolean("fade", fade) })
+    fun sleep(minutes: Int, songs: Int, fade: Boolean) =
+        cmd(Cmd.SLEEP, Bundle().apply { putInt("minutes", minutes); putInt("songs", songs); putBoolean("fade", fade) })
 
     /** Remove deleted songs from the queue. */
     fun dropSong(id: Long) {

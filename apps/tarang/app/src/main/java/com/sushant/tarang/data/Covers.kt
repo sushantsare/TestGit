@@ -11,6 +11,8 @@ import android.util.LruCache
 import android.util.Size
 import androidx.palette.graphics.Palette
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -28,6 +30,10 @@ class Covers(private val ctx: Context) {
     private fun key(id: Long, px: Int) = "$id@${bucket(px)}"
     private fun bucket(px: Int) = when { px <= 160 -> 160; px <= 400 -> 400; else -> 800 }
 
+    /** Goes up for a song whose cover was changed, so open screens load it again. */
+    val changes = MutableStateFlow<Map<Long, Int>>(emptyMap())
+    fun changed(songId: Long) { forget(songId); changes.update { it + (songId to (it[songId] ?: 0) + 1) } }
+
     suspend fun load(song: Song, px: Int): Bitmap? {
         val k = key(song.id, px)
         cache.get(k)?.let { return it as? Bitmap }
@@ -37,7 +43,8 @@ class Covers(private val ctx: Context) {
     }
 
     private fun decode(song: Song, size: Int): Bitmap? {
-        if (Build.VERSION.SDK_INT >= 29) {
+        // right after an edit Android's thumbnail can still be the old one: read the song itself
+        if (Build.VERSION.SDK_INT >= 29 && song.id !in changes.value) {
             runCatching { return ctx.contentResolver.loadThumbnail(song.uri, Size(size, size), null) }
         }
         runCatching {
@@ -48,6 +55,7 @@ class Covers(private val ctx: Context) {
                 if (bytes != null) return sampled(bytes, size)
             } finally { runCatching { r.release() } }
         }
+        if (song.id in changes.value) return null
         runCatching {
             val art = ContentUris.withAppendedId(Uri.parse("content://media/external/audio/albumart"), song.albumId)
             ctx.contentResolver.openInputStream(art)?.use { return BitmapFactory.decodeStream(it) }

@@ -294,6 +294,146 @@ class WalkthroughTest {
         return out
     }
 
+    private fun sleepLabel() = runCatching { compose.onNodeWithTag("extra_sleep_label", useUnmergedTree = true).fetchSemanticsNode()
+        .config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text } }.getOrDefault("")
+
+    /** Sleep after 2 songs: a skipped song doesn't count, a finished one does, and the music stops exactly at the end of the last one. */
+    private fun checkSleepSongs() {
+        val p = vm().player
+        fun toEnd() { scenario.onActivity { p.seekTo((p.ui.value.durationMs - 1_500).coerceAtLeast(0)) } }
+        if (p.ui.value.queueIds.size < 4) { log("sleep songs: short queue ${p.ui.value.queueIds.size}") }
+        scenario.onActivity { p.playAt(0) }; settle()
+        click("extra_sleep"); waitTag("sleep_songs_2"); click("sleep_songs_2"); Thread.sleep(1000)
+        if (sleepLabel() != "2 songs") problem("Sleep after songs: the button says '${sleepLabel()}' instead of '2 songs'")
+        shot("player_sleep_songs")
+        p.next(); settle()
+        if (sleepLabel() != "2 songs") problem("Sleep after songs: a skipped song was counted ('${sleepLabel()}')")
+        val a = current(); toEnd()
+        runCatching { compose.waitUntil(9_000) { current() != a } }.onFailure { problem("Sleep after songs: the next song did not start") }
+        settle()
+        if (sleepLabel() != "Last song") problem("Sleep after songs: the button says '${sleepLabel()}' instead of 'Last song'")
+        click("extra_sleep"); waitTag("sleep_status"); shot("sheet_sleep_last_song"); back()
+        val b = current(); toEnd()
+        runCatching { compose.waitUntil(9_000) { !p.ui.value.isPlaying } }.onFailure { problem("Sleep after songs: the music did not stop") }
+        settle()
+        if (current() != b) problem("Sleep after songs: it went on to the next song before stopping")
+        if (p.ui.value.durationMs - p.ui.value.positionMs > 400) problem("Sleep after songs: stopped ${p.ui.value.durationMs - p.ui.value.positionMs} ms before the end")
+        if (sleepLabel() != "Sleep") problem("Sleep after songs: the button still says '${sleepLabel()}' after stopping")
+        // Play goes on with the next song, and the timer does not stop it again
+        scenario.onActivity { p.play() }; Thread.sleep(2500)
+        if (current() == b || !p.ui.value.isPlaying) problem("Sleep after songs: Play did not go on with the next song")
+        // choosing minutes replaces songs, and the other way round
+        click("extra_sleep"); click("sleep_songs_5"); Thread.sleep(600); click("extra_sleep"); click("sleep_15"); Thread.sleep(800)
+        if (app.hub.sleepSongs.value != 0 || app.hub.sleepEndsAt.value == 0L) problem("Sleep: minutes did not replace songs")
+        click("extra_sleep"); click("sleep_songs_3"); Thread.sleep(800)
+        if (app.hub.sleepSongs.value != 3 || app.hub.sleepEndsAt.value != 0L) problem("Sleep: songs did not replace minutes")
+        click("extra_sleep"); if (waitTag("sleep_off", 4000)) click("sleep_off") else back()
+        Thread.sleep(600)
+    }
+
+    /** Wide commas, double spaces and missing capitals in the files never reach the screen, and each singer is listed alone. */
+    private fun checkNames() {
+        val lib = app.repo.library.value
+        fun t(file: String) = song(file)?.title
+        if (t("Pehli Nazar Mein.opus") != "Pehli Nazar Mein") problem("names: 'pehli nazar mein' shows as '${t("Pehli Nazar Mein.opus")}'")
+        if (t("Chura Liya Hai Tumne.opus") != "Chura Liya Hai Tumne") problem("names: capitals title shows as '${t("Chura Liya Hai Tumne.opus")}'")
+        val a = song("Kun Faya Kun.opus")?.artist
+        if (a != "A. R. Rahman, Javed Ali") problem("names: wide comma shows as '$a'")
+        listOf("Atif Aslam", "Javed Ali", "A. R. Rahman").forEach { n -> if (lib.artists.none { it.name == n }) problem("names: $n is not a separate artist (${lib.artists.map { it.name }})") }
+        go(com.sushant.tarang.ui.R0.LIBRARY, "library"); click("libtab_artists"); Thread.sleep(800); shot("artists_tidy")
+        click("libtab_songs")
+        song("Tum Se Hi.opus")?.let { s ->
+            val l = kotlinx.coroutines.runBlocking { app.repo.lyrics.find(s) }
+            if (l == null || "inside the song" !in l.source) problem("lyrics inside an OPUS song were not found (${l?.source})")
+        }
+    }
+
+    private fun tapAllow() {
+        val d = androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        val b = d.wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("allow", java.util.regex.Pattern.CASE_INSENSITIVE))), 5_000)
+        if (b != null) { log("Android asked: tapped Allow"); b.click() } else log("Android did not ask")
+        Thread.sleep(500)
+    }
+    private fun meta(id: Long, key: Int): String? { val r = android.media.MediaMetadataRetriever(); return try {
+        r.setDataSource(app, android.content.ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id)); r.extractMetadata(key) } catch (e: Exception) { "error ${e.message}" } finally { r.release() } }
+    private fun coverColour(id: Long): Int? { val r = android.media.MediaMetadataRetriever(); return try {
+        r.setDataSource(app, android.content.ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id))
+        r.embeddedPicture?.let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }?.let { it.getPixel(it.width / 2, it.height / 2) } } finally { r.release() } }
+    private fun print(s: Song): String? { val f = java.io.File(app.cacheDir, "print.song"); app.contentResolver.openInputStream(s.uri)!!.use { i -> f.outputStream().use { i.copyTo(it) } }
+        return TagWriter.soundPrint(f).also { f.delete() } }
+    private fun isGreen(c: Int?) = c != null && (c shr 8 and 255) > 150 && (c shr 16 and 255) < 110 && (c and 255) < 110
+
+    /** Real edits typed on screen and saved into OPUS, MP3 and M4A files, read back with Android's own reader like another app would. */
+    private fun checkSaving() {
+        // a plain green picture to use as the new cover
+        val pic = app.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "green_cover.png"); put(MediaStore.Images.Media.MIME_TYPE, "image/png") })!!
+        app.contentResolver.openOutputStream(pic)!!.use { Bitmap.createBitmap(1200, 900, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.rgb(20, 200, 40)) }.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        for (file in listOf("Iktara.opus", "Kesariya.mp3", "Agar Tum Saath Ho.m4a")) runCatching {
+            val s = song(file) ?: return@runCatching
+            val ext = file.substringAfterLast('.'); val before = print(s); val liked = app.repo.isLiked(s.id)
+            if (!liked) kotlinx.coroutines.runBlocking { app.repo.toggleLike(s.id) }
+            // the song is playing while it is edited
+            go(com.sushant.tarang.ui.R0.folder(s.folderPath), "song_list"); click("song_${s.id}"); Thread.sleep(3500)
+            if (current() != s.id) { scenario.onActivity { vm().player.tapSong(s, listOf(s), "Folder", "x") }; Thread.sleep(2500) }
+            val pos = vm().player.ui.value.positionMs
+            go(com.sushant.tarang.ui.R0.edit(s.id), "edit_details"); Thread.sleep(1500)
+            if (has("edit_blocked")) problem("$ext: Edit details says it can't be edited")
+            type("edit_title", "Naya Gaana $ext"); type("edit_artist", "Test Singer, kk"); type("edit_album", "Test Album $ext"); type("edit_year", "1999"); type("edit_genre", "Ghazal")
+            runCatching { compose.onNodeWithTag("edit_file_name").performScrollTo() }
+            type("edit_file_name", "bad/name"); shot("edit_bad_name_$ext")
+            if (runCatching { compose.onNodeWithTag("edit_save").assertIsNotEnabled() }.isFailure) problem("$ext: Save is on with a file name Android can't use")
+            type("edit_file_name", "Naya $ext"); shot("edit_filled_$ext")
+            click("edit_save"); tapAllow()
+            runCatching { compose.waitUntil(15_000) { app.repo.library.value.byId[s.id]?.fileName == "Naya $ext.$ext" } }
+            shot("edit_saved_$ext")
+            val n = app.repo.library.value.byId[s.id]
+            log("saved $ext -> $n")
+            if (n == null) { problem("$ext: the song left the library after the edit"); return@runCatching }
+            if (n.title != "Naya Gaana $ext" || n.album != "Test Album $ext" || n.year != 1999 || n.genre != "Ghazal") problem("$ext: Tarang shows '${n.title}' '${n.album}' ${n.year} '${n.genre}'")
+            if (n.artist != "Test Singer, kk") problem("$ext: a name typed by hand was changed to '${n.artist}'")
+            if (n.fileName != "Naya $ext.$ext") problem("$ext: the file is called '${n.fileName}'")
+            val R = android.media.MediaMetadataRetriever::class
+            val got = listOf(android.media.MediaMetadataRetriever.METADATA_KEY_TITLE, android.media.MediaMetadataRetriever.METADATA_KEY_ARTIST, android.media.MediaMetadataRetriever.METADATA_KEY_ALBUM, android.media.MediaMetadataRetriever.METADATA_KEY_GENRE).map { meta(s.id, it) }
+            log("file says $ext $got date=${meta(s.id, android.media.MediaMetadataRetriever.METADATA_KEY_DATE)} year=${meta(s.id, android.media.MediaMetadataRetriever.METADATA_KEY_YEAR)} ${R.simpleName}")
+            if (got != listOf("Naya Gaana $ext", "Test Singer, kk", "Test Album $ext", "Ghazal")) problem("$ext: the file itself says $got")
+            if (before == null || print(n) != before) problem("$ext: the sound changed (or could not be compared: $before)")
+            if (s.id !in app.repo.likedIds.value) problem("$ext: the like was lost with the rename")
+            // still playing the same song from about the same place, with the new name in the notification
+            Thread.sleep(1500)
+            val u = vm().player.ui.value
+            log("playing after edit $ext: ${u.isPlaying} pos $pos -> ${u.positionMs}")
+            if (u.currentId != s.id || !u.isPlaying || u.positionMs < pos) problem("$ext: playback did not go on after saving (playing=${u.isPlaying}, ${pos}→${u.positionMs}, same=${u.currentId == s.id})")
+            val dump = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys media_session").use { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().readText() }
+            if ("Naya Gaana $ext" !in dump) problem("$ext: the lock screen / notification still has the old name")
+            if (app.getSharedPreferences("widget", 0).getString("title", "") != "Naya Gaana $ext") problem("$ext: the widget still has the old name")
+            // new cover, saved the same way (only the picture picker is left out)
+            vm().requestEdit(n, TagEdit(n.title, n.artist, n.album, n.albumArtist, "", n.genre, pic)); tapAllow()
+            runCatching { compose.waitUntil(15_000) { isGreen(coverColour(s.id)) } }.onFailure { problem("$ext: the new cover is not in the file (${coverColour(s.id)?.let(Integer::toHexString)})") }
+            Thread.sleep(1500)
+            val shown = kotlinx.coroutines.runBlocking { app.repo.covers.load(n, 400) }?.let { it.getPixel(it.width / 2, it.height / 2) }
+            if (!isGreen(shown)) problem("$ext: Tarang still shows the old cover")
+            if (print(n) != before) problem("$ext: the sound changed with the cover")
+            if (app.repo.library.value.byId[s.id]?.year != 0) problem("$ext: a cleared year came back")
+            go(com.sushant.tarang.ui.R0.HOME, "home"); clickTo("mini_player", "full_player"); Thread.sleep(1500); shot("player_after_edit_$ext"); click("collapse")
+            // lyrics into the file
+            vm().requestSaveLyricsToFile(n, "[00:01.00]Pehli line\n[00:04.00]Doosri line"); tapAllow()
+            runCatching { compose.waitUntil(15_000) { runCatching { TagWriter.readLyrics(app, app.repo.library.value.byId[s.id]!!) }.getOrNull()?.contains("Doosri") == true } }.onFailure { problem("$ext: lyrics are not in the file") }
+            if (print(n) != before) problem("$ext: the sound changed with the lyrics")
+            // a full rescan (Android's index) must not bring old values back
+            Thread.sleep(2500); kotlinx.coroutines.runBlocking { app.repo.scan() }; Thread.sleep(1000)
+            val z = app.repo.library.value.byId[s.id]
+            if (z?.title != "Naya Gaana $ext" || z.artist != "Test Singer, kk" || z.year != 0 || z.fileName != "Naya $ext.$ext") problem("$ext: after a rescan it shows $z")
+            app.contentResolver.query(s.uri, arrayOf("title", "artist", "album", "year", "_display_name", "_size"), null, null, null)?.use { c -> if (c.moveToFirst()) log("index $ext: " + (0..5).joinToString("|") { c.getString(it) ?: "null" }) }
+        }.onFailure { problem("saving $file: ${it.javaClass.simpleName} ${it.message?.take(80)}") }
+        // a WebM file with an .opus name can't hold details: said before anything is typed
+        app.prefs.update { it.copy(foldersCustomized = true, excludedFolders = emptySet()) }
+        runCatching { compose.waitUntil(8_000) { app.repo.library.value.songs.any { it.fileName == "Voice Clip.opus" } } }
+        song("Voice Clip.opus")?.let { s -> go(com.sushant.tarang.ui.R0.edit(s.id), "edit_details"); if (!waitTag("edit_blocked", 5000, soft = true)) problem("a WebM file shows no 'can't hold details' note")
+            if (has("edit_title")) problem("a WebM file still shows the detail fields"); shot("edit_blocked"); back() }
+        runCatching { app.contentResolver.delete(pic, null, null) }
+    }
+
     private fun setupGuide() {
         app.prefs.setupDone = false
         scenario = ActivityScenario.launch(MainActivity::class.java)
@@ -828,7 +968,9 @@ class WalkthroughTest {
         }
         click("extra_sleep"); waitTag("sleep_30"); shot("sheet_sleep")
         checkPills(listOf("sleep_15", "sleep_30", "sleep_45"), "Sleep timer first row")
-        checkPills(listOf("sleep_60", "sleep_90", "sleep_end"), "Sleep timer second row")
+        checkPills(listOf("sleep_60", "sleep_90"), "Sleep timer second row")
+        checkPills(listOf("sleep_songs_1", "sleep_songs_2", "sleep_songs_3"), "Sleep after songs first row")
+        checkPills(listOf("sleep_songs_5", "sleep_songs_10"), "Sleep after songs second row")
         click("sleep_30"); Thread.sleep(1500)
         run {
             val label = runCatching { compose.onNodeWithTag("extra_sleep_label", useUnmergedTree = true).fetchSemanticsNode()
@@ -838,6 +980,7 @@ class WalkthroughTest {
         }
         click("extra_sleep"); if (waitTag("sleep_off", 4000)) click("sleep_off") else back()
         Thread.sleep(800)
+        checkSleepSongs()
         click("player_menu"); click("menu_speed"); waitTag("speed_slider"); shot("sheet_speed")
         checkPills(listOf("speed_0.75", "speed_1.0", "speed_1.25", "speed_1.5"), "Speed quick choices")
         back()
@@ -852,7 +995,7 @@ class WalkthroughTest {
         click("collapse"); waitTag("mini_player"); Thread.sleep(600)
 
         // ---- song with lyrics inside the file: live line + lyrics page
-        song("Tum Se Hi.mp3")?.let { s ->
+        song("Tum Se Hi.opus")?.let { s ->
             go(com.sushant.tarang.ui.R0.folder(s.folderPath), "song_list")
             click("song_${s.id}"); Thread.sleep(1500)
             if (waitTag("mini_player", 4000, soft = true)) shot("queue_replaced_undo")
@@ -861,7 +1004,7 @@ class WalkthroughTest {
         }
 
         // ---- song with a synced .lrc next to it: the live line follows the music
-        song("Raataan Lambiyan.mp3")?.let { s ->
+        song("Raataan Lambiyan.opus")?.let { s ->
             // Android 13+ hides .lrc text files from apps unless a lyrics folder is picked, so add it the way a user does (Add .lrc file)
             val lrc = InstrumentationRegistry.getInstrumentation().context.assets.open("media/Bollywood/Raataan Lambiyan.lrc").bufferedReader().readText()
             vm().saveLyrics(s.id, lrc, ".lrc file")
@@ -971,8 +1114,8 @@ class WalkthroughTest {
         click("create_playlist"); type("dialog_input", "Road trip"); shot("playlist_create"); click("dialog_ok")
         runCatching { compose.waitUntil(5000) { app.repo.playlists.value.isNotEmpty() } }
         app.repo.playlists.value.firstOrNull()?.let { p ->
-            song("Iktara.mp3")?.let { s -> runCatching { kotlinx.coroutines.runBlocking { app.repo.addToPlaylist(p.id, listOf(s.id)) } } }
-            song("Lag Jaa Gale.mp3")?.let { s -> runCatching { kotlinx.coroutines.runBlocking { app.repo.addToPlaylist(p.id, listOf(s.id)) } } }
+            song("Iktara.opus")?.let { s -> runCatching { kotlinx.coroutines.runBlocking { app.repo.addToPlaylist(p.id, listOf(s.id)) } } }
+            song("Lag Jaa Gale.opus")?.let { s -> runCatching { kotlinx.coroutines.runBlocking { app.repo.addToPlaylist(p.id, listOf(s.id)) } } }
             click("playlist_${p.id}"); waitTag("list_header"); Thread.sleep(800); shot("playlist_detail")
             click("list_menu"); shot("playlist_menu")
             compose.onNodeWithText("Reorder songs", useUnmergedTree = true).performClick(); settle(); shot("playlist_reorder")
@@ -1555,6 +1698,10 @@ class WalkthroughTest {
             }.onFailure { problem("font $pct% run failed: ${it.message}") }
         }
         ua.executeShellCommand("settings put system font_scale 1.0").close()
+        Thread.sleep(2500); runCatching { scenario.close() }
+        scenario = ActivityScenario.launch(MainActivity::class.java); waitTag("home"); Thread.sleep(1500)
+        checkNames()
+        checkSaving()
         runCatching { scenario.close() }   // closing can time out while the player service keeps the app busy; the walk itself is done
     }
 }

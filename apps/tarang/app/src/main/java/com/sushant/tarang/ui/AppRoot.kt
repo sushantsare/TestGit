@@ -177,7 +177,7 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
     val song by vm.currentSong.collectAsState()
     val liked by vm.liked.collectAsState()
     val sleepEnds by vm.hub.sleepEndsAt.collectAsState()
-    val sleepAfter by vm.hub.sleepAfterSong.collectAsState()
+    val sleepSongs by vm.hub.sleepSongs.collectAsState()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: R0.HOME
     val wide = LocalConfiguration.current.screenWidthDp >= 600
@@ -340,8 +340,8 @@ private fun Shell(vm: MainVm, activity: MainActivity) {
             PlayerLayer(
                 state = sheetState, ui = ui, song = if (miniVisible) song else if (sheetState.progress.value > 0f) (song ?: lastSong) else null,
                 liked = song?.id?.let { it in liked } == true, navShown = navShown, wide = wide,
-                sleepActive = sleepEnds > System.currentTimeMillis() || sleepAfter,
-                sleepEndsAt = sleepEnds, sleepAfterSong = sleepAfter,
+                sleepActive = sleepEnds > System.currentTimeMillis() || sleepSongs > 0,
+                sleepEndsAt = sleepEnds, sleepSongs = sleepSongs,
                 onOpenMenu = { (song ?: lastSong)?.let { sheet = Sheet.PlayerMenu(it) } },
                 onSleep = { sheet = Sheet.Sleep },
                 onPlaylist = { song?.let { sheet = Sheet.AddToPlaylist(listOf(it.id)) } },

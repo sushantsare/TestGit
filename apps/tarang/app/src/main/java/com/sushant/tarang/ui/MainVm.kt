@@ -187,9 +187,9 @@ class MainVm(application: Application) : AndroidViewModel(application) {
         }
     }
     fun writeLyricsToFile(song: Song, text: String) = viewModelScope.launch {
-        val res = withContext(Dispatchers.IO) { TagWriter.writeLyrics(app, song, text) }
-        if (res == null) { repo.lyrics.save(song.id, text, "Lyrics saved inside the song"); snack.tryEmit("Lyrics saved into the song file") }
-        else snack.tryEmit(res)
+        val res = guarded(song.id) { withContext(Dispatchers.IO) { TagWriter.writeLyrics(app, song, text) } to null }
+        if (res.error == null) { repo.edits.resized(song.id, res.size); repo.lyrics.save(song.id, text, "Lyrics saved inside the song"); snack.tryEmit("Lyrics saved into the song file") }
+        else snack.tryEmit(res.error)
     }
 
     /** Current queue → a new playlist. */
@@ -212,17 +212,42 @@ class MainVm(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Runs [change] while the player keeps its hands off the file, then hands it the changed song (new names, new cover). */
+    private suspend fun <T> guarded(id: Long, change: suspend () -> Pair<T, Song?>): T {
+        val files = hub.files
+        files?.before(id)
+        var now: Song? = null
+        try { val (r, s) = change(); now = s; return r } finally { files?.after(id, now) }
+    }
+
     fun writeTags(song: Song, edit: TagEdit) = viewModelScope.launch {
-        val res = withContext(Dispatchers.IO) { TagWriter.write(app, song, edit) }
-        if (res == null) {
-            repo.covers.forget(song.id)
-            // update our copy at once; MediaStore catches up after its own scan
-            repo.dao.upsertSongs(listOf(SongEntity(song.id, edit.title.ifBlank { song.title }, edit.artist.ifBlank { UNKNOWN_ARTIST },
-                edit.album.ifBlank { UNKNOWN_ALBUM }, song.albumId, edit.albumArtist.ifBlank { edit.artist.ifBlank { UNKNOWN_ARTIST } },
-                song.durationMs, song.sizeBytes, song.mime, song.path, song.folderPath, song.folderName, song.fileName, song.dateAdded,
-                edit.year.toIntOrNull() ?: song.year, song.track, song.genre)))
-            snack.tryEmit("Saved into the song file")
-        } else snack.tryEmit(res)
+        val old = repo.dao.song(song.id) ?: return@launch
+        var now: SongEntity = old
+        if (edit.details) {
+            val error = guarded(song.id) {
+                val res = withContext(Dispatchers.IO) { TagWriter.write(app, song, edit) }
+                if (res.error != null) return@guarded res.error to null
+                val artist = edit.artist.trim().ifBlank { UNKNOWN_ARTIST }; val album = edit.album.trim().ifBlank { UNKNOWN_ALBUM }
+                val albumArtist = edit.albumArtist.trim().ifBlank { artist }
+                repo.edits.rememberTyped(edit.title, edit.artist, edit.album, edit.albumArtist)
+                // our own copy changes at once; Android's index catches up after its scan
+                now = old.copy(title = edit.title.trim(), artist = artist, album = album, albumArtist = albumArtist, year = edit.year.toIntOrNull() ?: 0,
+                    genre = edit.genre.trim(), sizeBytes = res.size, albumId = if (album.equals(song.album, true)) old.albumId else
+                        library.value.albums.firstOrNull { it.name.equals(album, true) }?.id ?: (-1L - (album.lowercase().hashCode() and 0x7fffffff)))
+                repo.edits.remember(now)
+                if (edit.cover != null) repo.covers.changed(song.id)
+                repo.dao.upsertSongs(listOf(now))
+                null to now.toSong()
+            }
+            if (error != null) { snack.tryEmit(error); return@launch }
+        }
+        if (edit.fileName != null) {
+            repo.lyrics.keepSidecar(song)
+            val r = withContext(Dispatchers.IO) { TagWriter.rename(app, song, edit.fileName) }
+            if (r.fileName.isNotEmpty()) { now = now.copy(fileName = r.fileName, path = r.path); repo.dao.upsertSongs(listOf(now)) }
+            if (r.error != null) { snack.tryEmit(r.error); return@launch }
+        }
+        snack.tryEmit(if (edit.details) "Saved into the song file" else "File renamed")
     }
 
     // ---- lyrics

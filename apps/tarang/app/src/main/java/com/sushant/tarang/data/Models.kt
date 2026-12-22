@@ -35,8 +35,9 @@ fun splitArtists(s: String): List<String> =
 const val UNKNOWN_ARTIST = "Unknown artist"
 const val UNKNOWN_ALBUM = "Unknown album"
 
-fun SongEntity.toSong() = Song(id, title, artist, album, albumId, albumArtist, durationMs, sizeBytes, mime, path,
-    folderPath, folderName, fileName, dateAdded, year, track, genre)
+/** Every screen, the notification and the widget get their songs here, so names are tidied in this one place. */
+fun SongEntity.toSong() = Song(id, Names.show(title), Names.showArtist(artist), Names.show(album), albumId, Names.showArtist(albumArtist), durationMs, sizeBytes, mime, path,
+    folderPath, folderName, fileName, dateAdded, year, track, Names.tidy(genre))
 
 data class Folder(val path: String, val name: String, val songs: List<Song>) {
     val durationMs get() = songs.sumOf { it.durationMs }

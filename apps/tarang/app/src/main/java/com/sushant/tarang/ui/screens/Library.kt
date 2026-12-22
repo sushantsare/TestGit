@@ -305,7 +305,7 @@ private fun ArtistsTab(artists: List<Artist>, sort: Int, cards: (@Composable () 
         }
         itemsIndexed(artists, key = { _, a -> a.name }) { i, a ->
             // the artist(s) of the song playing now get the accent pill
-            ListCard(i, artists.size, "artist_${a.name}", { nav.go(R0.artist(a.name)) }, playing = a.name in where.artists) { fg, fg2 ->
+            ListCard(i, artists.size, "artist_${a.name}", { nav.go(R0.artist(a.name)) }, playing = where.artists.any { it.equals(a.name, true) }) { fg, fg2 ->
                 ArtistAvatar(a.name, 48.dp)
                 Spacer(Modifier.width(14.dp))
                 CardText(a.name, "${plural(a.songs.size, "song")} · ${plural(a.albumCount, "album")}", fg, fg2)
@@ -322,7 +322,7 @@ private fun ArtistsTab(artists: List<Artist>, sort: Int, cards: (@Composable () 
 fun ArtistAvatar(name: String, size: androidx.compose.ui.unit.Dp) {
     val vm = LocalVm.current
     val lib by vm.library.collectAsState()
-    val songs = remember(name, lib) { lib.artists.firstOrNull { it.name == name }?.songs.orEmpty() }
+    val songs = remember(name, lib) { lib.artists.firstOrNull { it.name.equals(name, true) }?.songs.orEmpty() }
     if (songs.isEmpty()) LetterAvatar(name, size)
     else Box(Modifier.testTag("artist_mosaic")) { com.sushant.tarang.ui.screens.CoverMosaic(songs, size, CircleShape) }
 }

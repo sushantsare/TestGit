@@ -66,7 +66,7 @@ fun SongListScreen(kind: ListKind) {
                 ListModel(a?.name ?: UNKNOWN_ALBUM, listOfNotNull(a?.artist, a?.year?.takeIf { it > 0 }?.toString()).joinToString(" · "), "Album",
                     a?.songs?.sortedWith(compareBy({ it.track.takeIf { t -> t > 0 } ?: Int.MAX_VALUE }, { it.title.lowercase() })) ?: emptyList(), true, null)
             }
-            is ListKind.ArtistList -> lib.artists.firstOrNull { it.name == kind.name }.let { a ->
+            is ListKind.ArtistList -> lib.artists.firstOrNull { it.name.equals(kind.name, true) }.let { a ->
                 ListModel(kind.name, a?.let { plural(it.albumCount, "album") } ?: "", "Artist", a?.songs?.sortedBy { it.title.lowercase() } ?: emptyList(), false, Icons.Rounded.Person)
             }
             is ListKind.PlaylistList -> ListModel(playlist?.name ?: "Playlist", "Playlist", "Playlist", playlist?.songIds?.mapNotNull { lib.byId[it] } ?: emptyList(), true, null)

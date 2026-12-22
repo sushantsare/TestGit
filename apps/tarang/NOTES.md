@@ -5,7 +5,7 @@ Distribution: personal use
 ## Stack (Nov 2026)
 AGP 9.3.2 (built-in Kotlin) · Kotlin 2.3.0 · KSP 2.3.4 · Gradle 9.9.2 · Compose BOM 2026.08.00 (Material 3)
 compileSdk 37 · targetSdk 36 · minSdk 26 · Room 2.8.5 · Media3 1.11.1 (ExoPlayer + MediaSession) · Glance 1.2.0 widget
-Navigation Compose · Palette + Material Color Utilities (cover colours) · jaudiotagger 3.0.1 (edit details) · R8 on
+Navigation Compose · Palette + Material Color Utilities (cover colours) · jaudiotagger 3.0.1 (edit details; no OPUS) · own OPUS details writer (data/OggOpus.kt) · R8 on
 
 ## Permissions
 | Permission | Why it's needed | When it's asked | If denied |

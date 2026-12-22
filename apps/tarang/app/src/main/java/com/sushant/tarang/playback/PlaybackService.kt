@@ -94,6 +94,7 @@ class PlaybackService : MediaSessionService() {
         setForegroundServiceTimeoutMs(30 * 60_000L)
 
         exo.addListener(Listener())
+        hub.files = fileGuard
         exo.shuffleModeEnabled = false                       // shuffle is a real reordering (see shuffleNow)
         exo.repeatMode = app.prefs.repeatMode
         hub.shuffle.value = app.prefs.shuffleOn
@@ -125,6 +126,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        hub.files = null; setSleepSongs(0)
         saveQueueNow(); flushStats()
         unregisterDeviceWatcher()
         session?.run { player.release(); release() }
@@ -180,12 +182,12 @@ class PlaybackService : MediaSessionService() {
             Cmd.SLEEP -> {
                 val min = args.getInt("minutes", 0)
                 hub.sleepFade.value = args.getBoolean("fade", true)
-                hub.sleepAfterSong.value = args.getBoolean("afterSong", false)
+                setSleepSongs(args.getInt("songs", 0))
                 hub.sleepEndsAt.value = if (min > 0) System.currentTimeMillis() + min * 60_000L else 0L
             }
             Cmd.END_QUEUE -> {
                 flushStats(); player.stop(); exo.clearMediaItems()
-                hub.contextLabel.value = ""; hub.sleepEndsAt.value = 0; hub.sleepAfterSong.value = false
+                hub.contextLabel.value = ""; hub.sleepEndsAt.value = 0; setSleepSongs(0)
                 setShuffle("off"); saveQueueNow()
             }
             Cmd.CONTEXT -> { hub.contextKind.value = args.getString("kind") ?: "Folder"; hub.contextLabel.value = args.getString("label") ?: "" }
@@ -288,14 +290,23 @@ class PlaybackService : MediaSessionService() {
             beginLevelling(mediaItem)
             flushStats()
             transitionAt = SystemClock.elapsedRealtime()
-            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && hub.sleepAfterSong.value) {
-                exo.pause(); hub.sleepAfterSong.value = false
+            // sleep after songs: only a song that played to its end counts, never a skipped one
+            val ended = reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT
+            if (ended && hub.sleepSongs.value > 0) {
+                setSleepSongs(hub.sleepSongs.value - 1)
+                if (hub.sleepSongs.value == 0) exo.pause()
             }
             saveQueueNow(); updateButtons(); updateWidget()
         }
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             if (isPlaying) hub.playedThisSession.value = true else { flushStats(); saveQueueNow() }
             updateWidget()
+        }
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) setSleepSongs(0)      // the last song has ended
+        }
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_ENDED) setSleepSongs(0)                                   // the queue ended first
         }
         override fun onTimelineChanged(timeline: Timeline, reason: Int) {
             if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) saveQueueNow()
@@ -306,6 +317,29 @@ class PlaybackService : MediaSessionService() {
             val title = exo.currentMediaItem?.mediaMetadata?.title ?: "this song"
             hub.error.value = "Couldn't play $title · skipped"
             if (exo.hasNextMediaItem()) { exo.seekToNextMediaItem(); exo.prepare(); exo.play() } else exo.stop()
+        }
+    }
+
+    /** The player itself stops exactly at the end of the last song, so nothing of the next one is heard. */
+    private fun setSleepSongs(n: Int) {
+        hub.sleepSongs.value = n.coerceAtLeast(0)
+        exo.pauseAtEndOfMediaItems = n == 1
+    }
+
+    // ------------------------------------------------------------------ a song's file is being edited
+    private val fileGuard = object : FileGuard {
+        private var reopen = false
+        override fun before(id: Long) {
+            // the player may be reading this file now, or already holding its start as the next song
+            val near = listOf(exo.currentMediaItemIndex, exo.nextMediaItemIndex).any { it in 0 until exo.mediaItemCount && exo.getMediaItemAt(it).mediaId == id.toString() }
+            reopen = near && exo.playbackState != Player.STATE_IDLE && exo.playbackState != Player.STATE_ENDED
+            if (reopen) exo.stop()          // keeps the place, and keeps playing afterwards if it was playing
+        }
+        override fun after(id: Long, song: Song?) {
+            if (song != null) for (i in 0 until exo.mediaItemCount) if (exo.getMediaItemAt(i).mediaId == id.toString()) exo.replaceMediaItem(i, mediaItem(song))
+            if (reopen) exo.prepare()
+            reopen = false
+            if (song != null) updateWidget()
         }
     }
 
@@ -346,7 +380,7 @@ class PlaybackService : MediaSessionService() {
             if (s.crossfadeSec > 0 && !s.gapless && exo.mediaItemCount > 0) {
                 val cf = s.crossfadeSec * 1000L
                 val dur = exo.duration
-                if (dur > 0 && exo.hasNextMediaItem()) {
+                if (dur > 0 && exo.hasNextMediaItem() && hub.sleepSongs.value != 1) {   // the last song before sleep plays out in full
                     val left = dur - exo.currentPosition
                     if (left in 0 until cf) crossVol = (left.toFloat() / cf).coerceIn(0.05f, 1f)
                 }

@@ -93,24 +93,13 @@ class LyricsFinder(private val ctx: Context, private val dao: LibraryDao, privat
         return null
     }
 
-    private fun embedded(song: Song): Lyrics? {
-        org.jaudiotagger.tag.TagOptionSingleton.getInstance().isAndroid = true
-        fun read(file: File): String? =
-            org.jaudiotagger.audio.AudioFileIO.read(file).tag?.getFirst(org.jaudiotagger.tag.FieldKey.LYRICS)?.takeIf { it.isNotBlank() }
-        // 1) straight from the file when Android allows it
-        val direct = if (song.path.isNotEmpty()) runCatching { read(File(song.path)) }
-            .onFailure { android.util.Log.w("TarangLyrics", "direct read failed: ${it.javaClass.simpleName} ${it.message}") }.getOrNull() else null
-        // 2) otherwise from a temporary copy made through Android's content system (always allowed for music)
-        val text = direct ?: runCatching {
-            val ext = song.fileName.substringAfterLast('.', "mp3").lowercase()
-            val tmp = File(ctx.cacheDir, "lyrics_probe.$ext")
-            try {
-                ctx.contentResolver.openInputStream(song.uri)?.use { inp -> tmp.outputStream().use { inp.copyTo(it) } } ?: return null
-                read(tmp)
-            } finally { tmp.delete() }
-        }.onFailure { android.util.Log.w("TarangLyrics", "copy read failed: ${it.javaClass.simpleName} ${it.message}") }.getOrNull()
-        return text?.let { LrcParser.parse(it, "Lyrics saved inside the song") }
-    }
+    private fun embedded(song: Song): Lyrics? =
+        runCatching { TagWriter.readLyrics(ctx, song) }
+            .onFailure { android.util.Log.w("TarangLyrics", "read failed: ${it.javaClass.simpleName} ${it.message}") }.getOrNull()
+            ?.let { LrcParser.parse(it, "Lyrics saved inside the song") }
+
+    /** Before a rename: a .lrc file is found by the song's file name, so its lyrics are kept in Tarang first. */
+    suspend fun keepSidecar(song: Song) { if (dao.lyrics(song.id) == null) sidecar(song)?.let { save(song.id, it.raw, it.source) } }
 
     suspend fun save(songId: Long, text: String, source: String) {
         if (text.isBlank()) dao.deleteLyrics(songId) else dao.putLyrics(LyricsEntity(songId, text.trim(), source))

@@ -28,6 +28,7 @@ class Repo(private val ctx: Context, val db: TarangDb, val prefs: Prefs, private
     val dao = db.dao()
     val covers = Covers(ctx)
     val lyrics = LyricsFinder(ctx, dao, prefs)
+    val edits = Edits(ctx)
     private val scanner = Scanner(ctx)
 
     val scanning = MutableStateFlow(false)
@@ -57,9 +58,10 @@ class Repo(private val ctx: Context, val db: TarangDb, val prefs: Prefs, private
             val f = l.first()
             Album(id, f.album, f.albumArtist, l.maxOf { it.year }, l.sortedWith(compareBy({ it.track }, { it.title.lowercase() })))
         }.sortedBy { it.name.lowercase() }
-        val artistMap = HashMap<String, MutableList<Song>>()
-        songs.forEach { sg -> sg.artists.forEach { a -> artistMap.getOrPut(a) { ArrayList() } += sg } }
-        val artists = artistMap.map { (n, l) -> Artist(n, l) }.sortedBy { it.name.lowercase() }
+        // "arijit singh" and "Arijit Singh" are one singer, shown the way most songs spell it
+        val artistMap = HashMap<String, MutableList<Pair<String, Song>>>()
+        songs.forEach { sg -> sg.artists.distinctBy { it.lowercase() }.forEach { a -> artistMap.getOrPut(a.lowercase()) { ArrayList() } += a to sg } }
+        val artists = artistMap.values.map { l -> Artist(l.groupingBy { it.first }.eachCount().maxByOrNull { it.value }!!.key, l.map { it.second }) }.sortedBy { it.name.lowercase() }
         // a genre tag may hold several genres ("Pop; Dance"); each song is listed under each one
         val genreMap = HashMap<String, MutableList<Song>>()
         songs.forEach { sg ->
@@ -80,7 +82,7 @@ class Repo(private val ctx: Context, val db: TarangDb, val prefs: Prefs, private
         scanning.value = true
         val t0 = SystemClock.elapsedRealtime()
         try {
-            val found = scanner.scan()
+            val found = edits.apply(scanner.scan())
             dao.replaceLibrary(found)
             prefs.lastScanAt = System.currentTimeMillis()
             prefs.lastScanMs = SystemClock.elapsedRealtime() - t0
@@ -189,7 +191,7 @@ class Repo(private val ctx: Context, val db: TarangDb, val prefs: Prefs, private
     suspend fun resetStats() = dao.clearPlays()
 
     suspend fun forgetSong(id: Long) {
-        dao.deleteSongs(listOf(id)); dao.removeSongEverywhere(id); dao.unlike(id); dao.deleteLyrics(id); covers.forget(id)
+        dao.deleteSongs(listOf(id)); dao.removeSongEverywhere(id); dao.unlike(id); dao.deleteLyrics(id); covers.forget(id); edits.forget(id)
     }
 }
 

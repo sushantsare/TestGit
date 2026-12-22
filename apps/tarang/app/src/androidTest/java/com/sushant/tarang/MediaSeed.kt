@@ -20,7 +20,7 @@ object MediaSeed {
         for (folder in assets.list("media").orEmpty()) {
             for (name in assets.list("media/$folder").orEmpty()) {
                 val path = "media/$folder/$name"
-                val audio = name.endsWith(".mp3", true)
+                val audio = !name.endsWith(".lrc", true)
                 runCatching {
                     if (Build.VERSION.SDK_INT >= 29) {
                         val coll = if (audio) MediaStore.Audio.Media.EXTERNAL_CONTENT_URI else MediaStore.Files.getContentUri("external")
@@ -30,7 +30,7 @@ object MediaSeed {
                         if (exists) return@runCatching
                         val cv = ContentValues().apply {
                             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-                            put(MediaStore.MediaColumns.MIME_TYPE, if (audio) "audio/mpeg" else "application/octet-stream")
+                            if (!audio) put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")   // songs: Android tells the type from the ending
                             put(MediaStore.MediaColumns.RELATIVE_PATH, rel)
                             put(MediaStore.MediaColumns.IS_PENDING, 1)
                         }

@@ -54,7 +54,8 @@ fun Cover(song: Song?, size: Dp, shape: Shape, modifier: Modifier = Modifier) {
     val covers = LocalCovers.current
     val px = with(LocalDensity.current) { size.roundToPx() }
     val initial = song?.let { covers.cached(it.id, px) }
-    val bmp by produceState(initial, song?.id, px) { value = song?.let { covers.load(it, px) } }
+    val edited by covers.changes.collectAsState()
+    val bmp by produceState(initial, song?.id, px, song?.id?.let { edited[it] }) { value = song?.let { covers.load(it, px) } }
     Box(modifier.size(size).clip(shape)) {
         val b = bmp
         if (b != null) Image(b.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())

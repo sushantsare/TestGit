@@ -92,7 +92,7 @@ fun SearchScreen() {
             if (res.artists.isNotEmpty()) {
                 item { SectionLabel("Artists") }
                 itemsIndexed(res.artists, key = { _, it -> "a${it.name}" }) { i, a ->
-                    ListCard(i, res.artists.size, "artist_${a.name}", { vm.rememberSearch(q); nav.go(R0.artist(a.name)) }, playing = a.name in where.artists) { fg, fg2 ->
+                    ListCard(i, res.artists.size, "artist_${a.name}", { vm.rememberSearch(q); nav.go(R0.artist(a.name)) }, playing = where.artists.any { it.equals(a.name, true) }) { fg, fg2 ->
                         ArtistAvatar(a.name, 48.dp); Spacer(Modifier.width(14.dp)); CardText(a.name, plural(a.songs.size, "song"), fg, fg2)
                     }
                 }

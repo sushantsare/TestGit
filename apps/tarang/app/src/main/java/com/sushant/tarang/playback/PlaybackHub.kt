@@ -9,9 +9,10 @@ class PlaybackHub {
     /** "Bollywood" in "Playing from folder · Bollywood". */
     val contextKind = MutableStateFlow("Folder")
     val contextLabel = MutableStateFlow("")
-    /** Sleep timer: wall-clock end, or 0; or stop after the current song. */
+    /** Sleep timer: wall-clock end, or 0. */
     val sleepEndsAt = MutableStateFlow(0L)
-    val sleepAfterSong = MutableStateFlow(false)
+    /** Sleep after songs: how many songs still play to their end, this one included; 0 = off. Skipped songs don't count. */
+    val sleepSongs = MutableStateFlow(0)
     val sleepFade = MutableStateFlow(true)
     /** True once the user pressed play since the app started (Home hides its "Continue listening" card then). */
     val playedThisSession = MutableStateFlow(false)
@@ -19,13 +20,22 @@ class PlaybackHub {
     @Volatile var volume = 1f
     /** Last error shown as a snackbar (e.g. a file that can't be played). */
     val error = MutableStateFlow<String?>(null)
+    /** Set while the playback service runs. */
+    @Volatile var files: FileGuard? = null
+}
+
+/** Told before and after a song's file is rewritten, so the player never reads a half-written file. Main thread only. */
+interface FileGuard {
+    fun before(id: Long)
+    /** [song] = the song as it is now (new title, cover …), or null when nothing changed. */
+    fun after(id: Long, song: com.sushant.tarang.data.Song?)
 }
 
 object Cmd {
     const val LIKE = "tarang.LIKE"
     const val SHUFFLE = "tarang.SHUFFLE"
     const val REPEAT = "tarang.REPEAT"
-    const val SLEEP = "tarang.SLEEP"                   // args "minutes" (0 = cancel), "afterSong", "fade"
+    const val SLEEP = "tarang.SLEEP"                   // args "minutes" (0 = cancel), "songs", "fade"
     const val END_QUEUE = "tarang.END_QUEUE"
     const val CONTEXT = "tarang.CONTEXT"               // args "kind", "label"
     const val CLEAR_QUEUE = "tarang.CLEAR_QUEUE"       // removes everything except the song playing now
