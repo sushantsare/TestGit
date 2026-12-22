@@ -85,7 +85,7 @@ class LogicTest {
     }
 
     @Test fun stuckNeedsThreeWeeksWithoutGain() {
-        fun h(kgs: List<Double>) = Logic.sessions(kgs.mapIndexed { i, kg -> row(mon - (kgs.size - 1 - i) * 7L, 1, kg, 8) }, "barbell_bench_press")
+        fun h(kgs: List<Double>) = Logic.sessions(kgs.mapIndexed { i, kg -> row(mon - (kgs.size - i) * 7L, 1, kg, 8) }, "barbell_bench_press")
         assertTrue(Logic.isStuck(h(listOf(50.0, 50.0, 50.0, 50.0)), mon))
         assertFalse(Logic.isStuck(h(listOf(50.0, 50.0, 50.0, 52.5)), mon))
         assertFalse("too little history", Logic.isStuck(h(listOf(50.0, 50.0, 50.0)), mon))

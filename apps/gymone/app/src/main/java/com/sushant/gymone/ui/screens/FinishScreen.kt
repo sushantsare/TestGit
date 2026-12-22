@@ -63,6 +63,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 
+
 private const val MIN_MS = 60_000L
 
 /** The result before saving: total lifted, how it compares, and what changed per exercise. */
@@ -110,13 +111,16 @@ fun changes(l: Live, d: GymData): List<ChangeLine> = l.sets.groupBy { it.exercis
     val lastReps = last.sets.sumOf { it.reps }
     when {
         ex.kind == Kind.WEIGHT && w != last.topWeight -> ChangeLine(ex.name, "${Logic.num(last.topWeight)} to ${Logic.kg(w)}", if (w > last.topWeight) Change.BETTER else Change.LOWER)
-        reps == lastReps && sets.size == last.sets.size -> ChangeLine(ex.name, "Same as last time", Change.SAME)
+        sets.size != last.sets.size -> {
+            val text = (if (ex.kind == Kind.WEIGHT) "${Logic.kg(w)}, " else "") + "${Logic.setsText(sets.size)}, last time ${last.sets.size}"
+            ChangeLine(ex.name, text, if (nowBest > last.best) Change.BETTER else if (nowBest < last.best) Change.LOWER else Change.SAME)
+        }
+        reps == lastReps -> ChangeLine(ex.name, "Same as last time", Change.SAME)
         else -> {
             val diff = reps - lastReps
             val what = if (ex.kind == Kind.TIME) "seconds" else if (kotlin.math.abs(diff) == 1) "rep" else "reps"
-            val text = (if (ex.kind == Kind.WEIGHT) "${Logic.kg(w)}, " else "") + if (diff == 0) "same $what" else "${kotlin.math.abs(diff)} ${if (diff > 0) "more" else "fewer"} $what"
-            val better = if (ex.kind == Kind.WEIGHT && sets.size != last.sets.size) nowBest > last.best else diff > 0
-            ChangeLine(ex.name, text, if (better) Change.BETTER else if (nowBest == last.best) Change.SAME else Change.LOWER)
+            val text = (if (ex.kind == Kind.WEIGHT) "${Logic.kg(w)}, " else "") + "${kotlin.math.abs(diff)} ${if (diff > 0) "more" else "fewer"} $what"
+            ChangeLine(ex.name, text, if (diff > 0) Change.BETTER else Change.LOWER)
         }
     }
 }
@@ -158,7 +162,7 @@ fun FinishContent(d: GymData, l: Live, now: Long, onSave: () -> Unit) {
                 if (lines.isNotEmpty()) SectionHeader("What changed")
                 GroupColumn {
                     lines.forEachIndexed { i, x ->
-                        GroupRow(i, lines.size, x.name, x.text, trailing = {
+                        GroupRow(i, lines.size, x.name, x.text, stack = true, trailing = {
                             EndText(when (x.change) { Change.FIRST -> "First time"; Change.BETTER -> "Better"; Change.SAME -> "Same"; Change.LOWER -> "Lower" }, x.change == Change.BETTER)
                         })
                     }

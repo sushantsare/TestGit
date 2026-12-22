@@ -17,8 +17,9 @@ class Repo(private val app: App) {
     private val settings = app.settings
 
     // ---------- plan
-    suspend fun seedPlan() {
-        if (dao.planNow().isNotEmpty()) return
+    /** Check and insert in one transaction, so two callers can never fill the plan twice. */
+    suspend fun seedPlan() = app.db.withTransaction {
+        if (dao.planNow().isNotEmpty()) return@withTransaction
         dao.putPlan(Library.plan.flatMap { (day, ids) -> ids.mapIndexed { i, id -> item(day, id, i) } })
     }
 

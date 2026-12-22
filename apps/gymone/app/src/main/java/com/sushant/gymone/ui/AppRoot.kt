@@ -83,6 +83,7 @@ import com.sushant.gymone.ui.screens.TodayScreen
 import com.sushant.gymone.ui.screens.WorkoutScreen
 import com.sushant.gymone.ui.theme.AppNavTransitions
 import com.sushant.gymone.ui.theme.Dimens
+import com.sushant.gymone.ui.theme.capped
 import com.sushant.gymone.ui.theme.isDark
 import com.sushant.gymone.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.CoroutineScope
@@ -231,7 +232,7 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
                             railExpanded = false,
                             selected = route == t.route, onClick = { if (route == t.route) nav.root(t.route) else nav.tab(t.route) },
                             icon = { Icon(painterResource(if (route == t.route) t.selectedIcon else t.icon), null) },
-                            label = { FitText(t.label) },
+                            label = { FitText(t.label, style = MaterialTheme.typography.labelSmall.capped()) },
                             modifier = Modifier.testTag("tab_${t.route}"),
                         )
                     }
@@ -262,7 +263,7 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
                             ShortNavigationBarItem(
                                 selected = me == t.route, onClick = { if (me == t.route) nav.root(t.route) else nav.tab(t.route) },
                                 icon = { Icon(painterResource(if (me == t.route) t.selectedIcon else t.icon), null) },
-                                label = { FitText(t.label) },
+                                label = { FitText(t.label, style = MaterialTheme.typography.labelSmall.capped()) },
                                 modifier = Modifier.testTag("tab_${t.route}"),
                             )
                         }

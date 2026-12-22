@@ -56,12 +56,14 @@ import com.sushant.gymone.ui.components.SwitchRow
 import com.sushant.gymone.ui.go
 import com.sushant.gymone.ui.theme.Dimens
 import com.sushant.gymone.ui.theme.LocalSpacing
+import com.sushant.gymone.ui.theme.capped
 import com.sushant.gymone.ui.theme.isDark
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.launch
+
 
 
 private const val STEP = 15
@@ -157,7 +159,11 @@ fun TimeDialog(start: Int, onClose: () -> Unit, onSave: (Int) -> Unit) {
     val t = rememberTimePickerState(start / HOUR, start % HOUR, false)
     AlertDialog(
         onDismissRequest = onClose, title = { Text("Reminder time") },
-        text = { Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) { TimePicker(t) } },
+        text = { Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+            // the picker draws its digits in the display style; ours is sized for the big day title
+            val type = MaterialTheme.typography
+            MaterialTheme(typography = type.copy(displayLarge = type.displaySmall.capped())) { TimePicker(t) }
+        } },
         confirmButton = { TextButton({ onSave(t.hour * HOUR + t.minute); onClose() }, Modifier.testTag("time_save")) { Text("Save") } },
         dismissButton = { TextButton(onClose) { Text("Cancel") } },
     )

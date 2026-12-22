@@ -191,7 +191,8 @@ fun ModelSlider(state: ModelState, modifier: Modifier = Modifier) {
     val c = LocalAppColors.current
     val colors = SliderDefaults.colors(thumbColor = c.ice, activeTrackColor = c.ice, inactiveTrackColor = c.heroButton)
     val slider = remember { SliderState() }
-    SideEffect { slider.value = state.progress }
+    val at = state.progress // read here, so the handle follows the film
+    SideEffect { slider.value = at }
     Slider(
         state = slider, onValueChange = { state.playing = false; state.seek(it) },
         modifier = modifier.height(Dimens.touchTarget).semantics { contentDescription = "Position in the movement" }.testTag("model_slider"),

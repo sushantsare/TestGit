@@ -53,8 +53,8 @@ object Logic {
 
     /** No gain in the last three weeks, with enough sessions to be sure. */
     fun isStuck(sessions: List<Session>, today: Long): Boolean {
-        val recent = sessions.filter { it.date > today - STUCK_DAYS }
-        val before = sessions.filter { it.date <= today - STUCK_DAYS }
+        val recent = sessions.filter { it.date >= today - STUCK_DAYS }
+        val before = sessions.filter { it.date < today - STUCK_DAYS }
         if (recent.size < STUCK_SESSIONS || before.isEmpty()) return false
         return recent.maxOf { it.best } <= before.maxOf { it.best }
     }

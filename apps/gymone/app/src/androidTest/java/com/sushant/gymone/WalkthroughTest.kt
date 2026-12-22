@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
@@ -196,12 +197,14 @@ class WalkthroughTest {
         // his rule: a snackbar swipes away and its action does not run
         if (waitTag("snackbar")) { compose.onNodeWithTag("snackbar").performTouchInput { swipeRight() }; settle(); check(!has("snackbar"), "snackbar swipes away") }
         check(runBlocking { app.repo.dao.planNow().count { it.day == 3 } } == 5, "swiping did not undo")
-        click("plan_add"); settle(); shot("pick"); click("pick_squat"); settle(); back()
+        click("plan_add"); settle(); shot("pick"); compose.onNodeWithTag("exercise_list").performScrollToNode(androidx.compose.ui.test.hasTestTag("ex_leg_press")); settle(); click("pick_leg_press"); settle(); check(runBlocking { app.repo.dao.planNow().count { it.day == 3 } } == 6, "Add exercise adds it"); back()
 
         click("tab_exercises"); settle(); shot("exercises"); click("part_legs"); settle(); shot("exercises_legs"); click("part_all")
         click("search_field"); type("search_field", "curl"); settle(); shot("search"); type("search_field", "zzz"); settle(); shot("search_empty"); click("search_back"); settle()
         click("open_filter"); settle(); click("equip_none"); settle(); shot("filter"); click("filter_apply"); settle(); shot("exercises_filtered"); click("filter_clear_line"); settle()
-        open("exercise/straight_bar_pushdown"); Thread.sleep(1500); shot("exercise_film"); click("favourite"); click("add_day_1"); settle(); shot("exercise_added")
+        open("exercise/straight_bar_pushdown"); Thread.sleep(1500); shot("exercise_film")
+        fun at() = compose.onNodeWithTag("model_slider").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo].current
+        val seen = (1..6).map { Thread.sleep(400); compose.waitForIdle(); at() }.toSet(); check(seen.size >= 3, "the slider follows the film: $seen"); click("favourite"); click("add_day_1"); settle(); shot("exercise_added")
         check(runBlocking { app.repo.dao.planNow().any { it.day == 1 && it.exerciseId == "straight_bar_pushdown" } }, "Add to day saves")
         click("model_play"); settle(); click("open_strength"); settle(); shot("strength_from_exercise"); back(); back()
         open("exercise/plank"); shot("exercise_plank"); back()

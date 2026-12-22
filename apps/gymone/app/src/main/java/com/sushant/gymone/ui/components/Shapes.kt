@@ -68,7 +68,26 @@ class MorphShape(private val morph: Morph, private val progress: Float) : Shape 
 
 /** The big quiet flower behind the body on graphite areas, and the app icon's own shape (8 lobes). */
 @Composable
-fun rememberFlower(lobes: Int = 9): Shape = remember(lobes) { (if (lobes == 8) MaterialShapes.Sunny else MaterialShapes.Cookie9Sided).let { MorphShape(Morph(it, it), 0f) } }
+fun rememberFlower(lobes: Int = 9): Shape = remember(lobes) { if (lobes == 8) IconFlower else MaterialShapes.Cookie9Sided.let { MorphShape(Morph(it, it), 0f) } }
+
+/** The same curve as the launcher icon: a circle whose edge waves in and out eight times. */
+private object IconFlower : Shape {
+    private const val POINTS = 240
+    private const val WAVE = 0.056
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val r = minOf(size.width, size.height) / 2.0
+        val p = Path()
+        for (i in 0 until POINTS) {
+            val a = 2 * Math.PI * i / POINTS
+            val d = r * (1 + WAVE * kotlin.math.cos(8 * a)) / (1 + WAVE)
+            val x = (size.width / 2 + d * kotlin.math.sin(a)).toFloat()
+            val y = (size.height / 2 - d * kotlin.math.cos(a)).toFloat()
+            if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
+        }
+        p.close()
+        return Outline.Generic(p)
+    }
+}
 
 private class Prev(var value: Int)
 

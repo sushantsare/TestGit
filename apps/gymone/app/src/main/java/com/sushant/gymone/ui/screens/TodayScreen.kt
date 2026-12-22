@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,8 +23,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -66,6 +65,7 @@ import com.sushant.gymone.ui.components.GroupColumn
 import com.sushant.gymone.ui.components.GroupRow
 import com.sushant.gymone.ui.components.Models
 import com.sushant.gymone.ui.components.NumberDialog
+import com.sushant.gymone.ui.components.RoundButton
 import com.sushant.gymone.ui.components.Sheet
 import com.sushant.gymone.ui.components.Stepper
 import com.sushant.gymone.ui.components.rememberFlower
@@ -78,6 +78,7 @@ import com.sushant.gymone.ui.theme.LocalAppColors
 import com.sushant.gymone.ui.theme.LocalSpacing
 import com.sushant.gymone.ui.theme.capped
 import java.util.Locale
+
 
 
 /** What the Today screen can do; plain functions so the screen can be drawn in tests without a phone. */
@@ -177,11 +178,12 @@ private fun TodayHero(d: GymData, dp: DayPlan, list: List<PlannedExercise>, live
         Column(Modifier.heightIn(min = Dimens.todayHero).statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(start = sp.gutter, end = sp.s, top = sp.s), verticalAlignment = Alignment.CenterVertically) {
                 Text("Today", style = MaterialTheme.typography.titleLarge, color = c.onHero, modifier = Modifier.weight(1f))
-                IconButton(on.settings, Modifier.testTag("open_settings")) { Icon(painterResource(R.drawable.ic_settings), "Settings", tint = c.onHero) }
+                RoundButton(R.drawable.ic_settings, "Settings", "open_settings", bg = c.hero, onClick = on.settings)
             }
             Column(Modifier.padding(horizontal = sp.gutter, vertical = sp.s)) {
                 val longest = title.split(' ').maxOf { it.length }
-                val style = if (longest <= BIG_WORD) MaterialTheme.typography.displayLarge else MaterialTheme.typography.displaySmall
+                val type = MaterialTheme.typography
+                val style = if (longest <= SHORT_WORD) type.displayLarge else if (longest <= MIDDLE_WORD) type.displayMedium else type.headlineLarge
                 Text(title, style = style.capped(), color = c.onHero, modifier = Modifier.widthIn(max = Dimens.todayTextWidth + sp.xxl).semantics { heading() }.testTag("today_title"))
                 Spacer(Modifier.height(sp.s))
                 val about = if (list.isEmpty()) "Muscles grow today. Your streak is safe." else Library.muscles(list.map { it.exerciseId })
@@ -207,7 +209,8 @@ private fun TodayHero(d: GymData, dp: DayPlan, list: List<PlannedExercise>, live
     }
 }
 
-private const val BIG_WORD = 5
+private const val SHORT_WORD = 4
+private const val MIDDLE_WORD = 6
 fun count(n: Int) = if (n == 1) "1 exercise" else "$n exercises"
 
 @Composable
@@ -224,8 +227,8 @@ private fun TrainingCards(d: GymData, dp: DayPlan, list: List<PlannedExercise>, 
         val to = Library[stuck].swaps.first { s -> list.none { it.exerciseId == s } }
         AskCard("${Library[stuck].name}: no gain in 3 weeks", "Try ${Library[to].name.lowercase()} for a while?", "Swap it", "Keep it", "stuck", { on.swap(stuck, to) }, { on.keep(stuck) })
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Exercises", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).padding(start = sp.xs).semantics { heading() })
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+        Text("Exercises", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = sp.xs).semantics { heading() })
         if (!started) TextButton({ on.noGym(!dp.noGym) }, Modifier.testTag("no_gym")) { Text(if (dp.noGym) "Back to gym plan" else "No gym today") } else Spacer(Modifier.height(Dimens.touchTarget))
     }
     GroupColumn {
@@ -233,7 +236,7 @@ private fun TrainingCards(d: GymData, dp: DayPlan, list: List<PlannedExercise>, 
             val ex = Library[p.exerciseId]
             val last = d.last(ex.id)
             GroupRow(
-                i, list.size, ex.name, "${Logic.setsText(p.sets)}, ${Logic.repsText(ex.kind, p.repsMin, p.repsMax)}", Modifier.testTag("today_row_$i"), onClick = { on.open(ex.id) },
+                i, list.size, ex.name, "${Logic.setsText(p.sets)}, ${Logic.repsText(ex.kind, p.repsMin, p.repsMax)}", Modifier.testTag("today_row_$i"), onClick = { on.open(ex.id) }, stack = true,
                 trailing = if (last == null) null else { { EndText("Last " + lastText(ex, last)) } },
             )
         }

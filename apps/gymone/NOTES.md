@@ -10,6 +10,6 @@
 | Permission | Why | When asked | If denied |
 |---|---|---|---|
 | POST_NOTIFICATIONS | morning reminder | setup page 3 or the reminder switch | reminder stays off, everything else works |
-| USE_EXACT_ALARM / SCHEDULE_EXACT_ALARM (up to Android 12L) | reminder at the exact minute | never (install time) | reminder may come a few minutes late |
+| USE_EXACT_ALARM / SCHEDULE_EXACT_ALARM (up to Android 12L) | reminder at the exact minute, and the rest timer while another app is open | never (install time) | reminder may come a few minutes late |
 | RECEIVE_BOOT_COMPLETED | reminder still works after a restart | never (install time) | n/a |
 | VIBRATE | rest timer is over | never (install time) | n/a |

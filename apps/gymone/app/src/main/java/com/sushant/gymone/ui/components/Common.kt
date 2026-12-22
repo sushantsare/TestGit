@@ -62,6 +62,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -155,8 +156,10 @@ fun groupShape(i: Int, n: Int): Shape = when {
 @Composable
 fun GroupRow(
     i: Int, n: Int, title: String, subtitle: String? = null, modifier: Modifier = Modifier, selected: Boolean = false,
-    onClick: (() -> Unit)? = null, leading: (@Composable () -> Unit)? = null, trailing: (@Composable RowScope.() -> Unit)? = null,
+    onClick: (() -> Unit)? = null, leading: (@Composable () -> Unit)? = null, trailing: (@Composable RowScope.() -> Unit)? = null, stack: Boolean = false,
 ) {
+    // with very large text the end text goes under the row text instead of squeezing it
+    val under = stack && LocalDensity.current.fontScale > STACK_FROM
     val sp = LocalSpacing.current
     val bg by animateColorAsState(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer, label = "row")
     Row(
@@ -170,10 +173,12 @@ fun GroupRow(
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             if (!subtitle.isNullOrEmpty()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (under && trailing != null) Row { trailing() }
         }
-        if (trailing != null) { Spacer(Modifier.width(sp.m)); trailing() }
+        if (trailing != null && !under) { Spacer(Modifier.width(sp.m)); trailing() }
     }
 }
+private const val STACK_FROM = 1.5f
 
 @Composable
 fun GroupColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
@@ -273,10 +278,12 @@ fun Stepper(
                 .clickable(role = Role.Button, onClickLabel = "Type the number", onClick = onType).testTag("${tag}_value"),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(value, style = style.capped(), modifier = Modifier.alignByBaseline(), maxLines = 1)
-            if (unit.isNotEmpty() && label == null) {
-                Spacer(Modifier.width(sp.s))
-                Text(unit, style = MaterialTheme.typography.titleMedium.capped(1.3f), modifier = Modifier.alignByBaseline(), maxLines = 1)
+            Row {
+                Text(value, style = style.capped(), modifier = Modifier.alignByBaseline(), maxLines = 1)
+                if (unit.isNotEmpty() && label == null) {
+                    Spacer(Modifier.width(sp.s))
+                    Text(unit, style = MaterialTheme.typography.titleMedium.capped(1.3f), modifier = Modifier.alignByBaseline(), maxLines = 1)
+                }
             }
         }
         Step(R.drawable.ic_add, "More, $what", "${tag}_plus", onPlus)

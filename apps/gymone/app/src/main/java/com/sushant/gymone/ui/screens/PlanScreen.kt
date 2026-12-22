@@ -3,6 +3,7 @@ package com.sushant.gymone.ui.screens
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -65,6 +66,7 @@ import com.sushant.gymone.ui.theme.Dimens
 import com.sushant.gymone.ui.theme.LocalSpacing
 
 
+
 @Composable
 fun PlanScreen(vm: AppVm) {
     val nav = LocalNav.current
@@ -99,8 +101,8 @@ fun PlanContent(d: GymData, day: Int, onDay: (Int) -> Unit, onOpen: (PlanItem) -
         TabTitle("Plan")
         DayRow(setOf(day), "plan_day", onTap = onDay)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Row(Modifier.fillMaxWidth().padding(start = sp.xs, end = sp.xs, top = sp.gutter, bottom = sp.m), verticalAlignment = Alignment.CenterVertically) {
-                Text(Library.title(day, items.isNotEmpty()), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f).semantics { heading() }.testTag("plan_title"))
+            FlowRow(Modifier.fillMaxWidth().padding(start = sp.xs, end = sp.xs, top = sp.gutter, bottom = sp.m), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(Library.title(day, items.isNotEmpty()), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() }.testTag("plan_title"))
                 if (items.isNotEmpty()) {
                     Text("${count(items.size)}, ${Logic.minutes(items.sumOf { Logic.easedSets(it.sets, d.today, d.settings.easeUntil) })} min", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

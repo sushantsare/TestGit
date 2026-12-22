@@ -63,6 +63,7 @@ import com.sushant.gymone.ui.theme.LocalSpacing
 import com.sushant.gymone.ui.theme.capped
 
 
+
 @Composable
 fun ProgressScreen(vm: AppVm) {
     val nav = LocalNav.current
@@ -148,7 +149,7 @@ private fun MuscleCard(d: GymData) {
         Spacer(Modifier.height(sp.s))
         rows.forEach { (p, n) ->
             Row(Modifier.fillMaxWidth().padding(vertical = sp.xs).semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically) {
-                Text(p.label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(Dimens.barLabel), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(p.label, style = MaterialTheme.typography.bodyMedium.capped(), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(Dimens.barLabel), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Box(Modifier.weight(1f)) { if (n > 0) Box(Modifier.fillMaxWidth((n.toFloat() / top).coerceAtLeast(MIN_BAR)).height(Dimens.barChart).clip(CircleShape).background(MaterialTheme.colorScheme.primary)) }
                 Text("$n", style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.End, modifier = Modifier.widthIn(min = Dimens.barValue))
             }
@@ -174,7 +175,7 @@ private fun StrengthList(d: GymData, onOpen: (String) -> Unit) {
             val last = s.last()
             val old = s.firstOrNull { it.date >= d.today - MONTH } ?: s.first()
             val (now, diff, unit) = if (ex.kind == Kind.WEIGHT) Triple(Logic.kg(last.topWeight), last.topWeight - old.topWeight, "kg") else Triple(if (ex.kind == Kind.TIME) "${last.topReps} seconds" else "${last.topReps} reps", (last.topReps - old.topReps).toDouble(), if (ex.kind == Kind.TIME) "s" else "reps")
-            GroupRow(i, shown.size, ex.name, now, Modifier.testTag("strength_$i"), onClick = { onOpen(id) }, trailing = { EndText(signed(diff, unit), diff > 0) })
+            GroupRow(i, shown.size, ex.name, now, Modifier.testTag("strength_$i"), onClick = { onOpen(id) }, stack = true, trailing = { EndText(signed(diff, unit), diff > 0) })
         }
     }
     if (ids.size > FIRST_LIFTS) TextButton({ all = !all }, Modifier.testTag("strength_all")) { Text(if (all) "Show fewer" else "Show all ${ids.size}") }
@@ -198,7 +199,7 @@ private fun SizeList(d: GymData, onAdd: () -> Unit) {
     val first = d.sizes.first()
     GroupColumn {
         listOf(Triple("Arm", now.arm, first.arm), Triple("Chest", now.chest, first.chest), Triple("Waist", now.waist, first.waist)).forEachIndexed { i, (n, v, f) ->
-            GroupRow(i, 3, n, "${Logic.num(v)} cm", trailing = { EndText(if (d.sizes.size < 2) "" else signed(v - f, "cm"), v != f) })
+            GroupRow(i, 3, n, "${Logic.num(v)} cm", stack = true, trailing = { EndText(if (d.sizes.size < 2) "" else signed(v - f, "cm"), v != f) })
         }
     }
 }

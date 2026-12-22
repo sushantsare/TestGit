@@ -507,7 +507,7 @@ object Library {
         val names = if (parts.size == 1) ex.flatMap { it.primary }.distinct().take(MAX_NAMES) else parts.take(MAX_NAMES).map { it.label }
         return names.mapIndexed { i, n -> if (i == 0) n else n.lowercase() }.let { if (it.size < 2) it.joinToString() else it.dropLast(1).joinToString() + " and " + it.last() }
     }
-    private const val MAX_NAMES = 4
+    private const val MAX_NAMES = 5
 
     val plan: Map<Int, List<String>> = mapOf(
         1 to listOf("barbell_bench_press", "incline_dumbbell_press", "cable_fly", "seated_dumbbell_press", "dumbbell_lateral_raise", "rope_pushdown"),

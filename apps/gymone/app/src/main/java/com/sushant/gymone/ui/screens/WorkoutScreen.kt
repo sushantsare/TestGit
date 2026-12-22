@@ -51,6 +51,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -106,12 +107,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 
+
 private const val WARM_MS = 300_000L
 private const val CARDIO_MIN = 10
 private const val MAX_WEIGHT = 500.0
 private const val MAX_REPS = 200.0
 private const val MAX_SECONDS = 1200.0
 private const val SEC = 1000L
+private const val TWO_PANE = 700
 
 /** The whole workout: warm-up, one page per exercise, cardio. Swipe between them; every change is saved at once. */
 @Composable
@@ -171,7 +174,8 @@ fun WorkoutScreen(vm: AppVm) {
         }
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = LocalSpacing.current.s, end = LocalSpacing.current.gutter, top = LocalSpacing.current.xs), verticalAlignment = Alignment.CenterVertically) {
             IconButton({ leave = true }, Modifier.testTag("workout_close")) { Icon(painterResource(R.drawable.ic_close), "Close workout", tint = c.onHero) }
-            Spacer(Modifier.weight(1f))
+            // on a tablet the right half is light, so the time stays beside the close button
+            if (cardio || LocalConfiguration.current.screenWidthDp < TWO_PANE) Spacer(Modifier.weight(1f))
             Elapsed(vm, l.workout.startedAt)
         }
         val f = full
@@ -522,8 +526,8 @@ private fun CardioPage(vm: AppVm, l: Live, onFinish: () -> Unit) {
 @Composable
 private fun LeaveSheet(l: Live, onClose: () -> Unit, onPartial: () -> Unit, onMissed: () -> Unit, onStop: () -> Unit) {
     val sp = LocalSpacing.current
-    val names = l.open.map { Library[it.exerciseId].name }
-    val list = if (names.size <= 1) names.joinToString() else names.dropLast(1).joinToString().let { a -> a + " and " + names.last().lowercase() }
+    val names = l.open.mapIndexed { i, x -> Library[x.exerciseId].name.let { if (i == 0) it else it.lowercase() } }
+    val list = if (names.size <= 1) names.joinToString() else names.dropLast(1).joinToString().let { a -> a + " and " + names.last() }
     if (l.open.isEmpty()) {
         Sheet(onClose, "All exercises are done", "Save the workout now, or go back for cardio.", "leave_sheet") {
             BigButton("See the result and save", onPartial, Modifier.fillMaxWidth().testTag("leave_partial"))
