@@ -82,7 +82,7 @@ class Follower(script: String) {
         for (end in (pos - BACK).coerceAtLeast(0)..(pos + AHEAD).coerceAtMost(words.size - 1)) {
             val s = score(h, end)
             val jump = (end - pos).coerceAtLeast(0)
-            val need = if (jump <= 1) 0.7 else if (jump <= 3) 1.3 else 1.9 + jump * 0.02
+            val need = if (jump <= 1) 0.7 else if (jump <= 3) 1.3 else 1.7 + jump * 0.02
             if (s < need) continue
             val ranked = s - jump * 0.04
             if (ranked > best + 1e-9) { best = ranked; bestEnd = end }
@@ -95,12 +95,13 @@ class Follower(script: String) {
     /** How well the end of [h] lines up with the script ending at [end]. The last heard word must match. */
     private fun score(h: List<String>, end: Int): Double {
         var total = 0.0
+        var top = 0.0   // badly heard words further back must not cancel a good match at the end
         var i = h.size - 1
         var j = end
         var first = true
         while (i >= 0 && j >= 0 && end - j < TAIL + 3) {
             val m = Sound.same(h[i], words[j].key)
-            if (m > 0) { total += m * weight(words[j].key); i--; j--; first = false; continue }
+            if (m > 0) { total += m * weight(words[j].key); top = maxOf(top, total); i--; j--; first = false; continue }
             if (first) return 0.0
             // skip one word on whichever side lines up again
             when {
@@ -109,7 +110,7 @@ class Follower(script: String) {
                 else -> { total -= 0.3; i--; j-- }
             }
         }
-        return total
+        return top
     }
 
     // tiny words ("ka", "hai", "to") appear everywhere, so they count less

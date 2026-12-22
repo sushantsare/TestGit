@@ -56,4 +56,15 @@ class FollowerTest {
         val f = Follower(script)
         f.heard("phone mein message aata hai storage full"); assertEquals("Aap", f.next())
     }
+
+    @Test fun catchesUpAfterABadlyHeardStretch() {
+        val f = Follower(script)
+        f.heard("फोन में"); f.heard("फोन में मैं से जाता है"); f.heard("फूल था"); f.heard("सौ फोटो डिलीट हो")
+        assertEquals("do-chaar", f.next())
+    }
+
+    @Test fun oneCommonWordFarAheadDoesNotJump() {
+        val f = Follower(script); f.heard("फोन में")
+        assertFalse(f.heard("अच्छा तो सुनो नंबर")); assertFalse(f.heard("हां ये है")); assertEquals(2, f.pos)
+    }
 }
