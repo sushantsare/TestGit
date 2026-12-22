@@ -108,8 +108,11 @@ class ChatRepository(
 
     // ---------------------------------------------------------------- account
 
+    /** Creates the account and signs straight in. If the project still asks for email confirmation, the sign-in
+     *  fails with "not confirmed" and the screen says so (it never just spins). */
     suspend fun signUp(email: String, password: String) {
         remote.auth.signUpWith(Email) { this.email = email.trim(); this.password = password }
+        if (remote.auth.currentSessionOrNull() == null) signIn(email, password)
     }
 
     suspend fun signIn(email: String, password: String) {
