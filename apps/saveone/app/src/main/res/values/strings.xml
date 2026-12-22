@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SaveOne</string>
+
+    <!-- Home -->
+    <string name="tab_statuses">Statuses</string>
+    <string name="tab_saved">Saved</string>
+    <string name="filter_all">All</string>
+    <string name="filter_photos">Photos</string>
+    <string name="filter_videos">Videos</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="earlier">Earlier</string>
+    <string name="select">Select</string>
+    <string name="select_all">Select all</string>
+    <string name="all_sources">All sources</string>
+    <string name="show_from">Show statuses from</string>
+    <string name="open_whatsapp">Open WhatsApp</string>
+    <string name="more_options">More options</string>
+    <string name="settings">Settings</string>
+    <string name="refresh">Refresh</string>
+    <string name="save_all_n">Save all · %1$d</string>
+    <string name="close_selection">Close selection</string>
+    <string name="save_n">Save %1$d</string>
+    <string name="share">Share</string>
+    <string name="repost">Repost</string>
+    <string name="delete">Delete</string>
+    <string name="sort">Sort</string>
+    <string name="sort_title">Sort saved items</string>
+    <string name="newest_first">Newest first</string>
+    <string name="oldest_first">Oldest first</string>
+    <string name="dates">Pick dates</string>
+    <string name="dates_title">Show saved from</string>
+    <string name="dates_any">Any time</string>
+    <string name="dates_today">Today</string>
+    <string name="dates_week">Last 7 days</string>
+    <string name="dates_month">Last 30 days</string>
+    <string name="dates_pick">Pick dates…</string>
+    <string name="saveo_on">On</string>
+    <string name="saveo_off">Off</string>
+    <string name="cd_photo">Photo</string>
+    <string name="cd_speed">Playback speed %1$s</string>
+    <string name="src_all_short">All</string>
+    <string name="src_wa_short">WhatsApp</string>
+    <string name="src_b_short">Business</string>
+    <string name="src_dual_short">Dual</string>
+    <string name="snack_photo_private">Photo saved · only in SaveOne</string>
+    <string name="snack_video_private">Video saved · only in SaveOne</string>
+    <string name="show_in_gallery">Show in gallery</string>
+    <string name="hide">Hide</string>
+    <string name="filter_in_gallery">In gallery</string>
+    <string name="cd_eye_show">Hidden from Gallery. Tap to show in Gallery</string>
+    <string name="cd_eye_hide">Visible in Gallery. Tap to hide</string>
+    <string name="snack_visible">Now visible in Gallery</string>
+    <string name="snack_hidden">Hidden from Gallery</string>
+    <string name="viewer_visible_hint">Visible in Gallery · tap the eye to hide</string>
+    <string name="viewer_hidden_hint">Only in SaveOne · tap the eye to show in Gallery</string>
+    <string name="set_new_saves">New saves go to</string>
+    <string name="new_saves_gallery">Gallery</string>
+    <string name="set_show_all">Show all in gallery</string>
+    <string name="set_show_all_d">Makes every saved item visible in Gallery</string>
+    <string name="show_all_body">They will appear in your Gallery app in the album SaveOne. You can hide any of them again with the eye button.</string>
+    <string name="nothing_hidden">Everything is already in your Gallery</string>
+    <string name="gallery_empty_title">Nothing in Gallery</string>
+    <string name="gallery_empty_body">Saved items stay private inside SaveOne. Tap the eye on any item to show it in your Gallery.</string>
+    <string name="private_title">Saved items are private now</string>
+    <string name="private_body">New saves stay inside SaveOne and do not show in your Gallery. Tap the eye on any item to show it in Gallery.</string>
+    <string name="private_warn">Before uninstalling SaveOne or changing phones, use Settings › Show all in gallery, or Android will delete the hidden items with the app.</string>
+    <string name="got_it">Got it</string>
+    <plurals name="snack_n_visible">
+        <item quantity="one">%d now visible in Gallery</item>
+        <item quantity="other">%d now visible in Gallery</item>
+    </plurals>
+    <plurals name="snack_n_hidden">
+        <item quantity="one">%d hidden from Gallery</item>
+        <item quantity="other">%d hidden from Gallery</item>
+    </plurals>
+    <plurals name="show_all_q">
+        <item quantity="one">Show %d hidden item in Gallery?</item>
+        <item quantity="other">Show %d hidden items in Gallery?</item>
+    </plurals>
+    <string name="set_pure_black">Pure black</string>
+    <string name="set_pure_black_d">Darker dark mode for OLED screens</string>
+    <string name="new_saves_hidden_short">Only here</string>
+    <string name="new_saves_hidden_d">New saves stay private. Tap the eye on any item to show it in Gallery.</string>
+    <string name="new_saves_gallery_d">New saves go straight into your Gallery album SaveOne.</string>
+    <string name="sec_data">WhatsApp &amp; data</string>
+    <string name="pane_hint">Tap a status to see it here</string>
+    <string name="clear_dates">Clear dates</string>
+    <string name="saved_on">Saved %1$s</string>
+
+    <!-- Tiles -->
+    <string name="cd_save">Save to gallery</string>
+    <string name="cd_saved">Saved</string>
+    <string name="cd_saving">Saving</string>
+    <string name="cd_video_status">Video, %1$s</string>
+    <string name="cd_photo_status">Photo</string>
+    <string name="cd_selected">Selected</string>
+    <string name="cd_not_selected">Not selected</string>
+
+    <!-- Empty / errors -->
+    <string name="empty_title">No statuses yet</string>
+    <string name="empty_body">Watch a few statuses in WhatsApp first. Videos need to be watched fully. They will show up here.</string>
+    <string name="saved_empty_title">Nothing saved yet</string>
+    <string name="saved_empty_body">Tap the download button on any status to keep it here forever.</string>
+    <string name="filter_empty_title">Nothing here</string>
+    <string name="filter_empty_body">Try another filter or date.</string>
+    <string name="lost_title">SaveOne lost access to WhatsApp</string>
+    <string name="lost_body">This happens after WhatsApp is reinstalled or Android resets access. Your saved items are safe.</string>
+    <string name="fix_now">Fix now</string>
+    <string name="not_setup_title">Connect WhatsApp to start</string>
+    <string name="not_setup_body">Allow SaveOne to read the WhatsApp status folder once.</string>
+    <string name="connect">Connect</string>
+
+    <!-- Snackbars -->
+    <string name="snack_photo_saved">Photo saved to gallery</string>
+    <string name="snack_video_saved">Video saved to gallery</string>
+    <string name="snack_already">Already saved · it is in Saved</string>
+    <string name="snack_failed">Could not save: %1$s</string>
+    <string name="snack_all_already">All of these are already saved</string>
+    <string name="snack_restored">Restored to Saved</string>
+    <string name="snack_undo">Undo</string>
+    <string name="snack_no_whatsapp">WhatsApp is not installed</string>
+    <string name="snack_bin_emptied">Recycle bin emptied</string>
+    <string name="snack_log_cleared">Crash log cleared</string>
+    <string name="snack_updated">Up to date</string>
+    <string name="hint_select">Tip: long-press a status to select many</string>
+
+    <!-- Viewer -->
+    <string name="back">Back</string>
+    <string name="save_to_gallery">Save</string>
+    <string name="saved_check">Saved</string>
+    <string name="photo">Photo</string>
+    <string name="video">Video</string>
+    <string name="n_of_m">%1$d of %2$d</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="loop_on">Loop on</string>
+    <string name="loop_off">Loop off</string>
+    <string name="details">Details</string>
+    <string name="from_source">From %1$s</string>
+    <string name="video_error">This video cannot be played. You can still save or share it.</string>
+
+    <!-- Onboarding / setup -->
+    <string name="onb_title">Keep the statuses you love</string>
+    <string name="onb_body">Save photos and videos from WhatsApp statuses in one tap. They stay in SaveOne unless you choose to show them in your Gallery.</string>
+    <string name="onb_1_t">Watch, then save</string>
+    <string name="onb_1_b">View a status in WhatsApp, then tap the download button here</string>
+    <string name="onb_2_t">Hidden or in Gallery</string>
+    <string name="onb_2_b">Keep saves only here, or show them in your Gallery</string>
+    <string name="onb_3_t">Nothing slips away</string>
+    <string name="onb_3_b">Statuses you watched are kept for 7 days, even after they expire</string>
+    <string name="setup_title">Connect WhatsApp</string>
+    <string name="setup_body">Android keeps statuses in a protected folder. Allow it once and SaveOne will find new statuses by itself.</string>
+    <string name="setup_body_legacy">SaveOne needs access to your photos and files to read WhatsApp statuses and save them to your gallery.</string>
+    <string name="not_connected">Not connected</string>
+    <string name="not_found">Not installed</string>
+    <string name="dual_hint">Works only if your phone allows it</string>
+    <string name="add_folder">Add folder</string>
+    <string name="done">Done</string>
+    <string name="skip_for_now">Skip for now</string>
+    <string name="wrong_folder">That folder has no WhatsApp statuses. Please choose the .Statuses folder.</string>
+    <string name="allow_access">Allow access</string>
+    <string name="disconnect">Disconnect</string>
+
+    <!-- Settings -->
+    <string name="sec_saving">Saving</string>
+    <string name="sec_privacy">Privacy</string>
+    <string name="sec_appearance">Appearance</string>
+    <string name="sec_more">More</string>
+    <string name="set_autosave">Auto-save new statuses</string>
+    <string name="set_autosave_d">Saves every new status by itself</string>
+    <string name="set_alerts">New status alerts</string>
+    <string name="set_alerts_d">Checks about every 15 minutes</string>
+    <string name="set_alerts_blocked">Notifications are blocked · tap to open settings</string>
+    <string name="set_folders">WhatsApp folders</string>
+    <string name="set_lock">App lock</string>
+    <string name="set_lock_d">Fingerprint or phone PIN</string>
+    <string name="set_lock_unavailable">Set a screen lock on your phone first</string>
+    <string name="set_bin">Recycle bin</string>
+    <string name="set_theme">Theme</string>
+    <string name="theme_system">Follow phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="set_dynamic">Use wallpaper colours</string>
+    <string name="set_dynamic_d">Match SaveOne to your wallpaper</string>
+    <string name="set_diag">Diagnostics</string>
+    <string name="set_about">About SaveOne</string>
+    <string name="version_x">Version %1$s</string>
+    <string name="notif_reason_title">Turn on alerts?</string>
+    <string name="notif_reason_body">SaveOne will show a notification when new statuses appear. Android will ask you to allow notifications.</string>
+    <string name="allow">Allow</string>
+    <string name="not_now">Not now</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Bin -->
+    <string name="bin_title">Recycle bin</string>
+    <string name="bin_note">Items here are deleted forever after 30 days.</string>
+    <string name="bin_empty_title">Bin is empty</string>
+    <string name="bin_empty_body">Things you delete from Saved wait here for 30 days.</string>
+    <string name="empty_bin">Empty</string>
+    <string name="restore">Restore</string>
+    <string name="delete_forever">Delete forever</string>
+    <string name="empty_bin_body">They will be removed from this phone and cannot be restored.</string>
+    <plurals name="days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+
+    <!-- Diagnostics -->
+    <string name="diag_saved">Saved</string>
+    <string name="diag_opens">App opens</string>
+    <string name="diag_crashes">Crash log</string>
+    <string name="diag_no_crashes">No crashes recorded. Good news!</string>
+    <string name="export_log">Export log</string>
+    <string name="clear">Clear</string>
+
+    <!-- About -->
+    <string name="about_developer">Developer</string>
+    <string name="dev_name">Sushant Kumar</string>
+    <string name="dev_email">sushant.sare@gmail.com</string>
+    <string name="about_licences">Open-source licences</string>
+    <string name="email_subject">SaveOne feedback</string>
+
+    <!-- Lock -->
+    <string name="locked_title">SaveOne is locked</string>
+    <string name="locked_body">Use your fingerprint or phone PIN to open</string>
+    <string name="unlock">Unlock</string>
+    <string name="unlock_title">Unlock SaveOne</string>
+
+    <!-- Notifications -->
+    <string name="channel_name">New statuses</string>
+    <string name="channel_desc">Tells you when new WhatsApp statuses are ready to save</string>
+    <string name="notif_tap">Tap to open SaveOne</string>
+    <plurals name="notif_new_title">
+        <item quantity="one">%d new status</item>
+        <item quantity="other">%d new statuses</item>
+    </plurals>
+    <plurals name="notif_videos">
+        <item quantity="one">Includes %d video · tap to save</item>
+        <item quantity="other">Includes %d videos · tap to save</item>
+    </plurals>
+    <plurals name="notif_autosaved">
+        <item quantity="one">%d saved to your gallery automatically</item>
+        <item quantity="other">%d saved to your gallery automatically</item>
+    </plurals>
+    <plurals name="n_selected">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="snack_n_saved">
+        <item quantity="one">%d saved</item>
+        <item quantity="other">%d saved</item>
+    </plurals>
+    <plurals name="snack_moved_bin">
+        <item quantity="one">%d item moved to Recycle bin</item>
+        <item quantity="other">%d items moved to Recycle bin</item>
+    </plurals>
+    <plurals name="connected_n">
+        <item quantity="one">Connected · %d status</item>
+        <item quantity="other">Connected · %d statuses</item>
+    </plurals>
+    <plurals name="set_bin_d">
+        <item quantity="one">%d item · removed after 30 days</item>
+        <item quantity="other">%d items · removed after 30 days</item>
+    </plurals>
+    <plurals name="empty_bin_q">
+        <item quantity="one">Delete %d item forever?</item>
+        <item quantity="other">Delete %d items forever?</item>
+    </plurals>
+
+    <!-- SaveOne 3.0 -->
+    <string name="next">Next</string>
+    <string name="step_x_of_y">Step %1$d of %2$d</string>
+    <string name="guide_finish">Start using SaveOne</string>
+    <string name="guide_theme_title">Pick your look</string>
+    <string name="guide_theme_body">Light, dark or pure black. You can change this any time in Settings.</string>
+    <string name="guide_done_title">You\'re all set</string>
+    <string name="guide_done_body">Watch a status in WhatsApp and it appears here within seconds. Tap the download button to keep it.</string>
+    <string name="see_title">What you\'ll see</string>
+    <string name="see_body">Only statuses you have opened in WhatsApp. Text, voice and music-only statuses are not files, so they can\'t be saved. A video still downloading shows Saving… until it is ready.</string>
+    <string name="see_body_legacy">Only statuses you have opened in WhatsApp. Text and voice statuses are not files, so they can\'t be saved.</string>
+    <string name="saving_badge">Saving…</string>
+    <string name="snack_still_saving">WhatsApp is still downloading this status. Try again in a moment.</string>
+    <string name="viewer_still_saving">WhatsApp is still downloading this status…</string>
+    <string name="cd_kept">Kept copy, the original status has expired</string>
+    <string name="details_kept">Kept copy: WhatsApp has already removed the original.</string>
+    <string name="cd_seek">Video position</string>
+    <string name="viewer_in_gallery">In Gallery</string>
+    <string name="viewer_only_here">Only here</string>
+    <string name="show_in_gallery_short">Show</string>
+    <string name="sub_no_new">No new statuses today · %1$s</string>
+    <plurals name="sub_new_today">
+        <item quantity="one">%1$d new today · %2$s</item>
+        <item quantity="other">%1$d new today · %2$s</item>
+    </plurals>
+    <plurals name="sub_saved">
+        <item quantity="one">%1$d saved · %2$d in Gallery</item>
+        <item quantity="other">%1$d saved · %2$d in Gallery</item>
+    </plurals>
+    <string name="set_keep">Keep statuses</string>
+    <string name="keep_off">Off</string>
+    <string name="keep_off_d">Statuses disappear when WhatsApp removes them after 24 hours</string>
+    <plurals name="keep_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="keep_on_d">
+        <item quantity="one">Watched statuses stay for %1$d day after they expire · %2$d kept, %3$s</item>
+        <item quantity="other">Watched statuses stay for %1$d days after they expire · %2$d kept, %3$s</item>
+    </plurals>
+    <string name="keep_sheet_body">SaveOne keeps its own copy of every status you watch, so it stays here after WhatsApp deletes it. Copies older than this are removed by themselves.</string>
+    <string name="folder_check">Folder check</string>
+    <string name="folder_check_d">See every file in the WhatsApp status folders and why any are not shown</string>
+    <string name="folder_check_sub">Every file WhatsApp has saved for statuses right now</string>
+    <string name="folder_check_why">WhatsApp only saves a status to its folder after you open it, and removes it after 24 hours. Text, voice and music-only statuses are never files. If a status you watched is not listed here at all, WhatsApp did not save it yet; open it again in WhatsApp and wait until it fully loads.</string>
+    <string name="fc_shown">Shown in SaveOne</string>
+    <string name="fc_skipped">Not shown</string>
+    <plurals name="fc_files">
+        <item quantity="one">%1$d file · %2$d shown</item>
+        <item quantity="other">%1$d files · %2$d shown</item>
+    </plurals>
+    <string name="fc_not_connected">Not connected</string>
+    <string name="fc_lost">Access was lost. Connect this folder again.</string>
+    <string name="fc_not_found">Not installed</string>
+    <string name="fc_v_shown">Shown</string>
+    <string name="fc_v_saving">Still saving</string>
+    <string name="fc_v_helper">WhatsApp file</string>
+    <string name="fc_v_not_media">Not a photo or video</string>
+    <string name="fc_v_empty">Empty file</string>
+    <string name="set_import">Bring over Saveo saves</string>
+    <string name="set_import_d">Copy what you saved in the old Saveo app</string>
+    <string name="import_title">Bring over your Saveo saves</string>
+    <string name="import_body">SaveOne replaces Saveo. Copy what you saved there, then you can uninstall Saveo.</string>
+    <string name="import_first">First open the old Saveo app and use Settings › Show all in gallery, so its hidden saves can be found.</string>
+    <string name="import_photos">Photos</string>
+    <string name="import_photos_d">Pick the folder Pictures › Saveo</string>
+    <string name="import_videos">Videos</string>
+    <string name="import_videos_d">Pick the folder Movies › Saveo</string>
+    <string name="import_picked">Copied · pick again to check for more</string>
+    <string name="import_running">Copying %1$d of %2$d…</string>
+    <string name="import_none">Nothing new to bring over</string>
+    <plurals name="import_added">
+        <item quantity="one">%d save brought over</item>
+        <item quantity="other">%d saves brought over</item>
+    </plurals>
+    <string name="restore_all">Restore all</string>
+    <plurals name="bin_sub">
+        <item quantity="one">%d item · removed for good after 30 days</item>
+        <item quantity="other">%d items · removed for good after 30 days</item>
+    </plurals>
+    <string name="diag_sub">For bug reports</string>
+    <string name="diag_crashes_n">Crashes</string>
+    <string name="diag_kept">Kept statuses</string>
+    <string name="about_tagline">Save WhatsApp statuses in one tap, keep them hidden or in your Gallery.</string>
+    <string name="developed_by">Developed by</string>
+    <string name="tap_to_email">Tap to send an email</string>
+    <string name="about_legal">Legal</string>
+    <string name="licences_text">SaveOne uses open-source software: AndroidX and Jetpack Compose, Material 3, Media3 ExoPlayer, Room, WorkManager, DataStore and Coil (Apache License 2.0), Kotlin and kotlinx.coroutines (Apache License 2.0), and the Roboto Flex font (SIL Open Font License 1.1).</string>
+</resources>

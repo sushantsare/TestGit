@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- folder access and one-time flags never move to another phone -->
+        <exclude domain="file" path="datastore/device_state.preferences_pb" />
+        <exclude domain="file" path="bin/" />
+        <exclude domain="file" path="vault/" />
+        <exclude domain="file" path="kept/" />
+        <exclude domain="database" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="datastore/device_state.preferences_pb" />
+        <exclude domain="file" path="kept/" />
+    </device-transfer>
+</data-extraction-rules>
