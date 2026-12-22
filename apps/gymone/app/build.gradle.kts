@@ -82,6 +82,7 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.datastore.preferences)
     implementation(libs.profileinstaller)
+    constraints { implementation("com.google.guava:guava:33.7.2-android") } // pulled in by Media3; older ones have a known hole
     implementation("androidx.media3:media3-exoplayer:1.11.1") // plays the exercise models
 
     debugImplementation(libs.compose.ui.tooling)

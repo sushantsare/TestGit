@@ -108,6 +108,7 @@ import kotlinx.coroutines.launch
 
 
 
+
 private const val WARM_MS = 300_000L
 private const val CARDIO_MIN = 10
 private const val MAX_WEIGHT = 500.0
@@ -115,6 +116,7 @@ private const val MAX_REPS = 200.0
 private const val MAX_SECONDS = 1200.0
 private const val SEC = 1000L
 private const val TWO_PANE = 700
+const val GONE_MS = 600L
 
 /** The whole workout: warm-up, one page per exercise, cardio. Swipe between them; every change is saved at once. */
 @Composable
@@ -127,7 +129,7 @@ fun WorkoutScreen(vm: AppVm) {
     val d = data
     val l = box?.live
     var leaving by remember { mutableStateOf(false) }
-    if (box != null && l == null && !leaving) LaunchedEffect(Unit) { nav.popBackStack("today", inclusive = false) }
+    if (box != null && l == null && !leaving) LaunchedEffect(Unit) { delay(GONE_MS); nav.popBackStack("today", inclusive = false) }
     if (d == null || l == null || l.items.isEmpty()) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { Box(Modifier.fillMaxWidth().height(Dimens.workoutHeroMax).background(c.hero, HeroShapes.workout)) }
         return

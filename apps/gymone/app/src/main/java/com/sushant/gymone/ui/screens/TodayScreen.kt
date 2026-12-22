@@ -178,7 +178,7 @@ private fun TodayHero(d: GymData, dp: DayPlan, list: List<PlannedExercise>, live
         Column(Modifier.heightIn(min = Dimens.todayHero).statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(start = sp.gutter, end = sp.s, top = sp.s), verticalAlignment = Alignment.CenterVertically) {
                 Text("Today", style = MaterialTheme.typography.titleLarge, color = c.onHero, modifier = Modifier.weight(1f))
-                RoundButton(R.drawable.ic_settings, "Settings", "open_settings", bg = c.hero, onClick = on.settings)
+                RoundButton(R.drawable.ic_settings, "Settings", "open_settings", bg = if (art == R.drawable.body_legs_hero) c.hero else MaterialTheme.colorScheme.scrim.copy(alpha = 0f), onClick = on.settings)
             }
             Column(Modifier.padding(horizontal = sp.gutter, vertical = sp.s)) {
                 val longest = title.split(' ').maxOf { it.length }

@@ -113,7 +113,8 @@ class AppVm(application: Application) : AndroidViewModel(application) {
     fun set(change: (Settings) -> Settings) = run { app.settings.update(change) }
 
     // ---------- today
-    fun start(then: () -> Unit) = run { repo.startWorkout(); then() }
+    /** Opens the workout only once it can be read, so the screen never finds "no workout" and leaves again. */
+    fun start(then: () -> Unit) = run { repo.startWorkout(); live.first { it?.live?.items?.isNotEmpty() == true }; then() }
     fun ackWeek() = set { it.copy(weekAck = Logic.monday(AppClock.today())) }
     fun noGym(on: Boolean) = run { repo.setNoGym(on) }
     fun missedDo(day: Int) = run { repo.doMissedToday(day) }

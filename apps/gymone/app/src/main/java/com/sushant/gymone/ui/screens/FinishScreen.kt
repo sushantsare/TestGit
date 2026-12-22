@@ -61,6 +61,8 @@ import com.sushant.gymone.ui.theme.capped
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.delay
+
 
 
 
@@ -78,7 +80,7 @@ fun FinishScreen(vm: AppVm) {
     val d = data
     val l = box?.live
     var saving by remember { mutableStateOf(false) }
-    if (box != null && l == null && !saving) LaunchedEffect(Unit) { nav.popBackStack("today", inclusive = false) }
+    if (box != null && l == null && !saving) LaunchedEffect(Unit) { delay(GONE_MS); nav.popBackStack("today", inclusive = false) }
     if (d == null || l == null) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { Box(Modifier.fillMaxWidth().height(Dimens.finishHero).background(LocalAppColors.current.hero, HeroShapes.today)) }
         return

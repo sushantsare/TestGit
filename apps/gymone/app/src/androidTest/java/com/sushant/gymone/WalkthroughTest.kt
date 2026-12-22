@@ -204,7 +204,7 @@ class WalkthroughTest {
         click("open_filter"); settle(); click("equip_none"); settle(); shot("filter"); click("filter_apply"); settle(); shot("exercises_filtered"); click("filter_clear_line"); settle()
         open("exercise/straight_bar_pushdown"); Thread.sleep(1500); shot("exercise_film")
         fun at() = compose.onNodeWithTag("model_slider").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo].current
-        val seen = (1..6).map { Thread.sleep(400); compose.waitForIdle(); at() }.toSet(); check(seen.size >= 3, "the slider follows the film: $seen"); click("favourite"); click("add_day_1"); settle(); shot("exercise_added")
+        val seen = (1..6).map { Thread.sleep(300); compose.mainClock.advanceTimeBy(100); compose.waitForIdle(); at() }.toSet(); check(seen.size >= 3, "the slider follows the film: $seen"); click("favourite"); click("add_day_1"); settle(); shot("exercise_added")
         check(runBlocking { app.repo.dao.planNow().any { it.day == 1 && it.exerciseId == "straight_bar_pushdown" } }, "Add to day saves")
         click("model_play"); settle(); click("open_strength"); settle(); shot("strength_from_exercise"); back(); back()
         open("exercise/plank"); shot("exercise_plank"); back()
