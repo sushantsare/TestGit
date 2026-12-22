@@ -53,7 +53,7 @@ class RepositoryTest {
         app.prefs.update { it.copy(keepDays = 7) }
         val live = repo.refresh().items
         repo.keepNew(live)
-        val gone = live.first { it.kind == MediaKind.PHOTO }
+        val gone = live.first { it.kind == MediaKind.IMAGE }
         File(File(root, gone.source.name), gone.name).delete()
         val after = repo.refresh().items
         val kept = after.first { it.matchKey == gone.matchKey }
