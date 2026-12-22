@@ -40,7 +40,11 @@ class MainActivity : AppCompatActivity() {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         // Settings load from DataStore first (never blocking the main thread); the splash stays until they're in.
-        splash.setKeepOnScreenCondition { !ready || (vm.isLoading && vm.settings.value.onboarded) }
+        val shownAt = android.os.SystemClock.uptimeMillis()
+        // Never hold the splash on a slow scan (no window = input ANR); skeleton tiles cover the rest.
+        splash.setKeepOnScreenCondition {
+            !ready || (vm.isLoading && vm.settings.value.onboarded && android.os.SystemClock.uptimeMillis() - shownAt < 700)
+        }
         enableEdgeToEdge()
         lifecycleScope.launch {
             app.prefs.awaitReady()

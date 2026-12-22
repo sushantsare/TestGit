@@ -99,6 +99,7 @@ class RepositoryTest {
         // same content under another name (e.g. re-posted status) → still a duplicate
         val copy = File(File(root, Source.WHATSAPP.name), "COPY.mp4")
         File(video.uri.path!!).copyTo(copy)
+        copy.setLastModified(System.currentTimeMillis() - 60_000) // finished copy, not one WhatsApp is still writing
         val again = repo.refresh().items.first { it.name == "COPY.mp4" }
         assertTrue(repo.save(again) is SaveResult.AlreadySaved)
         // the original status file is untouched

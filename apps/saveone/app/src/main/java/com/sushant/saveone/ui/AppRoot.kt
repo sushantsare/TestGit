@@ -57,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sushant.saveone.R
+import kotlinx.coroutines.launch
 import com.sushant.saveone.ui.home.HomeScreen
 import com.sushant.saveone.ui.settings.AboutScreen
 import com.sushant.saveone.ui.settings.FolderCheckScreen
@@ -99,12 +100,16 @@ fun AppRoot(
     var privateInfo by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
 
     LaunchedEffect(vm) {
+        var snackJob: kotlinx.coroutines.Job? = null
         vm.events.collect { e ->
             when (e) {
                 is UiEvent.Snack -> {
-                    snackHost.currentSnackbarData?.dismiss()
-                    val r = snackHost.showSnackbar(e.text, e.action, duration = if (e.action != null) SnackbarDuration.Long else SnackbarDuration.Short)
-                    if (r == SnackbarResult.ActionPerformed) e.onAction?.invoke()
+                    // a new message replaces the current one right away (no queue of stale snackbars)
+                    snackJob?.cancel()
+                    snackJob = launch {
+                        val r = snackHost.showSnackbar(e.text, e.action, duration = if (e.action != null) SnackbarDuration.Long else SnackbarDuration.Short)
+                        if (r == SnackbarResult.ActionPerformed) e.onAction?.invoke()
+                    }
                 }
                 is UiEvent.Launch -> runCatching { ctx.startActivity(e.intent) }.onFailure { vm.showSnack(ctx.getString(R.string.snack_no_whatsapp)) }
                 UiEvent.DismissSnack -> snackHost.currentSnackbarData?.dismiss()
@@ -180,7 +185,7 @@ fun AppRoot(
         }
         }
         SnackbarHost(snackHost, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = (if (viewer != null && !twoPane) 112.dp else if (screen == Screen.HOME) 84.dp else 8.dp) + (if (bottomBar) 80.dp else 0.dp)).widthIn(max = 560.dp).testTag("snackbar")) { d ->
-            com.sushant.saveone.ui.components.SwipeableSnackbar(d)
+            androidx.compose.runtime.key(d) { com.sushant.saveone.ui.components.SwipeableSnackbar(d) }
         }
         if (privateInfo) PrivateInfoSheet { privateInfo = false }
         if (locked && settings.appLock) LockScreen(onUnlock = onUnlockRequest)

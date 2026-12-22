@@ -553,7 +553,12 @@ private fun SelectionToolbar(fromSaved: Boolean, count: Int, onSave: () -> Unit,
     val colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors()
     val enabled = count > 0
     val sp = LocalSpacing.current
-    HorizontalFloatingToolbar(expanded = true, colors = colors, modifier = Modifier.testTag("selection_toolbar")) {
+    // Vibrant floating toolbar look (primaryContainer pill, level-3 shadow), drawn as a plain Surface so it never
+    // runs the toolbar's own expand/collapse animation (that showed as a tall blob mid-animation in tests).
+    Surface(
+        shape = CircleShape, color = colors.toolbarContainerColor, contentColor = colors.toolbarContentColor,
+        shadowElevation = sp.s - sp.xxs, modifier = Modifier.testTag("selection_toolbar"),
+    ) { Row(Modifier.heightIn(min = Dimens.toolbarHeight).padding(horizontal = sp.s), verticalAlignment = Alignment.CenterVertically) {
         if (!fromSaved) {
             ToolbarPill(Icons.Rounded.Download, stringResource(R.string.save_n, count), enabled, onSave, Modifier.testTag("sel_save"))
             Spacer(Modifier.width(sp.xs))
@@ -566,7 +571,7 @@ private fun SelectionToolbar(fromSaved: Boolean, count: Int, onSave: () -> Unit,
             IconButton(onClick = onShare, enabled = enabled) { Icon(Icons.Rounded.Share, stringResource(R.string.share)) }
             IconButton(onClick = onDelete, enabled = enabled, modifier = Modifier.testTag("sel_delete")) { Icon(Icons.Rounded.Delete, stringResource(R.string.delete)) }
         }
-    }
+    }}
 }
 
 /** The labelled action inside the vibrant toolbar: a pill in the toolbar's content colour. */

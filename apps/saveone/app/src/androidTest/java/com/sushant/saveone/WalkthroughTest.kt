@@ -191,6 +191,7 @@ class WalkthroughTest {
         step("snackbar_swipe") {
             compose.onAllNodesWithContentDescription("Save to gallery", useUnmergedTree = true).onFirst().performClick()
             waitTag("snackbar_swipe", 6000)
+            Thread.sleep(400)
             tag("snackbar_swipe").performTouchInput { swipeRight() }
             gone("snackbar_swipe", 4000)
         }
@@ -212,8 +213,11 @@ class WalkthroughTest {
             }
             tag("viewer_save").performClick(); Thread.sleep(1500); shot("09_viewer_saved")
         }
-        step("viewer_details") { tag("viewer_info").performClick(); Thread.sleep(800); shot("09b_details"); back() }
-        if (!tablet) step("back_home") { back(); gone("viewer") }
+        step("viewer_details") {
+            tag("viewer_info").performClick(); waitText("Done", 5000); Thread.sleep(500); shot("09b_details")
+            compose.onAllNodesWithText("Done", useUnmergedTree = true).onFirst().performClick(); Thread.sleep(500)
+        }
+        if (!tablet) step("back_home") { tag("viewer_back").performClick(); gone("viewer") }
         step("selection") {
             compose.onAllNodesWithTag("tile", useUnmergedTree = true)[2].performTouchInput { longClick() }
             Thread.sleep(400)
