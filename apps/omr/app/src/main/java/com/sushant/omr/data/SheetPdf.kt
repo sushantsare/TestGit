@@ -116,6 +116,8 @@ class SheetPdf(private val context: Context) {
     private fun page(doc: PdfDocument, n: Int, total: Int, t: TestRow, draw: (Canvas) -> Unit) {
         val page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, n).create())
         val c = page.canvas
+        // the answers come first in the file: some readers stop at the first Hindi letter, and names can be in Hindi
+        draw(c)
         val pages = context.getString(R.string.pdf_page, n, total)
         c.drawText(pages, RIGHT - body.measureText(pages), 46f, body)
         val room = RIGHT - LEFT - body.measureText(pages) - 16f
@@ -123,27 +125,11 @@ class SheetPdf(private val context: Context) {
         val at = Format.dateTime(t.submittedAt ?: t.startedAt)
         c.drawText(context.getString(if (t.timeUp) R.string.pdf_time_up else R.string.pdf_submitted, at), LEFT, 65f, body)
         c.drawRect(LEFT, 74f, RIGHT, 75.5f, fill)
-        draw(c)
         doc.finishPage(page)
     }
 
     private fun drawGrid(c: Canvas, s: Sheet, page: Int) {
         val t = s.test
-        val facts = listOf(
-            R.string.pdf_set to t.paperSet.ifEmpty { "–" },
-            R.string.pdf_subject to t.subject.ifEmpty { "–" },
-            R.string.pdf_questions to t.questions.toString(),
-            R.string.pdf_time_used to context.getString(R.string.pdf_time_of, Format.span(t.usedMs), Format.span(t.durationMs)),
-            R.string.pdf_pauses to t.pauses.toString(),
-        )
-        var x = LEFT
-        facts.forEach { (label, v) ->
-            val shown = TextUtils.ellipsize(v, value, FACT_MAX, TextUtils.TruncateAt.END).toString()
-            val name = context.getString(label)
-            c.drawText(name, x, 90f, small)
-            c.drawText(shown, x, 103f, value)
-            x += maxOf(value.measureText(shown), small.measureText(name)) + 24f
-        }
         val colW = (RIGHT - LEFT + COL_GAP) / PdfPlan.columns(t.options)
         val dy = (letter.descent() + letter.ascent()) / 2
         val ny = (number.descent() + number.ascent()) / 2
@@ -165,6 +151,21 @@ class SheetPdf(private val context: Context) {
         val y = GRID_TOP + PdfPlan.ROWS * ROW_H + 18f
         drawFlag(c, LEFT, y)
         c.drawText(context.getString(R.string.pdf_marked), LEFT + 10f, y - (body.descent() + body.ascent()) / 2, body)
+        val facts = listOf(
+            R.string.pdf_set to t.paperSet.ifEmpty { "–" },
+            R.string.pdf_subject to t.subject.ifEmpty { "–" },
+            R.string.pdf_questions to t.questions.toString(),
+            R.string.pdf_time_used to context.getString(R.string.pdf_time_of, Format.span(t.usedMs), Format.span(t.durationMs)),
+            R.string.pdf_pauses to t.pauses.toString(),
+        )
+        var x = LEFT
+        facts.forEach { (label, v) ->
+            val shown = TextUtils.ellipsize(v, value, FACT_MAX, TextUtils.TruncateAt.END).toString()
+            val name = context.getString(label)
+            c.drawText(name, x, 90f, small)
+            c.drawText(shown, x, 103f, value)
+            x += maxOf(value.measureText(shown), small.measureText(name)) + 24f
+        }
     }
 
     private fun drawFlag(c: Canvas, x: Float, cy: Float) {
