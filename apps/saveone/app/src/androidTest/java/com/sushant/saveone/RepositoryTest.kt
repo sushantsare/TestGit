@@ -66,6 +66,16 @@ class RepositoryTest {
         assertEquals(0, repo.keptUsage().first)
     }
 
+    @Test fun importItemsCopiesOnceAsHiddenSaves(): Unit = runBlocking {
+        val files = repo.refresh().items.take(3)
+        val src = files.map { com.sushant.saveone.data.Repository.ImportSource(it.uri, it.name, null, savedAt = 1_700_000_000_000L) }
+        assertEquals(3, repo.importItems(src))
+        assertEquals("same files again: nothing new", 0, repo.importItems(src))
+        val saved = app.database.dao().allSaved()
+        assertEquals(3, saved.size)
+        assertTrue(saved.all { !it.visible && it.savedAt == 1_700_000_000_000L })
+    }
+
     @Test fun folderCheckExplainsEveryFile(): Unit = runBlocking {
         File(File(root, Source.WHATSAPP.name), "notes.txt").writeText("x")
         val reports = repo.inspectFolders()

@@ -15,8 +15,8 @@ android {
         applicationId = "com.sushant.saveone"
         minSdk = 26
         targetSdk = 36   // Google Play requirement since 31 Aug 2026
-        versionCode = 3
-        versionName = "3.0.0"
+        versionCode = 4
+        versionName = "3.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

@@ -154,7 +154,7 @@ fun AppRoot(
                             Screen.SETUP -> SetupScreen(vm, onContinue = {
                                 if (!settings.onboarded) vm.finishOnboarding() else vm.back()
                             }, onBack = { vm.back() })
-                            Screen.HOME -> HomeScreen(vm, showTabs = !rail)
+                            Screen.HOME -> { HomeScreen(vm, showTabs = !rail); if (settings.onboarded && !locked) com.sushant.saveo.transfer.MoveToSaveOneOffer(vm) }
                             Screen.SETTINGS -> SettingsScreen(vm, authenticate, lockAvailable, onBack = { vm.back() })
                             Screen.BIN -> BinScreen(vm, onBack = { vm.back() })
                             Screen.DIAG -> DiagnosticsScreen(vm, onBack = { vm.back() })

@@ -217,7 +217,10 @@ fun SettingsScreen(vm: MainViewModel, authenticate: (onOk: () -> Unit) -> Unit, 
         }
 
         SectionLabel(stringResource(R.string.sec_data))
+        val move = com.sushant.saveo.transfer.rememberMoveToSaveOne(vm)
+        val saveOneInstalled = remember { com.sushant.saveo.transfer.Transfer.installed(ctx) }
         ListCard {
+            if (saveOneInstalled) SettingRow(Icons.Rounded.Folder, Color.Unspecified, stringResource(R.string.move_title), stringResource(R.string.move_row_d)) { move() }
             val connected = status.connected.joinToString(" · ") { it.label }.ifBlank { stringResource(R.string.not_connected) }
             SettingRow(Icons.Rounded.Folder, Color.Unspecified, stringResource(R.string.set_folders), connected) { vm.openSetup(true) }
             SettingRow(Icons.Rounded.DeleteOutline, Color.Unspecified, stringResource(R.string.set_bin), pluralStringResource(R.plurals.set_bin_d, bin.size, bin.size)) { vm.go(Screen.BIN) }

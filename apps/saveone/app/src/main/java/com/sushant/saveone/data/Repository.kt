@@ -4,6 +4,7 @@ import android.app.RecoverableSecurityException
 import android.content.Context
 import android.content.IntentSender
 import android.net.Uri
+import android.util.Log
 import android.os.Build
 import android.provider.MediaStore
 import android.util.LruCache
@@ -165,31 +166,42 @@ class Repository(
             }
         }
         walk(rootId, 0)
-        _import.value = ImportProgress(running = true, total = files.size)
+        importItems(files.map { (uri, meta) -> ImportSource(uri, meta.first, meta.second, savedAt = meta.third) })
+    }
+
+    /** One file to copy into the vault as a hidden save (from a picked folder, or sent by Saveo). */
+    data class ImportSource(
+        val uri: Uri, val name: String, val mime: String?, val savedAt: Long = 0L, val statusTime: Long = savedAt,
+        val source: Source = Source.WHATSAPP, val durationMs: Long = -1L,
+    )
+
+    /** Copies each file into the private vault (same content is never saved twice) and reports progress. */
+    suspend fun importItems(items: List<ImportSource>): Int = withContext(Dispatchers.IO) {
+        _import.value = ImportProgress(running = true, total = items.size)
         var added = 0
-        files.forEachIndexed { i, (uri, meta) ->
-            val (name, mime, modified) = meta
-            val kind = MediaTypes.kindOf(name, mime) ?: MediaKind.IMAGE
+        items.forEachIndexed { i, src ->
+            val kind = MediaTypes.kindOf(src.name, src.mime) ?: MediaKind.IMAGE
             runCatching {
                 saveLock.withLock {
-                    val hash = saver.sha256(uri)
+                    val hash = saver.sha256(src.uri)
                     if (dao.byHash(hash) == null) {
-                        val f = vaultFile(hash, name)
-                        saver.open(uri).use { inp -> f.outputStream().use { o -> inp.copyTo(o) } }
-                        val type = MediaTypes.mimeFor(name, kind)
-                        val duration = if (kind == MediaKind.VIDEO) saver.durationMs(Uri.fromFile(f)) else 0L
+                        val f = vaultFile(hash, src.name)
+                        saver.open(src.uri).use { inp -> f.outputStream().use { o -> inp.copyTo(o) } }
+                        val type = MediaTypes.mimeFor(src.name, kind)
+                        val duration = if (kind != MediaKind.VIDEO) 0L else src.durationMs.takeIf { it > 0 } ?: saver.durationMs(Uri.fromFile(f))
+                        val when_ = src.savedAt.takeIf { it > 0 } ?: System.currentTimeMillis()
                         dao.insert(SavedItem(
-                            hash = hash, matchKey = matchKeyOf(name, f.length()), mediaUri = Uri.fromFile(f).toString(), kind = kind.name,
-                            mime = type, source = Source.WHATSAPP.name, originalName = name, sizeBytes = f.length(), durationMs = duration,
-                            statusTime = modified, savedAt = modified.takeIf { it > 0 } ?: System.currentTimeMillis(), visible = false,
+                            hash = hash, matchKey = matchKeyOf(src.name, f.length()), mediaUri = Uri.fromFile(f).toString(), kind = kind.name,
+                            mime = type, source = src.source.name, originalName = src.name, sizeBytes = f.length(), durationMs = duration,
+                            statusTime = src.statusTime.takeIf { it > 0 } ?: when_, savedAt = when_, visible = false,
                         ))
                         added++
                     }
                 }
-            }
-            _import.value = ImportProgress(running = true, done = i + 1, total = files.size, added = added)
+            }.onFailure { Log.w("SaveOne", "import failed for ${src.name}", it) }
+            _import.value = ImportProgress(running = true, done = i + 1, total = items.size, added = added)
         }
-        _import.value = ImportProgress(running = false, done = files.size, total = files.size, added = added, finished = true)
+        _import.value = ImportProgress(running = false, done = items.size, total = items.size, added = added, finished = true)
         added
     }
 

@@ -109,7 +109,12 @@ class MainActivity : AppCompatActivity() {
         if (i?.getBooleanExtra(Notifier.EXTRA_OPEN_STATUSES, false) == true) {
             vm.closeViewer(); vm.setTab(0); vm.refresh()
         }
+        if (i?.getBooleanExtra(EXTRA_OPEN_SAVED, false) == true) {
+            vm.closeViewer(); vm.go(com.sushant.saveone.ui.Screen.HOME); vm.setTab(1)
+        }
     }
+
+    companion object { const val EXTRA_OPEN_SAVED = "com.sushant.saveone.OPEN_SAVED" }
 
     private val authenticators get() = if (Build.VERSION.SDK_INT >= 30) BIOMETRIC_WEAK or DEVICE_CREDENTIAL else BIOMETRIC_WEAK
 

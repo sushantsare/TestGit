@@ -18,6 +18,7 @@
     <queries>
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />
+        <package android:name="com.sushant.saveone" />
     </queries>
 
     <application
@@ -54,5 +55,11 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+        <!-- One-tap move to SaveOne: read-only, reachable only through the grant on the transfer intent -->
+        <provider
+            android:name=".transfer.TransferProvider"
+            android:authorities="${applicationId}.transfer"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

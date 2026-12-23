@@ -185,6 +185,9 @@ class Repository(
         for (id in ids) dao.byId(id)?.let { runCatching { restoreInternal(it) } }
     }
 
+    /** Everything not in the bin, oldest first, for the move to SaveOne. */
+    suspend fun allSavedForTransfer(): List<SavedItem> = dao.allSaved().sortedBy { it.savedAt }
+
     private val vaultDir get() = File(ctx.filesDir, "vault").apply { mkdirs() }
 
     private fun vaultFile(hash: String, name: String): File =

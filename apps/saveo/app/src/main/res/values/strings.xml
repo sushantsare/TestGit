@@ -281,4 +281,14 @@
         <item quantity="one">Delete %d item forever?</item>
         <item quantity="other">Delete %d items forever?</item>
     </plurals>
+    <string name="move_title">Move everything to SaveOne</string>
+    <string name="move_body">SaveOne is the new version of Saveo. Send all your saves to it in one tap, hidden ones included. Nothing is removed from Saveo.</string>
+    <string name="move_row_d">Copies every save, hidden ones too, into the new SaveOne app</string>
+    <string name="move_now">Move now</string>
+    <string name="move_nothing">Nothing saved to move yet</string>
+    <string name="move_failed">Couldn\'t open SaveOne. Update SaveOne and try again.</string>
+    <plurals name="move_done">
+        <item quantity="one">%d save is now in SaveOne</item>
+        <item quantity="other">%d saves are now in SaveOne</item>
+    </plurals>
 </resources>

@@ -37,6 +37,18 @@
         android:theme="@style/Theme.SaveOne"
         tools:targetApi="33">
 
+        <!-- One-tap move from the old Saveo app; the activity itself checks that Saveo started it -->
+        <activity
+            android:name=".ImportSaveoActivity"
+            android:exported="true"
+            android:theme="@style/Theme.SaveOne"
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|density|uiMode">
+            <intent-filter>
+                <action android:name="com.sushant.saveone.action.IMPORT_SAVEO" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".MainActivity"
             android:exported="true"

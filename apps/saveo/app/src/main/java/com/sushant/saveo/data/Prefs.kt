@@ -103,4 +103,8 @@ class Prefs(ctx: Context) {
     var hintSelectShown: Boolean
         get() = dev.getBoolean("hintSelect", false)
         set(v) { dev.edit().putBoolean("hintSelect", v).apply() }
+
+    var moveOffered: Boolean
+        get() = dev.getBoolean("moveOffered", false)
+        set(v) { dev.edit().putBoolean("moveOffered", v).apply() }
 }

@@ -334,7 +334,7 @@
     <string name="set_import_d">Copy what you saved in the old Saveo app</string>
     <string name="import_title">Bring over your Saveo saves</string>
     <string name="import_body">SaveOne replaces Saveo. Copy what you saved there, then you can uninstall Saveo.</string>
-    <string name="import_first">First open the old Saveo app and use Settings › Show all in gallery, so its hidden saves can be found.</string>
+    <string name="import_first">Easiest: update the old Saveo app, open it and tap Move now (also in its Settings). That brings every save, hidden ones too. The folders below only hold saves that Saveo showed in your Gallery.</string>
     <string name="import_photos">Photos</string>
     <string name="import_photos_d">Pick the folder Pictures › Saveo</string>
     <string name="import_videos">Videos</string>
@@ -359,4 +359,8 @@
     <string name="tap_to_email">Tap to send an email</string>
     <string name="about_legal">Legal</string>
     <string name="licences_text">SaveOne uses open-source software: AndroidX and Jetpack Compose, Material 3, Media3 ExoPlayer, Room, WorkManager, DataStore and Coil (Apache License 2.0), Kotlin and kotlinx.coroutines (Apache License 2.0), and the Roboto Flex font (SIL Open Font License 1.1).</string>
+    <string name="move_receiving">Bringing over your Saveo saves</string>
+    <string name="move_received_body">They are in the Saved tab, kept only in SaveOne. Anything that was already in your Gallery stays there too.</string>
+    <string name="move_back">Back to Saveo</string>
+    <string name="move_open">Open SaveOne</string>
 </resources>
