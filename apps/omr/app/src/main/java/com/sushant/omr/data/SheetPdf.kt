@@ -37,8 +37,15 @@ object PdfPlan {
 
 /** The response PDF: the bubble sheet with every option, then the plain answer list. */
 class SheetPdf(private val context: Context) {
+    /** The app's variable font, copied out once because a chosen weight can only be built from a file. */
+    private val fontFile: File by lazy {
+        File(context.cacheDir, "sheet_font.ttf").also { f ->
+            if (f.length() == 0L) context.resources.openRawResource(R.font.google_sans_flex).use { i -> f.outputStream().use { i.copyTo(it) } }
+        }
+    }
+
     private fun face(weight: Int): Typeface =
-        Typeface.Builder(context.resources, R.font.google_sans_flex).setFontVariationSettings("'wght' $weight").build() ?: Typeface.DEFAULT
+        Typeface.Builder(fontFile).setFontVariationSettings("'wght' $weight").build() ?: Typeface.DEFAULT
 
     private val regular = face(400)
     private val bold = face(700)
