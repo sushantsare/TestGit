@@ -167,7 +167,7 @@
     <string name="hint_hold">Tip: hold the screen to play at 2× speed</string>
     <string name="hold_2x">2× speed · let go to stop</string>
     <string name="icon">Icon</string>
-    <string name="in_bar_n">Bottom bar · %1$d of 5 used</string>
+    <string name="in_bar_n">Bottom bar · %1$d of 4 used</string>
     <string name="in_progress">In progress</string>
     <string name="inside_video">Inside the video</string>
     <string name="ip_hint">Like 192.168.1.4. On Windows: Settings → Network → Properties</string>
@@ -197,7 +197,7 @@
     <string name="move_down">Move down</string>
     <string name="move_to_folder">Move to folder</string>
     <string name="move_up">Move up</string>
-    <string name="n_new">%1$d NEW</string>
+    <string name="n_new">%1$d new</string>
     <string name="name">Name</string>
     <string name="name_optional">Name (optional)</string>
     <string name="need_ip">Enter the computer\'s IP address or name</string>
@@ -367,7 +367,7 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="tab_folders">Folders</string>
     <string name="tab_name">Tab name</string>
     <string name="tab_recent">Recent</string>
-    <string name="tabs_hint">Library and Settings always stay. Up to 3 more tabs fit the bar.</string>
+    <string name="tabs_hint">Library always stays. Up to 3 more tabs fit the bar; Settings is the gear at the top right.</string>
     <string name="test_connection">Test connection</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>

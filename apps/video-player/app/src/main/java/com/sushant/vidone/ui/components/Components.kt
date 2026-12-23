@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -318,7 +319,10 @@ fun SettingRow(icon: ImageVector?, title: String, subtitle: String? = null, valu
     val seg = LocalSegment.current
     if (seg != null) {
         if (checked != null) {
-            SegmentedListItem(checked = checked, onCheckedChange = { haptics.tick(); onClick() }, shapes = seg, modifier = tagMod, colors = segColors(),
+            // the switch shows the state; the row itself keeps the normal container (no "selected" tint on every
+            // switched-on row), and TalkBack reads it as one switch
+            SegmentedListItem(onClick = { haptics.tick(); onClick() }, shapes = seg, colors = segColors(),
+                modifier = tagMod.semantics(mergeDescendants = true) { role = Role.Switch; toggleableState = androidx.compose.ui.state.ToggleableState(checked) },
                 leadingContent = leading, supportingContent = supporting, trailingContent = trailing) { Text(title, color = color) }
         } else {
             SegmentedListItem(onClick = onClick, shapes = seg, modifier = tagMod, colors = segColors(),

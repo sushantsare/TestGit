@@ -53,6 +53,9 @@ object Dimens {
     /** Folder rows show the newest frame at this size (mockup 1). */
     val folderThumb: Dp = 56.dp
 
+    /** Rail labels are capped so large fonts shrink them instead of running past the rail. */
+    val railLabelMax: Dp = 80.dp
+
     /** Playlists grid (mockup 2): column width and the gap between the four frames of a mosaic. */
     val playlistCell: Dp = 160.dp
     val mosaicGap: Dp = 2.dp

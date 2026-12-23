@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.navigation.NavBackStackEntry
@@ -248,7 +249,7 @@ fun TabScaffold(
                         val on = t.route == route
                         WideNavigationRailItem(
                             selected = on, onClick = { go(t.route) }, railExpanded = false,
-                            icon = { Icon(if (on) t.selectedIcon else t.icon, null) }, label = { FitText(t.label) },
+                            icon = { Icon(if (on) t.selectedIcon else t.icon, null) }, label = { FitText(t.label, Modifier.widthIn(max = Dimens.railLabelMax)) },
                             colors = itemColors(t), modifier = Modifier.testTag("nav:${t.key}"),
                         )
                     }
@@ -256,7 +257,7 @@ fun TabScaffold(
                 val s = BuiltIn.settings
                 WideNavigationRailItem(
                     selected = route == s.route, onClick = { go(s.route) }, railExpanded = false,
-                    icon = { Icon(if (route == s.route) s.selectedIcon else s.icon, null) }, label = { FitText(stringResource(R.string.settings)) },
+                    icon = { Icon(if (route == s.route) s.selectedIcon else s.icon, null) }, label = { FitText(stringResource(R.string.settings), Modifier.widthIn(max = Dimens.railLabelMax)) },
                     modifier = Modifier.testTag("nav:settings"),
                 )
             }
@@ -268,13 +269,16 @@ fun TabScaffold(
             snackbarHost = { SwipeSnackbarHost(LocalSnack.current.host) },
             bottomBar = {
                 if (!wide) {
+                    // the bar gives labels unbounded width, so each label is capped at its share of the window
+                    // (otherwise large fonts run the labels into each other instead of shrinking them)
+                    val labelMax = (windowDp().first.dp / tabs.size.coerceAtLeast(1)) - sp.s
                     ShortNavigationBar(modifier = Modifier.testTag("navbar")) {
                         tabs.forEach { t ->
                             val on = t.route == route
                             ShortNavigationBarItem(
                                 selected = on, onClick = { go(t.route) },
                                 icon = { Icon(if (on) t.selectedIcon else t.icon, null) },
-                                label = { FitText(t.label, style = MaterialTheme.typography.labelMedium) },
+                                label = { FitText(t.label, Modifier.widthIn(max = labelMax), style = MaterialTheme.typography.labelMedium) },
                                 colors = itemColors(t), modifier = Modifier.testTag("nav:${t.key}"),
                             )
                         }
