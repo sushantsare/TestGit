@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.core.net.toUri
 import com.sushant.newsone.R
 import com.sushant.newsone.data.Item
 import com.sushant.newsone.data.Keep
@@ -263,5 +264,5 @@ fun TrendLine(points: List<Float>, modifier: Modifier = Modifier) {
 @Composable
 fun rememberOpenUrl(): (String) -> Unit {
     val ctx = LocalContext.current
-    return { url -> runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    return { url -> runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, url.toUri()).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
 }

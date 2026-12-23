@@ -159,7 +159,12 @@ fun QuizHubScreen(vm: AppVm) {
             Spacer(Modifier.height(sp.xl))
         }
     }
-    start?.let { t -> StartSheet(t, onDismiss = { start = null }) { route -> start = null; nav.navigate(route) } }
+    start?.let { t ->
+        StartSheet(t, onDismiss = { start = null }) { route ->
+            start = null
+            nav.navigate(route)
+        }
+    }
 }
 
 @Composable
@@ -300,13 +305,19 @@ fun QuizPlayScreen(vm: AppVm, spec: PlaySpec) {
     }
     fun finish() {
         val answers = list.mapIndexed { i, m -> AnswerIn(m, chosen.getOrElse(i) { -1 }) }.filter { it.chosen >= 0 }
-        if (answers.isEmpty()) { nav.popBackStack(); return }
+        if (answers.isEmpty()) { nav.popBackStack()
+            return }
         vm.saveResult(type, label, answers, System.currentTimeMillis() - startedAt) { id ->
             nav.navigate("results/$id") { popUpTo("quiz") { inclusive = false } }
         }
     }
     fun next() {
-        if (index < list.lastIndex) { index++; secondsLeft = PER_Q } else if (review) nav.popBackStack() else finish()
+        if (index < list.lastIndex) { index++
+            secondsLeft = PER_Q } else if (review) {
+            nav.popBackStack()
+        } else {
+            finish()
+        }
     }
     fun pick(i: Int) {
         if (review || (answered && !spec.full)) return
@@ -328,8 +339,16 @@ fun QuizPlayScreen(vm: AppVm, spec: PlaySpec) {
     Column(
         Modifier.fillMaxSize().statusBarsPadding().onKeyEvent { e ->
             if (e.type != KeyEventType.KeyUp) return@onKeyEvent false
-            val n = when (e.key) { Key.One -> 0; Key.Two -> 1; Key.Three -> 2; Key.Four -> 3; Key.Five -> 4; else -> -1 }
-            if (n in q.optionList.indices) { pick(n); true } else false
+            val n = when (e.key) { Key.One -> 0;
+                Key.Two -> 1;
+                Key.Three -> 2;
+                Key.Four -> 3;
+                Key.Five -> 4;
+                else -> -1 }
+            if (n in q.optionList.indices) { pick(n)
+                true } else {
+                false
+            }
         },
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = sp.xs), verticalAlignment = Alignment.CenterVertically) {
@@ -351,10 +370,22 @@ fun QuizPlayScreen(vm: AppVm, spec: PlaySpec) {
                     !showResult && i == picked -> 3
                     else -> 0
                 }
-                val bg = when (state) { 1 -> sem.correctContainer; 2 -> cs.errorContainer; 3 -> cs.primaryContainer; else -> cs.surfaceContainer }
-                val fg = when (state) { 1 -> sem.onCorrectContainer; 2 -> cs.onErrorContainer; 3 -> cs.onPrimaryContainer; else -> cs.onSurface }
-                val badge = when (state) { 1 -> sem.correct; 2 -> cs.error; 3 -> cs.primary; else -> cs.surfaceContainerHighest }
-                val badgeText = when (state) { 0 -> cs.onSurfaceVariant; 2 -> cs.onError; 3 -> cs.onPrimary; else -> cs.surface }
+                val bg = when (state) { 1 -> sem.correctContainer;
+                    2 -> cs.errorContainer;
+                    3 -> cs.primaryContainer;
+                    else -> cs.surfaceContainer }
+                val fg = when (state) { 1 -> sem.onCorrectContainer;
+                    2 -> cs.onErrorContainer;
+                    3 -> cs.onPrimaryContainer;
+                    else -> cs.onSurface }
+                val badge = when (state) { 1 -> sem.correct;
+                    2 -> cs.error;
+                    3 -> cs.primary;
+                    else -> cs.surfaceContainerHighest }
+                val badgeText = when (state) { 0 -> cs.onSurfaceVariant;
+                    2 -> cs.onError;
+                    3 -> cs.onPrimary;
+                    else -> cs.surface }
                 Surface(
                     shape = OptionShape, color = bg, contentColor = fg,
                     modifier = Modifier.fillMaxWidth().padding(bottom = sp.s).heightIn(min = sp.optionMinHeight).clip(OptionShape)
@@ -393,8 +424,18 @@ fun QuizPlayScreen(vm: AppVm, spec: PlaySpec) {
             onDismissRequest = { leaveDialog = false },
             title = { Text(stringResource(R.string.leave_quiz_title)) },
             text = { Text(stringResource(R.string.leave_quiz_body)) },
-            confirmButton = { TextButton(onClick = { leaveDialog = false; finish() }, modifier = Modifier.testTag("leave_save")) { Text(stringResource(R.string.finish_now)) } },
-            dismissButton = { TextButton(onClick = { leaveDialog = false; nav.popBackStack() }, modifier = Modifier.testTag("leave_discard")) { Text(stringResource(R.string.discard)) } },
+            confirmButton = {
+                TextButton(onClick = {
+                    leaveDialog = false
+                    finish()
+                }, modifier = Modifier.testTag("leave_save")) { Text(stringResource(R.string.finish_now)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    leaveDialog = false
+                    nav.popBackStack()
+                }, modifier = Modifier.testTag("leave_discard")) { Text(stringResource(R.string.discard)) }
+            },
         )
     }
 }

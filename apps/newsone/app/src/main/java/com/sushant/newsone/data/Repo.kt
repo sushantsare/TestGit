@@ -37,7 +37,10 @@ class Repo(private val context: Context, private val db: AppDb) {
     private val study = db.study()
     private val explore = db.explore()
     private val sources = db.sources()
-    private val json = Json { ignoreUnknownKeys = true; prettyPrint = false }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        prettyPrint = false
+    }
 
     // ---------- sources ----------
 
@@ -178,7 +181,10 @@ class Repo(private val context: Context, private val db: AppDb) {
         return urls.take(3).mapIndexedNotNull { i, u ->
             val bytes = Http.bytes(u, 700 * 1024) ?: return@mapIndexedNotNull null
             val f = File(dir, "${id}_$i.img")
-            runCatching { f.writeBytes(bytes); f.absolutePath }.getOrNull()
+            runCatching {
+                f.writeBytes(bytes)
+                f.absolutePath
+            }.getOrNull()
         }
     }
 
@@ -271,6 +277,7 @@ class Repo(private val context: Context, private val db: AppDb) {
             val m = study.mistake(a.mcq.id)
             when {
                 !a.correct -> study.upsertMistake(MistakeEntry(a.mcq.id, 0, m?.addedAt ?: System.currentTimeMillis()))
+
                 m != null -> {
                     val streak = Mistakes.afterAnswer(m.rightStreak, true)
                     if (Mistakes.cleared(streak)) study.deleteMistake(a.mcq.id) else study.upsertMistake(m.copy(rightStreak = streak))

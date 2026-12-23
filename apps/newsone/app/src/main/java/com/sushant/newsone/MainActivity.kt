@@ -69,6 +69,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra(EXTRA_ROUTE)?.let { pendingRoute = it }
+        if (BuildConfig.DEBUG) debugHooks(application as App, intent)
     }
 
     /** Debug builds only (tests and e2e audit): --ez skipSetup true, --ei seed <days of sample news>,

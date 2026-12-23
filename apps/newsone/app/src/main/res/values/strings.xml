@@ -10,7 +10,7 @@
     <string name="also_on">also on %1$s</string>
     <string name="app_name">NewsOne</string>
     <string name="auto_fetch">Automatic fetch</string>
-    <string name="auto_fetch_body">Morning ~7 AM and night ~9 PM</string>
+    <string name="auto_fetch_body">Morning ~7:30 AM and night ~9 PM</string>
     <string name="awards_sports">Awards &amp; sports</string>
     <string name="back">Back</string>
     <string name="bookmark">Bookmark</string>
@@ -79,7 +79,7 @@
     <string name="guide1_title">Your daily current affairs</string>
     <string name="guide2_body">Turn off any site you don\'t want. You can change this later in Sources.</string>
     <string name="guide2_title">Pick your sources</string>
-    <string name="guide3_body">New items arrive around 7 AM and 9 PM. Pull down on Home any time for more.</string>
+    <string name="guide3_body">New items arrive around 7:30 AM and 9 PM. Pull down on Home any time for more.</string>
     <string name="guide3_title">When to fetch</string>
     <string name="guide4_body">Choose how long to keep items. Bookmarks and notes are always kept.</string>
     <string name="guide4_title">Keep old news</string>
@@ -304,7 +304,7 @@
     <string name="thread_range">%1$s · %2$s to %3$s</string>
     <string name="thread_sub">%1$s · last %2$s</string>
     <string name="threads_empty">No story threads yet</string>
-    <string name="time_morning">Around 7 AM</string>
+    <string name="time_morning">Around 7:30 AM</string>
     <string name="time_night">Around 9 PM</string>
     <string name="timer_off_body">Off · 30 s per question when on</string>
     <string name="timer_on_body">30 s per question</string>

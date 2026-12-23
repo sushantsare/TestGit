@@ -20,10 +20,28 @@ object PdfExport {
 
     fun write(context: Context, uri: Uri, title: String, items: List<Item>): Boolean = runCatching {
         val doc = PdfDocument()
-        val titlePaint = TextPaint().apply { color = Color.BLACK; textSize = 20f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); isAntiAlias = true }
-        val headPaint = TextPaint().apply { color = Color.rgb(36, 87, 184); textSize = 13f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); isAntiAlias = true }
-        val bodyPaint = TextPaint().apply { color = Color.BLACK; textSize = 11f; isAntiAlias = true }
-        val metaPaint = TextPaint().apply { color = Color.DKGRAY; textSize = 9f; isAntiAlias = true }
+        val titlePaint = TextPaint().apply {
+            color = Color.BLACK
+            textSize = 20f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            isAntiAlias = true
+        }
+        val headPaint = TextPaint().apply {
+            color = Color.rgb(36, 87, 184)
+            textSize = 13f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            isAntiAlias = true
+        }
+        val bodyPaint = TextPaint().apply {
+            color = Color.BLACK
+            textSize = 11f
+            isAntiAlias = true
+        }
+        val metaPaint = TextPaint().apply {
+            color = Color.DKGRAY
+            textSize = 9f
+            isAntiAlias = true
+        }
         var pageNo = 0
         var page: PdfDocument.Page? = null
         var y = 0f

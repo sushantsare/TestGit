@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -49,7 +48,6 @@ object Notify {
     const val ID_DOWNLOAD = 1003
 
     fun createChannels(c: Context) {
-        if (Build.VERSION.SDK_INT < 26) return
         val nm = c.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(SUMMARY, c.getString(R.string.channel_summary), NotificationManager.IMPORTANCE_DEFAULT))
         nm.createNotificationChannel(NotificationChannel(REMINDER, c.getString(R.string.channel_reminder), NotificationManager.IMPORTANCE_DEFAULT))
@@ -89,7 +87,7 @@ object Notify {
 
 /** Morning (~7 AM) and night (~9 PM) automatic fetches, each a one-time job that schedules the next one. */
 object FetchSchedule {
-    const val MORNING = 7 * 60
+    const val MORNING = 7 * 60 + 30 // AffairsCloud posts its daily page at 7:00 IST
     const val NIGHT = 21 * 60
     private const val WORK = "auto_fetch"
 
@@ -260,7 +258,7 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val s = app.settings.flow.first()
         if (!s.weeklyBackup || s.backupFolder.isBlank()) return Result.success()
         runCatching {
-            val dir = DocumentFile.fromTreeUri(app, Uri.parse(s.backupFolder)) ?: return@runCatching
+            val dir = DocumentFile.fromTreeUri(app, s.backupFolder.toUri()) ?: return@runCatching
             val name = "NewsOne-backup-" + LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE) + ".json"
             dir.findFile(name)?.delete()
             val f = dir.createFile("application/json", name) ?: return@runCatching

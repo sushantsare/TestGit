@@ -3,8 +3,8 @@ package com.sushant.newsone.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -49,8 +49,8 @@ import com.sushant.newsone.ui.LocalNav
 import com.sushant.newsone.ui.components.EmptyState
 import com.sushant.newsone.ui.components.EmptyType
 import com.sushant.newsone.ui.components.GroupedItem
-import com.sushant.newsone.ui.components.TabTitle
 import com.sushant.newsone.ui.components.ScreenScaffold
+import com.sushant.newsone.ui.components.TabTitle
 import com.sushant.newsone.ui.components.groupPos
 import com.sushant.newsone.ui.components.shortDate
 import com.sushant.newsone.ui.theme.LocalSpacing
@@ -195,9 +195,12 @@ fun TableScreen(vm: AppVm, kind: String) {
     var filter by rememberSaveable { mutableStateOf("") }
     val data: List<Triple<String, String, String>> = when (kind) {
         "awards" -> (awards + sports).sortedByDescending { it.day }.map { Triple(it.key, it.value, shortDate(it.day)) }
+
         Extract.DAY -> (BuiltInDays.list.map { Triple(it.second, it.first, "") } + rows.map { Triple(it.key, it.value, shortDate(it.day)) }).distinctBy { it.first.lowercase() }
             .sortedBy { runCatching { MonthDay.parse(it.second, dm) }.getOrNull() ?: MonthDay.of(12, 31) }
+
         Extract.NUMBER -> rows.map { Triple(it.value, it.key, shortDate(it.day)) }
+
         else -> rows.map { Triple(it.key, it.value, shortDate(it.day)) }
     }
     val itemIds: List<Long> = when (kind) {

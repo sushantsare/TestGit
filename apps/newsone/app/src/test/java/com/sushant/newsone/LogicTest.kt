@@ -131,7 +131,7 @@ class LogicTest {
 
     @Test fun scheduleSlots() {
         val morning = LocalDateTime.of(2026, 12, 12, 6, 0)
-        assertEquals(FetchSchedule.MORNING to 60L, FetchSchedule.nextSlot(morning))
+        assertEquals(FetchSchedule.MORNING to 90L, FetchSchedule.nextSlot(morning))
         val noon = LocalDateTime.of(2026, 12, 12, 12, 0)
         assertEquals(FetchSchedule.NIGHT, FetchSchedule.nextSlot(noon).first)
         assertEquals(1L, delayMinutes(LocalDateTime.of(2026, 12, 12, 20, 59), 21 * 60))
@@ -165,6 +165,25 @@ class LogicTest {
         assertEquals(listOf("Outlay: Rs 2,000 crore", "Duration: 5 years"), items[0].facts)
         assertEquals(Topics.SPORTS, items[1].hint)
         assertTrue(items[1].body.contains("Germany"))
+    }
+
+    @Test fun affairsCloudSkipsTableBeforeFirstHeadline() {
+        val html = """
+            <table><tr><td><p>Index table</p></td></tr></table>
+            <p style="text-align: center;"><span style="color: #ff0000;"><strong>BANKING &amp; FINANCE</strong></span></p>
+            <p><span style="color: #0000ff;"><b>RBI Keeps Repo Rate Unchanged at 5.25 Percent in December Policy</b></span><br /><span style="font-weight: 400;">The MPC voted to hold.</span></p>
+            <div class="amp-table"><table><tr><td>summary</td></tr></table></div>
+        """.trimIndent()
+        val items = AffairsCloudReader.splitDaily(html, "https://example.org/ca", 100, 0)
+        assertEquals(1, items.size)
+        assertEquals(Topics.BANKING, items[0].hint)
+        assertTrue(items[0].body.contains("MPC"))
+    }
+
+    @Test fun rssTitlesLoseHtmlTags() {
+        val xml = "<rss><channel><item><title>34&lt;sup&gt;th&lt;/sup&gt; Meeting of the FSDC Sub-Committee</title><link>https://example.org/1</link><pubDate>Tue, 22 Dec 2026 10:00:00 +0530</pubDate></item></channel></rss>"
+        val e = com.sushant.newsone.data.Rss.parse(xml)
+        assertEquals("34th Meeting of the FSDC Sub-Committee", e[0].title)
     }
 
     @Test fun affairsCloudQaList() {

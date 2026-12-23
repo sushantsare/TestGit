@@ -135,6 +135,10 @@ private fun Note(vm: AppVm, item: Item, scale: Float, spacing: Float, font: Read
     val openUrl = rememberOpenUrl()
     val today by vm.todayFlow.collectAsStateWithLifecycle()
     val linked by produceState(emptyList<Mcq>(), item.id) { value = vm.repo.linkedMcqs(item.id) }
+    // saved images are checked off the main thread (no disk reads while composing)
+    val images by produceState(emptyList<String>(), item.images) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { item.images.split('\n').filter { it.isNotBlank() && File(it).exists() } }
+    }
     val gk = remember(item.id) { StaticGk.forText(item.title + " " + item.body.take(800)) }
     val highlights = remember(item.highlights) { item.highlights.split('\n').filter { it.isNotBlank() }.toSet() }
     val family = if (font == ReaderFont.SERIF) FontFamily.Serif else MaterialTheme.typography.bodyLarge.fontFamily
@@ -168,7 +172,7 @@ private fun Note(vm: AppVm, item: Item, scale: Float, spacing: Float, font: Read
         }
         if (!item.oneLinerOnly && item.body.isNotBlank()) {
             Text(stringResource(R.string.full_note), style = MaterialTheme.typography.titleMedium, color = cs.primary, modifier = Modifier.padding(top = sp.l, bottom = sp.s))
-            item.images.split('\n').filter { it.isNotBlank() && File(it).exists() }.forEach { path ->
+            images.forEach { path ->
                 AsyncImage(
                     model = File(path), contentDescription = stringResource(R.string.cd_news_image), contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxWidth().height(sp.imageHeight).clip(MaterialTheme.shapes.large).padding(bottom = sp.s),
@@ -221,8 +225,12 @@ private fun LinkedQuestion(m: Mcq) {
                 AssistChip(
                     onClick = { if (picked < 0) picked = i }, label = { Text(o) },
                     colors = androidx.compose.material3.AssistChipDefaults.assistChipColors(
-                        containerColor = when (state) { 1 -> sem.correctContainer; 2 -> cs.errorContainer; else -> cs.surfaceContainerHighest },
-                        labelColor = when (state) { 1 -> sem.onCorrectContainer; 2 -> cs.onErrorContainer; else -> cs.onSurface },
+                        containerColor = when (state) { 1 -> sem.correctContainer;
+                            2 -> cs.errorContainer;
+                            else -> cs.surfaceContainerHighest },
+                        labelColor = when (state) { 1 -> sem.onCorrectContainer;
+                            2 -> cs.onErrorContainer;
+                            else -> cs.onSurface },
                     ),
                     border = null, modifier = Modifier.testTag("linked_opt_$i"),
                 )
@@ -266,10 +274,12 @@ private fun NoteSheet(vm: AppVm, item: Item, onDismiss: () -> Unit) {
             Spacer(Modifier.height(sp.m))
             OutlinedTextField(text, { text = it }, modifier = Modifier.fillMaxWidth().testTag("note_field"), minLines = 3, placeholder = { Text(stringResource(R.string.note_hint)) })
             Row(Modifier.fillMaxWidth().padding(top = sp.m), horizontalArrangement = Arrangement.End) {
-                if (item.note.isNotBlank()) TextButton(onClick = {
-                    vm.setNote(item.id, "")
-                    onDismiss()
-                }) { Text(stringResource(R.string.delete_note)) }
+                if (item.note.isNotBlank()) {
+                    TextButton(onClick = {
+                        vm.setNote(item.id, "")
+                        onDismiss()
+                    }) { Text(stringResource(R.string.delete_note)) }
+                }
                 Spacer(Modifier.padding(start = sp.s))
                 Button(onClick = {
                     vm.setNote(item.id, text)

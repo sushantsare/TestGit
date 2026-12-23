@@ -270,14 +270,38 @@ private fun Graph(nav: NavHostController, vm: AppVm, start: String) {
         page(
             "play?type={type}&topic={topic}&from={from}&to={to}&count={count}&full={full}&timer={timer}&review={review}",
             listOf(
-                navArgument("type") { type = NavType.StringType; defaultValue = "today" },
-                navArgument("topic") { type = NavType.StringType; defaultValue = "" },
-                navArgument("from") { type = NavType.LongType; defaultValue = 0L },
-                navArgument("to") { type = NavType.LongType; defaultValue = 0L },
-                navArgument("count") { type = NavType.IntType; defaultValue = 10 },
-                navArgument("full") { type = NavType.BoolType; defaultValue = false },
-                navArgument("timer") { type = NavType.BoolType; defaultValue = false },
-                navArgument("review") { type = NavType.LongType; defaultValue = 0L },
+                navArgument("type") {
+                    type = NavType.StringType
+                    defaultValue = "today"
+                },
+                navArgument("topic") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+                navArgument("from") {
+                    type = NavType.LongType
+                    defaultValue = 0L
+                },
+                navArgument("to") {
+                    type = NavType.LongType
+                    defaultValue = 0L
+                },
+                navArgument("count") {
+                    type = NavType.IntType
+                    defaultValue = 10
+                },
+                navArgument("full") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+                navArgument("timer") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+                navArgument("review") {
+                    type = NavType.LongType
+                    defaultValue = 0L
+                },
             ),
         ) { e ->
             val a = e.arguments
@@ -294,9 +318,18 @@ private fun Graph(nav: NavHostController, vm: AppVm, start: String) {
         page(
             "flash?from={from}&to={to}&topic={topic}",
             listOf(
-                navArgument("from") { type = NavType.LongType; defaultValue = 0L },
-                navArgument("to") { type = NavType.LongType; defaultValue = 0L },
-                navArgument("topic") { type = NavType.StringType; defaultValue = "" },
+                navArgument("from") {
+                    type = NavType.LongType
+                    defaultValue = 0L
+                },
+                navArgument("to") {
+                    type = NavType.LongType
+                    defaultValue = 0L
+                },
+                navArgument("topic") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
             ),
         ) { e -> FlashcardScreen(vm, e.arguments?.getLong("from") ?: 0L, e.arguments?.getLong("to") ?: 0L, e.arguments?.getString("topic").orEmpty()) }
         page("calendar") { CalendarScreen(vm) }

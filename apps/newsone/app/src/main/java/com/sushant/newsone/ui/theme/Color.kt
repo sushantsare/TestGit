@@ -26,9 +26,9 @@ val LightColors = lightColorScheme(
     outline = Color(0xFF737782), outlineVariant = Color(0xFFC3C6D2), scrim = Color(0xFF000000),
     surfaceBright = Color(0xFFF9F9FF), surfaceDim = Color(0xFFD9D9E0),
     surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFF0F2FB),
-    surfaceContainer = Color(0xFFE9ECF7),          // rows, cards, boxes
-    surfaceContainerHigh = Color(0xFFE6E9F4),      // nav bar, sheets
-    surfaceContainerHighest = Color(0xFFD7DDED),   // chips, secondary buttons, tracks
+    surfaceContainer = Color(0xFFE9ECF7), // rows, cards, boxes
+    surfaceContainerHigh = Color(0xFFE6E9F4), // nav bar, sheets
+    surfaceContainerHighest = Color(0xFFD7DDED), // chips, secondary buttons, tracks
 )
 
 val DarkColors = darkColorScheme(

@@ -179,14 +179,19 @@ object McqGen {
     fun fromExtract(f: Extract.Found, pool: List<String>, topic: String, explanation: String, seed: Long): GenMcq? {
         val (q, right) = when (f.kind) {
             Extract.WHO -> "Who has been appointed as ${f.key}?" to f.value
+
             Extract.SPORT -> "Who won the ${f.key}?" to f.value
+
             Extract.AWARD -> "Who received the ${f.key}?" to f.value
+
             Extract.DAY -> "When is ${f.key} observed?" to f.value
+
             Extract.NUMBER -> {
                 val (who, pos) = f.value.split(" · ").let { (it.getOrNull(0) ?: "") to (it.getOrNull(1) ?: "") }
                 if (pos.isEmpty()) return null
                 return numberQuestion(who, pos, f.key, topic, explanation, seed)
             }
+
             else -> return null
         }
         val wrong = pool.map { it.trim() }.filter { it.isNotEmpty() && !it.equals(right, ignoreCase = true) }.distinct()
@@ -216,7 +221,14 @@ object McqGen {
     }
 
     fun ordinal(n: Int): String {
-        val suffix = if (n % 100 in 11..13) "th" else when (n % 10) { 1 -> "st"; 2 -> "nd"; 3 -> "rd"; else -> "th" }
+        val suffix = if (n % 100 in 11..13) {
+            "th"
+        } else {
+            when (n % 10) { 1 -> "st";
+                2 -> "nd";
+                3 -> "rd";
+                else -> "th" }
+        }
         return "$n$suffix"
     }
 }
@@ -253,7 +265,8 @@ object Streak {
     fun days(studied: Set<Long>, today: Long): Int {
         var d = if (today in studied) today else today - 1
         var n = 0
-        while (d in studied) { n++; d-- }
+        while (d in studied) { n++
+            d-- }
         return n
     }
 }

@@ -99,11 +99,30 @@ fun SourcesScreen(vm: AppVm) {
                     val moveDown = stringResource(R.string.move_down)
                     Box(
                         Modifier.onSizeChanged { rowH = it.height.coerceAtLeast(1) }
-                            .graphicsLayer { translationY = if (isDrag) dragY else 0f; shadowElevation = if (isDrag) 8f else 0f }
+                            .graphicsLayer {
+                                translationY = if (isDrag) dragY else 0f
+                                shadowElevation = if (isDrag) 8f else 0f
+                            }
                             .semantics {
                                 customActions = listOfNotNull(
-                                    if (i > 0) CustomAccessibilityAction(moveUp) { order = order.move(i, i - 1); vm.reorder(order.map { it.id }); true } else null,
-                                    if (i < order.lastIndex) CustomAccessibilityAction(moveDown) { order = order.move(i, i + 1); vm.reorder(order.map { it.id }); true } else null,
+                                    if (i > 0) {
+                                        CustomAccessibilityAction(moveUp) {
+                                            order = order.move(i, i - 1)
+                                            vm.reorder(order.map { it.id })
+                                            true
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    if (i < order.lastIndex) {
+                                        CustomAccessibilityAction(moveDown) {
+                                            order = order.move(i, i + 1)
+                                            vm.reorder(order.map { it.id })
+                                            true
+                                        }
+                                    } else {
+                                        null
+                                    },
                                 )
                             },
                     ) {
@@ -114,9 +133,20 @@ fun SourcesScreen(vm: AppVm) {
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(Dimens.touchTarget).padding(sp.m).pointerInput(src.id) {
                                         detectDragGesturesAfterLongPress(
-                                            onDragStart = { haptics.longPress(); dragging = src.id; dragY = 0f },
-                                            onDragEnd = { dragging = null; dragY = 0f; vm.reorder(order.map { it.id }) },
-                                            onDragCancel = { dragging = null; dragY = 0f },
+                                            onDragStart = {
+                                                haptics.longPress()
+                                                dragging = src.id
+                                                dragY = 0f
+                                            },
+                                            onDragEnd = {
+                                                dragging = null
+                                                dragY = 0f
+                                                vm.reorder(order.map { it.id })
+                                            },
+                                            onDragCancel = {
+                                                dragging = null
+                                                dragY = 0f
+                                            },
                                         ) { change, amount ->
                                             change.consume()
                                             dragY += amount.y
@@ -179,12 +209,18 @@ private fun StatusDot(src: SourceState) {
 @Composable
 private fun statusLine(src: SourceState): String = when {
     !src.enabled -> stringResource(R.string.source_off)
+
     src.lastStatus == "failed" -> stringResource(R.string.source_failed_line, stampLabel(src.lastRun), src.lastError)
+
     src.lastStatus == "ok" -> {
         val items = pluralStringResource(R.plurals.items_count, src.lastCount, src.lastCount)
-        if (src.lastMcqs > 0) stringResource(R.string.source_ok_mcq, stampLabel(src.lastRun), items, pluralStringResource(R.plurals.mcq_count, src.lastMcqs, src.lastMcqs))
-        else stringResource(R.string.source_ok, stampLabel(src.lastRun), items)
+        if (src.lastMcqs > 0) {
+            stringResource(R.string.source_ok_mcq, stampLabel(src.lastRun), items, pluralStringResource(R.plurals.mcq_count, src.lastMcqs, src.lastMcqs))
+        } else {
+            stringResource(R.string.source_ok, stampLabel(src.lastRun), items)
+        }
     }
+
     else -> stringResource(R.string.source_never)
 }
 
@@ -209,7 +245,10 @@ private fun SourceSheet(vm: AppVm, src: SourceState, onDismiss: () -> Unit) {
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = sp.l), horizontalArrangement = Arrangement.End) {
-                Button(onClick = { vm.refresh(src.id); onDismiss() }, enabled = src.enabled, modifier = Modifier.testTag("source_retry")) { Text(stringResource(R.string.retry)) }
+                Button(onClick = {
+                    vm.refresh(src.id)
+                    onDismiss()
+                }, enabled = src.enabled, modifier = Modifier.testTag("source_retry")) { Text(stringResource(R.string.retry)) }
             }
         }
     }
@@ -242,7 +281,9 @@ private fun MonthSheet(vm: AppVm, onDismiss: () -> Unit) {
                         val m = row * 4 + col + 1
                         val future = year == now.year && m > now.monthValue
                         val sel = m == month
-                        val bg = when { sel -> cs.primary; m in savedMonths -> cs.surfaceContainerHighest; else -> cs.surfaceContainer }
+                        val bg = when { sel -> cs.primary;
+                            m in savedMonths -> cs.surfaceContainerHighest;
+                            else -> cs.surfaceContainer }
                         Surface(
                             shape = CircleShape, color = bg, contentColor = if (sel) cs.onPrimary else cs.onSurface,
                             modifier = Modifier.weight(1f).padding(vertical = sp.xs).height(Dimens.touchTarget).clip(CircleShape)
@@ -251,7 +292,13 @@ private fun MonthSheet(vm: AppVm, onDismiss: () -> Unit) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
                                     Month.of(m).getDisplayName(TextStyle.SHORT, Locale.ENGLISH), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
-                                    color = if (future) cs.onSurface.copy(alpha = 0.38f) else if (sel) cs.onPrimary else cs.onSurface,
+                                    color = if (future) {
+                                        cs.onSurface.copy(alpha = 0.38f)
+                                    } else if (sel) {
+                                        cs.onPrimary
+                                    } else {
+                                        cs.onSurface
+                                    },
                                 )
                             }
                         }

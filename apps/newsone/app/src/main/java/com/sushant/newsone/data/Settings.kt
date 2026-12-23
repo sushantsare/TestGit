@@ -46,7 +46,8 @@ data class Settings(
     val firstFetchDone: Boolean = false,
 ) {
     /** Days to keep, or null = forever. */
-    val keepDays: Int? get() = when (keep) { Keep.CUSTOM -> customKeepDays; else -> keep.days }
+    val keepDays: Int? get() = when (keep) { Keep.CUSTOM -> customKeepDays;
+        else -> keep.days }
 }
 
 /** One DataStore per file, created once (two instances for the same file throw). */

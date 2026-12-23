@@ -183,17 +183,27 @@ fun FlashcardScreen(vm: AppVm, from: Long, to: Long, topicArg: String) {
                             menu = false
                         })
                     }
-                    DropdownMenuItem(text = { Text(stringResource(R.string.filter_any_topic)) }, onClick = { topic = ""; menu = false })
-                    Topics.all.forEach { tp -> DropdownMenuItem(text = { Text(tp) }, onClick = { topic = tp; menu = false }) }
+                    DropdownMenuItem(text = { Text(stringResource(R.string.filter_any_topic)) }, onClick = {
+                        topic = ""
+                        menu = false
+                    })
+                    Topics.all.forEach { tp ->
+                        DropdownMenuItem(text = { Text(tp) }, onClick = {
+                            topic = tp
+                            menu = false
+                        })
+                    }
                 }
             }
         }
         val list = cards
         when {
             list == null -> Box(Modifier.weight(1f))
+
             list.isEmpty() || index >= list.size -> Box(Modifier.weight(1f)) {
                 EmptyState(EmptyType.CLEARED, stringResource(if (list.isEmpty()) R.string.no_cards_title else R.string.cards_done_title), stringResource(if (list.isEmpty()) R.string.no_cards_body else R.string.cards_done_body))
             }
+
             else -> {
                 val c = list[index]
                 LinearProgressIndicator(progress = { (index + 1f) / list.size }, modifier = Modifier.fillMaxWidth().padding(horizontal = sp.readerMargin).height(sp.progressHeight).clip(CircleShape))
@@ -201,7 +211,10 @@ fun FlashcardScreen(vm: AppVm, from: Long, to: Long, topicArg: String) {
                 Surface(
                     shape = FlashcardShape, color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.weight(1f).fillMaxWidth().padding(sp.l)
-                        .graphicsLayer { rotationY = rot; cameraDistance = 12f * density }
+                        .graphicsLayer {
+                            rotationY = rot
+                            cameraDistance = 12f * density
+                        }
                         .clip(FlashcardShape)
                         .clickable { flipped = !flipped }
                         .pointerInput(index) { detectVerticalDragGestures { _, dy -> if (dy < -8f) flipped = true } }
@@ -272,8 +285,16 @@ fun CalendarScreen(vm: AppVm) {
                             val sel = day == selected
                             Surface(
                                 shape = CircleShape,
-                                color = when { sel -> cs.primary; has -> cs.surfaceContainer; else -> androidx.compose.ui.graphics.Color.Transparent },
-                                contentColor = if (sel) cs.onPrimary else if (day > today) cs.onSurface.copy(alpha = 0.38f) else cs.onSurface,
+                                color = when { sel -> cs.primary;
+                                    has -> cs.surfaceContainer;
+                                    else -> androidx.compose.ui.graphics.Color.Transparent },
+                                contentColor = if (sel) {
+                                    cs.onPrimary
+                                } else if (day > today) {
+                                    cs.onSurface.copy(alpha = 0.38f)
+                                } else {
+                                    cs.onSurface
+                                },
                                 modifier = Modifier.weight(1f).height(sp.calendarCell).padding(horizontal = sp.xxs).clip(CircleShape)
                                     .clickable(enabled = day <= today) { selected = day }.testTag("cal_$n"),
                             ) { Box(contentAlignment = Alignment.Center) { Text(n.toString(), style = MaterialTheme.typography.labelLarge) } }
@@ -282,8 +303,11 @@ fun CalendarScreen(vm: AppVm) {
                 }
             }
             DayHeader(selected, today, items.size)
-            if (items.isEmpty()) Text(stringResource(R.string.no_news_day), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(sp.s))
-            else OneLinerCard(items, onOpen = { nav.navigate("reader/${it.id}") })
+            if (items.isEmpty()) {
+                Text(stringResource(R.string.no_news_day), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(sp.s))
+            } else {
+                OneLinerCard(items, onOpen = { nav.navigate("reader/${it.id}") })
+            }
             Spacer(Modifier.height(sp.xl))
         }
     }

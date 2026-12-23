@@ -44,8 +44,10 @@ data class SourceResult(val items: List<RawItem>, val qas: List<RawQa> = emptyLi
 interface SourceReader {
     val id: String
     val name: String
+
     /** Items published on or after [sinceDay] (epoch day). */
     suspend fun fetch(sinceDay: Long): SourceResult
+
     /** One whole month (Download a month); readers that only have recent feeds return what they have. */
     suspend fun fetchMonth(year: Int, month: Int): SourceResult = fetch(LocalDate.of(year, month, 1).toEpochDay())
 }
@@ -119,7 +121,8 @@ internal object Html {
         var bestLen = 0
         for (e in doc.select("article, main, div, section")) {
             val len = e.select("> p, > div > p, > ul > li").sumOf { it.text().length }
-            if (len > bestLen) { bestLen = len; best = e }
+            if (len > bestLen) { bestLen = len
+                best = e }
         }
         return best
     }
@@ -151,7 +154,7 @@ internal object Rss {
             val pub = node.selectFirst("pubDate")?.text().orEmpty()
             val ms = parseDate(pub)
             Entry(
-                title = Text.clean(node.selectFirst("title")?.text().orEmpty()),
+                title = Text.clean(Jsoup.parse(node.selectFirst("title")?.text().orEmpty()).text()),
                 link = Text.clean(node.selectFirst("link")?.text().orEmpty()),
                 description = node.selectFirst("description")?.text().orEmpty(),
                 pubMs = ms,
@@ -225,7 +228,7 @@ object AffairsCloudReader : SourceReader {
 
     override suspend fun fetch(sinceDay: Long): SourceResult {
         val after = LocalDate.ofEpochDay(sinceDay).atStartOfDay().format(iso)
-        return read("$API?per_page=30&after=$after&_fields=id,date,title,link,content")
+        return read("$API?per_page=20&after=$after&_fields=id,date,title,link,content")
     }
 
     override suspend fun fetchMonth(year: Int, month: Int): SourceResult {
@@ -258,8 +261,14 @@ object AffairsCloudReader : SourceReader {
             val pub = runCatching { java.time.LocalDateTime.parse(date, iso).atZone(ZoneId.of("Asia/Kolkata")).toInstant().toEpochMilli() }.getOrDefault(0L)
             val low = title.lowercase(Locale.ROOT)
             when {
-                low.startsWith("current affairs") && "quiz" !in low && "pdf" !in low -> items += splitDaily(html, link, day, pub)
+                low.startsWith("current affairs") && "quiz" !in low && "pdf" !in low -> {
+                    val got = splitDaily(html, link, day, pub)
+                    android.util.Log.i(Diagnostics.TAG, "affairscloud '$title' html=${html.length} items=${got.size}")
+                    items += got
+                }
+
                 "ga questions" in low || "gk questions" in low -> qas += qaList(html, title, day)
+
                 "one liner" in low -> items += oneLiners(html, link, day, pub)
             }
         }
@@ -280,10 +289,17 @@ object AffairsCloudReader : SourceReader {
             val t = title ?: return
             n++
             out += RawItem("$link#$n", t, body.toString().trim(), Text.keyFacts(facts), day, pub, section, imgs.toList())
-            title = null; body.setLength(0); facts.clear(); imgs.clear()
+            title = null
+            body.setLength(0)
+            facts.clear()
+            imgs.clear()
         }
         for (el in doc.select("p, ul, table")) {
-            if (el.tagName() == "table") break // the closing summary table repeats the headlines
+            if (el.tagName() == "table") {
+                // the closing summary table repeats the headlines; a table before the first headline is skipped
+                if (out.isNotEmpty() || title != null) break else continue
+            }
+            if (el.parents().any { it.tagName() == "table" }) continue
             if (el.tagName() == "ul") {
                 if (title != null && el.parents().none { it.tagName() == "ul" }) facts += el.select("li").map { Html.text(it) }
                 continue
@@ -341,7 +357,10 @@ object Adda247Reader : SourceReader {
     private const val FEED = "https://currentaffairs.adda247.com/feed/"
 
     override suspend fun fetch(sinceDay: Long): SourceResult {
-        val entries = Rss.parse(Http.get(FEED, "application/rss+xml, application/xml, text/xml"))
+        val xml = Http.get(FEED, "application/rss+xml, application/xml, text/xml")
+        val entries = Rss.parse(xml)
+        android.util.Log.i(Diagnostics.TAG, "adda247 feed bytes=${xml.length} entries=${entries.size} first=${entries.firstOrNull()?.title?.take(40)}")
+        if (entries.isEmpty()) throw java.io.IOException("Page layout changed")
         val items = entries.filter { Html.dayOf(it.pubMs) >= sinceDay }.take(30).map { e ->
             val html = e.content.ifBlank { e.description }
             val doc = Jsoup.parseBodyFragment(html, e.link)

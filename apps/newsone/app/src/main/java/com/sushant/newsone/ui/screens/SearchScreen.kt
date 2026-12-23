@@ -107,10 +107,14 @@ class SearchVm(application: Application, private val saved: SavedStateHandle) : 
     fun setTopic(t: String) { saved["topic"] = t }
 
     /** 0 any · 1 last 7 days · 2 last 30 days · 3 last year */
-    private fun from(r: Int): Long = when (r) { 1 -> today() - 7; 2 -> today() - 30; 3 -> today() - 365; else -> 0L }
+    private fun from(r: Int): Long = when (r) { 1 -> today() - 7;
+        2 -> today() - 30;
+        3 -> today() - 365;
+        else -> 0L }
 
     suspend fun run(q: String, t: Int, r: Int, topicName: String) {
-        if (q.isBlank()) { results.value = null; return }
+        if (q.isBlank()) { results.value = null
+            return }
         val hits = app.repo.search(q, topicName, from(r), today())
         val needle = q.trim().lowercase()
         results.value = buildList {
@@ -183,14 +187,27 @@ fun SearchScreen(@Suppress("UNUSED_PARAMETER") appVm: AppVm, vm: SearchVm = view
             Box {
                 PlainFilterChip(ranges[range], range != 0, "search_range") { rangeMenu = true }
                 DropdownMenu(rangeMenu, { rangeMenu = false }) {
-                    ranges.forEachIndexed { i, r -> DropdownMenuItem(text = { Text(r) }, onClick = { vm.setRange(i); rangeMenu = false }) }
+                    ranges.forEachIndexed { i, r ->
+                        DropdownMenuItem(text = { Text(r) }, onClick = {
+                            vm.setRange(i)
+                            rangeMenu = false
+                        })
+                    }
                 }
             }
             Box {
                 PlainFilterChip(topic.ifEmpty { stringResource(R.string.filter_any_topic) }, topic.isNotEmpty(), "search_topic") { topicMenu = true }
                 DropdownMenu(topicMenu, { topicMenu = false }) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.filter_any_topic)) }, onClick = { vm.setTopic(""); topicMenu = false })
-                    Topics.all.forEach { t -> DropdownMenuItem(text = { Text(t) }, onClick = { vm.setTopic(t); topicMenu = false }) }
+                    DropdownMenuItem(text = { Text(stringResource(R.string.filter_any_topic)) }, onClick = {
+                        vm.setTopic("")
+                        topicMenu = false
+                    })
+                    Topics.all.forEach { t ->
+                        DropdownMenuItem(text = { Text(t) }, onClick = {
+                            vm.setTopic(t)
+                            topicMenu = false
+                        })
+                    }
                 }
             }
         }
@@ -208,7 +225,9 @@ fun SearchScreen(@Suppress("UNUSED_PARAMETER") appVm: AppVm, vm: SearchVm = view
                         }
                     }
                 }
+
                 list.isEmpty() -> item { EmptyState(EmptyType.NO_RESULTS, stringResource(R.string.no_results, q), stringResource(R.string.no_results_body)) }
+
                 else -> {
                     item { Label(pluralStringResource(R.plurals.results_count, list.size, list.size)) }
                     itemsIndexed(list, key = { _, h -> if (h is Hit.News) "n${h.item.id}" else "m${(h as Hit.Question).mcq.id}" }) { i, h ->
@@ -222,6 +241,7 @@ fun SearchScreen(@Suppress("UNUSED_PARAMETER") appVm: AppVm, vm: SearchVm = view
                                 val kind = stringResource(if (h.inNote) R.string.kind_note else R.string.kind_oneliner)
                                 Text("$kind · ${h.item.firstTopic} · ${shortDate(h.item.day)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
+
                             is Hit.Question -> GroupedItem(groupPos(i, list.size), onClick = {
                                 vm.saveRecent(q)
                                 if (h.mcq.itemId > 0) nav.navigate("reader/${h.mcq.itemId}")
@@ -241,7 +261,8 @@ fun SearchScreen(@Suppress("UNUSED_PARAMETER") appVm: AppVm, vm: SearchVm = view
 /** The match in bold. */
 private fun bold(text: String, q: String) = buildAnnotatedString {
     val i = if (q.isBlank()) -1 else text.lowercase().indexOf(q.trim().lowercase())
-    if (i < 0) { append(text); return@buildAnnotatedString }
+    if (i < 0) { append(text)
+        return@buildAnnotatedString }
     append(text.substring(0, i))
     withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(text.substring(i, i + q.trim().length)) }
     append(text.substring(i + q.trim().length))

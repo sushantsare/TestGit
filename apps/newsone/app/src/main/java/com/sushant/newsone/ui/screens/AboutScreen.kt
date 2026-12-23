@@ -2,7 +2,6 @@ package com.sushant.newsone.ui.screens
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -93,7 +92,7 @@ fun AboutScreen() {
                 NavRow(Icons.Outlined.Person, stringResource(R.string.developed_by), stringResource(R.string.developer_name), tag = "about_dev")
                 NavRow(Icons.Outlined.Email, email, tag = "about_email") {
                     try {
-                        ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email")))
+                        ctx.startActivity(Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri()))
                     } catch (e: ActivityNotFoundException) {
                         snack.show(noMailApp)
                     }

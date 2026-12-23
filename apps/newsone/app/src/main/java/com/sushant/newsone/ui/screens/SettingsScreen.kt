@@ -114,14 +114,19 @@ fun SettingsScreen(vm: AppVm) {
         }
         pendingNotif = ""
     }
+
     /** Notifications are asked only here, when he turns one on (never in the guide or at launch). */
     fun toggleNotif(kind: String, on: Boolean) {
         haptics.tick()
         val set: (Boolean) -> Unit = { if (kind == "summary") vm.setSummary(it) else vm.setReminder(it) }
         when {
             on -> set(false)
-            Build.VERSION.SDK_INT >= 33 && !Notify.canNotify(ctx) -> { pendingNotif = kind; askNotif.launch(Manifest.permission.POST_NOTIFICATIONS) }
+
+            Build.VERSION.SDK_INT >= 33 && !Notify.canNotify(ctx) -> { pendingNotif = kind
+                askNotif.launch(Manifest.permission.POST_NOTIFICATIONS) }
+
             !Notify.canNotify(ctx) -> openNotificationSettings()
+
             else -> set(true)
         }
     }
@@ -137,11 +142,12 @@ fun SettingsScreen(vm: AppVm) {
             vm.setWeeklyBackup(true, uri.toString())
         }
     }
+    val bookmarksLabel = stringResource(R.string.bookmarks)
     var pdfRange by remember { mutableStateOf(Triple(0L, 0L, false)) }
     val pdfLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri != null) {
             val (from, to, bm) = pdfRange
-            val title = if (bm) ctx.getString(R.string.bookmarks) else "${shortDateText(from)} – ${shortDateText(to)}"
+            val title = if (bm) bookmarksLabel else "${shortDateText(from)} – ${shortDateText(to)}"
             vm.exportPdf(uri, title, from, to, bm) { ok -> snack.show(if (ok) pdfDone else exportFailed) }
         }
     }
@@ -169,7 +175,13 @@ fun SettingsScreen(vm: AppVm) {
                 GroupedItem(GroupPos.MIDDLE, onClick = { toggleNotif("reminder", s.reminderOn) }, modifier = Modifier.testTag("reminder")) {
                     ItemRow(
                         stringResource(R.string.revision_reminder),
-                        if (s.reminderOn && !canNotify) stringResource(R.string.notif_blocked) else if (s.reminderOn) stringResource(R.string.reminder_at, timeLabel(s.reminderMinutes)) else stringResource(R.string.off),
+                        if (s.reminderOn && !canNotify) {
+                            stringResource(R.string.notif_blocked)
+                        } else if (s.reminderOn) {
+                            stringResource(R.string.reminder_at, timeLabel(s.reminderMinutes))
+                        } else {
+                            stringResource(R.string.off)
+                        },
                         trailing = { Switch(s.reminderOn && canNotify, null) },
                     )
                 }
@@ -188,18 +200,21 @@ fun SettingsScreen(vm: AppVm) {
                         "theme" -> GroupedItem(pos, onClick = { themeDialog = true }, modifier = Modifier.testTag("theme")) {
                             ItemRow(stringResource(R.string.theme), stringResource(listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark)[s.theme.ordinal]), trailing = { Icon(painterResource(R.drawable.ic_chevron_right), null) })
                         }
+
                         "black" -> GroupedItem(pos, onClick = {
                             haptics.tick()
                             vm.setPureBlack(!s.pureBlack)
                         }, modifier = Modifier.testTag("pure_black")) {
                             ItemRow(stringResource(R.string.pure_black), stringResource(R.string.pure_black_body), trailing = { Switch(s.pureBlack, null) })
                         }
+
                         "dynamic" -> GroupedItem(pos, onClick = {
                             haptics.tick()
                             vm.setDynamic(!s.dynamicColor)
                         }, modifier = Modifier.testTag("dynamic_color")) {
                             ItemRow(stringResource(R.string.wallpaper_colours), trailing = { Switch(s.dynamicColor, null) })
                         }
+
                         else -> GroupedItem(pos, onClick = { readerSheet = true }, modifier = Modifier.testTag("reader_text_setting")) {
                             ItemRow(stringResource(R.string.reader_text), stringResource(R.string.text_settings), trailing = { Icon(painterResource(R.drawable.ic_chevron_right), null) })
                         }
@@ -217,7 +232,13 @@ fun SettingsScreen(vm: AppVm) {
                 }
                 GroupedItem(GroupPos.MIDDLE, onClick = {
                     haptics.tick()
-                    if (s.weeklyBackup) vm.setWeeklyBackup(false, null) else if (s.backupFolder.isBlank()) folderLauncher.launch(null) else vm.setWeeklyBackup(true, null)
+                    if (s.weeklyBackup) {
+                        vm.setWeeklyBackup(false, null)
+                    } else if (s.backupFolder.isBlank()) {
+                        folderLauncher.launch(null)
+                    } else {
+                        vm.setWeeklyBackup(true, null)
+                    }
                 }, modifier = Modifier.testTag("weekly_backup")) {
                     ItemRow(stringResource(R.string.weekly_backup), stringResource(if (s.backupFolder.isBlank()) R.string.weekly_backup_body else R.string.weekly_backup_folder_set), trailing = { Switch(s.weeklyBackup, null) })
                 }
@@ -239,9 +260,11 @@ fun SettingsScreen(vm: AppVm) {
         }
     }
 
-    if (keepDialog) KeepDialog(s.keep, s.customKeepDays, onDismiss = { keepDialog = false }) { k, days ->
-        vm.setKeep(k, days)
-        keepDialog = false
+    if (keepDialog) {
+        KeepDialog(s.keep, s.customKeepDays, onDismiss = { keepDialog = false }) { k, days ->
+            vm.setKeep(k, days)
+            keepDialog = false
+        }
     }
     if (themeDialog) {
         AlertDialog(
@@ -271,10 +294,12 @@ fun SettingsScreen(vm: AppVm) {
         )
     }
     if (readerSheet) ReaderTextDialog(vm) { readerSheet = false }
-    if (pdfDialog) PdfDialog(onDismiss = { pdfDialog = false }) { from, to, bookmarks ->
-        pdfDialog = false
-        pdfRange = Triple(from, to, bookmarks)
-        pdfLauncher.launch(if (bookmarks) "newsone-bookmarks.pdf" else "newsone-${shortDateText(from)}-${shortDateText(to)}.pdf".replace(' ', '-'))
+    if (pdfDialog) {
+        PdfDialog(onDismiss = { pdfDialog = false }) { from, to, bookmarks ->
+            pdfDialog = false
+            pdfRange = Triple(from, to, bookmarks)
+            pdfLauncher.launch(if (bookmarks) "newsone-bookmarks.pdf" else "newsone-${shortDateText(from)}-${shortDateText(to)}.pdf".replace(' ', '-'))
+        }
     }
 }
 
