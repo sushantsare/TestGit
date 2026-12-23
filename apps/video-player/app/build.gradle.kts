@@ -65,6 +65,13 @@ ksp { arg("room.generateKotlin", "true"); arg("room.schemaLocation", "$projectDi
 
 roborazzi { outputDir.set(file("src/test/screenshots")) }
 
+// Kotlin 2.3.0's compose-mapping task uses an ASM that can't read Java 25 class files (multi-release jars such as
+// bcprov 1.85 ship them) and fails the release build (JetBrains CMP-9446). The mapping only de-obfuscates Compose
+// stack traces in R8 retrace; drop it until Kotlin is moved past 2.3.0.
+composeCompiler {
+    includeComposeMappingFile.set(false)
+}
+
 dependencies {
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)
