@@ -233,8 +233,6 @@ object McqGen {
     }
 }
 
-/** Flashcards from one-liners: a fact with a number, name or place becomes a question; else headline → full line. */
-
 /** He reads in English only: drop items written mostly in Devanagari (PIB's feed sometimes mixes in Hindi). */
 object Lang {
     fun isMostlyHindi(s: String): Boolean {
@@ -244,6 +242,7 @@ object Lang {
     }
 }
 
+/** Flashcards from one-liners: a fact with a number, name or place becomes a question; else headline → full line. */
 object CardGen {
     private val number = Regex("(₹\\s?[\\d,.]+\\s?(?:crore|lakh|billion|million)?|\\d[\\d,.]*\\s?(?:%|per cent|crore|lakh|km|mw|gw)?)", RegexOption.IGNORE_CASE)
 
