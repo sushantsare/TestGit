@@ -1,6 +1,5 @@
 package com.sushant.omr.data
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -39,10 +38,14 @@ object PdfPlan {
 /** The response PDF: the bubble sheet with every option, then the plain answer list. */
 class SheetPdf(private val context: Context) {
     /** The app's variable font, copied out once because a chosen weight can only be built from a file. */
-    @get:SuppressLint("ResourceType") // a font resource is readable as a plain file
     private val fontFile: File by lazy {
         File(context.cacheDir, "sheet_font.ttf").also { f ->
-            if (f.length() == 0L) context.resources.openRawResource(R.font.google_sans_flex).use { i -> f.outputStream().use { i.copyTo(it) } }
+            if (f.length() == 0L) {
+                val part = File(context.cacheDir, "sheet_font.part") // never leave a half-copied font behind
+                //noinspection ResourceType a font resource is readable as a plain file
+                context.resources.openRawResource(R.font.google_sans_flex).use { i -> part.outputStream().use { i.copyTo(it) } }
+                part.renameTo(f)
+            }
         }
     }
 
@@ -58,6 +61,8 @@ class SheetPdf(private val context: Context) {
             this.color = color
             typeface = face
             textAlign = align
+            // joined or swapped shapes ("tt", the raised ":") reach a PDF without their letters, so text could not be read back
+            fontFeatureSettings = "'liga' 0, 'clig' 0, 'dlig' 0, 'calt' 0, 'rlig' 0"
         }
 
     private val title = text(18f, face = bold)

@@ -104,7 +104,10 @@ adb shell input keyevent KEYCODE_HOME; sleep 2
 check leave_pauses "$(has_log 'paused: left the app')"
 check paused_notification "$(adb shell dumpsys notification --noredact | grep -c 'Paused, ' | awk '{print ($1>0)?1:0}')"
 adb exec-out screencap -p > $OUT/screens/NOTIF_status_bar.png
-adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > $OUT/screens/NOTIF_paused.png
+adb shell cmd statusbar send-disable-flag none >/dev/null 2>&1
+adb shell cmd statusbar expand-notifications; sleep 2
+ui | grep -q 'text="Paused, ' || { adb shell input swipe 300 5 300 1500 300; sleep 2; }
+adb exec-out screencap -p > $OUT/screens/NOTIF_paused.png
 B=$(ui | tr '>' '\n' | grep 'text="Paused, ' | head -1 | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')
 if [ -n "$B" ]; then set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 3; else adb shell cmd statusbar collapse; fi
 check notification_opens_sheet "$(ui | grep -c 'resource-id="paused_clock"')"

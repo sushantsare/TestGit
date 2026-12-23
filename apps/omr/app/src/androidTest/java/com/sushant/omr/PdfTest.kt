@@ -44,6 +44,7 @@ class PdfTest {
                 }
                 if (Build.VERSION.SDK_INT >= 35) {
                     val found = Regex("(\\d+)-(blank|[A-F])").findAll(text.replace(Regex("[\\u0002\\r\\n]+"), " ")).associate { it.groupValues[1].toInt() to it.groupValues[2] }
+                    assertTrue("header text", text.contains("Submitted ") && text.contains(Regex("\\d:\\d\\d [ap]m")))
                     (1..n).forEach { q -> assertEquals("$n questions, Q$q in <${text.take(400)}>", s.answers[q]?.let(Format::letter) ?: "blank", found[q]) }
                 }
             }
