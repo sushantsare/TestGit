@@ -25,6 +25,7 @@ class VpApp : Application() {
     val thumbs by lazy { Thumbs(this) }
 
     override fun onCreate() {
+        StartTrace.mark("app_onCreate")
         super.onCreate()
         if (BuildConfig.DEBUG) { // audit T4: main-thread disk/network and leaked closables are logged in debug builds
             StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build())
@@ -40,6 +41,7 @@ class VpApp : Application() {
         SmbPool.textBadLink = getString(R.string.smb_bad_link)
         // startup stays light: fonts are read off the main thread before the first screen needs them, and the
         // shared-folder list (Network only) is loaded once the first screen is up (SmbPool falls back to the database)
+        StartTrace.mark("app_ready")
         appScope.launch(Dispatchers.Default) {
             runCatching {
                 val r = androidx.compose.ui.text.font.createFontFamilyResolver(this@VpApp)

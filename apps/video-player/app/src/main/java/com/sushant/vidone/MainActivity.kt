@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -33,6 +34,7 @@ class MainActivity : AppCompatActivity() {
     private var startRoute by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        StartTrace.mark("activity_onCreate")
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         // the splash stays until settings are read, so the theme and start screen are right on the first frame
@@ -45,6 +47,7 @@ class MainActivity : AppCompatActivity() {
             val loaded by app.prefs.loaded.collectAsStateWithLifecycle()
             val s by vm.settings.collectAsStateWithLifecycle()
             if (loaded) {
+                LaunchedEffect(Unit) { StartTrace.mark("compose_start"); androidx.compose.runtime.withFrameNanos { }; StartTrace.mark("first_frame") }
                 val dark = isDark(s.theme)
                 DisposableEffect(dark) {
                     // status/navigation bar icons follow the app's own theme, not only the phone's

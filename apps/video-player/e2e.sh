@@ -47,7 +47,9 @@ adb logcat -d -s LeakCanary:D | grep -oE "[0-9]+ APPLICATION LEAKS" > $A/T5-leak
 L=$(awk '{s+=$1} END{print s+0}' $A/T5-leaks.txt); echo "T5 app_leaks=$L" >> $LOG
 # T6 startup (release APK = what ships)
 adb uninstall $PKG >/dev/null 2>&1; adb install -r "$REL" >/dev/null 2>&1
+adb logcat -c
 for i in $(seq 1 10); do adb shell am force-stop $PKG; sleep 1; adb shell am start -W -n $ACT | grep TotalTime | awk '{print $2}'; done > $A/T6-cold.txt
+adb logcat -d -s VidOneStart:I ActivityTaskManager:I | grep -E "VidOneStart|Displayed com.sushant" > $A/T6-trace.txt
 echo "T6 cold_median_ms=$(sort -n $A/T6-cold.txt | sed -n '5p')" >> $LOG
 for i in $(seq 1 5); do adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell am start -W -n $ACT | grep TotalTime | awk '{print $2}'; done > $A/T6-warm.txt
 # back to debug for the rest

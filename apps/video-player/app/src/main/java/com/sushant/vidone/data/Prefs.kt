@@ -99,6 +99,7 @@ class Prefs(private val context: Context, private val scope: CoroutineScope) {
         scope.launch(Dispatchers.IO) {
             val p = context.settingsStore.data.catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }.first()
             p[key]?.let { raw -> runCatching { json.decodeFromString(Settings.serializer(), raw) }.getOrNull() }?.let { _settings.value = it }
+            com.sushant.vidone.StartTrace.mark("prefs_loaded")
             _loaded.value = true
         }
     }

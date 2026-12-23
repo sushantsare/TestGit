@@ -106,6 +106,7 @@ fun LibraryScreen(vm: MainVm) {
     val visibleFolders = remember(lib, s) { sortFolders(lib.folders.filter { s.showHiddenFolders || it.path !in lib.hiddenFolders }, s) }
     val visibleVideos = remember(lib, s) { lib.videos.filter { s.showHiddenFolders || it.e.folder !in lib.hiddenFolders } }
 
+    LaunchedEffect(lib.loaded) { if (lib.loaded) com.sushant.vidone.StartTrace.mark("library_loaded") }
     TabScaffold(vm, "home", topBar = { LibrarySearchBar() }, fab = { if (hasAccess) ResumeFab(vm) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             Spacer(Modifier.height(sp.s))
