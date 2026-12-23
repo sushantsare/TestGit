@@ -220,12 +220,12 @@ fun LookCard(theme: Int, dark: Boolean, pureBlack: Boolean, tag: String, onTheme
  * space on both sides (selected-state symmetry rule).
  */
 @Composable
-fun SegmentRow(options: List<String>, selected: Int, tagPrefix: String, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
+fun SegmentRow(options: List<String>, selected: Int, tagPrefix: String, modifier: Modifier = Modifier, container: Color = MaterialTheme.colorScheme.surfaceContainerHigh, onSelect: (Int) -> Unit) {
     val haptics = rememberHaptics()
     val cs = MaterialTheme.colorScheme
     val colors = ToggleButtonColors(
-        containerColor = cs.surfaceContainerHigh, contentColor = cs.onSurface,
-        disabledContainerColor = cs.surfaceContainerHigh, disabledContentColor = cs.onSurfaceVariant,
+        containerColor = container, contentColor = cs.onSurface,
+        disabledContainerColor = container, disabledContentColor = cs.onSurfaceVariant,
         checkedContainerColor = cs.primary, checkedContentColor = cs.onPrimary,
     )
     Row(

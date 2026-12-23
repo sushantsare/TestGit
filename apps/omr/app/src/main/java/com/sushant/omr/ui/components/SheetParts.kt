@@ -157,7 +157,7 @@ fun LockedRow(q: Int, sheet: Sheet, cell: Dp) {
     CapFontScale(BUBBLE_FONT_CAP) {
         Row(
             Modifier.fillMaxWidth().height(Dimens.sheetRow).padding(horizontal = sp.xs).padding(start = sp.s)
-                .clearAndSetSemantics { contentDescription = text }.testTag("locked_$q"),
+                .testTag("locked_$q").clearAndSetSemantics { contentDescription = text },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(

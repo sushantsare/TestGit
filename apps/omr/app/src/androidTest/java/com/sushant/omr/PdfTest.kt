@@ -37,13 +37,14 @@ class PdfTest {
                     r.openPage(i).use { p ->
                         val bmp = Bitmap.createBitmap(p.width * 2, p.height * 2, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
                         p.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                        Shots.save("pdf_${n}q_page${i + 1}", bmp)
+                        // the first page carries the real PDF behind the picture, so it can be opened with other tools
+                        Shots.save("pdf_${n}q_page${i + 1}", bmp, if (i == 0) file.readBytes() else null)
                         if (Build.VERSION.SDK_INT >= 35) p.textContents.forEach { text.append(it.text).append('\n') }
                     }
                 }
                 if (Build.VERSION.SDK_INT >= 35) {
                     val found = Regex("(\\d+)-(blank|[A-F])").findAll(text.replace(Regex("[\\u0002\\r\\n]+"), " ")).associate { it.groupValues[1].toInt() to it.groupValues[2] }
-                    (1..n).forEach { q -> assertEquals("$n questions, Q$q", s.answers[q]?.let(Format::letter) ?: "blank", found[q]) }
+                    (1..n).forEach { q -> assertEquals("$n questions, Q$q in <${text.take(400)}>", s.answers[q]?.let(Format::letter) ?: "blank", found[q]) }
                 }
             }
         }

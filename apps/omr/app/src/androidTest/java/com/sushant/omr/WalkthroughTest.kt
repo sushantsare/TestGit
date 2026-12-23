@@ -151,6 +151,7 @@ class WalkthroughTest {
 
     private fun guide() {
         waitTag("step_count", 10_000)
+        settle()
         shot("setup_1")
         tap("setup_next")
         shot("setup_2")
@@ -303,6 +304,7 @@ class WalkthroughTest {
         back()
         waitTag("start_test")
         expect(runBlocking { app.settings.flow.first() }.draft.name == "TRE 4.0 Mock 8", "the next test is named Mock 8")
+        expect(nodes("field_name").fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.EditableText)?.text == "TRE 4.0 Mock 8", "Home shows the next name")
         shot("home_after")
         tap("past_0")
         waitTag("share_pdf")

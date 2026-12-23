@@ -175,7 +175,7 @@ fun BottomSheet(title: String, tag: String, onClose: () -> Unit, content: @Compo
     val sp = LocalSpacing.current
     ModalBottomSheet(
         onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.testTag(tag),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, modifier = Modifier.testTag(tag),
     ) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = sp.l, end = sp.l, bottom = sp.l), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = Dimens.formMaxWidth).fillMaxWidth()) {
@@ -234,7 +234,7 @@ private fun NumberSheet(title: String, value: Int, range: IntRange, quick: List<
     BottomSheet(title, "number_sheet", onClose) {
         NumberField(state, range, error, "number_field", ImeAction.Done, done)
         Spacer(Modifier.height(sp.m))
-        SegmentRow(quick.map { it.toString() }, quick.indexOf(state.text.toString().toIntOrNull()), "quick") { state.setTextAndPlaceCursorAtEnd(quick[it].toString()) }
+        SegmentRow(quick.map { it.toString() }, quick.indexOf(state.text.toString().toIntOrNull()), "quick", container = MaterialTheme.colorScheme.surfaceContainer) { state.setTextAndPlaceCursorAtEnd(quick[it].toString()) }
         Spacer(Modifier.height(sp.l))
         MainButton(stringResource(R.string.done), "number_done", onClick = done)
     }

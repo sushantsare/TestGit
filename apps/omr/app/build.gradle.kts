@@ -104,4 +104,5 @@ dependencies {
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.compose.ui.test.junit4.accessibility)   // audit T2
     androidTestImplementation(libs.room.testing)
+    debugImplementation(libs.serialization.json)   // the version room-testing needs; not in the release APK
 }

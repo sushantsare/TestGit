@@ -35,7 +35,7 @@ class MainActivity : AppCompatActivity() {
         // the splash stays until settings are read, so the theme is right on the first frame (no blocking read)
         splash.setKeepOnScreenCondition { app.settings.state.value == null }
         enableEdgeToEdge()
-        if (BuildConfig.DEBUG) debugHooks(app, intent)
+        if (BuildConfig.DEBUG && savedInstanceState == null) debugHooks(app, intent)
         // after a restore (rotation, or process death then Recents) the old launch intent must not be replayed
         if (savedInstanceState == null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
             pendingRoute = intent.getStringExtra(EXTRA_ROUTE)

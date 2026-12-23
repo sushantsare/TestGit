@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -85,8 +86,9 @@ fun HomeScreen(vm: AppVm) {
     val past by vm.past.collectAsStateWithLifecycle()
     val draft = s.draft
     // a new text state when the app itself renames the draft ("Mock 7" → "Mock 8"), never while he types
-    val name = rememberSaveable(draft.rev, saver = TextFieldState.Saver) { TextFieldState(draft.name) }
-    val subject = rememberSaveable(draft.rev, saver = TextFieldState.Saver) { TextFieldState(draft.subject) }
+    // key(), not an input: coming back from another screen, rememberSaveable restores the old text whatever its inputs say
+    val name = key(draft.rev) { rememberSaveable(saver = TextFieldState.Saver) { TextFieldState(draft.name) } }
+    val subject = key(draft.rev) { rememberSaveable(saver = TextFieldState.Saver) { TextFieldState(draft.subject) } }
     LaunchedEffect(name) { snapshotFlow { name.text.toString() }.drop(1).distinctUntilChanged().collect { vm.setName(it) } }
     LaunchedEffect(subject) { snapshotFlow { subject.text.toString() }.drop(1).distinctUntilChanged().collect { vm.setSubject(it) } }
 

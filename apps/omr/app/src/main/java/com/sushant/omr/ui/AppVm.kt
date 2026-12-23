@@ -13,8 +13,10 @@ import com.sushant.omr.data.Sheet
 import com.sushant.omr.data.SheetPdf
 import com.sushant.omr.data.TestRow
 import com.sushant.omr.data.ThemeMode
+import com.sushant.omr.ui.theme.AppMotion
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -71,6 +73,17 @@ class AppVm(application: Application) : AndroidViewModel(application) {
             }
         }
         return ok
+    }
+
+    /** One question at a time: shows the filled answer for a moment, then moves on, unless he went elsewhere meanwhile. */
+    fun fillAndAdvance(k: Int) {
+        val q = live.value?.test?.cursor ?: return
+        if (!engine.fill(q, k, toggle = true)) return
+        viewModelScope.launch {
+            delay(AppMotion.NEXT_QUESTION_MS)
+            val now = live.value
+            if (now != null && now.test.cursor == q && now.answers[q] == k) engine.moveTo(q + 1)
+        }
     }
 
     fun fill(q: Int, k: Int, toggle: Boolean): Boolean = engine.fill(q, k, toggle)

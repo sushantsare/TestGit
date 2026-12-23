@@ -31,7 +31,11 @@ adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 start_debug --ei seed 40 --ei testSeconds 3000
 
 # T3 crash crawl
+# keep the monkey inside the app: a pulled-down shade takes focus and gives a false "no focused window" ANR
+adb shell cmd statusbar disable-for-setup true >/dev/null 2>&1
 adb shell monkey -p $PKG -s 42 --throttle 80 --pct-syskeys 0 -v 5000 > $A/T3-monkey.txt 2>&1
+adb shell cmd statusbar disable-for-setup false >/dev/null 2>&1
+adb logcat -d | grep -A25 "ANR in $PKG" > $A/T3-anr.txt
 echo "T3 crashes=$(crashes) anrs=$(anrs)" | tee -a $LOG > $A/T3.txt
 # T4 StrictMode / T5 leaks (debug build logs them)
 # only this app's violations: blocks whose stack mentions the app's own package
@@ -39,6 +43,7 @@ adb logcat -d -s StrictMode:D | grep -A30 "policy violation" > $A/T4-strictmode-
 V=$(awk -v p="$PKG" '/policy violation/{if(b&&hit)n++; b=1; hit=0} index($0,"at " p){hit=1} END{if(b&&hit)n++; print n+0}' $A/T4-strictmode-all.txt)
 echo "T4 app_violations=$V" >> $LOG
 adb logcat -d -s LeakCanary:D | grep -oE "[0-9]+ APPLICATION LEAKS" > $A/T5-leaks.txt
+adb logcat -d -s LeakCanary:D | grep -A70 "APPLICATION LEAKS" > $A/T5-leak-traces.txt
 L=$(awk '{s+=$1} END{print s+0}' $A/T5-leaks.txt); echo "T5 app_leaks=$L" >> $LOG
 # T6 startup (release APK = what ships)
 adb uninstall $PKG >/dev/null 2>&1; adb install -r "$REL" >/dev/null 2>&1
@@ -109,7 +114,7 @@ check resume_keeps_answers "$(ui | grep -c 'resource-id="row_3"')"
 # the app is killed in the background: the paused test is still there
 adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell am kill $PKG; sleep 1
 adb shell am start -W -n $ACT >/dev/null; sleep 3
-check killed_paused_test_kept "$(ui | grep -c 'resource-id="paused_card"')"
+check killed_paused_test_kept "$(ui | grep -cE 'resource-id="paused_(card|clock)"')"
 
 # power button: the clock keeps running, no pause
 fresh --ei testSeconds 3000
@@ -140,17 +145,19 @@ if [ "$(adb shell dumpsys audio | grep -cE 'mode.*(IN_CALL|IN_COMMUNICATION)')" 
 adb emu gsm cancel 5551234 >/dev/null; sleep 2
 
 # back swipe held halfway: a plain fade, on every page under Home
+for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 1; done
 fresh --ei seed 3
 H=$(adb shell wm size | tail -1 | sed 's/.*x//' | tr -d '\r'); W=$(adb shell wm size | tail -1 | sed 's/.*: //;s/x.*//')
 for r in settings about diagnostics; do
   adb shell am start -n $ACT --es route $r >/dev/null; sleep 2
-  adb shell input swipe 2 $((H/2)) $((W*2/3)) $((H/2)) 2500 & sleep 1.6
+  adb shell input swipe 2 $((H/2)) $((W*2/3)) $((H/2)) 4000 & sleep 2.8
   adb exec-out screencap -p > $OUT/screens/BACK_${r}_mid_swipe.png; wait; sleep 1
 done
 adb shell am start -n $ACT --es route home >/dev/null; sleep 2; tap_id past_0
-adb shell input swipe 2 $((H/2)) $((W*2/3)) $((H/2)) 2500 & sleep 1.6
+adb shell input swipe 2 $((H/2)) $((W*2/3)) $((H/2)) 4000 & sleep 2.8
 adb exec-out screencap -p > $OUT/screens/BACK_finished_mid_swipe.png; wait; sleep 1
 
+for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 0; done
 # a message can be swiped away
 adb shell am start -n $ACT --es route diagnostics >/dev/null; sleep 2; tap_id diag_clear
 B=$(ui | tr '>' '\n' | grep 'text="Crash log cleared' | head -1 | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\2 \4/p')

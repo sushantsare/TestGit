@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -97,6 +98,17 @@ fun FinishedContent(sheet: Sheet, working: Boolean, onBack: () -> Unit, onShare:
     val t = sheet.test
     val paperSet = if (t.paperSet.isEmpty()) "" else stringResource(R.string.set_letter, t.paperSet)
     ScreenScaffold(t.name, Format.details(t.subject, paperSet), onBack) { pad ->
+        val short = LocalWindowInfo.current.containerDpSize.height < Dimens.shortHeight
+        val top: @Composable () -> Unit = {
+            if (short) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.l)) {
+                    Box(Modifier.weight(1f)) { Status(sheet) }
+                    ShareButton(working, Modifier.weight(1f), big = false, onShare)
+                }
+            } else {
+                Status(sheet)
+            }
+        }
         Column(Modifier.padding(pad).fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             BoxWithConstraints(
                 Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)), contentAlignment = Alignment.TopCenter,
@@ -105,9 +117,9 @@ fun FinishedContent(sheet: Sheet, working: Boolean, onBack: () -> Unit, onShare:
                 if (columns > 1) {
                     val per = BLOCK * columns
                     LazyColumn(
-                        Modifier.testTag("locked_rows"), contentPadding = PaddingValues(horizontal = sp.xl, vertical = sp.xs), verticalArrangement = Arrangement.spacedBy(sp.l),
+                        Modifier.testTag("locked_rows"), contentPadding = PaddingValues(start = sp.xl, end = sp.xl, top = sp.xs, bottom = sp.xxl), verticalArrangement = Arrangement.spacedBy(sp.l),
                     ) {
-                        item("status", "status") { Status(sheet) }
+                        item("status", "status") { top() }
                         items((t.questions + per - 1) / per, key = { it }, contentType = { "block" }) { b ->
                             BlockRow(columns, b * per, t.questions) { q, width -> LockedRow(q, sheet, bubbleCell(width, t.options)) }
                         }
@@ -115,7 +127,7 @@ fun FinishedContent(sheet: Sheet, working: Boolean, onBack: () -> Unit, onShare:
                 } else {
                     Column(Modifier.widthIn(max = Dimens.formMaxWidth).padding(horizontal = sp.s)) {
                         val cell = bubbleCell(minOf(this@BoxWithConstraints.maxWidth, Dimens.formMaxWidth) - sp.l, t.options)
-                        Box(Modifier.padding(top = sp.xs, bottom = sp.s)) { Status(sheet) }
+                        Box(Modifier.padding(top = sp.xs, bottom = sp.s)) { top() }
                         Surface(color = cs.surfaceContainer, shape = SheetShapes.card, modifier = Modifier.weight(1f, fill = false).fillMaxWidth()) {
                             LazyColumn(Modifier.testTag("locked_rows"), contentPadding = PaddingValues(vertical = sp.xs)) {
                                 items(t.questions, key = { it + 1 }, contentType = { "row" }) { i -> LockedRow(i + 1, sheet, cell) }
@@ -124,16 +136,19 @@ fun FinishedContent(sheet: Sheet, working: Boolean, onBack: () -> Unit, onShare:
                     }
                 }
             }
+            if (short) return@Column
             Surface(color = cs.surfaceContainerHigh, shape = SheetShapes.panel, modifier = Modifier.fillMaxWidth().shadow(Dimens.panelShadow, SheetShapes.panel)) {
                 Box(Modifier.navigationBarsPadding().padding(sp.l), contentAlignment = Alignment.Center) {
-                    MainButton(
-                        stringResource(R.string.share_pdf), "share_pdf", Modifier.widthIn(max = Dimens.formMaxWidth), icon = R.drawable.ic_share, big = true, enabled = !working, onClick = onShare,
-                    )
+                    ShareButton(working, Modifier.widthIn(max = Dimens.formMaxWidth), big = true, onShare)
                 }
             }
         }
     }
 }
+
+@Composable
+private fun ShareButton(working: Boolean, modifier: Modifier, big: Boolean, onShare: () -> Unit) =
+    MainButton(stringResource(R.string.share_pdf), "share_pdf", modifier, icon = R.drawable.ic_share, big = big, enabled = !working, onClick = onShare)
 
 @Composable
 private fun Status(sheet: Sheet) {

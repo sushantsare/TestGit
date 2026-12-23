@@ -1,5 +1,6 @@
 package com.sushant.omr.data
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -38,6 +39,7 @@ object PdfPlan {
 /** The response PDF: the bubble sheet with every option, then the plain answer list. */
 class SheetPdf(private val context: Context) {
     /** The app's variable font, copied out once because a chosen weight can only be built from a file. */
+    @get:SuppressLint("ResourceType") // a font resource is readable as a plain file
     private val fontFile: File by lazy {
         File(context.cacheDir, "sheet_font.ttf").also { f ->
             if (f.length() == 0L) context.resources.openRawResource(R.font.google_sans_flex).use { i -> f.outputStream().use { i.copyTo(it) } }

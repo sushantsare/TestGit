@@ -49,7 +49,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -81,7 +80,6 @@ import com.sushant.omr.ui.components.SheetRow
 import com.sushant.omr.ui.components.bubbleCell
 import com.sushant.omr.ui.components.polygonShape
 import com.sushant.omr.ui.components.rememberHaptics
-import com.sushant.omr.ui.theme.AppMotion
 import com.sushant.omr.ui.theme.CapFontScale
 import com.sushant.omr.ui.theme.Dimens
 import com.sushant.omr.ui.theme.LocalSpacing
@@ -89,7 +87,6 @@ import com.sushant.omr.ui.theme.SheetShapes
 import com.sushant.omr.ui.theme.SheetType
 import com.sushant.omr.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 private const val GONE_MS = 600L
 private const val SECOND = 1_000L
@@ -106,7 +103,6 @@ class SheetActions(
 fun SheetScreen(vm: AppVm) {
     val nav = LocalNav.current
     val haptics = rememberHaptics()
-    val scope = rememberCoroutineScope()
     val ready by vm.ready.collectAsStateWithLifecycle()
     val live by vm.live.collectAsStateWithLifecycle()
     val s by vm.settings.collectAsStateWithLifecycle()
@@ -126,7 +122,8 @@ fun SheetScreen(vm: AppVm) {
         return
     }
     val view = LocalView.current
-    DisposableEffect(view) { // the screen stays on while the test runs (his choice)
+    DisposableEffect(view) {
+        // the screen stays on while the test runs (his choice)
         view.keepScreenOn = true
         onDispose { view.keepScreenOn = false }
     }
@@ -149,15 +146,7 @@ fun SheetScreen(vm: AppVm) {
             },
             onOne = { k ->
                 haptics.tick()
-                val q = vm.live.value?.test?.cursor ?: return@SheetActions
-                if (vm.fill(q, k, toggle = true) && q < n) {
-                    scope.launch {
-                        delay(AppMotion.NEXT_QUESTION_MS)
-                        // move on only if he has not gone elsewhere or changed his mind meanwhile
-                        val now = vm.live.value
-                        if (now != null && now.test.cursor == q && now.answers[q] == k) vm.moveTo(q + 1)
-                    }
-                }
+                vm.fillAndAdvance(k)
             },
             onMark = {
                 haptics.tick()
@@ -187,7 +176,7 @@ fun SheetScreen(vm: AppVm) {
 fun SheetContent(sheet: Sheet, oneView: Boolean, left: () -> Long, actions: SheetActions) {
     BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         val tablet = maxWidth >= Dimens.twoPane && maxHeight >= Dimens.twoPaneMinHeight
-        val short = !tablet && maxHeight < Dimens.shortHeight && maxWidth > maxHeight
+        val short = !tablet && maxHeight < Dimens.twoPaneMinHeight && maxWidth > maxHeight
         when {
             tablet -> TabletSheet(sheet, oneView, left, actions, maxWidth)
             short -> SidewaysSheet(sheet, oneView, left, actions)
@@ -214,7 +203,7 @@ private fun PhoneSheet(sheet: Sheet, oneView: Boolean, left: () -> Long, a: Shee
                 Rows(sheet, a, Modifier.weight(1f).padding(horizontal = sp.s))
             }
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = SheetShapes.panel,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, shape = SheetShapes.panel,
                 modifier = Modifier.fillMaxWidth().shadow(Dimens.panelShadow, SheetShapes.panel),
             ) {
                 Column(Modifier.navigationBarsPadding().padding(start = sp.m, end = sp.m, top = sp.xs, bottom = sp.m), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -284,7 +273,7 @@ private fun TabletSheet(sheet: Sheet, oneView: Boolean, left: () -> Long, a: She
 
 @Composable
 private fun Panel(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.extraLarge, modifier = modifier) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, shape = MaterialTheme.shapes.extraLarge, modifier = modifier) {
         Column(Modifier.padding(LocalSpacing.current.m), content = content)
     }
 }
@@ -355,7 +344,7 @@ private fun SubmitButton(a: SheetActions, modifier: Modifier = Modifier) {
 @Composable
 private fun Toolbar(a: SheetActions, modifier: Modifier = Modifier) {
     val sp = LocalSpacing.current
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = SheetShapes.toolbar, modifier = modifier.fillMaxWidth()) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface, shape = SheetShapes.toolbar, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.heightIn(min = Dimens.buttonBig).padding(horizontal = sp.s), verticalAlignment = Alignment.CenterVertically) {
             PlainIcon(R.drawable.ic_chevron_left, stringResource(R.string.cd_previous), "previous") { a.onStep(-1) }
             PlainIcon(R.drawable.ic_chevron_right, stringResource(R.string.cd_next), "next") { a.onStep(1) }

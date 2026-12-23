@@ -15,7 +15,7 @@ object Shots {
         InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let { save(name, it) }
     }
 
-    fun save(name: String, bmp: Bitmap) {
+    fun save(name: String, bmp: Bitmap, extra: ByteArray? = null) {
         runCatching {
             val v = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, "%03d_%s.png".format(++n, name))
@@ -24,7 +24,10 @@ object Shots {
             }
             val r = InstrumentationRegistry.getInstrumentation().targetContext.contentResolver
             val uri = r.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v) ?: return
-            r.openOutputStream(uri)?.use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            r.openOutputStream(uri)?.use { o ->
+                bmp.compress(Bitmap.CompressFormat.PNG, 100, o)
+                extra?.let(o::write)
+            }
         }
     }
 }
