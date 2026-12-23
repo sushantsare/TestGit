@@ -24,9 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,23 +76,22 @@ fun ExerciseScreen(vm: AppVm, id: String) {
                 if (!added) snack.show("Removed from ${Library.dayNames[day - 1]}", "Undo") { old.forEach { vm.savePlan(it) } }
             }
         },
-        onStrength = { nav.go("strength/$id") },
+        onStrength = { nav.go("strength/$id") }, onModel = { nav.go("model/$id") },
     )
 }
 
 @Composable
-fun ExerciseContent(ex: Exercise, d: GymData, onBack: () -> Unit, onFav: (Boolean) -> Unit, onDay: (Int) -> Unit, onStrength: () -> Unit) {
+fun ExerciseContent(ex: Exercise, d: GymData, onBack: () -> Unit, onFav: (Boolean) -> Unit, onDay: (Int) -> Unit, onStrength: () -> Unit, onModel: () -> Unit = {}) {
     val sp = LocalSpacing.current
     val c = LocalAppColors.current
     val h = rememberHaptics()
     val state = rememberModelState(ex.id)
     val film = Models.has(LocalContext.current, ex.id)
     val fav = ex.id in d.favourites
-    var full by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Box(Modifier.fillMaxWidth().height(Dimens.exerciseHero).clip(HeroShapes.workout).background(c.hero)) {
-                ModelView(ex.id, ex.name, Modifier.fillMaxSize().padding(bottom = if (film) Dimens.stepper else Dimens.zero).statusBarsPadding().clickable(onClickLabel = "Full screen") { full = true }, state, active = !full)
+                ModelView(ex.id, ex.name, Modifier.fillMaxSize().padding(bottom = if (film) Dimens.stepper else Dimens.zero).statusBarsPadding().clickable(onClickLabel = "Full screen") { onModel() }, state)
                 Row(Modifier.fillMaxWidth().statusBarsPadding().padding(sp.s)) {
                     IconButton(onBack, Modifier.testTag("back")) { Icon(painterResource(R.drawable.ic_arrow_back), "Back", tint = c.onHero) }
                     Spacer(Modifier.weight(1f))
@@ -132,6 +128,5 @@ fun ExerciseContent(ex: Exercise, d: GymData, onBack: () -> Unit, onFav: (Boolea
             }
         }
         Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(c.hero))
-        if (full) FullModel(ex.id) { full = false }
     }
 }

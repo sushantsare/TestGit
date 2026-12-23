@@ -73,6 +73,7 @@ import com.sushant.gymone.ui.screens.EditWorkoutScreen
 import com.sushant.gymone.ui.screens.ExerciseScreen
 import com.sushant.gymone.ui.screens.ExercisesScreen
 import com.sushant.gymone.ui.screens.FinishScreen
+import com.sushant.gymone.ui.screens.FullModel
 import com.sushant.gymone.ui.screens.PickScreen
 import com.sushant.gymone.ui.screens.PlanScreen
 import com.sushant.gymone.ui.screens.ProgressScreen
@@ -120,7 +121,7 @@ val tabs = listOf(
 private val TAB_ROUTES = tabs.map { it.route }.toSet()
 
 /** Edge-to-edge screens without the rail; they keep clear of the gesture bar themselves. */
-private val FULL_ROUTES = setOf("setup", "workout", "finish")
+private val FULL_ROUTES = setOf("setup", "workout", "finish", "model")
 
 /** Screens with a graphite top (or bottom) ask for white system bar icons; everything else follows the theme. */
 class Bars {
@@ -224,7 +225,7 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
             Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
                 .semantics { testTagsAsResourceId = BuildConfig.DEBUG },
         ) {
-            if (rail && route != null && route !in FULL_ROUTES) {
+            if (rail && route != null && route.substringBefore('/') !in FULL_ROUTES) {
                 // M3 Expressive collapsed wide navigation rail (the old rail is superseded)
                 WideNavigationRail(modifier = Modifier.testTag("nav_rail")) {
                     tabs.forEach { t ->
@@ -296,6 +297,7 @@ private fun Graph(nav: NavHostController, vm: AppVm, start: String) {
         page("progress") { ProgressScreen(vm) }
         page("pick/{day}", listOf(navArgument("day") { type = NavType.IntType })) { e -> PickScreen(vm, e.arguments?.getInt("day") ?: 1) }
         page("exercise/{id}") { e -> ExerciseScreen(vm, e.arguments?.getString("id").orEmpty()) }
+        page("model/{id}") { e -> FullModel(e.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
         page("workout") { WorkoutScreen(vm) }
         page("finish") { FinishScreen(vm) }
         page("strength/{id}") { e -> StrengthScreen(vm, e.arguments?.getString("id").orEmpty()) }

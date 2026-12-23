@@ -181,7 +181,10 @@ fun WorkoutScreen(vm: AppVm) {
             Elapsed(vm, l.workout.startedAt)
         }
         val f = full
-        if (f != null) FullModel(f) { full = null }
+        if (f != null) {
+            BackHandler { full = null }
+            FullModel(f) { full = null }
+        }
     }
     if (leave) {
         LeaveSheet(
@@ -614,7 +617,6 @@ fun FullModel(id: String, onClose: () -> Unit) {
     val state = rememberModelState(id)
     val name = if (Library.has(id)) Library[id].name else (Library.warmUpper + Library.warmLower + Library.warmPull).firstOrNull { it.id == id }?.name.orEmpty()
     val film = Models.has(LocalContext.current, id)
-    BackHandler(onBack = onClose)
     WhiteBarIcons(nav = true)
     Box(Modifier.fillMaxSize().background(c.hero).clickable(remember { MutableInteractionSource() }, null) { }.testTag("full_model")) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
