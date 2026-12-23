@@ -128,6 +128,7 @@ class Repo(private val context: Context, private val db: AppDb) {
         var madeMcqs = 0
         for (raw in r.items) {
             if (items.byUrl(raw.url) != null) continue
+            if (Lang.isMostlyHindi(raw.title)) continue
             val text = raw.title + " " + raw.body.take(600)
             val topics = Topics.tag(text, raw.hint)
             val one = if (raw.oneLinerOnly) raw.title else Text.oneLiner(raw.title, raw.body)

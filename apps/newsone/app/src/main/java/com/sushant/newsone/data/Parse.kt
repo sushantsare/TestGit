@@ -133,7 +133,7 @@ object Extract {
     const val DAY = "day"
     const val THREAD = "thread"
 
-    private val appointed = Regex("^(.{3,60}?)\\s+(?:has been |is |was )?(?:appointed|named|re-?appointed|elected)\\s+(?:as\\s+)?(?:the\\s+)?(?:new\\s+)?(.{3,80}?)(?:\\s+(?:of|for)\\s+(.{2,60}))?(?:[.;,]|$)", RegexOption.IGNORE_CASE)
+    private val appointed = Regex("^(.{3,60}?)\\s+(?:has been |is |was )?(?:appointed|named|re-?appointed|elected)\\s+(?:as\\s+)?(?:the\\s+)?(?:new\\s+)?(.{3,80}?)(?:\\s+(?:of|for)\\s+(.{2,60}?))?(?:[.;,]|$)", RegexOption.IGNORE_CASE)
     private val takesCharge = Regex("^(.{3,60}?)\\s+(?:takes|took|assumes|assumed)\\s+charge\\s+as\\s+(?:the\\s+)?(?:new\\s+)?(.{3,80}?)(?:[.;,]|$)", RegexOption.IGNORE_CASE)
     private val rank = Regex("(India|Bihar|[A-Z][a-z]+)\\s+(?:ranks?|ranked|placed|secures?|secured)\\s+(?:at\\s+)?(\\d{1,3}(?:st|nd|rd|th))\\s+(?:position\\s+)?(?:in|on|among)\\s+(?:the\\s+)?(.{4,90}?)(?:[.;,]|$)")
     private val wins = Regex("^(.{3,60}?)\\s+(?:wins?|won|bags?|bagged|clinch(?:es|ed)?)\\s+(?:the\\s+)?(.{4,90}?)(?:[.;,]|$)", RegexOption.IGNORE_CASE)
@@ -234,8 +234,21 @@ object McqGen {
 }
 
 /** Flashcards from one-liners: a fact with a number, name or place becomes a question; else headline → full line. */
+
+/** He reads in English only: drop items written mostly in Devanagari (PIB's feed sometimes mixes in Hindi). */
+object Lang {
+    fun isMostlyHindi(s: String): Boolean {
+        val letters = s.filter { it.isLetter() }
+        if (letters.isEmpty()) return false
+        return letters.count { it in '\u0900'..'\u097F' } * 10 > letters.length * 3
+    }
+}
+
 object CardGen {
     private val number = Regex("(₹\\s?[\\d,.]+\\s?(?:crore|lakh|billion|million)?|\\d[\\d,.]*\\s?(?:%|per cent|crore|lakh|km|mw|gw)?)", RegexOption.IGNORE_CASE)
+
+    private val year = Regex("(19|20)\\d{2}")
+    private val acronym = Regex("\\b[A-Z]{2,6}\\b")
 
     data class Card(val front: String, val back: String)
 
@@ -244,11 +257,14 @@ object CardGen {
         if (who != null) return Card("Who has been appointed as ${who.key}?", oneLiner)
         val win = extracts.firstOrNull { it.kind == Extract.SPORT || it.kind == Extract.AWARD }
         if (win != null) return Card("Who won the ${win.key}?", oneLiner)
-        val m = number.find(oneLiner)
-        if (m != null && m.value.any(Char::isDigit)) {
+        // years (2026) make poor blanks; prefer amounts, ranks and counts
+        val m = number.findAll(oneLiner).firstOrNull { it.value.any(Char::isDigit) && !year.matches(it.value.trim()) }
+        if (m != null) {
             val blanked = oneLiner.replaceRange(m.range, "____")
             return Card(blanked, oneLiner)
         }
+        val org = acronym.find(oneLiner)
+        if (org != null) return Card(oneLiner.replaceRange(org.range, "____"), oneLiner)
         return Card(oneLiner.substringBefore(';').substringBefore(',').take(90) + "…?", oneLiner)
     }
 }

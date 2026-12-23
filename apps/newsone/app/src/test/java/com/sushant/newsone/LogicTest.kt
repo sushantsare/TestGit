@@ -101,6 +101,22 @@ class LogicTest {
         assertTrue(who.front.startsWith("Who"))
     }
 
+    @Test fun flashcardsSkipYearsAndUseAcronyms() {
+        val c = CardGen.make("RBI issues Secondary Market Directions, 2026", emptyList())
+        assertTrue(c.front.startsWith("____ issues"))
+        assertEquals("GDP grew ____ in Q2 of 2026", CardGen.make("GDP grew 8.2% in Q2 of 2026", emptyList()).front)
+    }
+
+    @Test fun whoPostStopsAtSentenceEnd() {
+        val f = Extract.all("Nisha Verma appointed as Managing Director of NABARD. The bank's board approved the appointment.", listOf(Topics.APPOINTMENTS)).first { it.kind == Extract.WHO }
+        assertEquals("Managing Director of NABARD", f.key)
+    }
+
+    @Test fun hindiItemsAreDetected() {
+        assertTrue(com.sushant.newsone.data.Lang.isMostlyHindi("प्रधानमंत्री ने वाराणसी में नारी सम्मान कार्यक्रम में भाग लिया"))
+        assertFalse(com.sushant.newsone.data.Lang.isMostlyHindi("PM attends Nari Samman programme in Varanasi"))
+    }
+
     @Test fun leitnerBoxes() {
         assertEquals(1, Leitner.next(0, true))
         assertEquals(0, Leitner.next(3, false))
