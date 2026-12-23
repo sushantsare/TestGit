@@ -27,3 +27,7 @@ phone's clock cannot shift it. After a phone restart the wall clock is used. `Te
 
 ## Test hooks (debug builds)
 `--ez skipSetup true`, `--ei seed <n>` past sheets, `--ei testSeconds <s>` starts a test (optional `--ei questions <n>`), `--es route <route>`.
+
+## Signing
+Permanent key: alias `omr`, held by Sushant (never in this repo). CI signs with it once the four `OMR_*` secrets exist; until then CI
+output carries the test key and the delivered APK is signed separately. Certificate SHA-256: see `audit/signing-cert.txt`.
