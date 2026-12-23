@@ -119,7 +119,7 @@ class WalkthroughTest {
     private fun startTest(questions: Int = 150, options: Int = 5) {
         scenario.onActivity {
             app.engine.discard()
-            app.engine.start(NewTest("TRE 4.0 Mock 8", "C", "English", questions, options, 150))
+            app.engine.start(NewTest("शिक्षक भर्ती मॉक 8", "C", "हिन्दी", questions, options, 150))
         }
     }
 

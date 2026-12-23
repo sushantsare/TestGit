@@ -22,7 +22,7 @@ class PdfTest {
     private val app get() = ApplicationProvider.getApplicationContext<App>()
 
     private fun sheet(n: Int, options: Int) = Sheet(
-        TestRow(1_766_400_000_000, "TRE 4.0 Mock 7 – a rather long name that has to be cut", "B", "English", n, options, 9_000_000, 1_766_400_000_000, remainingMs = 960_000, pauses = 2, submittedAt = 1_766_408_040_000),
+        TestRow(1_766_400_000_000, if (n == 1) "शिक्षक भर्ती मॉक 7" else "TRE 4.0 Mock 7 – a rather long name that has to be cut", "B", if (n == 1) "हिन्दी" else "English", n, options, 9_000_000, 1_766_400_000_000, remainingMs = 960_000, pauses = 2, submittedAt = 1_766_408_040_000),
         (1..n).filter { it % 7 != 0 }.associateWith { it % options }, (1..n step 13).toSet(),
     )
 

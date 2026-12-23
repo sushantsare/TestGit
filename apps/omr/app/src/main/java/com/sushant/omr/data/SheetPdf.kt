@@ -188,7 +188,14 @@ class SheetPdf(private val context: Context) {
             add(Line(context.getString(R.string.pdf_marked), true))
             marks.forEach { add(Line(it, false)) }
         }
-        return all.chunked(LINES_PER_PAGE)
+        val pages = mutableListOf(mutableListOf<Line>())
+        all.forEachIndexed { i, line ->
+            // a heading never stands alone at the foot of a page
+            val needs = if (line.heading && i < all.lastIndex) 2 else 1
+            if (pages.last().size + needs > LINES_PER_PAGE) pages += mutableListOf<Line>()
+            pages.last() += line
+        }
+        return pages
     }
 
     private fun drawList(c: Canvas, rows: List<Line>) {
