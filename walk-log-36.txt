@@ -1,0 +1,84 @@
+12-23 03:02:21.178  2673  2673 I AndroidJUnitRunner: newApplication com.sushant.newsone.App
+12-23 03:02:22.842  2673  2673 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-23 03:02:22.846  2673  2673 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-23 03:02:23.202  2673  3002 D AndroidJUnitRunner: onStart is called.
+12-23 03:02:25.499  2673  3002 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-23 03:02:25.499  2673  3002 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-23 03:02:25.499  2673  3002 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-23 03:02:25.499  2673  3002 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-23 03:02:25.499  2673  3002 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-23 03:02:25.499  2673  3002 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-23 03:02:25.499  2673  3002 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~pbtQyX4-V4UVD3LkY1J-fA==/com.sushant.newsone.test-EVC_RpYhN2Mb9qKrknEiCA==/base.apk", zip file "/data/app/~~cm5UU9H89m5Q32T7cGcOzQ==/com.sushant.newsone-M1EKdeze_aAh_fUsT0ZcKg==/base.apk"],nativeLibraryDirectories=[/data/app/~~pbtQyX4-V4UVD3LkY1J-fA==/com.sushant.newsone.test-EVC_RpYhN2Mb9qKrknEiCA==/lib/x86_64, /data/app/~~cm5UU9H89m5Q32T7cGcOzQ==/com.sushant.newsone-M1EKdeze_aAh_fUsT0ZcKg==/lib/x86_64, /data/app/~~pbtQyX4-V4UVD3LkY1J-fA==/com.sushant.newsone.test-EVC_RpYhN2Mb9qKrknEiCA==/base.apk!/lib/x86_64, /data/app/~~cm5UU9H89m5Q32T7cGcOzQ==/com.sushant.newsone-M1EKdeze_aAh_fUsT0ZcKg==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-23 03:02:25.499  2673  3002 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-23 03:02:25.499  2673  3002 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-23 03:02:27.147  2673  3002 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-23 03:02:27.147  2673  3002 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-23 03:02:28.199  2673  3002 I TestRunner: run started: 3 tests
+12-23 03:02:28.219  2673  3002 I TestRunner: started: everyScreenPassesAtf(com.sushant.newsone.AccessibilityTest)
+12-23 03:03:01.879  2673  3002 I TestRunner: finished: everyScreenPassesAtf(com.sushant.newsone.AccessibilityTest)
+12-23 03:03:02.496  2673  3002 I TestRunner: started: currentSchemaOpens(com.sushant.newsone.MigrationTest)
+12-23 03:03:03.024  2673  3002 I TestRunner: finished: currentSchemaOpens(com.sushant.newsone.MigrationTest)
+12-23 03:03:03.037  2673  3002 I TestRunner: started: walkEveryScreen(com.sushant.newsone.WalkthroughTest)
+12-23 03:03:05.532  2673  3002 I Walk    : shot setup_1_welcome
+12-23 03:03:08.305  2673  3002 I Walk    : shot setup_2
+12-23 03:03:10.559  2673  3002 I Walk    : shot setup_3
+12-23 03:03:12.495  2673  3002 I Walk    : shot setup_4
+12-23 03:03:14.411  2673  3002 I Walk    : shot setup_5
+12-23 03:03:16.475  2673  3002 I Walk    : shot setup_5_dark
+12-23 03:03:18.116  2673  3002 I Walk    : shot setup_5_black
+12-23 03:03:21.075  2673  3002 I Walk    : shot setup_6
+12-23 03:03:22.890  2673  3002 I Walk    : shot home_first_fetch
+12-23 03:03:25.247  2673  3002 I Walk    : shot home
+12-23 03:03:26.975  2673  3002 I Walk    : shot home_topic_bihar
+12-23 03:03:30.069  2673  3002 I Walk    : shot reader
+12-23 03:03:30.087  2673  3002 I Walk    : no key facts on this note (ok for some items)
+12-23 03:03:31.709  2673  3002 I Walk    : shot reader_next
+12-23 03:03:33.990  2673  3002 I Walk    : shot reader_text_sheet
+12-23 03:03:40.431  2673  3002 I Walk    : shot reader_with_note
+12-23 03:03:45.252  2673  3002 I Walk    : shot search_results
+12-23 03:03:48.421  2673  3002 I Walk    : shot sources
+12-23 03:03:50.373  2673  3002 I Walk    : shot source_sheet
+12-23 03:03:53.885  2673  3002 I Walk    : shot download_month
+12-23 03:03:57.081  2673  3002 I Walk    : shot settings
+12-23 03:03:59.045  2673  3002 I Walk    : shot settings_keep
+12-23 03:04:01.169  2673  3002 I Walk    : shot settings_keep_custom
+12-23 03:04:03.887  2673  3002 I Walk    : shot settings_theme
+12-23 03:04:07.268  2673  3002 I Walk    : shot settings_dark
+12-23 03:04:08.932  2673  3002 I Walk    : shot settings_black
+12-23 03:04:10.634  2673  3002 I Walk    : shot home_black
+12-23 03:04:12.113  2673  3002 I Walk    : shot home_dark
+12-23 03:04:16.277  2673  3002 I Walk    : shot settings_time
+12-23 03:04:19.853  2673  3002 I Walk    : shot settings_pdf
+12-23 03:04:23.081  2673  3002 I Walk    : shot about
+12-23 03:04:25.071  2673  3002 I Walk    : shot diagnostics
+12-23 03:04:27.585  2673  3002 I Walk    : shot quiz_tab
+12-23 03:04:29.393  2673  3002 I Walk    : shot quiz_start_sheet
+12-23 03:04:31.686  2673  3002 I Walk    : shot quiz_play
+12-23 03:04:33.277  2673  3002 I Walk    : shot quiz_answered
+12-23 03:04:53.168  2673  3002 I Walk    : shot quiz_results
+12-23 03:04:55.577  2673  3002 I Walk    : shot stats
+12-23 03:04:58.417  2673  3002 I Walk    : shot quiz_topic_sheet
+12-23 03:05:01.565  2673  3002 I Walk    : shot revise_tab
+12-23 03:05:03.168  2673  3002 I Walk    : shot flashcard_front
+12-23 03:05:05.328  2673  3002 I Walk    : shot flashcard_back
+12-23 03:05:09.016  2673  3002 I Walk    : shot calendar
+12-23 03:05:12.399  2673  3002 I Walk    : shot bookmarks
+12-23 03:05:16.127  2673  3002 I Walk    : shot weekly
+12-23 03:05:18.636  2673  3002 I Walk    : shot explore_tab
+12-23 03:05:21.197  2673  3002 I Walk    : shot ex_threads
+12-23 03:05:22.791  2673  3002 I Walk    : shot thread_timeline
+12-23 03:05:27.397  2673  3002 I Walk    : shot ex_who
+12-23 03:05:31.022  2673  3002 I Walk    : shot ex_numbers
+12-23 03:05:34.644  2673  3002 I Walk    : shot ex_awards
+12-23 03:05:38.241  2673  3002 I Walk    : shot ex_days
+12-23 03:05:41.978  2673  3002 I Walk    : shot snackbar
+12-23 03:05:46.990  2673  3002 I Walk    : shot home_font_1.4
+12-23 03:05:50.358  2673  3002 I Walk    : shot vis8_start_sel_mode0_1.4
+12-23 03:05:52.576  2673  3002 I Walk    : shot vis8_start_sel_mode1_1.4
+12-23 03:05:55.978  2673  3002 I Walk    : shot settings_font_1.4
+12-23 03:05:59.968  2673  3002 I Walk    : shot home_font_2.0
+12-23 03:06:03.381  2673  3002 I Walk    : shot vis8_start_sel_mode0_2.0
+12-23 03:06:05.630  2673  3002 I Walk    : shot vis8_start_sel_mode1_2.0
+12-23 03:06:09.063  2673  3002 I Walk    : shot settings_font_2.0
+12-23 03:06:10.280  2673  3002 I TestRunner: finished: walkEveryScreen(com.sushant.newsone.WalkthroughTest)
+12-23 03:06:10.595  2673  3002 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored

@@ -1,0 +1,28 @@
+== newsone e2e on Android 16 (main) ==
+Performing Streamed Install
+Success
+install_release=PASSED
+launch=PASSED
+Performing Streamed Install
+Success
+T3 crashes=0 anrs=0
+T4 app_violations=0
+T5 app_leaks=0
+T6 cold_median_ms=1018
+T7 Janky frames: 53 (86.89%)
+T13 crashes_after_5000=0 anrs=0
+T9 crashes=0
+T10 crashes=0
+T11 crashes=0
+T12 upgrade=N/A (first version)
+T14 crashes=0 anrs=0
+T9 reader_restored=PASSED
+T10 offline_fetch_failures=5 crashes=0
+T10 failure_banner=PASSED
+FETCH pib: 12-23 03:06:29.978  6784  6810 I NewsOne : fetch pib ok +0 items +0 mcqs
+FETCH rbi: 12-23 03:06:54.594  6784  6810 I NewsOne : fetch rbi ok +9 items +2 mcqs
+FETCH affairscloud: 12-23 03:06:56.571  6784  6810 I NewsOne : fetch affairscloud ok +50 items +60 mcqs
+FETCH adda247: 12-23 03:06:57.785  6784  6803 I NewsOne : fetch adda247 failed: IOException HTTP 403
+FETCH drishti: 12-23 03:07:02.240  6784  6810 I NewsOne : fetch drishti ok +56 items +42 mcqs
+REAL crashes=0
+notif_blocked_state=PASSED

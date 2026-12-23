@@ -1,0 +1,7 @@
+W1 app/src/main/java/com/sushant/newsone/ui/screens/HomeScreen.kt:157  review wording: "offline"
+W1 app/src/main/java/com/sushant/newsone/ui/screens/QuizScreens.kt:431  review wording: "leave_save"
+W1 app/src/main/java/com/sushant/newsone/ui/screens/QuizScreens.kt:437  review wording: "leave_discard"
+W1 app/src/main/res/values/strings.xml:0  review wording in "leave_quiz_title": "Leave this quiz?"
+W1 app/src/main/res/values/strings.xml:0  review wording in "offline_bar": "No internet · showing saved news"
+
+check_design_tokens: 0 error(s), 5 warning(s) to review

@@ -1,0 +1,13 @@
+--------- beginning of main
+12-23 03:06:27.285  6784  6810 I NewsOne : pib feed entries=20 hindi=20 first=खेलो इंडिया यूथ गेम्स 2026 के समापन समार
+12-23 03:06:28.818  6784  6810 I NewsOne : pib feed entries=20 hindi=20 first=खेलो इंडिया यूथ गेम्स 2026 के समापन समार
+12-23 03:06:29.974  6784  6810 I NewsOne : pib feed entries=20 hindi=20 first=खेलो इंडिया यूथ गेम्स 2026 के समापन समार
+12-23 03:06:29.978  6784  6810 I NewsOne : fetch pib ok +0 items +0 mcqs
+12-23 03:06:54.594  6784  6810 I NewsOne : fetch rbi ok +9 items +2 mcqs
+12-23 03:06:55.974  6784  6810 I NewsOne : affairscloud 'Current Affairs 23 December 2026' html=64402 items=17
+12-23 03:06:56.036  6784  6810 I NewsOne : affairscloud 'Current Affairs 22 December 2026' html=65643 items=18
+12-23 03:06:56.086  6784  6810 I NewsOne : affairscloud 'Current Affairs 20 & 21 December 2026' html=62029 items=16
+12-23 03:06:56.571  6784  6810 I NewsOne : fetch affairscloud ok +50 items +60 mcqs
+12-23 03:06:57.241  6784  6810 I NewsOne : adda247 feed blocked: HTTP 403
+12-23 03:06:57.785  6784  6803 I NewsOne : fetch adda247 failed: IOException HTTP 403
+12-23 03:07:02.240  6784  6810 I NewsOne : fetch drishti ok +56 items +42 mcqs

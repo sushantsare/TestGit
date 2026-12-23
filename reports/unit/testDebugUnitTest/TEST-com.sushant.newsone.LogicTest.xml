@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.newsone.LogicTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-23T02:58:28.521Z" hostname="runnervmee2he" time="0.166">
+  <properties/>
+  <testcase name="flashcardsBlankNumbersOrAskWho" classname="com.sushant.newsone.LogicTest" time="0.023"/>
+  <testcase name="leitnerBoxes" classname="com.sushant.newsone.LogicTest" time="0.013"/>
+  <testcase name="rankQuestionHasNearbyOrdinals" classname="com.sushant.newsone.LogicTest" time="0.01"/>
+  <testcase name="affairsCloudSkipsTableBeforeFirstHeadline" classname="com.sushant.newsone.LogicTest" time="0.07"/>
+  <testcase name="whoPostStopsAtSentenceEnd" classname="com.sushant.newsone.LogicTest" time="0.002"/>
+  <testcase name="qaListBecomesMcq" classname="com.sushant.newsone.LogicTest" time="0.0"/>
+  <testcase name="mcqNeedsThreeRealDistractors" classname="com.sushant.newsone.LogicTest" time="0.0"/>
+  <testcase name="drishtiPageSplitsOnHeadlinesNotSubheads" classname="com.sushant.newsone.LogicTest" time="0.007"/>
+  <testcase name="mistakesLeaveAfterTwoRightInARow" classname="com.sushant.newsone.LogicTest" time="0.0"/>
+  <testcase name="affairsCloudDailyPostSplitsIntoItems" classname="com.sushant.newsone.LogicTest" time="0.004"/>
+  <testcase name="affairsCloudQaList" classname="com.sushant.newsone.LogicTest" time="0.002"/>
+  <testcase name="hindiItemsAreDetected" classname="com.sushant.newsone.LogicTest" time="0.001"/>
+  <testcase name="retentionCutoff" classname="com.sushant.newsone.LogicTest" time="0.0"/>
+  <testcase name="extractionFindsAppointmentsRanksWinnersDays" classname="com.sushant.newsone.LogicTest" time="0.001"/>
+  <testcase name="oneLinerUsesHeadlineOrFirstSentence" classname="com.sushant.newsone.LogicTest" time="0.001"/>
+  <testcase name="rssTitlesLoseHtmlTags" classname="com.sushant.newsone.LogicTest" time="0.006"/>
+  <testcase name="bugReportHasTheBasics" classname="com.sushant.newsone.LogicTest" time="0.008"/>
+  <testcase name="streakCountsReadOrQuizDays" classname="com.sushant.newsone.LogicTest" time="0.001"/>
+  <testcase name="timeLabels" classname="com.sushant.newsone.LogicTest" time="0.004"/>
+  <testcase name="keyFactsKeepLabelledAndNumericLines" classname="com.sushant.newsone.LogicTest" time="0.0"/>
+  <testcase name="staticGkMatchesKeywords" classname="com.sushant.newsone.LogicTest" time="0.002"/>
+  <testcase name="scheduleSlots" classname="com.sushant.newsone.LogicTest" time="0.001"/>
+  <testcase name="duplicatesMatchSimilarTitlesWithinTwoDays" classname="com.sushant.newsone.LogicTest" time="0.001"/>
+  <testcase name="topicsFromKeywordsAndSections" classname="com.sushant.newsone.LogicTest" time="0.001"/>
+  <testcase name="flashcardsSkipYearsAndUseAcronyms" classname="com.sushant.newsone.LogicTest" time="0.001"/>
+  <testcase name="factLinesBecomeNumberMcqs" classname="com.sushant.newsone.LogicTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

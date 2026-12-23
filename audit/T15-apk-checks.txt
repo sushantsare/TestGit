@@ -1,0 +1,29 @@
+APK   /tmp/out/newsone.apk  (3.6M)
+--- badging
+package: name='com.sushant.newsone' versionCode='1' versionName='1.0.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'NewsOne'
+--- permissions
+android.permission.ACCESS_NETWORK_STATE
+android.permission.INTERNET
+android.permission.POST_NOTIFICATIONS
+android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.WAKE_LOCK
+com.sushant.newsone.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+PASS  every permission is in the table
+--- signature
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+V2 Signer: certificate SHA-256 digest: 7b98e5ce7efa528ca21211315185aa571b6b77bb491f296efcad42055879ac34
+--- native libraries
+      2 lib/arm64-v8a
+      2 lib/armeabi-v7a
+      2 lib/x86
+      2 lib/x86_64
+PASS  16 KB page alignment (REL4)
+verify_apk: PASS
