@@ -78,6 +78,9 @@ val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name =
 /** Flags and secrets that must not travel with backups (PIN hash, "already asked" flags); excluded in backup rules. */
 val Context.deviceStateStore: DataStore<Preferences> by preferencesDataStore(name = "device_state")
 
+/** The audio and subtitle track picked for each video ("audio|<key>", "text|<key>"); restored when it plays again. */
+val Context.trackMemoryStore: DataStore<Preferences> by preferencesDataStore(name = "track_memory")
+
 /**
  * App settings as one immutable object, stored as JSON in Preferences DataStore. [now] is an in-memory copy so
  * the player can read it synchronously; [update] changes it instantly and writes in the background (no Save button).

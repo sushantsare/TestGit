@@ -132,7 +132,7 @@ fun CoursesScreen(vm: MainVm) {
                             onClick = { nav.navigate("folder/" + enc(f.path)) }, shapes = shapes, colors = segColors(),
                             modifier = Modifier.testTag("course:${f.name}"),
                             leadingContent = { FolderIcon(f) },
-                            supportingContent = { Text(stringResource(R.string.lectures_of, f.done, f.count), maxLines = 1) },
+                            supportingContent = { Text(androidx.compose.ui.res.pluralStringResource(R.plurals.lectures_of, f.count, f.done, f.count), maxLines = 1) },
                             trailingContent = { Text("${f.percent}%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                         ) { Text(f.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
@@ -172,7 +172,7 @@ private fun CourseHero(vm: MainVm, f: Folder, bookmarks: Int) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.keep_going), style = MaterialTheme.typography.labelLarge, color = ink)
                 Text(f.name, style = MaterialTheme.typography.titleLarge, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(stringResource(R.string.lectures_of, f.done, f.count) + " · " + pluralStringResourceSafe(R.plurals.bookmarks_count, bookmarks),
+                Text(androidx.compose.ui.res.pluralStringResource(R.plurals.lectures_of, f.count, f.done, f.count) + " · " + pluralStringResourceSafe(R.plurals.bookmarks_count, bookmarks),
                     style = MaterialTheme.typography.bodyMedium, color = ink)
             }
             Spacer(Modifier.width(Space.m))

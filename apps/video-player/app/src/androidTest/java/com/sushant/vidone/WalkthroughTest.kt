@@ -185,10 +185,14 @@ class WalkthroughTest {
         if (has("p:more")) problem("Clean layout shows the ⋮ as well as Tools (same panel twice)")
         click("p:tools"); settle(); shot("player_tools")
         click("tool:bookmark"); settle(); shot("player_bookmarks")
-        if (has("addBookmark")) { click("addBookmark"); settle()
-            runCatching { compose.onNodeWithTag("bookmarkNote").performTextInput("Definition of a sonnet") }
-            click("saveBookmark"); settle() }
-        back(); click("playerSurface"); settle(); shot("player_bookmark_dot")
+        // Clean layout: "Add bookmark" lives in the top bar only (never twice), so the panel has no Add button
+        if (has("addBookmark")) problem("Bookmarks panel repeats the top bar's Add bookmark")
+        back(); if (!has("p:bookmarkAdd")) click("playerSurface")
+        click("p:bookmarkAdd"); settle()
+        runCatching { compose.onNodeWithTag("bookmarkNote").performTextInput("Definition of a sonnet") }
+        click("saveBookmark"); settle()
+        if (!has("p:bookmarkAdd")) click("playerSurface")
+        settle(); shot("player_bookmark_dot")
         val bm = runBlocking { app.db.dao().bookmarkCount() }
         if (bm < 1) {
             problem("bookmark not saved")

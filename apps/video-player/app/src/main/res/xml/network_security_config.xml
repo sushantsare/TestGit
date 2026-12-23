@@ -2,8 +2,8 @@
 <!-- VidOne plays links the user types or opens (http/https, home media servers, LAN shares).
      Android blocks plain http:// by default, which broke those streams, so cleartext is allowed for
      user-chosen media; trust stays with the system certificates only. -->
-<network-security-config>
-    <base-config cleartextTrafficPermitted="true">
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config cleartextTrafficPermitted="true" tools:ignore="InsecureBaseConfiguration">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>

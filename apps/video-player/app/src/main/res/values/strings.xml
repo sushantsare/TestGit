@@ -26,11 +26,8 @@
     <string name="app_name">VidOne</string>
     <string name="appearance">Appearance</string>
     <string name="asc_first">Oldest / A first</string>
-    <string name="audio">Audio</string>
     <string name="audio_delay">Audio delay</string>
-    <string name="audio_delay_b">Bluetooth headphones can make sound arrive late. Add delay until lips and voice match.</string>
     <string name="audio_track">Audio track</string>
-    <string name="audio_tracks">Audio tracks</string>
     <string name="auto_next">Play the next video automatically</string>
     <string name="back">Back</string>
     <string name="back_10">Back 10 seconds</string>
@@ -42,7 +39,6 @@
     <string name="bass_boost">Bass boost</string>
     <string name="bg_off">Background play off</string>
     <string name="bg_on">Keeps playing with the screen off</string>
-    <string name="bookmark">Bookmark</string>
     <string name="bookmark_at">Bookmark at %1$s</string>
     <string name="bookmark_saved">Bookmark saved</string>
     <string name="bookmarks">Bookmarks</string>
@@ -65,13 +61,11 @@
     <string name="computer_ip">Computer IP or name</string>
     <string name="computers_wifi">Computers on Wi-Fi (shared folders)</string>
     <string name="confirm_pin">Enter the PIN again</string>
-    <string name="continue_learning">Continue learning</string>
     <string name="continue_watching">Continue watching</string>
     <string name="continue_word">Continue</string>
     <string name="course_badge">COURSE</string>
     <string name="course_done_of">Course · %1$d of %2$d done</string>
     <string name="course_finished">Course finished</string>
-    <string name="course_line">%1$d of %2$d · Next: %3$s</string>
     <string name="course_view">Course view</string>
     <string name="course_view_b" formatted="false">Show % done and Continue next lecture</string>
     <string name="courses">Courses</string>
@@ -162,7 +156,6 @@
     <string name="g_volume_b" formatted="false">Swipe up or down on the right side (above 100% boosts)</string>
     <string name="gestures">Gestures</string>
     <string name="gestures_b">Brightness, volume, seek, double-tap, zoom, hold for 2×</string>
-    <string name="grid">Grid</string>
     <string name="help">Help</string>
     <string name="hidden_folders">Hidden folders</string>
     <string name="hide">Hide</string>
@@ -190,10 +183,7 @@
     <string name="library_privacy">Library and privacy</string>
     <string name="licences">Open-source licences</string>
     <string name="link_bad">Enter a full link starting with http:// or https://</string>
-    <string name="link_hint">Video files, .m3u8 and .mpd streams</string>
-    <string name="list">List</string>
     <string name="load_subtitle">Load a subtitle file…</string>
-    <string name="lock">Lock</string>
     <string name="lock_now">Lock now</string>
     <string name="lock_screen">Lock the screen</string>
     <string name="locked_hint">Screen locked. Long-press the lock to unlock.</string>
@@ -217,7 +207,6 @@
 
 Computers: share a folder on your Windows laptop, then add it here with the laptop\'s IP address, the folder name and your Windows username and password.</string>
     <string name="network_help_t">Playing over the network</string>
-    <string name="new_badge">NEW</string>
     <string name="new_playlist">New playlist</string>
     <string name="new_tab">New tab</string>
     <string name="new_word">New</string>
@@ -269,8 +258,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="pip_on_leave_b">Picture-in-picture when you go Home while playing</string>
     <string name="play">Play</string>
     <string name="play_all">Play all</string>
-    <string name="play_link">Play a link</string>
-    <string name="play_link_btn">Play link</string>
     <string name="play_pause">Play or pause</string>
     <string name="playback_speed">Playback speed</string>
     <string name="player">Player</string>
@@ -373,7 +360,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="subtitle_sample">Wordsworth called poetry the spontaneous overflow of powerful feelings.</string>
     <string name="subtitle_style">Subtitle style</string>
     <string name="subtitle_style_b">Size, colour, background, position</string>
-    <string name="subtitles">Subtitles</string>
     <string name="subtitles_audio">Subtitles and audio</string>
     <string name="tab_all">All videos</string>
     <string name="tab_empty_b">Open any video, folder or playlist, tap ⋮ → Add to tab.</string>
@@ -400,14 +386,11 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="username">Username</string>
     <string name="username_hint">Your Windows account (leave empty for guest)</string>
     <string name="version_x">Version %1$s</string>
-    <string name="video_link">Video link (URL)</string>
     <string name="videos">Videos</string>
-    <string name="view">View</string>
     <string name="volume_boost">Volume boost</string>
     <string name="watched">Watched</string>
     <string name="widget_desc">Your unfinished videos, one tap to resume</string>
     <string name="widget_empty">Nothing to continue yet. Tap to open VidOne.</string>
-    <string name="x_of_y">%1$s of %2$s</string>
     <string name="yesterday">Yesterday</string>
     <string name="your_tab">Your tab</string>
     <string name="your_tab_course">Your tab · Course view</string>
@@ -477,7 +460,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="kids_unlocked">Unlocked</string>
     <string name="cd_bookmark_at">Bookmark at %1$s, %2$s</string>
     <string name="bookmark_jumped">Jumped</string>
-    <string name="library">Library</string>
     <string name="link">Link</string>
     <string name="pause">Pause</string>
     <string name="playlist_short">Playlist</string>
@@ -485,7 +467,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="show_as_list">Show as list</string>
     <string name="widget_label">Continue watching</string>
     <string name="press_back_again">Press back again to exit</string>
-    <string name="total_on_phone">%1$s · %2$s on this phone</string>
     <plurals name="n_minutes"><item quantity="one">%1$d minute</item><item quantity="other">%1$d minutes</item></plurals>
     <plurals name="days_n"><item quantity="one">%1$d day</item><item quantity="other">%1$d days</item></plurals>
     <plurals name="seconds_long"><item quantity="one">%1$d second</item><item quantity="other">%1$d seconds</item></plurals>
@@ -517,11 +498,11 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="shuffle_play">Shuffle play</string>
     <string name="search_in_x">Search in %1$s</string>
     <string name="keep_going">Keep going</string>
-    <string name="lectures_of">%1$d of %2$d lectures</string>
     <string name="up_next">Up next</string>
     <string name="play_next_lecture">Play next lecture</string>
     <string name="all_courses">All courses</string>
     <string name="type_link">Type a video link</string>
     <string name="up_next_in">Up next in %1$d s</string>
     <string name="play_now">Play now</string>
+    <plurals name="lectures_of"><item quantity="one">%1$d of %2$d lecture</item><item quantity="other">%1$d of %2$d lectures</item></plurals>
 </resources>

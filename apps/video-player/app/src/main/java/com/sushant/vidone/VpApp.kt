@@ -38,8 +38,20 @@ class VpApp : Application() {
         SmbPool.lookup = { id -> db.dao().server(id) }
         SmbPool.textRemoved = getString(R.string.smb_removed)
         SmbPool.textBadLink = getString(R.string.smb_bad_link)
-        appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+        // startup stays light: fonts are read off the main thread before the first screen needs them, and the
+        // shared-folder list (Network only) is loaded once the first screen is up (SmbPool falls back to the database)
+        appScope.launch(Dispatchers.Default) {
+            runCatching {
+                val r = androidx.compose.ui.text.font.createFontFamilyResolver(this@VpApp)
+                r.preload(com.sushant.vidone.ui.theme.GoogleSans)
+                r.preload(com.sushant.vidone.ui.theme.GoogleSansFlex)
+            }
+        }
+        appScope.launch(Dispatchers.IO) {
+            kotlinx.coroutines.delay(STARTUP_SETTLE_MS)
             db.dao().serversFlow().collect { list -> SmbPool.known = list.associateBy { it.id } }
         }
     }
+
+    private companion object { const val STARTUP_SETTLE_MS = 3_000L }
 }

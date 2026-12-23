@@ -6,6 +6,7 @@ import android.media.audiofx.LoudnessEnhancer
 import android.net.Uri
 import android.os.SystemClock
 import androidx.core.net.toUri
+import androidx.datastore.preferences.core.edit
 import androidx.media3.common.*
 import androidx.media3.common.text.CueGroup
 import androidx.media3.common.util.UnstableApi
@@ -15,6 +16,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
 import com.sushant.vidone.data.*
+import com.sushant.vidone.data.trackMemoryStore
 import java.io.File
 import kotlin.math.log10
 import kotlin.math.roundToInt
@@ -119,13 +121,21 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     // ------------------------------------------------------------------ track memory (per video)
 
     /** The audio and subtitle track the user picked for each video, restored when that video plays again. */
-    private val trackMemory by lazy { context.getSharedPreferences("track_memory", Context.MODE_PRIVATE) }
+    // Preferences DataStore (no SharedPreferences in app code); kept in memory so the player reads it at once
+    private val trackMemory = java.util.concurrent.ConcurrentHashMap<String, String>()
+    init {
+        scope.launch {
+            context.trackMemoryStore.data.collect { p -> p.asMap().forEach { (k, v) -> if (v is String) trackMemory[k.name] = v } }
+        }
+    }
     private var restoredFor: String? = null
     private fun remember(kind: String, value: String) {
         val key = current?.key ?: return
-        trackMemory.edit().putString("$kind|$key", value).apply()
+        val k = "$kind|$key"
+        trackMemory[k] = value
+        scope.launch { context.trackMemoryStore.edit { it[androidx.datastore.preferences.core.stringPreferencesKey(k)] = value } }
     }
-    private fun recalled(kind: String): String? = current?.key?.let { trackMemory.getString("$kind|$it", null) }
+    private fun recalled(kind: String): String? = current?.key?.let { trackMemory["$kind|$it"] }
 
     val hasItem get() = queue.isNotEmpty()
     val current: PlayItem? get() = queue.getOrNull(index)
