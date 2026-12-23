@@ -126,7 +126,7 @@ fun FolderScreen() = Phone {
 
 // ---------------- Player (landscape, Clean layout) ----------------
 @Composable
-fun PlayerScreen() {
+fun PlayerScreen(tools: Boolean = false) {
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         Image(painterResource(R.drawable.t_physics_hd), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(
@@ -146,7 +146,7 @@ fun PlayerScreen() {
                 Text("Lecture 7 · Laws of Motion", style = MaterialTheme.typography.titleMedium, color = Color.White)
                 Text("Physics · Class 12", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.75f))
             }
-            listOf(R.drawable.ic_subtitles, R.drawable.ic_music_note, R.drawable.ic_bookmark_add).forEach {
+            listOf(R.drawable.ic_subtitles, R.drawable.ic_bookmark_add).forEach {
                 IconButton(onClick = {}) { Ic(it, tint = Color.White) }
             }
         }
@@ -183,6 +183,48 @@ fun PlayerScreen() {
                 IconButton(onClick = {}) { Ic(R.drawable.ic_aspect_ratio) }
                 IconButton(onClick = {}) { Ic(R.drawable.ic_screen_rotation) }
                 IconButton(onClick = {}) { Ic(R.drawable.ic_picture_in_picture_alt) }
+            }
+        }
+        if (tools) ToolsPanel(Modifier.align(Alignment.CenterEnd))
+    }
+}
+
+/** Tools: only what is NOT already on the player screen (no speed, lock, zoom, subtitles/audio, add-bookmark). */
+@Composable
+fun ToolsPanel(modifier: Modifier = Modifier) {
+    val items = listOf(
+        R.drawable.ic_bookmarks to "Bookmarks & A-B",
+        R.drawable.ic_equalizer to "Sound",
+        R.drawable.ic_photo_camera to "Screenshot",
+        R.drawable.ic_bedtime to "Sleep timer",
+        R.drawable.ic_fast_forward to "Skip silence",
+        R.drawable.ic_headphones to "Background",
+        R.drawable.ic_open_in_new to "Pop-up",
+        R.drawable.ic_repeat_one to "Repeat one",
+        R.drawable.ic_child_care to "Kids lock",
+    )
+    Surface(
+        modifier = modifier.fillMaxHeight().width(340.dp).padding(8.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Tools", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp, bottom = 12.dp))
+            items.chunked(3).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+                    row.forEach { (ic, label) ->
+                        Surface(
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            modifier = Modifier.weight(1f).height(76.dp),
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                Ic(ic)
+                                Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp))
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -507,7 +549,6 @@ fun TabletLibraryScreen() {
             }
         }
         StatusBar(Modifier.align(Alignment.TopCenter))
-        Box(Modifier.align(Alignment.BottomEnd).padding(end = 40.dp, bottom = 40.dp)) { ResumeFab() }
     }
 }
 

@@ -85,6 +85,10 @@ class VisionShots {
     @Test
     fun player14() = shot("14_player_landscape", dark = true) { PlayerScreen() }
 
+    @Config(qualifiers = "w800dp-h360dp-xxhdpi")
+    @Test
+    fun player14Tools() = shot("14b_player_tools", dark = true) { PlayerScreen(tools = true) }
+
     @Config(qualifiers = "w1280dp-h800dp-xhdpi")
     @Test
     fun tablet15Light() = shot("15_tablet_light") { TabletLibraryScreen() }
