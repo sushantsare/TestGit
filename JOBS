@@ -1,0 +1,2 @@
+release=failure debug=success
+unit=success lint=success emulators=skipped

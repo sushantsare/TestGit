@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.vidonevision.VisionShots" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-23T04:35:19.452Z" hostname="runnervmee2he" time="11.175">
+  <properties/>
+  <testcase name="var1Tonal" classname="com.sushant.vidonevision.VisionShots" time="5.809"/>
+  <testcase name="folder06Light" classname="com.sushant.vidonevision.VisionShots" time="0.347"/>
+  <testcase name="lib05Font14" classname="com.sushant.vidonevision.VisionShots" time="0.308"/>
+  <testcase name="network12Light" classname="com.sushant.vidonevision.VisionShots" time="0.335"/>
+  <testcase name="settings08Light" classname="com.sushant.vidonevision.VisionShots" time="0.259"/>
+  <testcase name="settings09Black" classname="com.sushant.vidonevision.VisionShots" time="0.237"/>
+  <testcase name="player14Tools" classname="com.sushant.vidonevision.VisionShots" time="0.292"/>
+  <testcase name="lib02Dark" classname="com.sushant.vidonevision.VisionShots" time="0.261"/>
+  <testcase name="lib01Light" classname="com.sushant.vidonevision.VisionShots" time="0.257"/>
+  <testcase name="lib03Black" classname="com.sushant.vidonevision.VisionShots" time="0.224"/>
+  <testcase name="courses10Light" classname="com.sushant.vidonevision.VisionShots" time="0.253"/>
+  <testcase name="var2Expressive" classname="com.sushant.vidonevision.VisionShots" time="0.281"/>
+  <testcase name="var3Fidelity" classname="com.sushant.vidonevision.VisionShots" time="0.244"/>
+  <testcase name="courses11Dark" classname="com.sushant.vidonevision.VisionShots" time="0.196"/>
+  <testcase name="tablet15Light" classname="com.sushant.vidonevision.VisionShots" time="0.449"/>
+  <testcase name="tablet16Dark" classname="com.sushant.vidonevision.VisionShots" time="0.323"/>
+  <testcase name="playlists13Light" classname="com.sushant.vidonevision.VisionShots" time="0.281"/>
+  <testcase name="player14" classname="com.sushant.vidonevision.VisionShots" time="0.203"/>
+  <testcase name="folder07Dark" classname="com.sushant.vidonevision.VisionShots" time="0.236"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
