@@ -31,3 +31,4 @@ Removed with `tools:node="remove"`: INTERNET, ACCESS_NETWORK_STATE, FOREGROUND_S
 - Test hooks: `Prefs.testDir` makes the scanner read `<dir>/<SOURCE>/` (instrumented tests); debug builds also take
   `--ez skipSetup true`, `--ei seed N`, `--es route home|saved|settings|about|bin|folders|check` (e2e.sh).
 - Release key: GitHub secrets `SAVEONE_KEYSTORE_B64`, `SAVEONE_KEYSTORE_PASSWORD`, `SAVEONE_KEY_ALIAS`, `SAVEONE_KEY_PASSWORD` (never in git).
+- Release cert SHA-256: 1bf0e37245ca7726b49064c6bb60c8d46f2b8a6a0596459f4ce0fcaef37500cd
