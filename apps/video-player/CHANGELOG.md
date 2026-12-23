@@ -2,6 +2,13 @@
 
 Play release notes come from here (≤ 500 characters per language). The app itself shows no "What's new" screen.
 
+## 1.2.0 · 23 Dec 2026
+- New look: Material 3 Expressive with Google Sans, calm green colours from the new emerald icon, and Material Symbols.
+- Settings moved to a gear at the top right (last item of the side rail on tablets); the bottom bar is Library, Courses, Network, Playlists.
+- The next video is always the one below it in the list. The play button resumes your last video (no extra Continue row).
+- Up next card in the last 10 seconds with Cancel, frames while dragging the timeline, remembered audio and subtitle tracks per video.
+- http links play, picture-in-picture slides in when you go Home, faster thumbnails, no repeated buttons in the player.
+
 ## 1.1.1 · 05 Dec 2026
 - Back fades like every other page change (no more zoom); folders open with the same plain fade.
 - Total count and size of your videos under the Library title, each folder's name and Courses.

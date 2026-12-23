@@ -2,8 +2,6 @@
 
 package com.sushant.vidone.ui.screens
 
-import androidx.core.net.toUri
-
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -42,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.core.net.toUri
 import com.sushant.vidone.BuildConfig
 import com.sushant.vidone.R
 import com.sushant.vidone.ui.InnerScaffold

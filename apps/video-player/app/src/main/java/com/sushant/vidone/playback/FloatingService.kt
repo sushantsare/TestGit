@@ -1,6 +1,5 @@
 package com.sushant.vidone.playback
 
-import androidx.core.view.isVisible
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -25,6 +24,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.view.isVisible
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import com.sushant.vidone.PlayerActivity

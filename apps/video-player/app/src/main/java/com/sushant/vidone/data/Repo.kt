@@ -5,6 +5,7 @@ import android.content.Context
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.provider.MediaStore
+import androidx.core.net.toUri
 import java.io.File
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope

@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 
 /**
  * File access: "All files access" on Android 11+ (to find every video and subtitle, rename, move and delete),
