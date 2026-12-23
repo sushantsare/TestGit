@@ -188,7 +188,7 @@ fun AddServerScreen(vm: MainVm, id: Long) {
                         Icon(if (ok) Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline, null,
                             tint = if (ok) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer)
                         Spacer(Modifier.width(Space.s))
-                        Text(if (ok) stringResource(R.string.connected_n, msg.toIntOrNull() ?: 0) else msg, style = MaterialTheme.typography.bodyMedium,
+                        Text(if (ok) (msg.toIntOrNull() ?: 0).let { n -> androidx.compose.ui.res.pluralStringResource(R.plurals.connected_n, n, n) } else msg, style = MaterialTheme.typography.bodyMedium,
                             color = if (ok) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer)
                     }
                 }

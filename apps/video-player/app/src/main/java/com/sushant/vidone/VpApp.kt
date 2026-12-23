@@ -8,6 +8,7 @@ import com.sushant.vidone.playback.Engine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 @UnstableApi
 class VpApp : Application() {
@@ -35,5 +36,10 @@ class VpApp : Application() {
         flags = LocalFlags(this, appScope)
         pin = PinStore(this, appScope)
         SmbPool.lookup = { id -> db.dao().server(id) }
+        SmbPool.textRemoved = getString(R.string.smb_removed)
+        SmbPool.textBadLink = getString(R.string.smb_bad_link)
+        appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            db.dao().serversFlow().collect { list -> SmbPool.known = list.associateBy { it.id } }
+        }
     }
 }

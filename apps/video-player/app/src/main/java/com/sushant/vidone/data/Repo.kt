@@ -41,10 +41,10 @@ data class Folder(
     val percent get() = Fmt.percent(done, count)
     val latest get() = videos.maxOfOrNull { it.e.dateAdded } ?: 0
 
-    /** The lecture to continue: the one in progress, else the first not yet watched (in name order). */
-    val next: Video? get() {
+    /** The lecture to continue: the one in progress, else the first not yet watched (in name order). Worked out once. */
+    val next: Video? by lazy {
         val ordered = videos.sortedWith(NaturalOrder.by { it.e.fileName })
-        return ordered.filter { it.inProgress }.maxByOrNull { it.state?.lastPlayedAt ?: 0 } ?: ordered.firstOrNull { !it.watched }
+        ordered.filter { it.inProgress }.maxByOrNull { it.state?.lastPlayedAt ?: 0 } ?: ordered.firstOrNull { !it.watched }
     }
 }
 
@@ -54,8 +54,11 @@ data class Library(
     val folders: List<Folder> = emptyList(),
     val hiddenFolders: Set<String> = emptySet(),
 ) {
-    fun folder(path: String) = folders.firstOrNull { it.path == path }
-    fun video(path: String) = videos.firstOrNull { it.key == path }
+    // indexed once per library snapshot: lookups are called per row, so a list scan doesn't scale to 10,000 videos
+    private val byFolder by lazy { folders.associateBy { it.path } }
+    private val byKey by lazy { videos.associateBy { it.key } }
+    fun folder(path: String) = byFolder[path]
+    fun video(path: String) = byKey[path]
 }
 
 /** Natural sort: "Lecture 2" before "Lecture 10". */
@@ -72,7 +75,23 @@ object NaturalOrder {
         }
         return ca.size - cb.size
     }
-    fun <T> by(sel: (T) -> String): Comparator<T> = Comparator { a, b -> compare(sel(a), sel(b)) }
+    /** Each name is split into chunks once per sort (not once per comparison). */
+    fun <T> by(sel: (T) -> String): Comparator<T> {
+        val memo = HashMap<String, List<Any>>()
+        fun key(s: String): List<Any> = memo.getOrPut(s) {
+            chunk.findAll(s.lowercase()).map { m -> m.value.toBigIntegerOrNull() ?: m.value }.toList()
+        }
+        return Comparator { a, b -> compareKeys(key(sel(a)), key(sel(b))) }
+    }
+
+    private fun compareKeys(ca: List<Any>, cb: List<Any>): Int {
+        for (i in 0 until minOf(ca.size, cb.size)) {
+            val x = ca[i]; val y = cb[i]
+            val c = if (x is java.math.BigInteger && y is java.math.BigInteger) x.compareTo(y) else x.toString().compareTo(y.toString())
+            if (c != 0) return c
+        }
+        return ca.size - cb.size
+    }
 }
 
 class Repo(private val context: Context, val db: VpDb, private val scope: CoroutineScope, private val settings: StateFlow<Settings>) {

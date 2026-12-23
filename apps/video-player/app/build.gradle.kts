@@ -15,8 +15,8 @@ android {
         applicationId = "com.sushant.vidone"
         minSdk = 26
         targetSdk = 36   // Google Play requirement since 31 Aug 2026
-        versionCode = 3
-        versionName = "1.1.1"
+        versionCode = 4
+        versionName = "1.2.0"
         // one APK for every phone: the FFmpeg decoders ship for arm64, armv7, x86, x86_64
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -98,6 +98,11 @@ dependencies {
     // FFmpeg audio decoders (AC3, E-AC3, DTS, TrueHD...) built from androidx/media 1.11.1 (branch ffmpeg-aar)
     implementation(fileTree("libs") { include("*.aar") })
     implementation(libs.smbj)                 // Windows shared folders (SMB 2/3)
+    constraints {
+        // smbj and coroutines-guava pull in versions with published security advisories (OSV, Dec 2026)
+        implementation("org.bouncycastle:bcprov-jdk18on:1.85") { because("GHSA-9pwp-9qqc-pr26, GHSA-qp49-qgx5-5m26 and 1.80.2 fixes") }
+        implementation("com.google.guava:guava:33.7.2-android") { because("GHSA-xxph-c9ww-hj94") }
+    }
     implementation(libs.biometric)
     implementation(libs.glance.appwidget)
     implementation(libs.glance.material3)

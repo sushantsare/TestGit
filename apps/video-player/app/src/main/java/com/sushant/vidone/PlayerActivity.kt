@@ -61,6 +61,9 @@ class PlayerActivity : AppCompatActivity() {
 
     /** Background play for this video only (Tools → Background), on top of the Settings switch. */
     var sessionBackground by mutableStateOf(false)
+
+    /** Where the video sits on screen; PiP grows out of this rectangle instead of jumping (sourceRectHint). */
+    var videoRect: android.graphics.Rect? = null
     var rotation by mutableStateOf(RotationMode.AUTO)
     private var leavingToPopup = false
     private val audio by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
@@ -178,7 +181,8 @@ class PlayerActivity : AppCompatActivity() {
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (Build.VERSION.SDK_INT >= 26 && shouldPip()) enterPip()
+        // Android 12+ enters by itself (auto-enter); older versions are entered here
+        if (Build.VERSION.SDK_INT in 26..30 && shouldPip()) enterPip()
     }
 
     private fun shouldPip(): Boolean = app.prefs.now.pipOnLeave && engine.ui.value.isPlaying && !backgroundAllowed() && !leavingToPopup &&
@@ -190,6 +194,11 @@ class PlayerActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT < 26) return
         runCatching { enterPictureInPictureMode(pipParams(engine.ui.value.isPlaying, engine.ui.value.videoW, engine.ui.value.videoH)) }
     }
+
+    private var closing = false
+
+    /** Re-send PiP settings (call after anything that changes shouldPip(), e.g. the Background button). */
+    fun refreshPip() = updatePip(engine.ui.value.isPlaying, engine.ui.value.videoW, engine.ui.value.videoH)
 
     private fun pipParams(playing: Boolean, w: Int, h: Int): PictureInPictureParams {
         val b = PictureInPictureParams.Builder()
@@ -204,9 +213,11 @@ class PlayerActivity : AppCompatActivity() {
             act("play", if (playing) R.drawable.ic_pause else R.drawable.ic_play, getString(R.string.play_pause), 2),
             act("fwd", R.drawable.ic_forward, getString(R.string.forward_10), 3),
         ))
-        // PiP is entered only from onUserLeaveHint (Home / recent apps), never auto-entered: auto-enter also fires when
-        // Library is brought back over the player in the same task, which left a window without focus (freeze report).
-        if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(false).setSeamlessResizeEnabled(true)
+        videoRect?.takeIf { it.width() > 0 && it.height() > 0 }?.let { b.setSourceRectHint(it) }
+        // Android 12+: glide into PiP on the Home gesture, but only while a video plays and PiP is wanted. The 1.1.0
+        // freeze was the cookie button's concave shadow (fixed in 1.1.1), not auto-enter. Leaving the player ourselves
+        // (Back, close) switches auto-enter off first, so returning to Library never starts PiP.
+        if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(!closing && playing && shouldPip()).setSeamlessResizeEnabled(true)
         return b.build()
     }
 
@@ -243,6 +254,8 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     fun finishPlayer() {
+        closing = true
+        refreshPip() // auto-enter off before the window goes away
         if (!backgroundAllowed()) engine.pause() // stop the sound at once, before any animation
         engine.saveNow()
         finish()

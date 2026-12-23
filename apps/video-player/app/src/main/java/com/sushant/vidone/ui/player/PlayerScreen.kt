@@ -4,7 +4,6 @@ package com.sushant.vidone.ui.player
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.os.Build
 import android.view.TextureView
 import androidx.activity.compose.BackHandler
@@ -53,7 +52,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -69,6 +67,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -109,8 +109,8 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
     val res = LocalResources.current
-    val conf = LocalConfiguration.current
-    val side = conf.orientation == Configuration.ORIENTATION_LANDSCAPE || conf.screenWidthDp >= 600
+    val (winW, winH) = com.sushant.vidone.ui.windowDp()
+    val side = winW > winH || winW >= 600
 
     var controls by remember { mutableStateOf(true) }
     var panel by remember { mutableStateOf(Panel.NONE) }
@@ -161,6 +161,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     fun toggleBackground() {
         activity.sessionBackground = !activity.sessionBackground
+        activity.refreshPip()
         if (activity.sessionBackground && Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && !app.flags.askedNotifications) {
             app.flags.askedNotifications = true
@@ -267,7 +268,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         )
     }) {
         // ---------------- video
-        VideoSurface(player, popup, aspect, zoom, pan, ui) { texture = it }
+        VideoSurface(player, popup, aspect, zoom, pan, ui, onBounds = { activity.videoRect = it }) { texture = it }
         // ---------------- touch layer
         Box(Modifier.fillMaxSize().playerGestures(Unit, gestures).testTag("playerSurface"))
         // ---------------- subtitles
@@ -408,7 +409,16 @@ data class Hud(val icon: ImageVector, val label: String, val fraction: Float, va
 
 @UnstableApi
 @Composable
-private fun VideoSurface(player: androidx.media3.exoplayer.ExoPlayer?, popup: Boolean, aspect: Aspect, zoom: Float, pan: Offset, ui: PlayerUi, onTexture: (TextureView) -> Unit) {
+private fun VideoSurface(
+    player: androidx.media3.exoplayer.ExoPlayer?,
+    popup: Boolean,
+    aspect: Aspect,
+    zoom: Float,
+    pan: Offset,
+    ui: PlayerUi,
+    onBounds: (android.graphics.Rect) -> Unit = {},
+    onTexture: (TextureView) -> Unit,
+) {
     var tv by remember { mutableStateOf<TextureView?>(null) }
     LaunchedEffect(player, tv, popup) { val t = tv; if (player != null && t != null && !popup) player.setVideoTextureView(t) }
     DisposableEffect(Unit) { onDispose { tv?.let { t -> runCatching { player?.clearVideoTextureView(t) } } } }
@@ -426,7 +436,11 @@ private fun VideoSurface(player: androidx.media3.exoplayer.ExoPlayer?, popup: Bo
         AndroidView(
             factory = { c -> TextureView(c).also { tv = it; onTexture(it) } },
             modifier = Modifier.size(with(density) { w.toDp() }, with(density) { h.toDp() })
-                .graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y },
+                .graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y }
+                .onGloballyPositioned { c ->
+                    val b = c.boundsInWindow()
+                    onBounds(android.graphics.Rect(b.left.toInt(), b.top.toInt(), b.right.toInt(), b.bottom.toInt()))
+                },
         )
     }
 }
@@ -1020,7 +1034,7 @@ private fun SleepPanel(app: VpApp, ui: PlayerUi, onDone: () -> Unit) {
         PanelTitle(Icons.Outlined.Bedtime, stringResource(R.string.sleep_timer))
         if (ui.sleepEndsAt > 0) Text(stringResource(R.string.sleep_left, Fmt.duration(ui.sleepEndsAt - now)), color = PC.accent, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = (Space.xs + Space.xxs)))
         Opt(stringResource(R.string.off), ui.sleepEndsAt == 0L && !ui.sleepEndOfVideo, "sleep:0") { e.sleep(0); onDone() }
-        listOf(15, 30, 45, 60, 90).forEach { m -> Opt(stringResource(R.string.n_minutes, m), false, "sleep:$m") { e.sleep(m); onDone() } }
+        listOf(15, 30, 45, 60, 90).forEach { m -> Opt(androidx.compose.ui.res.pluralStringResource(R.plurals.n_minutes, m, m), false, "sleep:$m") { e.sleep(m); onDone() } }
         Opt(stringResource(R.string.end_of_video), ui.sleepEndOfVideo, "sleep:end") { e.sleepEndOfVideo(); onDone() }
     }
 }

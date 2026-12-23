@@ -61,6 +61,8 @@ data class PlayerUi(
     val sleepEndOfVideo: Boolean = false,
     val skipSilence: Boolean = false,
     val repeatOne: Boolean = false,
+    /** The user tapped Cancel on the "Up next" card: this video won't move on by itself. */
+    val autoNextCancelled: Boolean = false,
     val audioNotice: String? = null,
     val boostPct: Int = 100,
 )
@@ -113,6 +115,16 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         load(startPositionMs)
     }
 
+    // ------------------------------------------------------------------ track memory (per video)
+    /** The audio and subtitle track the user picked for each video, restored when that video plays again. */
+    private val trackMemory by lazy { context.getSharedPreferences("track_memory", Context.MODE_PRIVATE) }
+    private var restoredFor: String? = null
+    private fun remember(kind: String, value: String) {
+        val key = current?.key ?: return
+        trackMemory.edit().putString("$kind|$key", value).apply()
+    }
+    private fun recalled(kind: String): String? = current?.key?.let { trackMemory.getString("$kind|$it", null) }
+
     val hasItem get() = queue.isNotEmpty()
     val current: PlayItem? get() = queue.getOrNull(index)
 
@@ -120,9 +132,10 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         val item = queue.getOrNull(index) ?: return
         val p = player
         counted = false
+        restoredFor = null
         cues = emptyList(); embeddedCue = ""
         set {
-            it.copy(item = item, index = index, count = queue.size, error = null, canTrySoftware = false, ended = false, ab = AbLoop(),
+            it.copy(item = item, index = index, count = queue.size, error = null, canTrySoftware = false, ended = false, ab = AbLoop(), autoNextCancelled = false,
                 externalSubs = emptyList(), externalSel = -1, subtitle = "", subDelayMs = 0, audioNotice = null, positionMs = 0, durationMs = item.durationMs)
         }
         val mi = MediaItem.Builder().setUri(Uri.parse(item.uri)).setMediaId(item.key)
@@ -157,12 +170,18 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         scope.launch {
             val files = withContext(Dispatchers.IO) { Scanner.sidecarSubtitles(item.key) }
             set { it.copy(externalSubs = files.map { f -> f.name }) }
-            if (files.isNotEmpty()) selectExternal(0)
+            val saved = recalled("text")
+            when {
+                saved == "off" || saved?.startsWith("emb:") == true -> Unit // the user chose no file subtitles for this video
+                saved?.startsWith("ext:") == true -> selectExternal(saved.removePrefix("ext:").toIntOrNull()?.takeIf { it in files.indices } ?: 0, save = false)
+                files.isNotEmpty() -> selectExternal(0, save = false)
+            }
         }
     }
 
-    fun selectExternal(i: Int) {
+    fun selectExternal(i: Int, save: Boolean = true) {
         val item = current ?: return
+        if (save) remember("text", if (i < 0) "off" else "ext:$i")
         if (i < 0) { cues = emptyList(); set { it.copy(externalSel = -1) }; return }
         scope.launch {
             val files = withContext(Dispatchers.IO) { Scanner.sidecarSubtitles(item.key) }
@@ -180,8 +199,9 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         setTextTrackDisabled(true)
     }
 
-    fun selectEmbeddedText(opt: TrackOption?) {
+    fun selectEmbeddedText(opt: TrackOption?, save: Boolean = true) {
         val p = player
+        if (save) remember("text", if (opt == null) "off" else "emb:${opt.group}:${opt.track}")
         if (opt == null) { setTextTrackDisabled(true); set { it.copy(embeddedTextOn = false) }; return }
         val g = p.currentTracks.groups.getOrNull(opt.group) ?: return
         cues = emptyList()
@@ -196,8 +216,9 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, disabled).build()
     }
 
-    fun selectAudio(opt: TrackOption) {
+    fun selectAudio(opt: TrackOption, save: Boolean = true) {
         val p = player
+        if (save) remember("audio", "${opt.group}:${opt.track}")
         val g = p.currentTracks.groups.getOrNull(opt.group) ?: return
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
             .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, opt.track)).build()
@@ -220,6 +241,10 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         }
     }
     fun seekBy(ms: Long) = seekTo(player.currentPosition + ms)
+    /** The video that plays after this one, if auto-next will move on (for the "Up next" card). */
+    fun upNext(): PlayItem? = if (prefs.now.autoNext && !_ui.value.repeatOne && !_ui.value.autoNextCancelled) queue.getOrNull(index + 1) else null
+    fun cancelAutoNext() = set { it.copy(autoNextCancelled = true) }
+
     fun next(): Boolean { if (index < queue.lastIndex) { saveNow(); index++; load(); return true }; return false }
     fun previous() { if (player.currentPosition > 5000 || index == 0) seekTo(0) else { saveNow(); index--; load() } }
     fun hasNext() = index < queue.lastIndex
@@ -300,7 +325,7 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     // ------------------------------------------------------------------ player
     private fun build(): ExoPlayer {
         val s = prefs.now
-        val http = DefaultHttpDataSource.Factory().setUserAgent("VideoPlayer/1.0 (Android)").setAllowCrossProtocolRedirects(true)
+        val http = DefaultHttpDataSource.Factory().setUserAgent("VidOne/${com.sushant.vidone.BuildConfig.VERSION_NAME} (Android)").setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(20_000).setReadTimeoutMs(30_000)
         val ds = SchemeDataSourceFactory(DefaultDataSource.Factory(context, http))
         val extractors = DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
@@ -368,7 +393,7 @@ class Engine(private val context: Context, private val repo: Repo, private val p
             if (state == Player.STATE_ENDED) {
                 saveNow(ended = true)
                 if (_ui.value.sleepEndOfVideo) { set { it.copy(sleepEndOfVideo = false, ended = true) }; return }
-                if (prefs.now.autoNext && hasNext()) next() else set { it.copy(ended = true) }
+                if (prefs.now.autoNext && hasNext() && !_ui.value.autoNextCancelled) next() else set { it.copy(ended = true) }
             }
         }
 
@@ -406,6 +431,15 @@ class Engine(private val context: Context, private val repo: Repo, private val p
                 null
             }
             set { it.copy(audioTracks = audio, textTracks = text, audioNotice = notice) }
+            val key = current?.key
+            if (key != null && restoredFor != key && (audio.isNotEmpty() || text.isNotEmpty())) {
+                restoredFor = key
+                recalled("audio")?.split(':')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 2 }?.let { (g, t) ->
+                    audio.firstOrNull { it.group == g && it.track == t && it.supported && !it.selected }?.let { selectAudio(it, save = false) }
+                }
+                recalled("text")?.takeIf { it.startsWith("emb:") }?.removePrefix("emb:")?.split(':')?.mapNotNull { it.toIntOrNull() }
+                    ?.takeIf { it.size == 2 }?.let { (g, t) -> text.firstOrNull { it.group == g && it.track == t }?.let { selectEmbeddedText(it, save = false) } }
+            }
         }
 
         override fun onPlayerError(error: PlaybackException) {

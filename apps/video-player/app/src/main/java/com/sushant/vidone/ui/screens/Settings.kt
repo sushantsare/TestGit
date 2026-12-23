@@ -97,7 +97,7 @@ fun SettingsScreen(vm: MainVm) {
             SettingsGroup(rows = buildList<@Composable () -> Unit> {
                 add { SettingRow(Icons.Outlined.FolderOff, stringResource(R.string.hidden_folders), chevron = true, tag = "open_hidden") { nav.navigate("hidden") } }
                 add { SettingRow(Icons.Outlined.VisibilityOff, stringResource(R.string.respect_nomedia), stringResource(R.string.respect_nomedia_b), checked = s.respectNomedia, tag = "nomedia") { vm.updateSettings { it.copy(respectNomedia = !it.respectNomedia) } } }
-                add { SettingRow(Icons.Outlined.NewReleases, stringResource(R.string.new_tag), stringResource(R.string.new_tag_b), value = if (s.newTagDays == 0) stringResource(R.string.off) else stringResource(R.string.days_n, s.newTagDays), tag = "newtag") { pick = "new" } }
+                add { SettingRow(Icons.Outlined.NewReleases, stringResource(R.string.new_tag), stringResource(R.string.new_tag_b), value = if (s.newTagDays == 0) stringResource(R.string.off) else androidx.compose.ui.res.pluralStringResource(R.plurals.days_n, s.newTagDays, s.newTagDays), tag = "newtag") { pick = "new" } }
                 add { SettingRow(Icons.Outlined.Lock, stringResource(R.string.private_folder), stringResource(R.string.private_settings_b), chevron = true, tag = "open_private") { nav.navigate("private") } }
                 if (vm.app.pin.hasPin) add { SettingRow(Icons.Outlined.Fingerprint, stringResource(R.string.unlock_fingerprint), checked = bio, tag = "bio") { bio = !bio; vm.app.pin.biometric = bio } }
                 add { SettingRow(Icons.Outlined.DeleteSweep, stringResource(R.string.clear_history), stringResource(R.string.clear_history_b), tag = "clear_history") { clearHist = true } }
@@ -112,7 +112,7 @@ fun SettingsScreen(vm: MainVm) {
     when (pick) {
         "layout" -> LayoutPickDialog(s.playerLayout, { pick = null }) { v -> vm.updateSettings { it.copy(playerLayout = v) }; pick = null }
 
-        "skip" -> ChoiceDialog(stringResource(R.string.double_tap_skips), listOf(5, 10, 15, 30).map { it to stringResource(R.string.seconds_long, it) }, s.doubleTapSec, { pick = null }) { v ->
+        "skip" -> ChoiceDialog(stringResource(R.string.double_tap_skips), listOf(5, 10, 15, 30).map { it to androidx.compose.ui.res.pluralStringResource(R.plurals.seconds_long, it, it) }, s.doubleTapSec, { pick = null }) { v ->
             vm.updateSettings { it.copy(doubleTapSec = v) }; vm.app.engine.rebuildSeekIncrements(); pick = null }
 
         "speed" -> ChoiceDialog(stringResource(R.string.default_speed), listOf(0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f).map { it to Fmt.speed(it) }, s.defaultSpeed, { pick = null }) { v -> vm.updateSettings { it.copy(defaultSpeed = v) }; pick = null }
@@ -120,7 +120,7 @@ fun SettingsScreen(vm: MainVm) {
         "decoder" -> ChoiceDialog(stringResource(R.string.decoder), listOf(Decoder.AUTO to stringResource(R.string.dec_auto_long), Decoder.HW to stringResource(R.string.dec_hw_long), Decoder.SW to stringResource(R.string.dec_sw_long)),
             s.decoder, { pick = null }) { v -> vm.updateSettings { it.copy(decoder = v) }; vm.app.engine.rebuildIfIdle(); pick = null }
 
-        "new" -> ChoiceDialog(stringResource(R.string.new_tag), listOf(0 to stringResource(R.string.off), 3 to stringResource(R.string.days_n, 3), 7 to stringResource(R.string.days_n, 7), 14 to stringResource(R.string.days_n, 14), 30 to stringResource(R.string.days_n, 30)),
+        "new" -> ChoiceDialog(stringResource(R.string.new_tag), listOf(0 to stringResource(R.string.off), 3 to androidx.compose.ui.res.pluralStringResource(R.plurals.days_n, 3, 3), 7 to androidx.compose.ui.res.pluralStringResource(R.plurals.days_n, 7, 7), 14 to androidx.compose.ui.res.pluralStringResource(R.plurals.days_n, 14, 14), 30 to androidx.compose.ui.res.pluralStringResource(R.plurals.days_n, 30, 30)),
             s.newTagDays, { pick = null }) { v -> vm.updateSettings { it.copy(newTagDays = v) }; pick = null }
     }
     if (clearHist) ConfirmDialog(stringResource(R.string.clear_history_q), stringResource(R.string.clear_history_b2), stringResource(R.string.clear), onDismiss = { clearHist = false }) { vm.clearHistory(); clearHist = false }

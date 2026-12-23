@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -157,10 +156,21 @@ fun AppRoot(vm: MainVm, startRoute: String?, onRouteConsumed: () -> Unit) {
 
 /** Width classes: compact phones use a bottom bar; ≥ 600 dp wide and ≥ 480 dp tall use a navigation rail. */
 @Composable
-fun isWide(): Boolean = LocalConfiguration.current.let { it.screenWidthDp >= Dimens.railMinWidth && it.screenHeightDp >= Dimens.railMinHeight }
+fun isWide(): Boolean = windowDp().let { (w, h) -> w >= Dimens.railMinWidth && h >= Dimens.railMinHeight }
 
 @Composable
-fun isExpanded(): Boolean = LocalConfiguration.current.screenWidthDp >= Dimens.expandedWidth
+fun isExpanded(): Boolean = windowDp().first >= Dimens.expandedWidth
+
+/**
+ * The app window's own size in dp (split screen, freeform windows and PiP included), from
+ * LocalWindowInfo.containerSize; Configuration.screenWidthDp describes the screen, not the window (audit AD1/AD3).
+ */
+@Composable
+fun windowDp(): Pair<Int, Int> {
+    val size = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    return with(d) { size.width.toDp().value.toInt() to size.height.toDp().value.toInt() }
+}
 
 /** Scaffold for top-level tab screens: draws its own bottom bar (or rail on tablets) so nothing jumps during back. */
 @UnstableApi

@@ -36,6 +36,13 @@ object SmbPool {
 
     @Volatile var lookup: (suspend (Long) -> SmbServerEntity?)? = null
 
+    /** Saved computers, kept current from the database so opening a file never waits on it. */
+    @Volatile var known: Map<Long, SmbServerEntity> = emptyMap()
+
+    /** Plain-language messages (set from resources at app start, so they can be translated). */
+    @Volatile var textRemoved: String = "This computer was removed"
+    @Volatile var textBadLink: String = "Bad shared folder link"
+
     private fun open(s: SmbServerEntity, password: String): Live {
         val client = SMBClient(SmbConfig.builder().withTimeout(20, TimeUnit.SECONDS).withSoTimeout(30, TimeUnit.SECONDS).build())
         val conn = client.connect(s.host.trim())
@@ -108,8 +115,11 @@ class SmbDataSource : BaseDataSource(true) {
     override fun open(dataSpec: DataSpec): Long {
         uri = dataSpec.uri
         transferInitializing(dataSpec)
-        val id = dataSpec.uri.host?.toLongOrNull() ?: throw IOException("Bad shared folder link")
-        val server = kotlinx.coroutines.runBlocking { SmbPool.lookup?.invoke(id) } ?: throw IOException("This computer was removed")
+        val id = dataSpec.uri.host?.toLongOrNull() ?: throw IOException(SmbPool.textBadLink)
+        // normally served from the in-memory list; the database is only read if the list hasn't loaded yet
+        val server = SmbPool.known[id]
+            ?: kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) { SmbPool.lookup?.invoke(id) }
+            ?: throw IOException(SmbPool.textRemoved)
         val share = try { SmbPool.share(server) } catch (e: Exception) { throw IOException(SmbPool.plain(e)) }
         val path = dataSpec.uri.path.orEmpty().trim('/').let { Uri.decode(it) }
         val base = splitShare(server.share).second

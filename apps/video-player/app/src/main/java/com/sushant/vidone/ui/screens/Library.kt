@@ -420,7 +420,8 @@ fun RecentList(vm: MainVm, onMenu: (Video, List<Video>) -> Unit) {
             itemsGrouped(idx.map { vids[it] }, onPlay = { v ->
                 val st = recent[vids.indexOf(v)]
                 if (lib.video(st.key) != null) {
-                    vm.play(ctx, listOf(v), 0)
+                    val local = vids.filter { lib.video(it.key) != null }
+                    vm.play(ctx, local, local.indexOf(v).coerceAtLeast(0))
                 } else {
                     vm.playItems(ctx, listOf(com.sushant.vidone.playback.PlayItem(st.key, st.uri, st.title, isStream = !st.key.startsWith("/"))), 0)
                 }

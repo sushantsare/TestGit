@@ -14,7 +14,11 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
-/** Video thumbnails: Android's own cached thumbnail when possible, otherwise a frame from the file. Kept in memory. */
+/**
+ * Video thumbnails: Android's own cached thumbnail when possible, otherwise a frame from the file.
+ * Kept in memory, and frames we had to extract ourselves are also saved to disk (cache/thumbs) so they
+ * aren't decoded again on every launch. The disk key includes size and date, so an edited file gets a new frame.
+ */
 class Thumbs(private val context: Context) {
     private val cache = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
@@ -36,11 +40,51 @@ class Thumbs(private val context: Context) {
                             @Suppress("DEPRECATION")
                             MediaStore.Video.Thumbnails.getThumbnail(context.contentResolver, mediaId, MediaStore.Video.Thumbnails.MINI_KIND, null)
 
-                        else -> frame(key)
+                        else -> diskFrame(key)
                     }
-                }.getOrNull() ?: runCatching { frame(key) }.getOrNull()
+                }.getOrNull() ?: runCatching { diskFrame(key) }.getOrNull()
                 bmp?.also { cache.put(key, it) }
             }
+        }
+    }
+
+    private val dir by lazy { File(context.cacheDir, "thumbs").apply { mkdirs() } }
+
+    private fun diskKey(path: String): File? {
+        val f = File(path)
+        if (!path.startsWith("/") || !f.exists()) return null
+        val id = "$path|${f.length()}|${f.lastModified()}".hashCode().toUInt().toString(16)
+        return File(dir, "$id.webp")
+    }
+
+    /** A frame from the disk cache, or extracted once and saved there. */
+    private fun diskFrame(path: String): Bitmap? {
+        val file = diskKey(path) ?: return null
+        if (file.exists()) {
+            android.graphics.BitmapFactory.decodeFile(file.path)?.let { return it }
+            file.delete()
+        }
+        val b = frame(path) ?: return null
+        runCatching {
+            val tmp = File(dir, file.name + ".tmp")
+            tmp.outputStream().use { out ->
+                @Suppress("DEPRECATION")
+                val fmt = if (Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
+                b.compress(fmt, 80, out)
+            }
+            tmp.renameTo(file)
+        }
+        trim()
+        return b
+    }
+
+    /** Keep the disk cache under ~40 MB, oldest first. */
+    private fun trim() {
+        val files = dir.listFiles()?.sortedBy { it.lastModified() } ?: return
+        var total = files.sumOf { it.length() }
+        for (f in files) {
+            if (total <= 40L * 1024 * 1024) break
+            total -= f.length(); f.delete()
         }
     }
 

@@ -103,8 +103,9 @@ fun FolderContent(vm: MainVm, folder: Folder, modifier: Modifier, onMenu: (Video
     val sp = LocalSpacing.current
     val s by vm.settings.collectAsStateWithLifecycle()
     var view by rememberSaveable(folder.path) { mutableIntStateOf(0) } // 0 lectures, 1 bookmarks
-    val list = remember(folder, s) { if (folder.isCourse) vm.folderQueue(folder) else sortVideos(folder.videos, s) }
-    val playOrder = remember(folder) { vm.folderQueue(folder) }
+    // what you see is what plays: one list for the screen and the queue
+    val list = remember(folder, s) { vm.folderQueue(folder, s) }
+    val playOrder = list
     Column(modifier) {
         if (folder.isCourse) {
             CourseHeader(folder) { folder.next?.let { n -> vm.play(ctx, playOrder, playOrder.indexOf(n).coerceAtLeast(0)) } }

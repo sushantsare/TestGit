@@ -223,3 +223,23 @@ fun cornerOf(x: Float, y: Float, w: Float, h: Float, frac: Float = 0.25f): KidsU
         else -> null
     }
 }
+
+/**
+ * Share intents carry every URI in ClipData as well as EXTRA_STREAM: the read grant travels with ClipData,
+ * which newer Android requires (implicit EXTRA_STREAM grants are going away). Audit CQ12.
+ */
+object ShareIntents {
+    fun send(mime: String, uris: List<android.net.Uri>, resolver: android.content.ContentResolver): android.content.Intent {
+        require(uris.isNotEmpty())
+        val i = if (uris.size == 1) {
+            android.content.Intent(android.content.Intent.ACTION_SEND).setType(mime).putExtra(android.content.Intent.EXTRA_STREAM, uris[0])
+        } else {
+            android.content.Intent(android.content.Intent.ACTION_SEND_MULTIPLE).setType(mime)
+                .putParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM, ArrayList(uris))
+        }
+        val clip = android.content.ClipData.newUri(resolver, "shared", uris[0])
+        uris.drop(1).forEach { clip.addItem(android.content.ClipData.Item(it)) }
+        i.clipData = clip
+        return i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+}

@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -63,7 +62,7 @@ fun DiagnosticsScreen(vm: MainVm) {
     val sp = LocalSpacing.current
     val scope = rememberCoroutineScope()
     val s by vm.settings.collectAsStateWithLifecycle()
-    val conf = LocalConfiguration.current
+    val (winW, winH) = com.sushant.vidone.ui.windowDp()
     val fontScale = LocalDensity.current.fontScale
     var refresh by remember { mutableIntStateOf(0) }
     val crashLog = remember(refresh) { Diagnostics.crashLog(ctx) }
@@ -77,7 +76,7 @@ fun DiagnosticsScreen(vm: MainVm) {
             AppCard(Modifier.fillMaxWidth()) {
                 Text(
                     "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +
-                        "${Build.MANUFACTURER} ${Build.MODEL} · ${conf.screenWidthDp}×${conf.screenHeightDp} dp · font ×$fontScale\n" +
+                        "${Build.MANUFACTURER} ${Build.MODEL} · ${winW}×${winH} dp · font ×$fontScale\n" +
                         stringResource(if (VpRenderersFactory.ffmpegAvailable()) R.string.ffmpeg_on else R.string.ffmpeg_off),
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(sp.l),
                 )
@@ -104,7 +103,7 @@ fun DiagnosticsScreen(vm: MainVm) {
                                 BugReport.Facts(
                                     app = appName, versionName = BuildConfig.VERSION_NAME, versionCode = BuildConfig.VERSION_CODE,
                                     android = Build.VERSION.RELEASE, api = Build.VERSION.SDK_INT, device = "${Build.MANUFACTURER} ${Build.MODEL}",
-                                    fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,
+                                    fontScale = fontScale, widthDp = winW, heightDp = winH,
                                     theme = s.theme.name, pureBlack = s.pureBlack, counters = Diagnostics.counters(ctx),
                                     crashLog = Diagnostics.crashLog(ctx), recentLog = Diagnostics.recentLog(), time = Diagnostics.stamp(),
                                 ),
@@ -112,8 +111,7 @@ fun DiagnosticsScreen(vm: MainVm) {
                             File(ctx.cacheDir, "share").apply { mkdirs() }.resolve("bug-report.txt").apply { writeText(text) }
                         }
                         val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
-                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        val send = com.sushant.vidone.data.ShareIntents.send("text/plain", listOf(uri), ctx.contentResolver)
                         ctx.startActivity(Intent.createChooser(send, shareTitle))
                     }
                 }, modifier = Modifier.testTag("diag_export")) {

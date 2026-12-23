@@ -69,8 +69,7 @@ object Export {
 
     fun shareFile(context: Context, f: File, mime: String) {
         val uri = FileProvider.getUriForFile(context, context.packageName + ".files", f)
-        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent.createChooser(ShareIntents.send(mime, listOf(uri), context.contentResolver), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     fun shareText(context: Context, title: String, text: String) {

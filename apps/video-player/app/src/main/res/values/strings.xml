@@ -69,7 +69,6 @@
     <string name="computer_ip">Computer IP or name</string>
     <string name="computers_wifi">Computers on Wi-Fi (shared folders)</string>
     <string name="confirm_pin">Enter the PIN again</string>
-    <string name="connected_n">Connected · %1$d items found</string>
     <string name="continue_learning">Continue learning</string>
     <string name="continue_watching">Continue watching</string>
     <string name="continue_word">Continue</string>
@@ -219,7 +218,6 @@
     <string name="move_down">Move down</string>
     <string name="move_to_folder">Move to folder</string>
     <string name="move_up">Move up</string>
-    <string name="n_minutes">%1$d minutes</string>
     <string name="n_new">%1$d NEW</string>
     <string name="name">Name</string>
     <string name="name_optional">Name (optional)</string>
@@ -502,9 +500,7 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="respect_nomedia_b">Folders marked hidden from media apps stay out of the Library</string>
     <string name="new_tag">NEW tag</string>
     <string name="new_tag_b">On videos you have not played yet</string>
-    <string name="days_n">%1$d days</string>
     <string name="seconds_short">%1$d s</string>
-    <string name="seconds_long">%1$d seconds</string>
     <string name="kids_lock">Kids lock</string>
     <string name="kids_locked">Kids lock on · tap the 4 corners clockwise to unlock</string>
     <string name="kids_unlocked">Unlocked</string>
@@ -519,4 +515,31 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="widget_label">Continue watching</string>
     <string name="press_back_again">Press back again to exit</string>
     <string name="total_on_phone">%1$s · %2$s on this phone</string>
+    <plurals name="n_minutes"><item quantity="one">%1$d minute</item><item quantity="other">%1$d minutes</item></plurals>
+    <plurals name="days_n"><item quantity="one">%1$d day</item><item quantity="other">%1$d days</item></plurals>
+    <plurals name="seconds_long"><item quantity="one">%1$d second</item><item quantity="other">%1$d seconds</item></plurals>
+    <plurals name="connected_n"><item quantity="one">Connected · %1$d item found</item><item quantity="other">Connected · %1$d items found</item></plurals>
+    <string name="smb_removed">This computer was removed</string>
+    <string name="smb_bad_link">Bad shared folder link</string>
+    <string name="msg_course_on">Marked as a course</string>
+    <string name="msg_course_off">No longer a course</string>
+    <string name="msg_folder_hidden">Folder hidden from the library</string>
+    <string name="msg_renamed">Renamed</string>
+    <string name="msg_rename_failed">Couldn\'t rename</string>
+    <string name="msg_moved_to">Moved to %1$s</string>
+    <string name="msg_move_failed">Couldn\'t move</string>
+    <string name="msg_deleted_some">Deleted %1$d of %2$d. Some files couldn\'t be deleted.</string>
+    <string name="msg_hidden">Moved to the Private folder</string>
+    <string name="msg_hide_failed">Couldn\'t hide this video</string>
+    <string name="msg_playlist_created">Playlist created</string>
+    <string name="msg_playlist_deleted">Playlist deleted</string>
+    <string name="msg_bookmark_deleted">Bookmark deleted</string>
+    <string name="msg_moved_back">Moved back to %1$s</string>
+    <string name="msg_its_folder">its folder</string>
+    <string name="msg_move_back_failed">Couldn\'t move it back</string>
+    <string name="msg_private_added_some">Added %1$d of %2$d</string>
+    <string name="msg_history_cleared">Watch history cleared</string>
+    <plurals name="msg_deleted_n"><item quantity="one">Deleted</item><item quantity="other">Deleted %1$d videos</item></plurals>
+    <plurals name="msg_added_to_playlist"><item quantity="one">Added to playlist</item><item quantity="other">Added %1$d videos</item></plurals>
+    <plurals name="msg_private_added"><item quantity="one">Added %1$d to the Private folder</item><item quantity="other">Added %1$d to the Private folder</item></plurals>
 </resources>

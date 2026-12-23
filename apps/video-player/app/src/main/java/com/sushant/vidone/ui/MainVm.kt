@@ -11,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.util.UnstableApi
 import com.sushant.vidone.PlayerActivity
+import com.sushant.vidone.R
 import com.sushant.vidone.VpApp
 import com.sushant.vidone.data.*
 import com.sushant.vidone.playback.PlayItem
@@ -94,7 +95,10 @@ class MainVm(application: Application) : AndroidViewModel(application) {
     fun resumeLast(context: Context) {
         val item = lastPlayed.value ?: return
         val st = states.value.firstOrNull { it.key == item.key }
-        app.engine.open(listOf(item), 0, st?.let { Fmt.resumeFrom(it.positionMs, it.durationMs) })
+        val lib = library.value
+        val folder = lib.video(item.key)?.let { lib.folder(it.e.folder) }
+        val queue = folder?.let { f -> folderQueue(f).map { it.toItem() } }?.takeIf { q -> q.any { it.key == item.key } } ?: listOf(item)
+        app.engine.open(queue, queue.indexOfFirst { it.key == item.key }.coerceAtLeast(0), st?.let { Fmt.resumeFrom(it.positionMs, it.durationMs) })
         context.startActivity(Intent(context, PlayerActivity::class.java))
     }
 
@@ -125,40 +129,40 @@ class MainVm(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { dao.putUrl(UrlHistoryEntity(u, Fmt.titleOf(title), System.currentTimeMillis())) }
     }
 
-    /** Folder order for playing: natural name order (Lecture 2 before Lecture 10). */
-    fun folderQueue(folder: Folder): List<Video> = folder.videos.sortedWith(NaturalOrder.by { it.e.fileName })
+    /**
+     * The queue is the list on screen: a folder plays in the order it is shown (the user's sort), so Next is the
+     * video below and Previous the one above. Course folders are always shown and played in lecture order.
+     */
+    fun folderQueue(folder: Folder, s: Settings = settings.value): List<Video> =
+        if (folder.isCourse) folder.videos.sortedWith(NaturalOrder.by { it.e.fileName }) else com.sushant.vidone.ui.screens.sortVideos(folder.videos, s)
 
     // ------------------------------------------------------------------ library actions
-    fun setCourse(path: String, on: Boolean) = viewModelScope.launch { repo.setCourse(path, on); say(if (on) "Marked as a course" else "No longer a course") }
+    fun setCourse(path: String, on: Boolean) = viewModelScope.launch { repo.setCourse(path, on); say(if (on) app.getString(R.string.msg_course_on) else app.getString(R.string.msg_course_off)) }
     fun hideFolder(path: String) = viewModelScope.launch {
         repo.setFolderHidden(path, true)
-        say("Folder hidden from the library", "Undo") { viewModelScope.launch { repo.setFolderHidden(path, false) } }
+        say(app.getString(R.string.msg_folder_hidden), app.getString(R.string.undo)) { viewModelScope.launch { repo.setFolderHidden(path, false) } }
     }
     fun unhideFolder(path: String) = viewModelScope.launch { repo.setFolderHidden(path, false) }
     fun setWatched(v: Video, w: Boolean) = viewModelScope.launch { repo.setWatched(v, w) }
     fun rename(v: Video, name: String) = viewModelScope.launch {
-        repo.rename(v, name).onSuccess { say("Renamed") }.onFailure { say(it.message ?: "Couldn't rename") }
+        repo.rename(v, name).onSuccess { say(app.getString(R.string.msg_renamed)) }.onFailure { say(it.message ?: app.getString(R.string.msg_rename_failed)) }
     }
     fun move(v: Video, folder: java.io.File) = viewModelScope.launch {
-        repo.moveTo(v, folder).onSuccess { say("Moved to ${folder.name}") }.onFailure { say(it.message ?: "Couldn't move") }
+        repo.moveTo(v, folder).onSuccess { say(app.getString(R.string.msg_moved_to, folder.name)) }.onFailure { say(it.message ?: app.getString(R.string.msg_move_failed)) }
     }
     fun delete(videos: List<Video>, after: () -> Unit = {}) = viewModelScope.launch {
         val n = repo.delete(videos)
-        say(if (n == videos.size) (if (n == 1) "Deleted" else "Deleted $n videos") else "Deleted $n of ${videos.size}. Some files couldn't be deleted.")
+        say(if (n == videos.size) app.resources.getQuantityString(R.plurals.msg_deleted_n, n, n) else app.getString(R.string.msg_deleted_some, n, videos.size))
         after()
     }
     fun hide(v: Video) = viewModelScope.launch {
-        repo.hide(v).onSuccess { say("Moved to the Private folder") }.onFailure { say(it.message ?: "Couldn't hide this video") }
+        repo.hide(v).onSuccess { say(app.getString(R.string.msg_hidden)) }.onFailure { say(it.message ?: app.getString(R.string.msg_hide_failed)) }
     }
 
     fun share(context: Context, videos: List<Video>) {
-        val uris = ArrayList(videos.map { android.net.Uri.parse(it.e.uri) })
-        val i = if (uris.size == 1) {
-            Intent(Intent.ACTION_SEND).setType("video/*").putExtra(Intent.EXTRA_STREAM, uris[0])
-        } else {
-            Intent(Intent.ACTION_SEND_MULTIPLE).setType("video/*").putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
-        }
-        context.startActivity(Intent.createChooser(i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
+        if (videos.isEmpty()) return
+        val i = ShareIntents.send("video/*", videos.map { android.net.Uri.parse(it.e.uri) }, context.contentResolver)
+        context.startActivity(Intent.createChooser(i, null))
     }
 
     // ------------------------------------------------------------------ playlists
@@ -167,19 +171,19 @@ class MainVm(application: Application) : AndroidViewModel(application) {
         if (add.isNotEmpty()) {
             addToPlaylist(id, add)
         } else {
-            say("Playlist created")
+            say(app.getString(R.string.msg_playlist_created))
         }
     }
     fun addToPlaylist(id: Long, videos: List<Video>) = viewModelScope.launch {
         var pos = dao.maxPos(id)
         dao.putPlaylistItems(videos.map { PlaylistItemEntity(id, it.key, it.e.title, it.e.uri, ++pos) })
-        say(if (videos.size == 1) "Added to playlist" else "Added ${videos.size} videos")
+        say(app.resources.getQuantityString(R.plurals.msg_added_to_playlist, videos.size, videos.size))
     }
     fun renamePlaylist(id: Long, name: String) = viewModelScope.launch { dao.renamePlaylist(id, name) }
     fun deletePlaylist(p: PlaylistEntity) = viewModelScope.launch {
         val items = dao.playlistItems(p.id)
         dao.clearPlaylist(p.id); dao.deletePlaylist(p.id)
-        say("Playlist deleted", "Undo") { viewModelScope.launch { val id = dao.addPlaylist(p.copy(id = 0)); dao.putPlaylistItems(items.map { it.copy(playlistId = id) }) } }
+        say(app.getString(R.string.msg_playlist_deleted), app.getString(R.string.undo)) { viewModelScope.launch { val id = dao.addPlaylist(p.copy(id = 0)); dao.putPlaylistItems(items.map { it.copy(playlistId = id) }) } }
     }
     fun removeFromPlaylist(id: Long, key: String) = viewModelScope.launch { dao.removeFromPlaylist(id, key) }
     fun movePlaylistItem(id: Long, from: Int, to: Int) = viewModelScope.launch {
@@ -219,7 +223,7 @@ class MainVm(application: Application) : AndroidViewModel(application) {
 
     // ------------------------------------------------------------------ bookmarks
     fun deleteBookmark(b: BookmarkEntity) = viewModelScope.launch {
-        dao.deleteBookmark(b); say("Bookmark deleted", "Undo") { viewModelScope.launch { dao.addBookmark(b.copy(id = 0)) } }
+        dao.deleteBookmark(b); say(app.getString(R.string.msg_bookmark_deleted), app.getString(R.string.undo)) { viewModelScope.launch { dao.addBookmark(b.copy(id = 0)) } }
     }
     fun editBookmark(b: BookmarkEntity, note: String) = viewModelScope.launch { dao.updateBookmark(b.copy(note = note)) }
 
@@ -232,16 +236,16 @@ class MainVm(application: Application) : AndroidViewModel(application) {
 
     // ------------------------------------------------------------------ private
     fun unhide(p: PrivateItemEntity) = viewModelScope.launch {
-        app.repo.unhide(p).onSuccess { say("Moved back to ${java.io.File(it).parentFile?.name ?: "its folder"}") }.onFailure { say(it.message ?: "Couldn't move it back") }
+        app.repo.unhide(p).onSuccess { say(app.getString(R.string.msg_moved_back, java.io.File(it).parentFile?.name ?: app.getString(R.string.msg_its_folder))) }.onFailure { say(it.message ?: app.getString(R.string.msg_move_back_failed)) }
     }
-    fun deletePrivate(p: PrivateItemEntity) = viewModelScope.launch { app.repo.deletePrivate(p); say("Deleted") }
+    fun deletePrivate(p: PrivateItemEntity) = viewModelScope.launch { app.repo.deletePrivate(p); say(app.resources.getQuantityString(R.plurals.msg_deleted_n, 1, 1)) }
     fun hideUris(uris: List<android.net.Uri>) = viewModelScope.launch {
         var ok = 0
         for (u in uris) {
             val (name, path) = queryNamePath(u)
             if (app.repo.hideUri(u, name, path).isSuccess) ok++
         }
-        say(if (ok == uris.size) "Added $ok to the Private folder" else "Added $ok of ${uris.size}")
+        say(if (ok == uris.size) app.resources.getQuantityString(R.plurals.msg_private_added, ok, ok) else app.getString(R.string.msg_private_added_some, ok, uris.size))
         app.repo.rescan()
     }
     private fun queryNamePath(u: android.net.Uri): Pair<String, String?> = runCatching {
@@ -251,7 +255,7 @@ class MainVm(application: Application) : AndroidViewModel(application) {
         }
     }.getOrNull() ?: ("video.mp4" to null)
 
-    fun clearHistory() = viewModelScope.launch { dao.clearHistory(); say("Watch history cleared") }
+    fun clearHistory() = viewModelScope.launch { dao.clearHistory(); say(app.getString(R.string.msg_history_cleared)) }
 }
 
 fun Video.toItem() = PlayItem(key, e.uri, e.title, e.folder, e.durationMs)
