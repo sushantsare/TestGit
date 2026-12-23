@@ -2,6 +2,9 @@
 
 Play release notes come from here (≤ 500 characters per language). The app itself shows no "What's new" screen.
 
+## 1.2.1 · 24 Dec 2026
+- Pull down to refresh now stays on screen while the library is checked, instead of springing back at once.
+
 ## 1.2.0 · 23 Dec 2026
 - New look: Material 3 Expressive with Google Sans, calm green colours from the new emerald icon, and Material Symbols.
 - Settings moved to a gear at the top right (last item of the side rail on tablets); the bottom bar is Library, Courses, Network, Playlists.

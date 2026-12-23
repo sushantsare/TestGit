@@ -48,6 +48,7 @@ import com.sushant.vidone.ui.theme.Sym
 import com.sushant.vidone.ui.theme.ThumbPalette
 import com.sushant.vidone.ui.theme.ThumbScrim
 import com.sushant.vidone.ui.theme.VpShapes
+import kotlinx.coroutines.flow.first
 
 /** Card on the page background: a tonal container (surfaceContainer), never the bare page (§43.5 #3). */
 @Composable
@@ -453,6 +454,8 @@ fun QuickActions(items: List<Triple<ImageVector, String, () -> Unit>>, modifier:
     }
 }
 
+private const val MIN_REFRESH_MS = 900L
+
 /**
  * Pull to refresh (house rule, Dec 2026): the Material 3 Expressive contained loading indicator, a haptic tick when
  * the pull passes the release point, and no message afterwards when nothing new came in.
@@ -462,13 +465,25 @@ fun QuickActions(items: List<Triple<ImageVector, String, () -> Unit>>, modifier:
 fun RefreshBox(refreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val state = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
     val haptics = rememberHaptics()
+    val refreshingState = rememberUpdatedState(refreshing)
     val armed by remember { derivedStateOf { state.distanceFraction >= 1f } }
     LaunchedEffect(armed) { if (armed && !refreshing) haptics.tick() }
+    // A scan of a small library ends in a few milliseconds, so the indicator used to spring back the instant it was
+    // released. After a pull it stays for at least MIN_REFRESH_MS, then until the scan is really done.
+    var holding by remember { mutableStateOf(false) }
+    LaunchedEffect(holding) {
+        if (holding) {
+            kotlinx.coroutines.delay(MIN_REFRESH_MS)
+            snapshotFlow { refreshingState.value }.first { !it }
+            holding = false
+        }
+    }
+    val showing = refreshing || holding
     androidx.compose.material3.pulltorefresh.PullToRefreshBox(
-        isRefreshing = refreshing, onRefresh = onRefresh, modifier = modifier.testTag("refresh"), state = state,
+        isRefreshing = showing, onRefresh = { holding = true; onRefresh() }, modifier = modifier.testTag("refresh"), state = state,
         indicator = {
             androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.LoadingIndicator(
-                state = state, isRefreshing = refreshing, modifier = Modifier.align(Alignment.TopCenter),
+                state = state, isRefreshing = showing, modifier = Modifier.align(Alignment.TopCenter),
             )
         },
         content = content,

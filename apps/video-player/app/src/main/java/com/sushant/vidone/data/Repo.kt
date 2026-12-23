@@ -124,9 +124,9 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
     @Volatile var keepSeeded = false
 
     fun rescan() {
-        if (_scanning.value) return
+        // set at once (not inside the coroutine), so pull-to-refresh sees "refreshing" the moment it is released
+        if (!_scanning.compareAndSet(false, true)) return
         scope.launch(Dispatchers.IO) {
-            _scanning.value = true
             try {
                 val found = Scanner.scan(context)
                 nomedia.value = Nomedia.find(found.map { it.folder }.toSet())
