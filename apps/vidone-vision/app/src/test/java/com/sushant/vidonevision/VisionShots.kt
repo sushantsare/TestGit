@@ -11,7 +11,6 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.sushant.vidonevision.vision.CoursesScreen
 import com.sushant.vidonevision.vision.FolderScreen
 import com.sushant.vidonevision.vision.LibraryScreen
-import com.sushant.vidonevision.vision.LibraryScrolledScreen
 import com.sushant.vidonevision.vision.NetworkScreen
 import com.sushant.vidonevision.vision.PlayerScreen
 import com.sushant.vidonevision.vision.PlaylistsScreen
@@ -54,8 +53,6 @@ class VisionShots {
     @Test fun lib02Dark() = shot("02_library_dark", dark = true) { LibraryScreen() }
 
     @Test fun lib03Black() = shot("03_library_black", dark = true, black = true) { LibraryScreen() }
-
-    @Test fun lib04Scrolled() = shot("04_library_scrolled_light") { LibraryScrolledScreen() }
 
     @Test fun lib05Font14() = shot("05_library_font140", fontScale = 1.4f) { LibraryScreen() }
 

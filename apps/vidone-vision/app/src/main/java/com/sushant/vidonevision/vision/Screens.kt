@@ -549,6 +549,7 @@ fun TabletLibraryScreen() {
             }
         }
         StatusBar(Modifier.align(Alignment.TopCenter))
+        Box(Modifier.align(Alignment.BottomEnd).padding(end = 40.dp, bottom = 40.dp)) { ResumeFab() }
     }
 }
 

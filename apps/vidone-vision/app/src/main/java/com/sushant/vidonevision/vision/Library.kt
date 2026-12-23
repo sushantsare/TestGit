@@ -103,13 +103,8 @@ fun ContinueCarousel(items: List<VVideo>, modifier: Modifier = Modifier) {
 @Composable
 fun LibraryBody(modifier: Modifier = Modifier, wide: Boolean = false, selectedFolder: Int = -1) {
     Column(modifier) {
-        Text(
-            "Continue watching",
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 12.dp),
-        )
-        ContinueCarousel(Sample.continueWatching)
-        Spacer(Modifier.height(20.dp))
+        // No "Continue watching" row: the resume button is the one way to resume on Library (Sushant, Dec 2026)
+        Spacer(Modifier.height(8.dp))
         ConnectedTabs(listOf("Folders", "All videos", "Recent"), 0, Modifier.padding(horizontal = 16.dp).fillMaxWidth())
         Row(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp),
@@ -161,6 +156,7 @@ fun LibraryScreen() = Phone {
     Scaffold(
         topBar = { SearchTopBar() },
         bottomBar = { BottomNav(Tab.LIBRARY) },
+        floatingActionButton = { ResumeFab() },
         contentWindowInsets = BothInsets,
     ) { pad ->
         LibraryBody(Modifier.padding(pad).verticalScroll(rememberScrollState()))
