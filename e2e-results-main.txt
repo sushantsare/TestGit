@@ -1,0 +1,33 @@
+== omr e2e on Android 16 (main) ==
+Performing Streamed Install
+Success
+install_release=PASSED
+launch=PASSED
+Performing Streamed Install
+Success
+T6 cold_median_ms=1164
+T7 Janky frames: 40 (93.02%)
+T13 crashes_300_questions=0 anrs=0
+T9 crashes=0
+T10 crashes=0
+T11 crashes=0
+T12 upgrade=N/A (first version)
+T14 crashes=0 anrs=0
+leave_pauses=PASSED
+paused_notification=PASSED
+notification_opens_sheet=PASSED
+resume_keeps_answers=PASSED
+killed_paused_test_kept=PASSED
+screen_off_keeps_running=PASSED
+still_running_after_unlock=PASSED
+auto_submit_screen_off=PASSED
+time_up_notification=PASSED
+shows_finished_after_time_up=PASSED
+auto_submit_in_front=PASSED
+share_menu_opens=PASSED
+call_pauses=PASSED
+snackbar_swiped=PASSED
+real_use crashes=0 anrs=0
+T3 crashes=0 anrs=0
+T4 app_violations=0
+T5 app_leaks=0

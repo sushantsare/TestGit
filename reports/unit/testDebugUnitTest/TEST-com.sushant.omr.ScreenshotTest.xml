@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.omr.ScreenshotTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:54:25.029Z" hostname="runnervmee2he" time="11.267">
+  <properties/>
+  <testcase name="rowsFont14" classname="com.sushant.omr.ScreenshotTest" time="4.995"/>
+  <testcase name="rowsFont20" classname="com.sushant.omr.ScreenshotTest" time="0.376"/>
+  <testcase name="pausedLight" classname="com.sushant.omr.ScreenshotTest" time="0.24"/>
+  <testcase name="rowsTablet" classname="com.sushant.omr.ScreenshotTest" time="0.697"/>
+  <testcase name="finishedLight" classname="com.sushant.omr.ScreenshotTest" time="0.357"/>
+  <testcase name="oneBlackFont20" classname="com.sushant.omr.ScreenshotTest" time="0.216"/>
+  <testcase name="pausedSideways" classname="com.sushant.omr.ScreenshotTest" time="0.166"/>
+  <testcase name="rowsDark" classname="com.sushant.omr.ScreenshotTest" time="0.308"/>
+  <testcase name="rowsFourOptions" classname="com.sushant.omr.ScreenshotTest" time="0.257"/>
+  <testcase name="oneSideways" classname="com.sushant.omr.ScreenshotTest" time="0.119"/>
+  <testcase name="homeFont20" classname="com.sushant.omr.ScreenshotTest" time="0.373"/>
+  <testcase name="homePaused" classname="com.sushant.omr.ScreenshotTest" time="0.162"/>
+  <testcase name="rowsSideways" classname="com.sushant.omr.ScreenshotTest" time="0.219"/>
+  <testcase name="homeTablet" classname="com.sushant.omr.ScreenshotTest" time="0.215"/>
+  <testcase name="segments" classname="com.sushant.omr.ScreenshotTest" time="0.228"/>
+  <testcase name="rowsSixOptions" classname="com.sushant.omr.ScreenshotTest" time="0.275"/>
+  <testcase name="rowsTinyPhone" classname="com.sushant.omr.ScreenshotTest" time="0.17"/>
+  <testcase name="oneTablet" classname="com.sushant.omr.ScreenshotTest" time="0.191"/>
+  <testcase name="finishedTablet" classname="com.sushant.omr.ScreenshotTest" time="0.518"/>
+  <testcase name="rowsBlack" classname="com.sushant.omr.ScreenshotTest" time="0.187"/>
+  <testcase name="rowsLight" classname="com.sushant.omr.ScreenshotTest" time="0.195"/>
+  <testcase name="oneLight" classname="com.sushant.omr.ScreenshotTest" time="0.138"/>
+  <testcase name="homeBlack" classname="com.sushant.omr.ScreenshotTest" time="0.159"/>
+  <testcase name="homeFirst" classname="com.sushant.omr.ScreenshotTest" time="0.139"/>
+  <testcase name="homeLight" classname="com.sushant.omr.ScreenshotTest" time="0.195"/>
+  <system-out><![CDATA[Roborazzi: rows_f140.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: rows_f200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: paused_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: rows_tablet.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4096000, width=2560, height=1600) changed:false
+Roborazzi: finished_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: one_black_f200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: paused_sideways.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=1600, height=720) changed:false
+Roborazzi: rows_dark.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: rows_four.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: one_sideways.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=1600, height=720) changed:false
+Roborazzi: home_f200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: home_paused.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: rows_sideways.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=1600, height=720) changed:false
+Roborazzi: home_tablet.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4096000, width=2560, height=1600) changed:false
+Roborazzi: segments_all.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1969920, width=1080, height=1824) changed:false
+Roborazzi: rows_six.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: rows_320dp.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=819200, width=640, height=1280) changed:false
+Roborazzi: one_tablet.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4096000, width=2560, height=1600) changed:false
+Roborazzi: finished_tablet.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=4096000, width=2560, height=1600) changed:false
+Roborazzi: rows_black.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: rows_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: one_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: home_black.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: home_first.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+Roborazzi: home_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=2592000, width=1080, height=2400) changed:false
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

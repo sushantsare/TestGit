@@ -1,0 +1,26 @@
+12-23 15:57:09.087   507   507 I adbd    : adbd service requested 'shell,v2,raw:am instrument -w -r com.sushant.omr.test/androidx.test.runner.AndroidJUnitRunner'
+12-23 15:57:23.113  2677  2677 I AndroidJUnitRunner: newApplication com.sushant.omr.App
+12-23 15:57:23.889  2677  2677 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-23 15:57:23.890  2677  2677 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-23 15:57:24.026  2677  3466 D AndroidJUnitRunner: onStart is called.
+12-23 15:57:25.178  2677  3466 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-23 15:57:25.178  2677  3466 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-23 15:57:25.178  2677  3466 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-23 15:57:25.178  2677  3466 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-23 15:57:25.178  2677  3466 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-23 15:57:25.178  2677  3466 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-23 15:57:25.178  2677  3466 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~YlU1Eoib3e5Z6SzPmUpcRQ==/com.sushant.omr.test-m-l1ENReXFNUXQLXabjpUQ==/base.apk", zip file "/data/app/~~5uJMyvA8xyLjgzuOaXJUKw==/com.sushant.omr-nwUmcVX0kU1FIlt-QMpc-w==/base.apk"],nativeLibraryDirectories=[/data/app/~~YlU1Eoib3e5Z6SzPmUpcRQ==/com.sushant.omr.test-m-l1ENReXFNUXQLXabjpUQ==/lib/x86_64, /data/app/~~5uJMyvA8xyLjgzuOaXJUKw==/com.sushant.omr-nwUmcVX0kU1FIlt-QMpc-w==/lib/x86_64, /data/app/~~YlU1Eoib3e5Z6SzPmUpcRQ==/com.sushant.omr.test-m-l1ENReXFNUXQLXabjpUQ==/base.apk!/lib/x86_64, /data/app/~~5uJMyvA8xyLjgzuOaXJUKw==/com.sushant.omr-nwUmcVX0kU1FIlt-QMpc-w==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-23 15:57:25.181  2677  3466 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-23 15:57:25.181  2677  3466 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-23 15:57:25.593  2677  3466 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-23 15:57:25.593  2677  3466 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-23 15:57:26.019  2677  3466 I TestRunner: run started: 4 tests
+12-23 15:57:26.019  2677  3466 I TestRunner: started: everyScreenPassesAtf(com.sushant.omr.AccessibilityTest)
+12-23 15:57:51.176  2677  3466 I TestRunner: finished: everyScreenPassesAtf(com.sushant.omr.AccessibilityTest)
+12-23 15:57:51.652  2677  3466 I TestRunner: started: currentSchemaOpens(com.sushant.omr.MigrationTest)
+12-23 15:57:52.045  2677  3466 I TestRunner: finished: currentSchemaOpens(com.sushant.omr.MigrationTest)
+12-23 15:57:52.050  2677  3466 I TestRunner: started: everyAnswerCanBeReadBack(com.sushant.omr.PdfTest)
+12-23 15:57:54.969  2677  3466 I TestRunner: finished: everyAnswerCanBeReadBack(com.sushant.omr.PdfTest)
+12-23 15:57:54.971  2677  3466 I TestRunner: started: walkEveryScreen(com.sushant.omr.WalkthroughTest)
+12-23 16:01:28.832  2677  3466 I TestRunner: finished: walkEveryScreen(com.sushant.omr.WalkthroughTest)
+12-23 16:01:29.105  2677  3466 I TestRunner: run finished: 4 tests, 0 failed, 0 ignored

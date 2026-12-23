@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.omr.EngineTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:54:20.701Z" hostname="runnervmee2he" time="4.257">
+  <properties/>
+  <testcase name="submitKeepsAnswersDiscardRemovesThem" classname="com.sushant.omr.EngineTest" time="2.987"/>
+  <testcase name="restartingThePhoneKeepsTheClockRunning" classname="com.sushant.omr.EngineTest" time="0.059"/>
+  <testcase name="pauseLocksTheSheetAndStopsTheClock" classname="com.sushant.omr.EngineTest" time="0.058"/>
+  <testcase name="aSecondTapClearsAndAThirdFills" classname="com.sushant.omr.EngineTest" time="0.056"/>
+  <testcase name="outOfRangeIsIgnored" classname="com.sushant.omr.EngineTest" time="0.04"/>
+  <testcase name="changingThePhonesClockDoesNotChangeTheTimeLeft" classname="com.sushant.omr.EngineTest" time="0.038"/>
+  <testcase name="fastTappingNeverSlowsTheClock" classname="com.sushant.omr.EngineTest" time="0.419"/>
+  <testcase name="submitsItselfAtZeroAndStaysLocked" classname="com.sushant.omr.EngineTest" time="0.035"/>
+  <testcase name="timeOverWhileClosedIsSubmittedOnOpening" classname="com.sushant.omr.EngineTest" time="0.036"/>
+  <testcase name="closedAppComesBackWithTheRightTime" classname="com.sushant.omr.EngineTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
