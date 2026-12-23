@@ -69,9 +69,11 @@ import com.sushant.omr.ui.go
 import com.sushant.omr.ui.theme.CapFontScale
 import com.sushant.omr.ui.theme.Dimens
 import com.sushant.omr.ui.theme.LocalSpacing
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun HomeScreen(vm: AppVm) {
@@ -115,7 +117,8 @@ fun HomeScreen(vm: AppVm) {
             onStart = {
                 scope.launch {
                     // asked once, at the first test, when it is clear why
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notifier.allowed && !vm.askedNotifications()) askNotifications = true else begin()
+                    val ask = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notifier.allowed && !vm.askedNotifications()
+                    withContext(Dispatchers.Main) { if (ask) askNotifications = true else begin() }
                 }
             },
             onResume = {

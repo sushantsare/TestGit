@@ -56,7 +56,9 @@ import com.sushant.omr.ui.root
 import com.sushant.omr.ui.theme.Dimens
 import com.sushant.omr.ui.theme.LocalSpacing
 import com.sushant.omr.ui.theme.SheetShapes
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** A submitted sheet: locked for good, ready to share. */
 @Composable
@@ -73,7 +75,7 @@ fun FinishedScreen(vm: AppVm, id: Long) {
         val found = vm.submitted(id)
         sheet = found
         if (found == null) {
-            nav.root("home")
+            withContext(Dispatchers.Main) { nav.root("home") }
             snack.show(missing)
         }
     }

@@ -88,7 +88,9 @@ import com.sushant.omr.ui.theme.LocalSpacing
 import com.sushant.omr.ui.theme.SheetShapes
 import com.sushant.omr.ui.theme.SheetType
 import com.sushant.omr.ui.theme.rememberReducedMotion
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 private const val SECOND = 1_000L
 private const val COMFORT = 0.75f
@@ -115,7 +117,9 @@ fun SheetScreen(vm: AppVm) {
         if (ready) {
             LaunchedEffect(Unit) {
                 val done = vm.submitted(shown) != null
-                if (nav.currentDestination?.route == "sheet") nav.root(if (done) "finished/$shown" else "home")
+                withContext(Dispatchers.Main) {
+                    if (nav.currentDestination?.route == "sheet") nav.root(if (done) "finished/$shown" else "home")
+                }
             }
         }
         return
