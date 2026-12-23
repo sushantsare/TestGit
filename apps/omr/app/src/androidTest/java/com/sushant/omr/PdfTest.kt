@@ -43,8 +43,10 @@ class PdfTest {
                     }
                 }
                 if (Build.VERSION.SDK_INT >= 35) {
-                    val found = Regex("(\\d+)-(blank|[A-F])").findAll(text.replace(Regex("[\\u0002\\r\\n]+"), " ")).associate { it.groupValues[1].toInt() to it.groupValues[2] }
-                    assertTrue("header text", text.contains("Submitted ") && text.contains(Regex("\\d:\\d\\d [ap]m")))
+                    // Hindi letters make this reader put every letter on its own line, so spaces are ignored
+                    val solid = text.replace(Regex("[\\s\\uFFFE\\u0002]+"), "")
+                    val found = Regex("(\\d+)-(blank|[A-F])").findAll(solid).associate { it.groupValues[1].toInt() to it.groupValues[2] }
+                    assertTrue("header text in <${solid.take(200)}>", solid.contains("Submitted") && solid.contains(Regex("\\d:\\d\\d[ap]m")))
                     (1..n).forEach { q -> assertEquals("$n questions, Q$q in <${text.take(400)}>", s.answers[q]?.let(Format::letter) ?: "blank", found[q]) }
                 }
             }
