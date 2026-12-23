@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">OMR</string>
+    <!-- common -->
+    <string name="cd_back">Back</string>
+    <string name="close">Close</string>
+    <string name="done">Done</string>
+    <!-- setup guide (fresh installs only) -->
+    <string name="setup_next">Next</string>
+    <string name="setup_open">Open the app</string>
+    <string name="setup_step">Step %1$d of %2$d</string>
+    <string name="setup_1_title">Your answer sheet, ready to fill</string>
+    <string name="setup_1_body">Solve on paper and mark your answers here.</string>
+    <string name="setup_2_title">Your usual test</string>
+    <string name="setup_2_body">Every new test starts with these. You can change them any time.</string>
+    <string name="setup_3_title">Try the letter keys</string>
+    <string name="setup_3_body">Tap a letter. It fills the row and moves to the next question.</string>
+    <string name="setup_4_title">Pick a look</string>
+    <string name="setup_4_body">Pure black suits OLED screens.</string>
+    <string name="setup_5_title">Leaving pauses the test</string>
+    <string name="setup_5_body">The clock stops and the sheet locks until you return. When time ends, the sheet submits by itself.</string>
+    <string name="sample_test">TRE 4.0 Mock 7</string>
+    <!-- home -->
+    <string name="home_settings">Settings</string>
+    <string name="test_name">Test name</string>
+    <string name="test_name_hint">Mock test %d</string>
+    <string name="questions">Questions</string>
+    <string name="minutes">Minutes</string>
+    <string name="paper_set">Set</string>
+    <string name="paper_set_title">Paper set</string>
+    <string name="set_none">None</string>
+    <string name="set_letter">Set %s</string>
+    <string name="options">Options</string>
+    <string name="subject">Subject or class</string>
+    <string name="subject_hint">Optional</string>
+    <string name="start_test">Start test</string>
+    <string name="past_sheets">Past sheets</string>
+    <string name="past_empty">Submitted sheets appear here, ready to share.</string>
+    <string name="paused">Paused</string>
+    <string name="resume">Resume</string>
+    <string name="discard_test">Discard test</string>
+    <string name="discard_title">Discard this test?</string>
+    <string name="discard_body">%s and its answers will be deleted.</string>
+    <string name="discard">Discard</string>
+    <string name="keep_it">Keep it</string>
+    <string name="number_range">%1$d to %2$d</string>
+    <string name="number_error">Enter a number from %1$d to %2$d</string>
+    <string name="cd_share_sheet">Share %s</string>
+    <string name="cd_edit">Change</string>
+    <!-- notification request (permission rationale) -->
+    <string name="perm_title">Show a paused test in notifications?</string>
+    <string name="perm_body">When you leave during a test, you will see the time left and can tap to return.</string>
+    <string name="perm_allow">Allow</string>
+    <string name="perm_not_now">Not now</string>
+    <!-- answer sheet -->
+    <string name="question_n">Question %d</string>
+    <string name="of_n">of %d</string>
+    <string name="submit">Submit</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_view_one">Show one question at a time</string>
+    <string name="cd_view_rows">Show all rows</string>
+    <string name="cd_jump">Go to question</string>
+    <string name="cd_mark">Review question %d later</string>
+    <string name="cd_option">Question %1$d, %2$s</string>
+    <string name="cd_key">Fill %s</string>
+    <string name="cd_previous">Previous question</string>
+    <string name="cd_next">Next question</string>
+    <string name="cd_time_left">Time left %s</string>
+    <string name="cd_row_answer">Question %1$d, %2$s</string>
+    <string name="cd_row_blank">Question %d, blank</string>
+    <string name="cd_row_marked">, review later</string>
+    <string name="jump_title">Go to question</string>
+    <string name="jump_go">Go</string>
+    <string name="review_later">Review later</string>
+    <string name="paused_body">Test paused. Your sheet is hidden until you resume.</string>
+    <string name="submit_title">Submit this sheet?</string>
+    <string name="submit_body">Your answers will be locked and cannot be changed.</string>
+    <string name="keep_going">Keep going</string>
+    <!-- finished sheet -->
+    <string name="finished_in">Submitted in %s</string>
+    <string name="finished_time_up">Time up. Sheet submitted</string>
+    <plurals name="pauses">
+        <item quantity="one">%d pause</item>
+        <item quantity="other">%d pauses</item>
+    </plurals>
+    <string name="no_pauses">No pauses</string>
+    <string name="share_pdf">Share PDF</string>
+    <string name="share_failed">Couldn\'t make the PDF. Please try again.</string>
+    <string name="sheet_missing">This sheet is no longer here.</string>
+    <!-- response PDF -->
+    <string name="pdf_page">Page %1$d of %2$d</string>
+    <string name="pdf_submitted">Submitted %s</string>
+    <string name="pdf_time_up">Time up, submitted by itself %s</string>
+    <string name="pdf_set">Set</string>
+    <string name="pdf_subject">Subject</string>
+    <string name="pdf_questions">Questions</string>
+    <string name="pdf_time_used">Time used</string>
+    <string name="pdf_time_of">%1$s of %2$s</string>
+    <string name="pdf_pauses">Pauses</string>
+    <string name="pdf_answers">Answer list</string>
+    <string name="pdf_marked">Marked for review later</string>
+    <string name="pdf_none">None</string>
+    <!-- notifications -->
+    <string name="channel_paused">Paused test</string>
+    <string name="channel_time_up">Time up</string>
+    <string name="notif_paused">Paused, %s left</string>
+    <string name="notif_paused_text">%s. Tap to return.</string>
+    <!-- settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="pure_black">Pure black</string>
+    <string name="pure_black_sub">Darker dark mode for OLED screens</string>
+    <string name="settings_app">App</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_about">About OMR</string>
+    <!-- about (developer contact: name + email only) -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %s</string>
+    <string name="developer_name" translatable="false">Sushant Kumar</string>
+    <string name="developer_email" translatable="false">sushant.sare@gmail.com</string>
+    <string name="no_mail_app">No email app found</string>
+    <string name="licences">Open-source licences</string>
+    <string name="licences_body">Built with Jetpack Compose, Material 3, AndroidX (Room, DataStore, Navigation, Lifecycle, Graphics Shapes), Material Symbols and Kotlin coroutines, all under the Apache License 2.0. Google Sans Flex font under the SIL Open Font License 1.1.</string>
+    <!-- hidden diagnostics -->
+    <string name="diag_title">Diagnostics</string>
+    <string name="diag_device">This phone</string>
+    <string name="diag_counters">Usage counters</string>
+    <string name="diag_none">None yet</string>
+    <string name="diag_crashes">Crashes (%d)</string>
+    <string name="diag_no_crash">No crash recorded</string>
+    <string name="diag_export">Export bug report</string>
+    <string name="diag_share_title">Send bug report</string>
+    <string name="diag_clear">Clear log</string>
+    <string name="diag_cleared">Crash log cleared</string>
+</resources>
