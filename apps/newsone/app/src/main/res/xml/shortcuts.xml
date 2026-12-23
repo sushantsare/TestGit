@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press launcher shortcuts (his pick): Today's quiz · Flashcards · Search -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="quiz" android:enabled="true" android:icon="@drawable/ic_shortcut_quiz" android:shortcutShortLabel="@string/shortcut_quiz">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.sushant.newsone" android:targetClass="com.sushant.newsone.MainActivity">
+            <extra android:name="route" android:value="quiz" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="cards" android:enabled="true" android:icon="@drawable/ic_shortcut_cards" android:shortcutShortLabel="@string/shortcut_cards">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.sushant.newsone" android:targetClass="com.sushant.newsone.MainActivity">
+            <extra android:name="route" android:value="flash" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="search" android:enabled="true" android:icon="@drawable/ic_shortcut_search" android:shortcutShortLabel="@string/shortcut_search">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.sushant.newsone" android:targetClass="com.sushant.newsone.MainActivity">
+            <extra android:name="route" android:value="search" />
+        </intent>
+    </shortcut>
+</shortcuts>
