@@ -202,6 +202,54 @@ object McqGen {
         return GenMcq(q, opts, opts.indexOf(right), explanation, topic)
     }
 
+    private val numTok = Regex("(\\d{1,3}(?:,\\d{2,3})+|\\d+(?:\\.\\d+)?)(st|nd|rd|th)?")
+
+    /**
+     * A key-fact line "Outlay: Rs 2,000 crore" under a headline → "…: what is the outlay?" with three nearby
+     * numbers in the same format as wrong options. Facts without a number give no question.
+     */
+    fun fromFact(headline: String, fact: String, topic: String, seed: Long): GenMcq? {
+        val label = fact.substringBefore(':', "").trim()
+        val value = fact.substringAfter(':', "").trim()
+        if (label.length !in 3..40 || value.isEmpty() || value.length > 70) return null
+        val m = numTok.find(value) ?: return null
+        val raw = m.groupValues[1]
+        val suffix = m.groupValues[2]
+        val n = raw.replace(",", "").toDoubleOrNull() ?: return null
+        if (n == 0.0) return null
+        val rnd = java.util.Random(seed)
+        val decimals = raw.substringAfter('.', "").length
+        val isYear = suffix.isEmpty() && decimals == 0 && n in 1900.0..2100.0 && raw.length == 4
+        val candidates: List<Double> = when {
+            isYear || suffix.isNotEmpty() || (decimals == 0 && n < 20) -> listOf(-3, -2, -1, 1, 2, 3).map { n + it }.filter { it > 0 }
+            else -> listOf(0.5, 0.75, 1.25, 1.5, 2.0).map { n * it }
+        }
+        fun fmt(x: Double): String {
+            val body = when {
+                isYear -> x.toLong().toString()
+                decimals > 0 -> String.format(java.util.Locale.ROOT, "%.${decimals}f", x)
+                raw.contains(',') -> indian(x.toLong())
+                else -> x.toLong().toString()
+            }
+            val ord = if (suffix.isNotEmpty()) ordinal(x.toInt()).takeLast(2) else ""
+            return value.replaceRange(m.range, body + ord)
+        }
+        val wrong = candidates.map(::fmt).filter { it != value }.distinct().shuffled(rnd).take(3)
+        if (wrong.size < 3) return null
+        val opts = (wrong + value).shuffled(rnd)
+        val head = headline.trimEnd('.', ' ').let { if (it.length > 110) it.take(107).trimEnd() + "…" else it }
+        return GenMcq("$head — what is the ${label.lowercase(java.util.Locale.ROOT)}?", opts, opts.indexOf(value), "$head. $fact", topic)
+    }
+
+    /** 1234567 → "12,34,567" (Indian grouping). */
+    fun indian(v: Long): String {
+        val s = v.toString()
+        if (s.length <= 3) return s
+        val last3 = s.takeLast(3)
+        val rest = s.dropLast(3).reversed().chunked(2).joinToString(",").reversed()
+        return "$rest,$last3"
+    }
+
     /** "India ranked 39th in the Global Innovation Index" → options 37th…41th style nearby ranks. */
     fun numberQuestion(who: String, pos: String, what: String, topic: String, explanation: String, seed: Long): GenMcq? {
         val n = pos.takeWhile { it.isDigit() }.toIntOrNull() ?: return null

@@ -90,6 +90,19 @@ class LogicTest {
         assertEquals("103rd", McqGen.ordinal(103))
     }
 
+    @Test fun factLinesBecomeNumberMcqs() {
+        val g = McqGen.fromFact("Cabinet approves rural health mission", "Outlay: Rs 2,000 crore", Topics.SCHEMES, 7)!!
+        assertEquals("Outlay: Rs 2,000 crore".substringAfter(": "), g.options[g.answer])
+        assertEquals(4, g.options.toSet().size)
+        assertTrue(g.options.all { it.startsWith("Rs ") && it.endsWith(" crore") })
+        assertTrue(g.question.endsWith("what is the outlay?"))
+        val y = McqGen.fromFact("Scheme extended", "Valid till: March 2028", Topics.SCHEMES, 3)!!
+        assertTrue(y.options.all { it.startsWith("March 20") })
+        assertNull(McqGen.fromFact("x", "Stance: neutral", Topics.ECONOMY, 1))
+        assertEquals("12,34,567", McqGen.indian(1234567))
+        assertEquals("2,000", McqGen.indian(2000))
+    }
+
     @Test fun qaListBecomesMcq() {
         val g = McqGen.fromQa("Who is the new chairperson of the board?", "A", listOf("A", "B", "C", "D"), Topics.APPOINTMENTS, 5)!!
         assertEquals("A", g.options[g.answer])

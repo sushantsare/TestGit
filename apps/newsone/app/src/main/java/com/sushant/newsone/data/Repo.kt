@@ -158,6 +158,10 @@ class Repo(private val context: Context, private val db: AppDb) {
                 val g = McqGen.fromExtract(f, pool, topics.first(), one, id * 31 + f.kind.hashCode()) ?: continue
                 if (saveMcq(g, id, raw.day, reader.id)) madeMcqs++
             }
+            // key facts with numbers → up to two MCQs per item
+            raw.facts.mapIndexedNotNull { k, fact -> McqGen.fromFact(raw.title, fact, topics.first(), id * 17 + k) }.take(2).forEach { g ->
+                if (saveMcq(g, id, raw.day, reader.id)) madeMcqs++
+            }
         }
         // GA question lists → MCQs (options from the other answers of the same list)
         r.qas.groupBy { it.group }.forEach { (_, list) ->

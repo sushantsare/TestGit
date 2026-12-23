@@ -84,6 +84,11 @@ object Http {
         }
     }
 
+    /** Session cookies (PIB remembers the chosen language in one). Installed once, in memory only. */
+    fun useCookies() {
+        if (java.net.CookieHandler.getDefault() == null) java.net.CookieHandler.setDefault(java.net.CookieManager())
+    }
+
     fun bytes(url: String, max: Int): ByteArray? = runCatching {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
@@ -175,14 +180,29 @@ internal object Rss {
 object PibReader : SourceReader {
     override val id = "pib"
     override val name = "PIB"
-    private const val FEED = "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3"
+
+    // Lang=1 is English; PIB keeps the language in a session cookie, so the English page is visited first
+    private val FEEDS = listOf(
+        "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3&reg=3&lang=1",
+        "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+    )
+    private const val ENGLISH_HOME = "https://www.pib.gov.in/allRel.aspx?reg=3&lang=1"
     private const val MAX = 40
 
     override suspend fun fetch(sinceDay: Long): SourceResult {
-        val entries = Rss.parse(Http.get(FEED, "application/rss+xml, application/xml, text/xml"))
+        Http.useCookies()
+        runCatching { Http.get(ENGLISH_HOME) }
+        var entries = emptyList<Rss.Entry>()
+        for (f in FEEDS) {
+            entries = Rss.parse(Http.get(f, "application/rss+xml, application/xml, text/xml"))
+            val hindi = entries.count { Lang.isMostlyHindi(it.title) }
+            android.util.Log.i(Diagnostics.TAG, "pib feed entries=${entries.size} hindi=$hindi first=${entries.firstOrNull()?.title?.take(40)}")
+            if (entries.isNotEmpty() && hindi * 2 < entries.size) break
+        }
+        entries = entries.filterNot { Lang.isMostlyHindi(it.title) }
         val items = entries.filter { Html.dayOf(it.pubMs) >= sinceDay }.take(MAX).map { e ->
             val (body, facts, imgs) = runCatching {
-                val doc = Jsoup.parse(Http.get(e.link), e.link)
+                val doc = Jsoup.parse(Http.get(english(e.link)), e.link)
                 val block = doc.selectFirst("div.innner-page-main-about-us-content-right-part, div#PdfDiv, div.ReleaseContent") ?: Html.mainBlock(doc)
                 val bf = Html.bodyAndFacts(block)
                 Triple(bf.first, bf.second, Html.images(block, e.link))
@@ -191,6 +211,8 @@ object PibReader : SourceReader {
         }
         return SourceResult(items)
     }
+
+    private fun english(link: String) = if ("lang=" in link) link else link + (if ('?' in link) "&" else "?") + "reg=3&lang=1"
 }
 
 /** Reserve Bank of India press releases (RSS). */
@@ -357,7 +379,11 @@ object Adda247Reader : SourceReader {
     private const val FEED = "https://currentaffairs.adda247.com/feed/"
 
     override suspend fun fetch(sinceDay: Long): SourceResult {
-        val xml = Http.get(FEED, "application/rss+xml, application/xml, text/xml")
+        val xml = runCatching { Http.get(FEED, "application/rss+xml, application/xml, text/xml") }.getOrElse { e ->
+            // the feed sits behind a bot check; the category page's own feed is tried once before giving up
+            android.util.Log.i(Diagnostics.TAG, "adda247 feed blocked: ${e.message}")
+            Http.get("https://currentaffairs.adda247.com/category/current-affairs/feed/", "application/rss+xml, application/xml, text/xml")
+        }
         val entries = Rss.parse(xml)
         android.util.Log.i(Diagnostics.TAG, "adda247 feed bytes=${xml.length} entries=${entries.size} first=${entries.firstOrNull()?.title?.take(40)}")
         if (entries.isEmpty()) throw java.io.IOException("Page layout changed")

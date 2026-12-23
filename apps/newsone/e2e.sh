@@ -92,11 +92,14 @@ tap_tag() {
   set -- $b; [ -n "$4" ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
 }
 tap_first_row() {
-  local b; b=$(dump | grep -oE 'resource-id="row_[0-9]+"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1 | grep -oE "\[[0-9]+,[0-9]+\]" | tr -d '[]' | tr ',\n' '  ')
-  set -- $b; [ -n "$4" ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+  # first row fully below the top bar (rows half-hidden under it don't take the tap)
+  local line; line=$(dump | grep -oE 'resource-id="row_[0-9]+"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE "\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]" | tr -d '[' | tr ']' ' ' | tr ',' ' ' | awk '$2 > 450 {print; exit}')
+  set -- $line; [ -n "$4" ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
 }
+to_top() { for i in 1 2 3 4 5; do adb shell input swipe 540 600 540 1900 120; done; sleep 2; }
 # T9b process death on the reader: reopening returns to the same note
 start_debug --es route home; sleep 2
+to_top
 tap_first_row; sleep 2
 adb exec-out screencap -p > $OUT/screens/T9_reader_before.png
 adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell am kill $PKG; sleep 1
@@ -108,6 +111,7 @@ dump | grep -q 'reader_hero' && echo "T9 reader_restored=PASSED" >> $LOG || echo
 adb shell svc wifi disable; adb shell svc data disable; sleep 2
 adb logcat -c
 start_debug --ei fetchDays 1 --es route home; sleep 20
+to_top
 adb exec-out screencap -p > $OUT/screens/T10_offline_fetch.png
 adb logcat -d -s NewsOne:I | grep -c "failed" > $A/T10-offline-failures.txt
 echo "T10 offline_fetch_failures=$(cat $A/T10-offline-failures.txt) crashes=$(crashes)" >> $LOG
