@@ -193,7 +193,7 @@ fun PlayerScreen(tools: Boolean = false) {
 @Composable
 fun ToolsPanel(modifier: Modifier = Modifier) {
     val items = listOf(
-        R.drawable.ic_bookmarks to "Bookmarks & A-B",
+        R.drawable.ic_bookmarks to "Bookmarks",
         R.drawable.ic_equalizer to "Sound",
         R.drawable.ic_photo_camera to "Screenshot",
         R.drawable.ic_bedtime to "Sleep timer",
