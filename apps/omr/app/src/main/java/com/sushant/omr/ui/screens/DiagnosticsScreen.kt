@@ -1,5 +1,6 @@
 package com.sushant.omr.ui.screens
 
+import android.content.ClipData
 import android.content.Intent
 import android.os.Build
 import androidx.compose.foundation.layout.Column
@@ -109,6 +110,7 @@ fun DiagnosticsScreen(vm: AppVm) {
                         val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
                         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        send.clipData = ClipData.newRawUri(file.name, uri)
                         ctx.startActivity(Intent.createChooser(send, shareTitle))
                     }
                 }, modifier = Modifier.testTag("diag_export")) {

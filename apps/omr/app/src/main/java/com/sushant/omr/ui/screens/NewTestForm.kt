@@ -71,6 +71,10 @@ import com.sushant.omr.ui.theme.Dimens
 import com.sushant.omr.ui.theme.GroupShapes
 import com.sushant.omr.ui.theme.LocalSpacing
 
+private val QUICK_QUESTIONS = listOf(50, 100, 120, 150)
+private val QUICK_MINUTES = listOf(60, 90, 120, 150)
+private const val MAX_DIGITS = 3
+
 /** Which small sheet is open over the form. */
 enum class Edit { QUESTIONS, MINUTES, SET, OPTIONS }
 
@@ -155,9 +159,9 @@ fun NewTestForm(draft: Draft, name: TextFieldState, subject: TextFieldState, nam
 @Composable
 fun EditSheet(edit: Edit, draft: Draft, actions: FormActions, onClose: () -> Unit) {
     when (edit) {
-        Edit.QUESTIONS -> NumberSheet(stringResource(R.string.questions), draft.questions, Draft.QUESTIONS, listOf(50, 100, 120, 150), actions.onQuestions, onClose)
+        Edit.QUESTIONS -> NumberSheet(stringResource(R.string.questions), draft.questions, Draft.QUESTIONS, QUICK_QUESTIONS, actions.onQuestions, onClose)
 
-        Edit.MINUTES -> NumberSheet(stringResource(R.string.minutes), draft.minutes, Draft.MINUTES, listOf(60, 90, 120, 150), actions.onMinutes, onClose)
+        Edit.MINUTES -> NumberSheet(stringResource(R.string.minutes), draft.minutes, Draft.MINUTES, QUICK_MINUTES, actions.onMinutes, onClose)
 
         Edit.SET -> ChoiceSheet(
             stringResource(R.string.paper_set_title), Draft.SETS.map { stringResource(R.string.set_letter, it) } + stringResource(R.string.set_none),
@@ -202,7 +206,7 @@ fun NumberField(state: TextFieldState, range: IntRange, error: Boolean, tag: Str
         } else {
             null
         },
-        inputTransformation = InputTransformation.maxLength(3),
+        inputTransformation = InputTransformation.maxLength(MAX_DIGITS),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = action),
         onKeyboardAction = { onDone() },
         lineLimits = TextFieldLineLimits.SingleLine,

@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber") // sample data for tests
+
 package com.sushant.omr
 
 import android.content.Intent

@@ -75,6 +75,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val STEPS = 5
+private const val PRACTICE_STEP = 3
+private const val LOOK_STEP = 4
+private const val SLIDE_PART = 5
 private const val INTRO_BUBBLES = 5
 private const val INTRO_FILLED = 1
 private const val PRACTICE_FROM = 41
@@ -156,8 +159,8 @@ private fun Guide(vm: AppVm) {
     ) {
         AnimatedContent(step, modifier = Modifier.weight(1f), transitionSpec = {
             val dir = if (forward) 1 else -1
-            (slideInHorizontally(AppMotion.stepIn()) { it / 5 * dir } + fadeIn(AppMotion.stepIn())) togetherWith
-                (slideOutHorizontally(AppMotion.stepOut()) { -it / 6 * dir } + fadeOut(AppMotion.stepOut()))
+            (slideInHorizontally(AppMotion.stepIn()) { it / SLIDE_PART * dir } + fadeIn(AppMotion.stepIn())) togetherWith
+                (slideOutHorizontally(AppMotion.stepOut()) { -it / SLIDE_PART * dir } + fadeOut(AppMotion.stepOut()))
         }, contentAlignment = Alignment.TopCenter, label = "step") { st ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(Modifier.widthIn(max = Dimens.formMaxWidth).fillMaxWidth().padding(bottom = sp.l)) {
@@ -166,9 +169,9 @@ private fun Guide(vm: AppVm) {
 
                         2 -> Page(R.string.setup_2_title, R.string.setup_2_body) { UsualTest(s.draft) { edit = it } }
 
-                        3 -> Page(R.string.setup_3_title, R.string.setup_3_body, wide = true) { Practice() }
+                        PRACTICE_STEP -> Page(R.string.setup_3_title, R.string.setup_3_body, wide = true) { Practice() }
 
-                        4 -> Page(R.string.setup_4_title, R.string.setup_4_body) {
+                        LOOK_STEP -> Page(R.string.setup_4_title, R.string.setup_4_body) {
                             LookCard(s.theme.ordinal, isDark(s.theme), s.pureBlack, "setup_", onTheme = { vm.setTheme(ThemeMode.entries[it]) }, onBlack = { vm.setPureBlack(it) })
                         }
 
@@ -238,7 +241,7 @@ private fun Practice() {
         val cell = bubbleCell(maxWidth, INTRO_BUBBLES)
         Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = SheetShapes.card, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = sp.xs)) {
-                (PRACTICE_FROM..PRACTICE_LAST).forEach { q ->
+                for (q in PRACTICE_FROM..PRACTICE_LAST) {
                     SheetRow(q, INTRO_BUBBLES, answers[q] ?: -1, q in marks, q == at, cell, onPick = { row, k ->
                         haptics.tick()
                         at = row

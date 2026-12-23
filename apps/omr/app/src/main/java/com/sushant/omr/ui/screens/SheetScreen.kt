@@ -90,6 +90,7 @@ import kotlinx.coroutines.delay
 
 private const val GONE_MS = 600L
 private const val SECOND = 1_000L
+private const val COMFORT = 0.75f
 
 /** Rows in one block when the sheet shows side-by-side columns (tablets). */
 const val BLOCK = 10
@@ -410,8 +411,12 @@ private fun FollowCursor(list: LazyListState, index: Int) {
         if (height <= 0) return@LaunchedEffect
         val row = info.visibleItemsInfo.firstOrNull { it.index == index }
         val size = info.visibleItemsInfo.firstOrNull()?.size ?: 0
-        if (row != null && row.offset >= size && row.offset + row.size <= height * 3 / 4) return@LaunchedEffect
-        if (row != null && row.size > height / 2 && row.offset >= 0 && row.offset + row.size <= height) return@LaunchedEffect
+        if (row != null) {
+            val end = row.offset + row.size
+            val comfortable = row.offset >= size && end <= height * COMFORT
+            val tallButWhole = row.size > height / 2 && row.offset >= 0 && end <= height
+            if (comfortable || tallButWhole) return@LaunchedEffect
+        }
         val to = -((height - size) * 2 / 5).coerceAtLeast(0)
         if (reduced || row == null) list.scrollToItem(index, to) else list.animateScrollToItem(index, to)
     }

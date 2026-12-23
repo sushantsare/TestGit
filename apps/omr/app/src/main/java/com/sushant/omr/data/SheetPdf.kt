@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber") // positions on the A4 page
+
 package com.sushant.omr.data
 
 import android.content.Context

@@ -119,8 +119,8 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
     }
     LaunchedEffect(ready, route != null, s.setupDone) {
         // the app was closed with the screen off while the clock kept running: straight back to the sheet
-        val t = vm.live.value?.test
-        if (ready && s.setupDone && route == "home" && t != null && !t.paused) nav.root("sheet")
+        val running = vm.live.value?.test?.paused == false
+        if (ready && running && route == "home") nav.root("sheet")
     }
     LaunchedEffect(nav) {
         vm.finished.collect { f -> if (nav.currentDestination?.route == "sheet") nav.root("finished/${f.id}") }

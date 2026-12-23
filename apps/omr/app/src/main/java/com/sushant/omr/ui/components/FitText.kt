@@ -49,7 +49,9 @@ fun FitText(
         onTextLayout = { r ->
             if (!wrap && (r.hasVisualOverflow || r.didOverflowWidth)) {
                 val next = size - stepSp
-                if (next >= floorSp) size = next else {
+                if (next >= floorSp) {
+                    size = next
+                } else {
                     size = floorSp
                     wrap = true
                 }

@@ -115,7 +115,7 @@ fun HomeScreen(vm: AppVm) {
             onStart = {
                 scope.launch {
                     // asked once, at the first test, when it is clear why
-                    if (Build.VERSION.SDK_INT >= 33 && !notifier.allowed && !vm.askedNotifications()) askNotifications = true else begin()
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notifier.allowed && !vm.askedNotifications()) askNotifications = true else begin()
                 }
             },
             onResume = {
@@ -138,7 +138,7 @@ fun HomeScreen(vm: AppVm) {
             onAllow = {
                 askNotifications = false
                 vm.setAskedNotifications()
-                if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             },
             onSkip = {
                 askNotifications = false
@@ -179,12 +179,12 @@ fun HomeContent(
     BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding()) {
         if (maxWidth >= Dimens.twoPane) {
             Row(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(2f).verticalScroll(rememberScrollState()).padding(horizontal = sp.xl)) {
+                Column(Modifier.weight(FORM_SHARE).verticalScroll(rememberScrollState()).padding(horizontal = sp.xl)) {
                     TitleRow(actions.onSettings)
                     top()
                     Spacer(Modifier.height(sp.xl))
                 }
-                LazyColumn(Modifier.weight(3f).testTag("home_list"), contentPadding = PaddingValues(end = sp.xl, bottom = sp.xl)) { pastSheets(past, actions) }
+                LazyColumn(Modifier.weight(LIST_SHARE).testTag("home_list"), contentPadding = PaddingValues(end = sp.xl, bottom = sp.xl)) { pastSheets(past, actions) }
             }
         } else {
             LazyColumn(
@@ -251,6 +251,8 @@ private fun PausedCard(t: TestRow, actions: HomeActions) {
 }
 
 const val CLOCK_CAP = 1.15f
+private const val FORM_SHARE = 2f
+private const val LIST_SHARE = 3f
 
 @Composable
 fun NotificationSheet(onAllow: () -> Unit, onSkip: () -> Unit, onClose: () -> Unit) {
