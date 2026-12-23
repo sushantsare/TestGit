@@ -185,6 +185,7 @@ object PibReader : SourceReader {
     private val FEEDS = listOf(
         "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3&reg=3&lang=1",
         "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+        "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=3",
     )
     private const val ENGLISH_HOME = "https://www.pib.gov.in/allRel.aspx?reg=3&lang=1"
     private const val MAX = 40

@@ -99,6 +99,9 @@ class LogicTest {
         val y = McqGen.fromFact("Scheme extended", "Valid till: March 2028", Topics.SCHEMES, 3)!!
         assertTrue(y.options.all { it.startsWith("March 20") })
         assertNull(McqGen.fromFact("x", "Stance: neutral", Topics.ECONOMY, 1))
+        val f = McqGen.fromFact("Mission approved", "The mission will cover 1,200 villages in Bihar.", Topics.BIHAR, 5)!!
+        assertTrue(f.question.startsWith("Fill in the blank: The mission will cover ____ villages"))
+        assertEquals("1,200", f.options[f.answer])
         assertEquals("12,34,567", McqGen.indian(1234567))
         assertEquals("2,000", McqGen.indian(2000))
     }

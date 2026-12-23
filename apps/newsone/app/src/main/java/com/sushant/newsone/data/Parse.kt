@@ -211,7 +211,9 @@ object McqGen {
     fun fromFact(headline: String, fact: String, topic: String, seed: Long): GenMcq? {
         val label = fact.substringBefore(':', "").trim()
         val value = fact.substringAfter(':', "").trim()
-        if (label.length !in 3..40 || value.isEmpty() || value.length > 70) return null
+        if (label.length !in 3..40 || value.isEmpty() || value.length > 70) {
+            return fillIn(headline, if (label.length in 3..40 && value.isNotEmpty()) value else fact, topic, seed)
+        }
         val m = numTok.find(value) ?: return null
         val raw = m.groupValues[1]
         val suffix = m.groupValues[2]
@@ -239,6 +241,17 @@ object McqGen {
         val opts = (wrong + value).shuffled(rnd)
         val head = headline.trimEnd('.', ' ').let { if (it.length > 110) it.take(107).trimEnd() + "…" else it }
         return GenMcq("$head — what is the ${label.lowercase(java.util.Locale.ROOT)}?", opts, opts.indexOf(value), "$head. $fact", topic)
+    }
+
+    /** A fact sentence with a number → fill in the blank, wrong options are nearby numbers in the same format. */
+    fun fillIn(headline: String, sentence: String, topic: String, seed: Long): GenMcq? {
+        val t = sentence.trim()
+        if (t.length !in 25..220) return null
+        val m = numTok.findAll(t).firstOrNull { tok -> tok.value.length >= 2 || tok.groupValues[2].isNotEmpty() } ?: return null
+        val asFact = "Answer: " + m.value
+        val g = fromFact(headline, asFact, topic, seed) ?: return null
+        val blanked = t.replaceRange(m.range, "____")
+        return g.copy(question = "Fill in the blank: $blanked", explanation = "${headline.trimEnd('.')}. $t")
     }
 
     /** 1234567 → "12,34,567" (Indian grouping). */
