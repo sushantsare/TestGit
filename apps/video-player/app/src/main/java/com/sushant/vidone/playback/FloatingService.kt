@@ -1,5 +1,6 @@
 package com.sushant.vidone.playback
 
+import androidx.core.view.isVisible
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -126,7 +127,7 @@ class FloatingService : Service() {
                         val nw = (resources.displayMetrics.widthPixels * (if (big) 0.9f else 0.62f)).toInt()
                         lp.width = nw; lp.height = nw * 9 / 16; wm.updateViewLayout(frame, lp)
                     } else {
-                        bar.visibility = if (bar.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                        bar.isVisible = !bar.isVisible
                     }
                     lastTap = now
                 }

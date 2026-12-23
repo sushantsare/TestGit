@@ -198,7 +198,7 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
         var n = 0
         for (v in videos) {
             val f = File(v.e.path)
-            runCatching { context.contentResolver.delete(Uri.parse(v.e.uri), null, null) }
+            runCatching { context.contentResolver.delete(v.e.uri.toUri(), null, null) }
             if (f.exists()) runCatching { f.delete() }
             if (!f.exists()) {
                 n++
@@ -232,7 +232,7 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
             val dst = File(privateDir, "${System.currentTimeMillis()}_${src.name}")
             src.copyTo(dst)
             dao.putPrivate(PrivateItemEntity(dst.path, src.path, v.e.title, v.e.durationMs, v.e.size, System.currentTimeMillis()))
-            runCatching { context.contentResolver.delete(Uri.parse(v.e.uri), null, null) }
+            runCatching { context.contentResolver.delete(v.e.uri.toUri(), null, null) }
             if (src.exists()) src.delete()
             if (src.exists()) { dst.delete(); dao.deletePrivate(dst.path); error("Couldn't move this video") }
             dao.deleteVideos(listOf(src.path))

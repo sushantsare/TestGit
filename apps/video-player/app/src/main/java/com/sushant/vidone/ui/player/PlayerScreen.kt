@@ -818,7 +818,7 @@ private fun SectionHead(text: String) {
 }
 
 @Composable
-private fun Tile(icon: ImageVector, label: String, tag: String, active: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun Tile(icon: ImageVector, label: String, tag: String, modifier: Modifier = Modifier, active: Boolean = false, onClick: () -> Unit) {
     Column(modifier.height(Dimens.ring).clip(RoundedCornerShape((Space.m + Space.xxs))).background(if (active) PC.toolbarOn else PC.tile).clickable(onClick = onClick).padding(Space.xs).testTag("tool:$tag"),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(icon, null, tint = if (active) PC.accent else PC.peach, modifier = Modifier.size(Space.xl))
@@ -853,7 +853,7 @@ private fun ToolsPanel(ui: PlayerUi, activity: PlayerActivity, side: Boolean, ev
         val cols = 3
         tools.chunked(cols).forEach { row ->
             Row(Modifier.fillMaxWidth().padding(bottom = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                row.forEach { t -> Tile(t.icon, t.label, t.tag, t.active, Modifier.weight(1f), t.go) }
+                row.forEach { t -> Tile(t.icon, t.label, t.tag, Modifier.weight(1f), t.active, t.go) }
                 repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }

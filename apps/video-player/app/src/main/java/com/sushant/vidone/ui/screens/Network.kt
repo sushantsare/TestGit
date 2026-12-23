@@ -213,7 +213,7 @@ fun SmbBrowseScreen(vm: MainVm, id: Long, path: String) {
     val server = servers.firstOrNull { it.id == id }
     var entries by remember { mutableStateOf<List<SmbEntry>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    var reload by remember { mutableStateOf(0) }
+    var reload by remember { mutableIntStateOf(0) }
     val states by vm.states.collectAsStateWithLifecycle()
     LaunchedEffect(server, path, reload) {
         val s = server ?: return@LaunchedEffect

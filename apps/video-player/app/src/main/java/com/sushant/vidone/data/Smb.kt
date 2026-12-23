@@ -101,7 +101,7 @@ object SmbPool {
     }
 
     /** smb://<serverId>/<path inside the share> */
-    fun uri(serverId: Long, path: String): Uri = Uri.parse("smb://$serverId/" + Uri.encode(path, "/"))
+    fun uri(serverId: Long, path: String): Uri = ("smb://$serverId/" + Uri.encode(path, "/")).toUri()
 }
 
 /** Streams a video from a Windows shared folder into the player, with seeking. */

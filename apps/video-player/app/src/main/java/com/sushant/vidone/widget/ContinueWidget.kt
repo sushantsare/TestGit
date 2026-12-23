@@ -49,7 +49,7 @@ class ContinueWidget : GlanceAppWidget() {
                     modifier = GlanceModifier.clickable(actionStartActivity(Intent(ctx, com.sushant.vidone.MainActivity::class.java))))
             }
             list.forEach { s ->
-                val open = actionStartActivity(Intent(ctx, PlayerActivity::class.java).setData(Uri.parse("vp://continue/" + Uri.encode(s.key)))
+                val open = actionStartActivity(Intent(ctx, PlayerActivity::class.java).setData(("vp://continue/" + Uri.encode(s.key)).toUri())
                     .putExtra(PlayerActivity.EXTRA_KEY, s.key))
                 Column(GlanceModifier.fillMaxWidth().padding(vertical = 5.dp).clickable(open)) {
                     Text(s.title, maxLines = 1, style = TextStyle(color = fg, fontSize = 13.sp, fontWeight = FontWeight.Medium))

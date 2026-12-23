@@ -277,7 +277,7 @@ class PlayerActivity : AppCompatActivity() {
     /** Pop-up window: the video continues in a small window over other apps. */
     fun goPopup() {
         if (!FloatingService.canDraw(this)) {
-            runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }
+            runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, ("package:$packageName").toUri())) }
             return
         }
         leavingToPopup = true

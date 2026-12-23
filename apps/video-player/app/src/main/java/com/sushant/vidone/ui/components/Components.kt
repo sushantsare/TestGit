@@ -270,7 +270,7 @@ fun ConnectedChoice(options: List<String>, selected: Int, tagPrefix: String, mod
                     options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
-                colors = ToggleButtonDefaults.toggleButtonColors(),
+                colors = ToggleButtonDefaults.colors(),
                 modifier = Modifier.weight(1f).heightIn(min = Dimens.buttonGroupHeight).semantics { role = Role.RadioButton }.testTag("${tagPrefix}_$i"),
                 contentPadding = PaddingValues(horizontal = sp.s),
             ) { FitText(label) }

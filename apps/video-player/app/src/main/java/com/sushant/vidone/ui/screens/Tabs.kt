@@ -376,7 +376,7 @@ fun EditTabScreen(vm: MainVm, id: Long, addSpec: String) {
     val existing = tabs.firstOrNull { it.id == id }
     var name by rememberSaveable(existing?.id) { mutableStateOf(existing?.name ?: "") }
     var icon by rememberSaveable(existing?.id) { mutableStateOf(existing?.icon ?: "star") }
-    var color by rememberSaveable(existing?.id) { mutableStateOf(existing?.color ?: 0) }
+    var color by rememberSaveable(existing?.id) { mutableIntStateOf(existing?.color ?: 0) }
     var course by rememberSaveable(existing?.id) { mutableStateOf(existing?.courseView ?: false) }
     var touched by rememberSaveable { mutableStateOf(false) }
     val vp = LocalVp.current

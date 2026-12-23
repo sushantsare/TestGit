@@ -149,7 +149,7 @@ private fun PinPad(vm: MainVm, onUnlock: () -> Unit) {
     val ctx = LocalContext.current
     var pin by rememberSaveable { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
-    var tries by rememberSaveable { mutableStateOf(0) }
+    var tries by rememberSaveable { mutableIntStateOf(0) }
     var forgot by remember { mutableStateOf(false) }
     val bioOk = remember { vm.app.pin.biometric && BiometricManager.from(ctx).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS }
     val title = stringResource(R.string.private_folder)

@@ -34,7 +34,7 @@ class Thumbs(private val context: Context) {
                 val bmp = runCatching {
                     when {
                         Build.VERSION.SDK_INT >= 29 && uri.startsWith("content://") ->
-                            context.contentResolver.loadThumbnail(Uri.parse(uri), Size(384, 216), null)
+                            context.contentResolver.loadThumbnail(uri.toUri(), Size(384, 216), null)
 
                         mediaId > 0 ->
                             @Suppress("DEPRECATION")

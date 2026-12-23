@@ -139,7 +139,7 @@ class Engine(private val context: Context, private val repo: Repo, private val p
             it.copy(item = item, index = index, count = queue.size, error = null, canTrySoftware = false, ended = false, ab = AbLoop(), autoNextCancelled = false,
                 externalSubs = emptyList(), externalSel = -1, subtitle = "", subDelayMs = 0, audioNotice = null, positionMs = 0, durationMs = item.durationMs)
         }
-        val mi = MediaItem.Builder().setUri(Uri.parse(item.uri)).setMediaId(item.key)
+        val mi = MediaItem.Builder().setUri(item.uri.toUri()).setMediaId(item.key)
             .setMediaMetadata(MediaMetadata.Builder().setTitle(item.title).setArtist(Fmtx.folderLabel(item)).build())
         val lower = item.uri.lowercase()
         when {

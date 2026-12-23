@@ -2,6 +2,8 @@
 
 package com.sushant.vidone.ui.screens
 
+import androidx.core.net.toUri
+
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -91,7 +93,7 @@ fun AboutScreen() {
                     supportingContent = { Text(stringResource(R.string.developer_name)) }) { Text(stringResource(R.string.developed_by)) }
                 SegmentedListItem(onClick = {
                     try {
-                        ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email")))
+                        ctx.startActivity(Intent(Intent.ACTION_SENDTO, ("mailto:$email").toUri()))
                     } catch (e: ActivityNotFoundException) {
                         snack.show(noMailApp)
                     }

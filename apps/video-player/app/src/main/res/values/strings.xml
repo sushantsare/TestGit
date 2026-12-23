@@ -8,7 +8,6 @@
     <string name="a_stretch">Stretch</string>
     <string name="ab">A-B</string>
     <string name="ab_active">Looping %1$s → %2$s</string>
-    <string name="ab_on">A-B on</string>
     <string name="ab_repeat">A-B repeat</string>
     <string name="ab_step1">Tap Set A at the start of the part to repeat.</string>
     <string name="ab_step2">A is at %1$s. Now tap Set B at the end.</string>
@@ -61,8 +60,6 @@
     <string name="clear_history_b">Resume points, watched ticks and recent list</string>
     <string name="clear_history_b2">All resume points, watched ticks and the Recent list will be removed. Bookmarks and playlists stay.</string>
     <string name="clear_history_q">Clear watch history?</string>
-    <string name="clear_log_b">The saved crash details will be removed from this phone.</string>
-    <string name="clear_log_q">Clear the crash log?</string>
     <string name="close">Close</string>
     <string name="colour">Colour</string>
     <string name="computer_ip">Computer IP or name</string>
@@ -78,8 +75,6 @@
     <string name="course_view">Course view</string>
     <string name="course_view_b" formatted="false">Show % done and Continue next lecture</string>
     <string name="courses">Courses</string>
-    <string name="crash_log">Crash log</string>
-    <string name="crashes">Crashes</string>
     <string name="create">Create</string>
     <string name="create_pin">Create a 4-digit PIN</string>
     <string name="create_pin_b">It locks your Private folder. Hidden videos don\'t show in Gallery or other apps.</string>
@@ -114,7 +109,6 @@
     <string name="desc_first">Newest / Z first</string>
     <string name="details">Details</string>
     <string name="developed_by">Developed by</string>
-    <string name="diagnostics">Diagnostics</string>
     <string name="done">Done</string>
     <string name="double_tap_skips">Double-tap skips</string>
     <string name="earlier">Earlier</string>
@@ -124,7 +118,6 @@
     <string name="edit_note">Edit note</string>
     <string name="edit_tab">Edit tab</string>
     <string name="edit_x">Edit %1$s</string>
-    <string name="email">Email</string>
     <string name="end_of_video">End of this video</string>
     <string name="enter_pin">Enter your PIN</string>
     <string name="enter_pin_or_bio">Enter your PIN or use your fingerprint</string>
@@ -135,10 +128,8 @@
     <string name="equalizer_b">Shape the sound with presets or bands</string>
     <string name="equalizer_on">Equalizer on</string>
     <string name="export">Export</string>
-    <string name="export_log">Export log</string>
     <string name="export_pdf">Export as PDF</string>
     <string name="export_text">Export as text</string>
-    <string name="extra_audio_decoders">Extra audio decoders (AC3, E-AC3, DTS, TrueHD)</string>
     <string name="f_all">All</string>
     <string name="f_hd">HD and above</string>
     <string name="f_progress">In progress</string>
@@ -198,7 +189,6 @@
     <string name="lectures">Lectures</string>
     <string name="library_privacy">Library and privacy</string>
     <string name="licences">Open-source licences</string>
-    <string name="licences_b">Media3 ExoPlayer, FFmpeg (LGPL), smbj, AndroidX, Material Symbols, Google Sans fonts</string>
     <string name="link_bad">Enter a full link starting with http:// or https://</string>
     <string name="link_hint">Video files, .m3u8 and .mpd streams</string>
     <string name="list">List</string>
@@ -242,7 +232,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="no_bookmarks_t">No bookmarks yet</string>
     <string name="no_courses_b" formatted="false">Open a folder of lectures, tap ⋮ and choose Mark as a course. You\'ll see % done and the next lecture here.</string>
     <string name="no_courses_t">No courses yet</string>
-    <string name="no_crashes">No crashes recorded. Good news.</string>
     <string name="no_hidden_b">Folders you hide from the library show here.</string>
     <string name="no_hidden_t">No hidden folders</string>
     <string name="no_match_b">Try another filter.</string>
@@ -261,7 +250,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="no_videos_t">No videos found</string>
     <string name="not_a_course">Not a course</string>
     <string name="not_in_bar">Not in the bar</string>
-    <string name="not_now">Not now. I\'ll open videos from other apps</string>
     <string name="not_playable">Can\'t be played on this phone</string>
     <string name="note">Note</string>
     <string name="note_optional">Note (optional)</string>
@@ -271,7 +259,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="open_full">Open full screen</string>
     <string name="open_network">Open Network</string>
     <string name="open_playlists">Open Playlists</string>
-    <string name="open_settings">Open settings</string>
     <string name="password">Password</string>
     <string name="pct_done">%1$d%% done</string>
     <string name="pin_mismatch">The PINs didn\'t match. Try again.</string>
@@ -296,14 +283,12 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="preset">Preset</string>
     <string name="preview">Preview</string>
     <string name="previous">Previous</string>
-    <string name="privacy">Privacy</string>
     <string name="private_empty_b">Add videos here, or use Hide in Private folder from any video\'s ⋮ menu.</string>
     <string name="private_empty_t">No private videos</string>
     <string name="private_folder">Private folder</string>
     <string name="private_note">These videos are hidden from Gallery and other apps. Screenshots are blocked here.</string>
     <string name="private_settings_b">PIN and fingerprint lock</string>
     <string name="pure_black">Pure black</string>
-    <string name="pure_black_b">Darker dark mode for OLED screens</string>
     <string name="recent_links">Recent links</string>
     <string name="recent_searches">Recent searches</string>
     <string name="remove">Remove</string>
@@ -353,8 +338,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="shortcut_continue_long">Continue last video</string>
     <string name="shortcut_link">Open link</string>
     <string name="shortcut_link_long">Play a link</string>
-    <string name="shortcut_private">Private</string>
-    <string name="shortcut_private_long">Private folder</string>
     <string name="shot_failed">Couldn\'t save the screenshot</string>
     <string name="shot_saved">Screenshot saved to Pictures/VidOne</string>
     <string name="show">Show</string>
@@ -400,7 +383,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="tab_recent">Recent</string>
     <string name="tabs_hint">Library and Settings always stay. Up to 3 more tabs fit the bar.</string>
     <string name="test_connection">Test connection</string>
-    <string name="theme">Theme</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="theme_system">Follow phone</string>
@@ -417,18 +399,14 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="use_pin">Use PIN</string>
     <string name="username">Username</string>
     <string name="username_hint">Your Windows account (leave empty for guest)</string>
-    <string name="version_full">Version %1$s (%2$d)</string>
     <string name="version_x">Version %1$s</string>
     <string name="video_link">Video link (URL)</string>
     <string name="videos">Videos</string>
-    <string name="videos_played">Videos played</string>
     <string name="view">View</string>
     <string name="volume_boost">Volume boost</string>
-    <string name="watch_time">Watch time</string>
     <string name="watched">Watched</string>
     <string name="widget_desc">Your unfinished videos, one tap to resume</string>
     <string name="widget_empty">Nothing to continue yet. Tap to open VidOne.</string>
-    <string name="widget_name">Continue watching</string>
     <string name="x_of_y">%1$s of %2$s</string>
     <string name="yesterday">Yesterday</string>
     <string name="your_tab">Your tab</string>
@@ -444,9 +422,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <plurals name="results_count"><item quantity="one">%d result</item><item quantity="other">%d results</item></plurals>
     <plurals name="selected_count"><item quantity="one">%d selected</item><item quantity="other">%d selected</item></plurals>
     <plurals name="videos_count"><item quantity="one">%d video</item><item quantity="other">%d videos</item></plurals>
-
-    <string name="tab_home">Home</string>
-    <string name="tab_settings">Settings</string>
     <string name="cd_back">Back</string>
     <string name="undo">Undo</string>
     <string name="setup_skip">Skip setup</string>
@@ -463,10 +438,7 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="setup_look_body">Light, dark, or the same as your phone. Dark can go pure black on OLED screens.</string>
     <string name="setup_done_title">You are all set</string>
     <string name="setup_done_body">Everything here can be changed later in Settings.</string>
-    <string name="settings_appearance">Appearance</string>
     <string name="pure_black_sub">Darker dark mode for OLED screens</string>
-    <string name="pure_black_sub_off">Available in dark mode</string>
-    <string name="settings_about">About</string>
     <string name="about_title">About</string>
     <string name="about_version">Version %s</string>
     <string name="developer_name" translatable="false">Sushant Kumar</string>

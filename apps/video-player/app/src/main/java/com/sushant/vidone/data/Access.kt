@@ -27,12 +27,12 @@ object Access {
     /** Android 11+: opens the system "All files access" page for this app. Returns false below Android 11. */
     fun openAllFilesPage(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < 30) return false
-        val ok = runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${context.packageName}"))) }.isSuccess
+        val ok = runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, ("package:${context.packageName}").toUri())) }.isSuccess
         if (!ok) runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
         return true
     }
 
     fun openAppSettings(context: Context) {
-        runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))) }
+        runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, ("package:${context.packageName}").toUri())) }
     }
 }

@@ -130,7 +130,7 @@ class MainVm(application: Application) : AndroidViewModel(application) {
 
     fun playUrl(context: Context, url: String) {
         val u = url.trim()
-        val title = runCatching { android.net.Uri.parse(u).lastPathSegment }.getOrNull()?.takeIf { it.isNotBlank() } ?: u
+        val title = runCatching { u.toUri().lastPathSegment }.getOrNull()?.takeIf { it.isNotBlank() } ?: u
         playItems(context, listOf(PlayItem(u, u, Fmt.titleOf(title), isStream = true)), 0)
         viewModelScope.launch { dao.putUrl(UrlHistoryEntity(u, Fmt.titleOf(title), System.currentTimeMillis())) }
     }
@@ -167,7 +167,7 @@ class MainVm(application: Application) : AndroidViewModel(application) {
 
     fun share(context: Context, videos: List<Video>) {
         if (videos.isEmpty()) return
-        val i = ShareIntents.send("video/*", videos.map { android.net.Uri.parse(it.e.uri) }, context.contentResolver)
+        val i = ShareIntents.send("video/*", videos.map { it.e.uri.toUri() }, context.contentResolver)
         context.startActivity(Intent.createChooser(i, null))
     }
 
