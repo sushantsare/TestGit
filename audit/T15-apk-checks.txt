@@ -1,0 +1,30 @@
+APK   /tmp/out/saveone.apk  (4.0M)
+--- badging
+package: name='com.sushant.saveone' versionCode='4' versionName='3.0.1' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'SaveOne'
+--- permissions
+android.permission.POST_NOTIFICATIONS
+android.permission.READ_EXTERNAL_STORAGE
+android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.USE_BIOMETRIC
+android.permission.WAKE_LOCK
+android.permission.WRITE_EXTERNAL_STORAGE
+com.sushant.saveone.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+PASS  every permission is in the table
+--- signature
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+V2 Signer: certificate SHA-256 digest: 1bf0e37245ca7726b49064c6bb60c8d46f2b8a6a0596459f4ce0fcaef37500cd
+--- native libraries
+      2 lib/arm64-v8a
+      2 lib/armeabi-v7a
+      2 lib/x86
+      2 lib/x86_64
+PASS  16 KB page alignment (REL4)
+verify_apk: PASS

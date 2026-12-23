@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.5.0">
+
+    <issue
+        id="AndroidGradlePluginVersion"
+        severity="Warning"
+        message="A newer version of Gradle than 9.9.2 is available: 9.9.4"
+        category="Correctness"
+        priority="4"
+        summary="Obsolete Android Gradle Plugin Version"
+        explanation="This detector looks for usage of the Android Gradle Plugin where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find."
+        errorLine1="distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.2-bin.zip"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/gradle/wrapper/gradle-wrapper.properties"
+            line="3"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ConfigurationScreenWidthHeight"
+        severity="Warning"
+        message="Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+        category="Correctness"
+        priority="3"
+        summary="Using Configuration.screenWidthDp/screenHeightDp instead of LocalWindowInfo.current.containerSize"
+        explanation="Configuration.screenWidthDp and Configuration.screenHeightDp have different insets behaviour depending on target SDK version, and are rounded to the nearest Dp. This means that using these values in composition to size a layout can result in issues, as these values do not accurately represent the actual available window size. Instead it is recommended to use WindowInfo.containerSize which accurately represents the window size."
+        errorLine1="    val fullPx = (LocalConfiguration.current.screenWidthDp * LocalDensity.current.density * 1.4f).toInt().coerceIn(600, 1800)"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/ui/viewer/ViewerScreen.kt"
+            line="169"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be the first optional parameter"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun ColorIcon(icon: ImageVector, @Suppress(&quot;UNUSED_PARAMETER&quot;) bg: Color = Color.Unspecified, modifier: Modifier = Modifier, tint: Color = Color.Unspecified) {"
+        errorLine2="                                                                                              ~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/ui/components/Components.kt"
+            line="444"
+            column="95"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be the first optional parameter"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="    checked: Boolean? = null, enabled: Boolean = true, subtitleColor: Color? = null, modifier: Modifier = Modifier,"
+        errorLine2="                                                                                     ~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/ui/components/Components.kt"
+            line="463"
+            column="86"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be the first optional parameter"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun SoloToggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit, icon: ImageVector? = null, modifier: Modifier = Modifier) {"
+        errorLine2="                                                                                                        ~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/ui/components/Components.kt"
+            line="539"
+            column="105"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX function `createBitmap` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="        val bmp = Bitmap.createBitmap(96, 170, Bitmap.Config.RGB_565)"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/DebugHooks.kt"
+            line="46"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `String.toUri` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="fun SavedItem.toMedia() = Media(&quot;saved:$id&quot;, Uri.parse(mediaUri), mediaKind, statusTime.takeIf { it > 0 } ?: savedAt, sourceEnum, sizeBytes, saved = this)"
+        errorLine2="                                             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/ui/MainViewModel.kt"
+            line="54"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `String.toUri` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="            if (existing.deletedAt == null &amp;&amp; saver.exists(Uri.parse(existing.mediaUri))) return SaveResult.AlreadySaved(existing)"
+        errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/data/Repository.kt"
+            line="242"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `String.toUri` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="            val uri = Uri.parse(it.mediaUri)"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/data/Repository.kt"
+            line="284"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `String.toUri` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="            val uri = Uri.parse(it.mediaUri)"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/data/Repository.kt"
+            line="311"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `String.toUri` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="            val cur = Uri.parse(it.mediaUri)"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/data/Repository.kt"
+            line="340"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `String.toUri` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="            val cur = Uri.parse(it.mediaUri)"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/data/Repository.kt"
+            line="372"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `String.toUri` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="        dao.allSaved().forEach { if (!saver.exists(Uri.parse(it.mediaUri))) dao.delete(it.id) }"
+        errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/data/Repository.kt"
+            line="406"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `String.toUri` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="                            val uri = it.binPath?.let { p -> Uri.fromFile(java.io.File(p)) } ?: Uri.parse(it.mediaUri)"
+        errorLine2="                                                                                                ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/ui/settings/SettingsScreens.kt"
+            line="373"
+            column="97"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `String.toUri` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="                        runCatching { ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse(&quot;mailto:$email&quot;)).putExtra(Intent.EXTRA_SUBJECT, subject)) }"
+        errorLine2="                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/ui/settings/SettingsScreens.kt"
+            line="548"
+            column="86"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `String.toUri` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="            val tree = Uri.parse(parts[0])"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/data/StatusScanner.kt"
+            line="223"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `String.toUri` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="    val items = remember(session.items, byId) { session.items.map { m -> m.saved?.let { s -> byId[s.id]?.let { live -> m.copy(uri = Uri.parse(live.mediaUri), saved = live) } } ?: m } }"
+        errorLine2="                                                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/home/runner/work/TestGit/TestGit/apps/saveone/app/src/main/java/com/sushant/saveone/ui/viewer/ViewerScreen.kt"
+            line="156"
+            column="133"/>
+    </issue>
+
+</issues>

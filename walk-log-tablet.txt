@@ -1,0 +1,2 @@
+12-23 00:45:40.401   502   502 I adbd    : adbd service requested 'shell,v2,raw:am instrument -w -r com.sushant.saveone.test/androidx.test.runner.AndroidJUnitRunner'
+12-23 00:46:14.650   636  2531 W ActivityManager: Crash of app com.sushant.saveone running instrumentation ComponentInfo{com.sushant.saveone.test/androidx.test.runner.AndroidJUnitRunner}

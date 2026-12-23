@@ -1,0 +1,161 @@
+12-23 00:45:59.291  2696  2696 I AndroidJUnitRunner: newApplication com.sushant.saveone.SaveOneApp
+12-23 00:46:02.680  2696  2696 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-23 00:46:02.684  2696  2696 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-23 00:46:03.886  2696  3255 D AndroidJUnitRunner: onStart is called.
+12-23 00:46:05.798  2696  3255 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-23 00:46:05.798  2696  3255 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-23 00:46:05.798  2696  3255 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-23 00:46:05.798  2696  3255 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-23 00:46:05.798  2696  3255 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-23 00:46:05.798  2696  3255 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-23 00:46:05.798  2696  3255 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~hCdGKaeXJ4YSHKHfY-RzlA==/com.sushant.saveone.test-jSngU0XYx39J-lgjEWpAig==/base.apk", zip file "/data/app/~~UKTDSRYIFkiYS8zABJwPkQ==/com.sushant.saveone-sDfG93KGLMqDVEM5YeSvTQ==/base.apk"],nativeLibraryDirectories=[/data/app/~~hCdGKaeXJ4YSHKHfY-RzlA==/com.sushant.saveone.test-jSngU0XYx39J-lgjEWpAig==/lib/x86_64, /data/app/~~UKTDSRYIFkiYS8zABJwPkQ==/com.sushant.saveone-sDfG93KGLMqDVEM5YeSvTQ==/lib/x86_64, /data/app/~~hCdGKaeXJ4YSHKHfY-RzlA==/com.sushant.saveone.test-jSngU0XYx39J-lgjEWpAig==/base.apk!/lib/x86_64, /data/app/~~UKTDSRYIFkiYS8zABJwPkQ==/com.sushant.saveone-sDfG93KGLMqDVEM5YeSvTQ==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-23 00:46:05.799  2696  3255 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-23 00:46:05.799  2696  3255 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-23 00:46:07.468  2696  3255 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-23 00:46:07.468  2696  3255 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-23 00:46:08.498  2696  3255 I TestRunner: run started: 15 tests
+12-23 00:46:08.516  2696  3255 I TestRunner: started: binMoveRestoreAndPurge(com.sushant.saveone.RepositoryTest)
+12-23 00:46:09.392  2696  3255 I TestRunner: finished: binMoveRestoreAndPurge(com.sushant.saveone.RepositoryTest)
+12-23 00:46:09.393  2696  3255 I TestRunner: started: gallerySettingSavesVisible(com.sushant.saveone.RepositoryTest)
+12-23 00:46:11.047  2696  3255 I TestRunner: finished: gallerySettingSavesVisible(com.sushant.saveone.RepositoryTest)
+12-23 00:46:11.049  2696  3255 I TestRunner: started: scanFindsPhotosAndVideosAndSkipsHelpers(com.sushant.saveone.RepositoryTest)
+12-23 00:46:11.213  2696  3255 I TestRunner: finished: scanFindsPhotosAndVideosAndSkipsHelpers(com.sushant.saveone.RepositoryTest)
+12-23 00:46:11.215  2696  3255 I TestRunner: started: savingAgainFromBinRestoresInsteadOfDuplicating(com.sushant.saveone.RepositoryTest)
+12-23 00:46:11.405  2696  3255 I TestRunner: finished: savingAgainFromBinRestoresInsteadOfDuplicating(com.sushant.saveone.RepositoryTest)
+12-23 00:46:11.411  2696  3255 I TestRunner: started: lostAccessIsReported(com.sushant.saveone.RepositoryTest)
+12-23 00:46:11.608  2696  3255 I TestRunner: finished: lostAccessIsReported(com.sushant.saveone.RepositoryTest)
+12-23 00:46:11.613  2696  3255 I TestRunner: started: importItemsCopiesOnceAsHiddenSaves(com.sushant.saveone.RepositoryTest)
+12-23 00:46:12.628  2696  3255 I TestRunner: finished: importItemsCopiesOnceAsHiddenSaves(com.sushant.saveone.RepositoryTest)
+12-23 00:46:12.651  2696  3255 I TestRunner: started: halfWrittenFileIsPendingThenReady(com.sushant.saveone.RepositoryTest)
+12-23 00:46:13.282  2696  3255 I TestRunner: finished: halfWrittenFileIsPendingThenReady(com.sushant.saveone.RepositoryTest)
+12-23 00:46:13.316  2696  3255 I TestRunner: started: binRestoreKeepsHiddenState(com.sushant.saveone.RepositoryTest)
+12-23 00:46:14.418  2696  3255 I TestRunner: finished: binRestoreKeepsHiddenState(com.sushant.saveone.RepositoryTest)
+12-23 00:46:14.453  2696  3255 I TestRunner: started: keptCopyOutlivesTheStatus(com.sushant.saveone.RepositoryTest)
+12-23 00:46:15.529  2696  3255 I TestRunner: finished: keptCopyOutlivesTheStatus(com.sushant.saveone.RepositoryTest)
+12-23 00:46:15.543  2696  3255 I TestRunner: started: folderCheckExplainsEveryFile(com.sushant.saveone.RepositoryTest)
+12-23 00:46:16.100  2696  3255 I TestRunner: finished: folderCheckExplainsEveryFile(com.sushant.saveone.RepositoryTest)
+12-23 00:46:16.111  2696  3255 I TestRunner: started: saveIsPermanentAndNeverDuplicated(com.sushant.saveone.RepositoryTest)
+12-23 00:46:16.847  2696  3255 I TestRunner: finished: saveIsPermanentAndNeverDuplicated(com.sushant.saveone.RepositoryTest)
+12-23 00:46:16.857  2696  3255 I TestRunner: started: newStatusDetection(com.sushant.saveone.RepositoryTest)
+12-23 00:46:17.947  2696  3255 I TestRunner: finished: newStatusDetection(com.sushant.saveone.RepositoryTest)
+12-23 00:46:17.985  2696  3255 I TestRunner: started: largeFolderScansFast(com.sushant.saveone.RepositoryTest)
+12-23 00:46:24.006  2696  3255 I SaveOneWalk: T13 scan 5000 files in 2157ms
+12-23 00:46:24.853  2696  3255 I TestRunner: finished: largeFolderScansFast(com.sushant.saveone.RepositoryTest)
+12-23 00:46:24.862  2696  3255 I TestRunner: started: newSavesAreHiddenAndEyeMovesThem(com.sushant.saveone.RepositoryTest)
+12-23 00:46:27.605  2696  3255 I TestRunner: finished: newSavesAreHiddenAndEyeMovesThem(com.sushant.saveone.RepositoryTest)
+12-23 00:46:27.606  2696  3255 I TestRunner: started: walkthrough(com.sushant.saveone.WalkthroughTest)
+12-23 00:46:34.039  2696  4071 I SaveOneWalk: step intro start
+12-23 00:46:36.006  2696  4071 I SaveOneWalk: step intro ok
+12-23 00:46:36.007  2696  4071 I SaveOneWalk: step guide_welcome start
+12-23 00:46:39.173  2696  4071 I SaveOneWalk: step guide_welcome ok
+12-23 00:46:39.173  2696  4071 I SaveOneWalk: step guide_connect start
+12-23 00:46:42.797  2696  4071 I SaveOneWalk: step guide_connect ok
+12-23 00:46:42.797  2696  4071 I SaveOneWalk: step guide_theme start
+12-23 00:46:50.498  2696  4071 I SaveOneWalk: step guide_theme ok
+12-23 00:46:50.499  2696  4071 I SaveOneWalk: step guide_done start
+12-23 00:46:56.715  2696  4071 I SaveOneWalk: step guide_done ok
+12-23 00:46:56.723  2696  4071 I SaveOneWalk: step home start
+12-23 00:47:00.160  2696  4071 I SaveOneWalk: step home ok
+12-23 00:47:00.160  2696  4071 I SaveOneWalk: step home_scroll start
+12-23 00:47:06.514  2696  4071 I SaveOneWalk: T7 home scroll: Janky frames: 27 (100.00%)
+12-23 00:47:06.515  2696  4071 I SaveOneWalk: step home_scroll ok
+12-23 00:47:06.516  2696  4071 I SaveOneWalk: step save_one start
+12-23 00:47:09.071  2696  4071 I SaveOneWalk: step save_one ok
+12-23 00:47:09.071  2696  4071 I SaveOneWalk: step snackbar_swipe start
+12-23 00:47:11.017  2696  4071 I SaveOneWalk: step snackbar_swipe ok
+12-23 00:47:11.019  2696  4071 I SaveOneWalk: step viewer_photo start
+12-23 00:47:14.523  2696  4071 I SaveOneWalk: step viewer_photo ok
+12-23 00:47:14.523  2696  4071 I SaveOneWalk: step viewer_swipe start
+12-23 00:47:23.717  2696  4071 I SaveOneWalk: T7 viewer swipe: Janky frames: 48 (100.00%)
+12-23 00:47:23.717  2696  4071 I SaveOneWalk: step viewer_swipe ok
+12-23 00:47:23.717  2696  4071 I SaveOneWalk: step viewer_video start
+12-23 00:47:33.256  2696  4071 I SaveOneWalk: step viewer_video ok
+12-23 00:47:33.257  2696  4071 I SaveOneWalk: step viewer_details start
+12-23 00:47:36.502  2696  4071 I SaveOneWalk: step viewer_details ok
+12-23 00:47:36.503  2696  4071 I SaveOneWalk: step back_home start
+12-23 00:47:37.065  2696  4071 I SaveOneWalk: step back_home ok
+12-23 00:47:37.065  2696  4071 I SaveOneWalk: step selection start
+12-23 00:47:41.171  2696  4071 I SaveOneWalk: step selection ok
+12-23 00:47:41.172  2696  4071 I SaveOneWalk: step select_button start
+12-23 00:47:46.463  2696  4071 I SaveOneWalk: step select_button ok
+12-23 00:47:46.464  2696  4071 I SaveOneWalk: step save_all start
+12-23 00:47:49.191  2696  4071 I SaveOneWalk: step save_all ok
+12-23 00:47:49.191  2696  4071 I SaveOneWalk: step saved_tab start
+12-23 00:47:52.103  2696  4071 I SaveOneWalk: step saved_tab ok
+12-23 00:47:52.104  2696  4071 I SaveOneWalk: step eye_toggle start
+12-23 00:47:58.172  2696  4071 I SaveOneWalk: step eye_toggle ok
+12-23 00:47:58.172  2696  4071 I SaveOneWalk: step saved_select start
+12-23 00:47:59.502  2696  4071 I SaveOneWalk: saved select buttons: Rect.fromLTRB(0.0, 0.0, 0.0, 0.0), Rect.fromLTRB(554.0, 538.0, 786.0, 643.0)
+12-23 00:48:03.647  2696  4071 I SaveOneWalk: step saved_select ok
+12-23 00:48:03.647  2696  4071 I SaveOneWalk: step saved_viewer_delete start
+12-23 00:48:09.931  2696  4071 I SaveOneWalk: step saved_viewer_delete ok
+12-23 00:48:09.931  2696  4071 I SaveOneWalk: step settings start
+12-23 00:48:12.116  2696  4071 I SaveOneWalk: step settings ok
+12-23 00:48:12.116  2696  4071 I SaveOneWalk: step settings_scrolled start
+12-23 00:48:13.839  2696  4071 I SaveOneWalk: step settings_scrolled ok
+12-23 00:48:13.839  2696  4071 I SaveOneWalk: step keep_sheet start
+12-23 00:48:18.170  2696  4071 I SaveOneWalk: step keep_sheet ok
+12-23 00:48:18.170  2696  4071 I SaveOneWalk: step bin start
+12-23 00:48:22.247  2696  4071 I SaveOneWalk: step bin ok
+12-23 00:48:22.247  2696  4071 I SaveOneWalk: step about start
+12-23 00:48:24.228  2696  4071 I SaveOneWalk: step about ok
+12-23 00:48:24.228  2696  4071 I SaveOneWalk: step hidden_diagnostics start
+12-23 00:48:34.484  2696  4071 I SaveOneWalk: step hidden_diagnostics ok
+12-23 00:48:34.484  2696  4071 I SaveOneWalk: step folders start
+12-23 00:48:38.230  2696  4071 I SaveOneWalk: step folders ok
+12-23 00:48:38.230  2696  4071 I SaveOneWalk: step notif_rationale start
+12-23 00:48:40.267  2696  4071 I SaveOneWalk: step notif_rationale ok
+12-23 00:48:40.267  2696  4071 I SaveOneWalk: step landscape start
+12-23 00:48:49.467  2696  4071 I SaveOneWalk: step landscape ok
+12-23 00:48:52.835  2696  4071 I SaveOneWalk: step dark_home start
+12-23 00:48:55.688  2696  4071 I SaveOneWalk: step dark_home ok
+12-23 00:48:55.688  2696  4071 I SaveOneWalk: step dark_viewer start
+12-23 00:49:00.380  2696  4071 I SaveOneWalk: step dark_viewer ok
+12-23 00:49:00.381  2696  4071 I SaveOneWalk: step dark_saved start
+12-23 00:49:04.964  2696  4071 I SaveOneWalk: step dark_saved ok
+12-23 00:49:04.964  2696  4071 I SaveOneWalk: step dark_settings start
+12-23 00:49:07.333  2696  4071 I SaveOneWalk: contrast dark card=ff271e1a page=ff1a120f dL=6.0
+12-23 00:49:07.334  2696  4071 I SaveOneWalk: step dark_settings ok
+12-23 00:49:07.335  2696  4071 I SaveOneWalk: step dark_folder_check start
+12-23 00:49:14.297  2696  4071 I SaveOneWalk: step dark_folder_check ok
+12-23 00:49:16.864  2696  4071 I SaveOneWalk: step black_home start
+12-23 00:49:19.623  2696  4071 I SaveOneWalk: step black_home ok
+12-23 00:49:19.624  2696  4071 I SaveOneWalk: step black_viewer start
+12-23 00:49:24.181  2696  4071 I SaveOneWalk: step black_viewer ok
+12-23 00:49:24.181  2696  4071 I SaveOneWalk: step black_saved start
+12-23 00:49:28.638  2696  4071 I SaveOneWalk: step black_saved ok
+12-23 00:49:28.638  2696  4071 I SaveOneWalk: step black_settings start
+12-23 00:49:31.017  2696  4071 I SaveOneWalk: contrast black card=ff1a1a1a page=ff000000 dL=9.3
+12-23 00:49:31.017  2696  4071 I SaveOneWalk: step black_settings ok
+12-23 00:49:31.017  2696  4071 I SaveOneWalk: step black_folder_check start
+12-23 00:49:37.914  2696  4071 I SaveOneWalk: step black_folder_check ok
+12-23 00:49:40.212  2696  4071 I SaveOneWalk: step light_contrast start
+12-23 00:49:41.415  2696  4071 I SaveOneWalk: contrast light card=fffceae4 page=fffff8f5 dL=4.1
+12-23 00:49:41.416  2696  4071 I SaveOneWalk: step light_contrast ok
+12-23 00:49:44.184  2696  4071 I SaveOneWalk: step font_14_home start
+12-23 00:49:46.956  2696  4071 I SaveOneWalk: step font_14_home ok
+12-23 00:49:46.956  2696  4071 I SaveOneWalk: step font_14_viewer start
+12-23 00:49:51.547  2696  4071 I SaveOneWalk: step font_14_viewer ok
+12-23 00:49:51.547  2696  4071 I SaveOneWalk: step font_14_settings start
+12-23 00:49:53.900  2696  4071 I SaveOneWalk: step font_14_settings ok
+12-23 00:49:53.901  2696  4071 I SaveOneWalk: step font_14_select start
+12-23 00:49:58.214  2696  4071 I SaveOneWalk: step font_14_select ok
+12-23 00:50:01.163  2696  4071 I SaveOneWalk: step font_20_home start
+12-23 00:50:03.907  2696  4071 I SaveOneWalk: step font_20_home ok
+12-23 00:50:03.907  2696  4071 I SaveOneWalk: step font_20_viewer start
+12-23 00:50:08.497  2696  4071 I SaveOneWalk: step font_20_viewer ok
+12-23 00:50:08.497  2696  4071 I SaveOneWalk: step font_20_settings start
+12-23 00:50:10.719  2696  4071 I SaveOneWalk: step font_20_settings ok
+12-23 00:50:10.719  2696  4071 I SaveOneWalk: step font_20_select start
+12-23 00:50:15.114  2696  4071 I SaveOneWalk: step font_20_select ok
+12-23 00:50:17.813  2696  4071 I SaveOneWalk: step lock_screen start
+12-23 00:50:20.661  2696  4071 I SaveOneWalk: step lock_screen ok
+12-23 00:50:22.864  2696  4071 I SaveOneWalk: step empty_state start
+12-23 00:50:26.508  2696  4071 I SaveOneWalk: step empty_state ok
+12-23 00:50:26.508  2696  4071 I SaveOneWalk: step saved_empty start
+12-23 00:50:29.199  2696  4071 I SaveOneWalk: step saved_empty ok
+12-23 00:50:31.711  2696  4071 I SaveOneWalk: step lost_access start
+12-23 00:50:33.722  2696  4071 I SaveOneWalk: step lost_access ok
+12-23 00:50:34.333  2696  4071 I SaveOneWalk: failures=0 
+12-23 00:50:34.571  2696  3255 I TestRunner: finished: walkthrough(com.sushant.saveone.WalkthroughTest)
+12-23 00:50:34.582  2696  3255 I TestRunner: run finished: 15 tests, 0 failed, 0 ignored

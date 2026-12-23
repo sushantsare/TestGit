@@ -1,0 +1,9 @@
+App APK:  app/build/outputs/apk/debug/app-debug.apk (com.sushant.saveone)
+Test APK: app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+Instrumentation: com.sushant.saveone.test/androidx.test.runner.AndroidJUnitRunner
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0

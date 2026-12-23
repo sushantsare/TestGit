@@ -1,0 +1,1152 @@
+{
+    "$schema" : "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+    "version" : "2.1.0",
+    "runs" : [
+        {
+            "tool": {
+                "driver": {
+                    "name": "Android Lint",
+                    "fullName": "Android Lint (in gradle)",
+                    "version": "9.5.0",
+                    "semanticVersion": "9.5.0",
+                    "organization": "Google",
+                    "informationUri": "https://developer.android.com/studio/write/lint",
+                    "fullDescription": {
+                        "text": "Static analysis originally for Android source code but now performing general analysis"
+                    },
+                    "language": "en-US",
+                    "rules": [
+                        {
+                            "id": "AndroidGradlePluginVersion",
+                            "shortDescription": {
+                                "text": "Obsolete Android Gradle Plugin Version"
+                            },
+                            "fullDescription": {
+                                "text": "This detector looks for usage of the Android Gradle Plugin where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 70
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ConfigurationScreenWidthHeight",
+                            "shortDescription": {
+                                "text": "Using Configuration.screenWidthDp/screenHeightDp instead of LocalWindowInfo.current.containerSize"
+                            },
+                            "fullDescription": {
+                                "text": "Configuration.screenWidthDp and Configuration.screenHeightDp have different insets behaviour depending on target SDK version, and are rounded to the nearest Dp. This means that using these values in composition to size a layout can result in issues, as these values do not accurately represent the actual available window size. Instead it is recommended to use WindowInfo.containerSize which accurately represents the window size."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ModifierParameter",
+                            "shortDescription": {
+                                "text": "Guidelines for Modifier parameters in a Composable function"
+                            },
+                            "fullDescription": {
+                                "text": "The first (or only) Modifier parameter in a Composable function should follow the following rules:\n- Be named modifier\n- Have a type of Modifier\n- Either have no default value, or have a default value of Modifier\n- If optional, be the first optional parameter in the parameter list",
+                                "markdown": "The first (or only) Modifier parameter in a Composable function should follow the following rules:\n- Be named `modifier`\n- Have a type of `Modifier`\n- Either have no default value, or have a default value of `Modifier`\n- If optional, be the first optional parameter in the parameter list"
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "UseKtx",
+                            "shortDescription": {
+                                "text": "Use KTX extension function"
+                            },
+                            "fullDescription": {
+                                "text": "The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Productivity"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "originalUriBaseIds": {
+                "%SRCROOT%": {
+                    "uri": "file:///home/runner/work/TestGit/TestGit/apps/saveone/"
+                }
+            },
+            "results": [
+                {
+                    "ruleId": "AndroidGradlePluginVersion",
+                    "ruleIndex": 0,
+                    "message": {
+                        "text": "A newer version of Gradle than 9.9.2 is available: 9.9.4"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "gradle/wrapper/gradle-wrapper.properties"
+                                },
+                                "region": {
+                                    "startLine": 3,
+                                    "startColumn": 17,
+                                    "endLine": 3,
+                                    "endColumn": 80,
+                                    "charOffset": 81,
+                                    "charLength": 63,
+                                    "snippet": {
+                                        "text": "https\\://services.gradle.org/distributions/gradle-9.9.2-bin.zip"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 1,
+                                    "endLine": 6,
+                                    "snippet": {
+                                        "text": "distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.2-bin.zip\nnetworkTimeout=10000\nvalidateDistributionUrl=true\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Update to 9.9.4"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "gradle/wrapper/gradle-wrapper.properties"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 3,
+                                                "startColumn": 67,
+                                                "charOffset": 131,
+                                                "endLine": 3,
+                                                "endColumn": 72,
+                                                "charLength": 5
+                                            },
+                                            "insertedContent": {
+                                                "text": "9.9.4"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "9c0564c74f724d5c"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/ui/viewer/ViewerScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 169,
+                                    "startColumn": 19,
+                                    "endLine": 169,
+                                    "endColumn": 59,
+                                    "charOffset": 8547,
+                                    "charLength": 40,
+                                    "snippet": {
+                                        "text": "LocalConfiguration.current.screenWidthDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 167,
+                                    "endLine": 172,
+                                    "snippet": {
+                                        "text": "    val focus = remember { FocusRequester() }\n    val thumbPx = dpToPx(Dimens.tileRequest)\n    val fullPx = (LocalConfiguration.current.screenWidthDp * LocalDensity.current.density * 1.4f).toInt().coerceIn(600, 1800)\n\n    // one player for the whole viewer\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "0d362016b1a5a137"
+                    }
+                },
+                {
+                    "ruleId": "ModifierParameter",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Modifier parameter should be the first optional parameter"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/ui/components/Components.kt"
+                                },
+                                "region": {
+                                    "startLine": 444,
+                                    "startColumn": 95,
+                                    "endLine": 444,
+                                    "endColumn": 103,
+                                    "charOffset": 23416,
+                                    "charLength": 8,
+                                    "snippet": {
+                                        "text": "modifier"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 442,
+                                    "endLine": 447,
+                                    "snippet": {
+                                        "text": "/** Leading row icon in a tinted circle. */\n@Composable\nfun ColorIcon(icon: ImageVector, @Suppress(\"UNUSED_PARAMETER\") bg: Color = Color.Unspecified, modifier: Modifier = Modifier, tint: Color = Color.Unspecified) {\n    val cs = MaterialTheme.colorScheme\n    Box(modifier.size(40.dp).clip(CircleShape).background(cs.secondaryContainer), contentAlignment = Alignment.Center) {\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "ee484fdf61f67ff3"
+                    }
+                },
+                {
+                    "ruleId": "ModifierParameter",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Modifier parameter should be the first optional parameter"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/ui/components/Components.kt"
+                                },
+                                "region": {
+                                    "startLine": 463,
+                                    "startColumn": 86,
+                                    "endLine": 463,
+                                    "endColumn": 94,
+                                    "charOffset": 24320,
+                                    "charLength": 8,
+                                    "snippet": {
+                                        "text": "modifier"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 461,
+                                    "endLine": 466,
+                                    "snippet": {
+                                        "text": "fun SettingRow(\n    icon: ImageVector, iconBg: Color, title: String, subtitle: String? = null,\n    checked: Boolean? = null, enabled: Boolean = true, subtitleColor: Color? = null, modifier: Modifier = Modifier,\n    trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit,\n) {\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "1913338d8363110b"
+                    }
+                },
+                {
+                    "ruleId": "ModifierParameter",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Modifier parameter should be the first optional parameter"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/ui/components/Components.kt"
+                                },
+                                "region": {
+                                    "startLine": 539,
+                                    "startColumn": 105,
+                                    "endLine": 539,
+                                    "endColumn": 113,
+                                    "charOffset": 28287,
+                                    "charLength": 8,
+                                    "snippet": {
+                                        "text": "modifier"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 537,
+                                    "endLine": 542,
+                                    "snippet": {
+                                        "text": "\n@Composable\nfun SoloToggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit, icon: ImageVector? = null, modifier: Modifier = Modifier) {\n    val haptics = rememberHaptics()\n    ToggleButton(\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "aff9c39f894309e0"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Use the KTX function createBitmap instead?",
+                        "markdown": "Use the KTX function `createBitmap` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/DebugHooks.kt"
+                                },
+                                "region": {
+                                    "startLine": 46,
+                                    "startColumn": 19,
+                                    "endLine": 46,
+                                    "endColumn": 70,
+                                    "charOffset": 1879,
+                                    "charLength": 51,
+                                    "snippet": {
+                                        "text": "Bitmap.createBitmap(96, 170, Bitmap.Config.RGB_565)"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 44,
+                                    "endLine": 49,
+                                    "snippet": {
+                                        "text": "        val wa = File(root, Source.WHATSAPP.name).apply { mkdirs() }\n        val now = System.currentTimeMillis()\n        val bmp = Bitmap.createBitmap(96, 170, Bitmap.Config.RGB_565)\n        val c = Canvas(bmp)\n        for (k in 0 until n) {\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the createBitmap function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/saveone/DebugHooks.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 46,
+                                                "startColumn": 19,
+                                                "charOffset": 1879,
+                                                "endLine": 46,
+                                                "endColumn": 70,
+                                                "charLength": 51
+                                            },
+                                            "insertedContent": {
+                                                "text": "createBitmap(96, 170, Bitmap.Config.RGB_565)"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "59b1c86ecb4ea1fc"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/ui/MainViewModel.kt"
+                                },
+                                "region": {
+                                    "startLine": 54,
+                                    "startColumn": 46,
+                                    "endLine": 54,
+                                    "endColumn": 65,
+                                    "charOffset": 1991,
+                                    "charLength": 19,
+                                    "snippet": {
+                                        "text": "Uri.parse(mediaUri)"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 52,
+                                    "endLine": 57,
+                                    "snippet": {
+                                        "text": "\nfun StatusItem.toMedia() = Media(key, uri, kind, modified, source, size, status = this)\nfun SavedItem.toMedia() = Media(\"saved:$id\", Uri.parse(mediaUri), mediaKind, statusTime.takeIf { it > 0 } ?: savedAt, sourceEnum, sizeBytes, saved = this)\n\nsealed interface UiEvent {\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/saveone/ui/MainViewModel.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 54,
+                                                "startColumn": 46,
+                                                "charOffset": 1991,
+                                                "endLine": 54,
+                                                "endColumn": 65,
+                                                "charLength": 19
+                                            },
+                                            "insertedContent": {
+                                                "text": "mediaUri.toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "b8232bc4fd4758e9"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/data/Repository.kt"
+                                },
+                                "region": {
+                                    "startLine": 242,
+                                    "startColumn": 60,
+                                    "endLine": 242,
+                                    "endColumn": 88,
+                                    "charOffset": 12042,
+                                    "charLength": 28,
+                                    "snippet": {
+                                        "text": "Uri.parse(existing.mediaUri)"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 240,
+                                    "endLine": 245,
+                                    "snippet": {
+                                        "text": "        val hash = saver.sha256(item.uri)\n        dao.byHash(hash)?.let { existing ->\n            if (existing.deletedAt == null && saver.exists(Uri.parse(existing.mediaUri))) return SaveResult.AlreadySaved(existing)\n            if (existing.deletedAt != null && existing.binPath != null && File(existing.binPath).exists()) {\n                return SaveResult.Saved(restoreInternal(existing))\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/saveone/data/Repository.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 242,
+                                                "startColumn": 60,
+                                                "charOffset": 12042,
+                                                "endLine": 242,
+                                                "endColumn": 88,
+                                                "charLength": 28
+                                            },
+                                            "insertedContent": {
+                                                "text": "existing.mediaUri.toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "c401beb339e4c2ed"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/data/Repository.kt"
+                                },
+                                "region": {
+                                    "startLine": 284,
+                                    "startColumn": 23,
+                                    "endLine": 284,
+                                    "endColumn": 45,
+                                    "charOffset": 14385,
+                                    "charLength": 22,
+                                    "snippet": {
+                                        "text": "Uri.parse(it.mediaUri)"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 282,
+                                    "endLine": 287,
+                                    "snippet": {
+                                        "text": "            val it = dao.byId(id) ?: continue\n            if (it.deletedAt != null) continue\n            val uri = Uri.parse(it.mediaUri)\n            val ext = MediaTypes.extension(it.originalName).ifBlank { \"bin\" }\n            val copy = File(binDir, \"${it.id}.$ext\")\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/saveone/data/Repository.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 284,
+                                                "startColumn": 23,
+                                                "charOffset": 14385,
+                                                "endLine": 284,
+                                                "endColumn": 45,
+                                                "charLength": 22
+                                            },
+                                            "insertedContent": {
+                                                "text": "it.mediaUri.toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "a5b6f4c330b4a9b9"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/data/Repository.kt"
+                                },
+                                "region": {
+                                    "startLine": 311,
+                                    "startColumn": 23,
+                                    "endLine": 311,
+                                    "endColumn": 45,
+                                    "charOffset": 15842,
+                                    "charLength": 22,
+                                    "snippet": {
+                                        "text": "Uri.parse(it.mediaUri)"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 309,
+                                    "endLine": 314,
+                                    "snippet": {
+                                        "text": "        for (id in ids) {\n            val it = dao.byId(id) ?: continue\n            val uri = Uri.parse(it.mediaUri)\n            if (saver.exists(uri)) runCatching { saver.delete(uri) }\n            if (!saver.exists(uri)) {\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/saveone/data/Repository.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 311,
+                                                "startColumn": 23,
+                                                "charOffset": 15842,
+                                                "endLine": 311,
+                                                "endColumn": 45,
+                                                "charLength": 22
+                                            },
+                                            "insertedContent": {
+                                                "text": "it.mediaUri.toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "5e25683e5a1d8c79"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/data/Repository.kt"
+                                },
+                                "region": {
+                                    "startLine": 340,
+                                    "startColumn": 23,
+                                    "endLine": 340,
+                                    "endColumn": 45,
+                                    "charOffset": 17281,
+                                    "charLength": 22,
+                                    "snippet": {
+                                        "text": "Uri.parse(it.mediaUri)"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 338,
+                                    "endLine": 343,
+                                    "snippet": {
+                                        "text": "            val it = dao.byId(id) ?: continue\n            if (it.deletedAt != null || it.visible == visible) continue\n            val cur = Uri.parse(it.mediaUri)\n            try {\n                if (visible) {\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/saveone/data/Repository.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 340,
+                                                "startColumn": 23,
+                                                "charOffset": 17281,
+                                                "endLine": 340,
+                                                "endColumn": 45,
+                                                "charLength": 22
+                                            },
+                                            "insertedContent": {
+                                                "text": "it.mediaUri.toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "579ac7b2561ac478"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/data/Repository.kt"
+                                },
+                                "region": {
+                                    "startLine": 372,
+                                    "startColumn": 23,
+                                    "endLine": 372,
+                                    "endColumn": 45,
+                                    "charOffset": 19062,
+                                    "charLength": 22,
+                                    "snippet": {
+                                        "text": "Uri.parse(it.mediaUri)"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 370,
+                                    "endLine": 375,
+                                    "snippet": {
+                                        "text": "        for (id in ids) {\n            val it = dao.byId(id) ?: continue\n            val cur = Uri.parse(it.mediaUri)\n            if (!saver.exists(cur)) dao.update(it.copy(mediaUri = Uri.fromFile(vaultFile(it.hash, it.originalName)).toString(), visible = false))\n        }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/saveone/data/Repository.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 372,
+                                                "startColumn": 23,
+                                                "charOffset": 19062,
+                                                "endLine": 372,
+                                                "endColumn": 45,
+                                                "charLength": 22
+                                            },
+                                            "insertedContent": {
+                                                "text": "it.mediaUri.toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "0a59ba96d4f1e216"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/data/Repository.kt"
+                                },
+                                "region": {
+                                    "startLine": 406,
+                                    "startColumn": 52,
+                                    "endLine": 406,
+                                    "endColumn": 74,
+                                    "charOffset": 20926,
+                                    "charLength": 22,
+                                    "snippet": {
+                                        "text": "Uri.parse(it.mediaUri)"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 404,
+                                    "endLine": 409,
+                                    "snippet": {
+                                        "text": "    /** Removes saved rows whose gallery file was deleted outside SaveOne (e.g. in the Gallery app). */\n    suspend fun reconcileSaved() = withContext(Dispatchers.IO) {\n        dao.allSaved().forEach { if (!saver.exists(Uri.parse(it.mediaUri))) dao.delete(it.id) }\n    }\n\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/saveone/data/Repository.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 406,
+                                                "startColumn": 52,
+                                                "charOffset": 20926,
+                                                "endLine": 406,
+                                                "endColumn": 74,
+                                                "charLength": 22
+                                            },
+                                            "insertedContent": {
+                                                "text": "it.mediaUri.toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "59b18fe72667fd8f"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/ui/settings/SettingsScreens.kt"
+                                },
+                                "region": {
+                                    "startLine": 373,
+                                    "startColumn": 97,
+                                    "endLine": 373,
+                                    "endColumn": 119,
+                                    "charOffset": 21490,
+                                    "charLength": 22,
+                                    "snippet": {
+                                        "text": "Uri.parse(it.mediaUri)"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 371,
+                                    "endLine": 376,
+                                    "snippet": {
+                                        "text": "                    Group(Modifier, *bin.mapIndexed { _, it ->\n                        val row: @Composable () -> Unit = {\n                            val uri = it.binPath?.let { p -> Uri.fromFile(java.io.File(p)) } ?: Uri.parse(it.mediaUri)\n                            val days = Formats.binDaysLeft(it.deletedAt ?: 0)\n                            Row(Modifier.fillMaxWidth().clickable { picked = it.id }.padding(horizontal = sp.l, vertical = sp.m), verticalAlignment = Alignment.CenterVertically) {\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/saveone/ui/settings/SettingsScreens.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 373,
+                                                "startColumn": 97,
+                                                "charOffset": 21490,
+                                                "endLine": 373,
+                                                "endColumn": 119,
+                                                "charLength": 22
+                                            },
+                                            "insertedContent": {
+                                                "text": "it.mediaUri.toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "86e9a4d3d9323d92"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/ui/settings/SettingsScreens.kt"
+                                },
+                                "region": {
+                                    "startLine": 548,
+                                    "startColumn": 86,
+                                    "endLine": 548,
+                                    "endColumn": 112,
+                                    "charOffset": 33889,
+                                    "charLength": 26,
+                                    "snippet": {
+                                        "text": "Uri.parse(\"mailto:$email\")"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 546,
+                                    "endLine": 551,
+                                    "snippet": {
+                                        "text": "                {\n                    SettingRow(Icons.Rounded.Mail, Color.Unspecified, email, stringResource(R.string.tap_to_email)) {\n                        runCatching { ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse(\"mailto:$email\")).putExtra(Intent.EXTRA_SUBJECT, subject)) }\n                    }\n                },\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/saveone/ui/settings/SettingsScreens.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 548,
+                                                "startColumn": 86,
+                                                "charOffset": 33889,
+                                                "endLine": 548,
+                                                "endColumn": 112,
+                                                "charLength": 26
+                                            },
+                                            "insertedContent": {
+                                                "text": "\"mailto:$email\".toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "690b67c1b8fcd422"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/data/StatusScanner.kt"
+                                },
+                                "region": {
+                                    "startLine": 223,
+                                    "startColumn": 24,
+                                    "endLine": 223,
+                                    "endColumn": 43,
+                                    "charOffset": 10877,
+                                    "charLength": 19,
+                                    "snippet": {
+                                        "text": "Uri.parse(parts[0])"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 221,
+                                    "endLine": 226,
+                                    "snippet": {
+                                        "text": "        fun parseRef(ref: String): Pair<Uri, String> {\n            val parts = ref.split('\\n')\n            val tree = Uri.parse(parts[0])\n            val docId = parts.getOrNull(1) ?: DocumentsContract.getTreeDocumentId(tree)\n            return tree to docId\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/saveone/data/StatusScanner.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 223,
+                                                "startColumn": 24,
+                                                "charOffset": 10877,
+                                                "endLine": 223,
+                                                "endColumn": 43,
+                                                "charLength": 19
+                                            },
+                                            "insertedContent": {
+                                                "text": "parts[0].toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "40a3bdf2c99ba11f"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/saveone/ui/viewer/ViewerScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 156,
+                                    "startColumn": 133,
+                                    "endLine": 156,
+                                    "endColumn": 157,
+                                    "charOffset": 7823,
+                                    "charLength": 24,
+                                    "snippet": {
+                                        "text": "Uri.parse(live.mediaUri)"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 154,
+                                    "endLine": 159,
+                                    "snippet": {
+                                        "text": "    val savedLive by vm.savedAll.collectAsStateWithLifecycle()\n    val byId = remember(savedLive) { savedLive.associateBy { it.id } }\n    val items = remember(session.items, byId) { session.items.map { m -> m.saved?.let { s -> byId[s.id]?.let { live -> m.copy(uri = Uri.parse(live.mediaUri), saved = live) } } ?: m } }\n    val itemsNow by rememberUpdatedState(items)\n    val pager = rememberPagerState(initialPage = session.startIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0))) { itemsNow.size }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/saveone/ui/viewer/ViewerScreen.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 156,
+                                                "startColumn": 133,
+                                                "charOffset": 7823,
+                                                "endLine": 156,
+                                                "endColumn": 157,
+                                                "charLength": 24
+                                            },
+                                            "insertedContent": {
+                                                "text": "live.mediaUri.toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "37d13334e5f53d31"
+                    }
+                }
+            ]
+        }
+    ]
+}
