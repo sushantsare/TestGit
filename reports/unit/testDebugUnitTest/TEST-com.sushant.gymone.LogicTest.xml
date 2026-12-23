@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.gymone.LogicTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-23T03:15:13.926Z" hostname="runnervmee2he" time="0.11">
+  <properties/>
+  <testcase name="streakKeepsRestDaysAndBreaksOnMissed" classname="com.sushant.gymone.LogicTest" time="0.023"/>
+  <testcase name="noGymUsesOnlyFreeExercises" classname="com.sushant.gymone.LogicTest" time="0.008"/>
+  <testcase name="bugReportHasEverythingClaudeNeeds" classname="com.sushant.gymone.LogicTest" time="0.028"/>
+  <testcase name="stuckNeedsThreeWeeksWithoutGain" classname="com.sushant.gymone.LogicTest" time="0.002"/>
+  <testcase name="textAndNumbers" classname="com.sushant.gymone.LogicTest" time="0.013"/>
+  <testcase name="musclesReadNaturally" classname="com.sushant.gymone.LogicTest" time="0.001"/>
+  <testcase name="libraryIsComplete" classname="com.sushant.gymone.LogicTest" time="0.001"/>
+  <testcase name="suggestsMoreOnlyWhenEverySetHitTheTop" classname="com.sushant.gymone.LogicTest" time="0.0"/>
+  <testcase name="reminderIsTodayOrTomorrow" classname="com.sushant.gymone.LogicTest" time="0.001"/>
+  <testcase name="searchFindsNamesAndMuscles" classname="com.sushant.gymone.LogicTest" time="0.015"/>
+  <testcase name="everyMoveHasItsFilmAndWords" classname="com.sushant.gymone.LogicTest" time="0.009"/>
+  <testcase name="easyWeeksUseTwoSets" classname="com.sushant.gymone.LogicTest" time="0.003"/>
+  <testcase name="missedDayShiftsTheWeek" classname="com.sushant.gymone.LogicTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

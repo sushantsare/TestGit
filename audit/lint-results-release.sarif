@@ -1,0 +1,1695 @@
+{
+    "$schema" : "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+    "version" : "2.1.0",
+    "runs" : [
+        {
+            "tool": {
+                "driver": {
+                    "name": "Android Lint",
+                    "fullName": "Android Lint (in gradle)",
+                    "version": "9.5.0",
+                    "semanticVersion": "9.5.0",
+                    "organization": "Google",
+                    "informationUri": "https://developer.android.com/studio/write/lint",
+                    "fullDescription": {
+                        "text": "Static analysis originally for Android source code but now performing general analysis"
+                    },
+                    "language": "en-US",
+                    "rules": [
+                        {
+                            "id": "AndroidGradlePluginVersion",
+                            "shortDescription": {
+                                "text": "Obsolete Android Gradle Plugin Version"
+                            },
+                            "fullDescription": {
+                                "text": "This detector looks for usage of the Android Gradle Plugin where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 70
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "AutoboxingStateCreation",
+                            "shortDescription": {
+                                "text": "State<T> will autobox values assigned to this state. Use a specialized state type instead.",
+                                "markdown": "`State<T>` will autobox values assigned to this state. Use a specialized state type instead."
+                            },
+                            "fullDescription": {
+                                "text": "Calling mutableStateOf<T>() when T is either backed by a primitive type on the JVM or is a value class results in a state implementation that requires all state values to be boxed. This usually causes an additional allocation for each state write, and adds some additional work to auto-unbox values when reading the value of the state. Instead, prefer to use a specialized primitive state implementation for Int, Long, Float, and Double when the state does not need to track null values and does not override the default SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(), mutableFloatStateOf(), and mutableDoubleStateOf() for more information.",
+                                "markdown": "Calling `mutableStateOf<T>()` when `T` is either backed by a primitive type on the JVM or is a value class results in a state implementation that requires all state values to be boxed. This usually causes an additional allocation for each state write, and adds some additional work to auto-unbox values when reading the value of the state. Instead, prefer to use a specialized primitive state implementation for `Int`, `Long`, `Float`, and `Double` when the state does not need to track null values and does not override the default `SnapshotMutationPolicy`. See `mutableIntStateOf()`, `mutableLongStateOf()`, `mutableFloatStateOf()`, and `mutableDoubleStateOf()` for more information."
+                            },
+                            "defaultConfiguration": {
+                                "level": "note",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Performance"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ConfigurationScreenWidthHeight",
+                            "shortDescription": {
+                                "text": "Using Configuration.screenWidthDp/screenHeightDp instead of LocalWindowInfo.current.containerSize"
+                            },
+                            "fullDescription": {
+                                "text": "Configuration.screenWidthDp and Configuration.screenHeightDp have different insets behaviour depending on target SDK version, and are rounded to the nearest Dp. This means that using these values in composition to size a layout can result in issues, as these values do not accurately represent the actual available window size. Instead it is recommended to use WindowInfo.containerSize which accurately represents the window size."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "GradleDependency",
+                            "shortDescription": {
+                                "text": "Obsolete Gradle Dependency"
+                            },
+                            "fullDescription": {
+                                "text": "This detector looks for usages of libraries where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 70
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ModifierParameter",
+                            "shortDescription": {
+                                "text": "Guidelines for Modifier parameters in a Composable function"
+                            },
+                            "fullDescription": {
+                                "text": "The first (or only) Modifier parameter in a Composable function should follow the following rules:\n- Be named modifier\n- Have a type of Modifier\n- Either have no default value, or have a default value of Modifier\n- If optional, be the first optional parameter in the parameter list",
+                                "markdown": "The first (or only) Modifier parameter in a Composable function should follow the following rules:\n- Be named `modifier`\n- Have a type of `Modifier`\n- Either have no default value, or have a default value of `Modifier`\n- If optional, be the first optional parameter in the parameter list"
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "MutableCollectionMutableState",
+                            "shortDescription": {
+                                "text": "Creating a MutableState object with a mutable collection type"
+                            },
+                            "fullDescription": {
+                                "text": "Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "NewerVersionAvailable",
+                            "shortDescription": {
+                                "text": "Newer Library Versions Available"
+                            },
+                            "fullDescription": {
+                                "text": "This detector checks with a central repository to see if there are newer versions available for the dependencies used by this project. This is similar to the GradleDependency check, which checks for newer versions available in the Android SDK tools and libraries, but this works with any MavenCentral dependency, and connects to the library every time, which makes it more flexible but also much slower.",
+                                "markdown": "This detector checks with a central repository to see if there are newer versions available for the dependencies used by this project. This is similar to the `GradleDependency` check, which checks for newer versions available in the Android SDK tools and libraries, but this works with any MavenCentral dependency, and connects to the library every time, which makes it more flexible but also **much** slower."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 70
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ObsoleteSdkInt",
+                            "shortDescription": {
+                                "text": "Obsolete SDK_INT Version Check"
+                            },
+                            "fullDescription": {
+                                "text": "This check flags version checks that are not necessary, because the minSdkVersion (or surrounding known API level) is already at least as high as the version checked for.\n\nSimilarly, it also looks for resources in -vNN folders, such as values-v14 where the version qualifier is less than or equal to the minSdkVersion, where the contents should be merged into the best folder.",
+                                "markdown": "This check flags version checks that are not necessary, because the `minSdkVersion` (or surrounding known API level) is already at least as high as the version checked for.\n\nSimilarly, it also looks for resources in `-vNN` folders, such as `values-v14` where the version qualifier is less than or equal to the `minSdkVersion`, where the contents should be merged into the best folder."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Performance"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "PluralsCandidate",
+                            "shortDescription": {
+                                "text": "Potential Plurals"
+                            },
+                            "fullDescription": {
+                                "text": "This lint check looks for potential errors in internationalization where you have translated a message which involves a quantity and it looks like other parts of the string may need grammatical changes.\n\nFor example, rather than something like this:\n  <string name=\"try_again\">Try again in %d seconds.</string>\nyou should be using a plural:\n   <plurals name=\"try_again\">\n        <item quantity=\"one\">Try again in %d second</item>\n        <item quantity=\"other\">Try again in %d seconds</item>\n    </plurals>\nThis will ensure that in other languages the right set of translations are provided for the different quantity classes.\n\n(This check depends on some heuristics, so it may not accurately determine whether a string really should be a quantity. You can use tools:ignore to filter out false positives.",
+                                "markdown": "This lint check looks for potential errors in internationalization where you have translated a message which involves a quantity and it looks like other parts of the string may need grammatical changes.\n\nFor example, rather than something like this:\n```xml\n  <string name=\"try_again\">Try again in %d seconds.</string>\n```\nyou should be using a plural:\n```xml\n   <plurals name=\"try_again\">\n        <item quantity=\"one\">Try again in %d second</item>\n        <item quantity=\"other\">Try again in %d seconds</item>\n    </plurals>\n```\nThis will ensure that in other languages the right set of translations are provided for the different quantity classes.\n\n(This check depends on some heuristics, so it may not accurately determine whether a string really should be a quantity. You can use tools:ignore to filter out false positives."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 60
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Messages",
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "UnusedResources",
+                            "shortDescription": {
+                                "text": "Unused resources"
+                            },
+                            "fullDescription": {
+                                "text": "Unused resources make applications larger and slow down builds.\n\n\nThe unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.\n\nYou can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests=true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests=true.\n",
+                                "markdown": "Unused resources make applications larger and slow down builds.\n\n\nThe unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.\n\nYou can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.\n"
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Performance"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "UseKtx",
+                            "shortDescription": {
+                                "text": "Use KTX extension function"
+                            },
+                            "fullDescription": {
+                                "text": "The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Productivity"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "VectorPath",
+                            "shortDescription": {
+                                "text": "Long vector paths"
+                            },
+                            "fullDescription": {
+                                "text": "Using long vector paths is bad for performance. There are several ways to make the pathData shorter:\n* Using less precision\n* Removing some minor details\n* Using the Android Studio vector conversion tool\n* Rasterizing the image (converting to PNG)",
+                                "markdown": "Using long vector paths is bad for performance. There are several ways to make the `pathData` shorter:\n* Using less precision\n* Removing some minor details\n* Using the Android Studio vector conversion tool\n* Rasterizing the image (converting to PNG)"
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 60
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Performance"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "originalUriBaseIds": {
+                "%SRCROOT%": {
+                    "uri": "file:///home/runner/work/TestGit/TestGit/apps/gymone/"
+                }
+            },
+            "results": [
+                {
+                    "ruleId": "AndroidGradlePluginVersion",
+                    "ruleIndex": 0,
+                    "message": {
+                        "text": "A newer version of Gradle than 9.9.2 is available: 9.9.4"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "gradle/wrapper/gradle-wrapper.properties"
+                                },
+                                "region": {
+                                    "startLine": 3,
+                                    "startColumn": 17,
+                                    "endLine": 3,
+                                    "endColumn": 80,
+                                    "charOffset": 81,
+                                    "charLength": 63,
+                                    "snippet": {
+                                        "text": "https\\://services.gradle.org/distributions/gradle-9.9.2-bin.zip"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 1,
+                                    "endLine": 6,
+                                    "snippet": {
+                                        "text": "distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.2-bin.zip\nnetworkTimeout=10000\nvalidateDistributionUrl=true\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Update to 9.9.4"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "gradle/wrapper/gradle-wrapper.properties"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 3,
+                                                "startColumn": 67,
+                                                "charOffset": 131,
+                                                "endLine": 3,
+                                                "endColumn": 72,
+                                                "charLength": 5
+                                            },
+                                            "insertedContent": {
+                                                "text": "9.9.4"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "9c0564c74f724d5c"
+                    }
+                },
+                {
+                    "ruleId": "GradleDependency",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "A newer version of androidx.media3:media3-exoplayer than 1.11.1 is available: 1.11.2"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/build.gradle.kts"
+                                },
+                                "region": {
+                                    "startLine": 86,
+                                    "startColumn": 20,
+                                    "endLine": 86,
+                                    "endColumn": 61,
+                                    "charOffset": 3566,
+                                    "charLength": 41,
+                                    "snippet": {
+                                        "text": "\"androidx.media3:media3-exoplayer:1.11.1\""
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 84,
+                                    "endLine": 89,
+                                    "snippet": {
+                                        "text": "    implementation(libs.profileinstaller)\n    constraints { implementation(\"com.google.guava:guava:33.7.2-android\") } // pulled in by Media3; older ones have a known hole\n    implementation(\"androidx.media3:media3-exoplayer:1.11.1\") // plays the exercise models\n\n    debugImplementation(libs.compose.ui.tooling)\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Change to 1.11.2"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/build.gradle.kts"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 86,
+                                                "startColumn": 54,
+                                                "charOffset": 3600,
+                                                "endLine": 86,
+                                                "endColumn": 60,
+                                                "charLength": 6
+                                            },
+                                            "insertedContent": {
+                                                "text": "1.11.2"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "646d357dcafcdcc4"
+                    }
+                },
+                {
+                    "ruleId": "NewerVersionAvailable",
+                    "ruleIndex": 6,
+                    "message": {
+                        "text": "A newer version of com.google.guava:guava than 33.7.2-android is available: 33.8.0-android"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/build.gradle.kts"
+                                },
+                                "region": {
+                                    "startLine": 85,
+                                    "startColumn": 34,
+                                    "endLine": 85,
+                                    "endColumn": 73,
+                                    "charOffset": 3451,
+                                    "charLength": 39,
+                                    "snippet": {
+                                        "text": "\"com.google.guava:guava:33.7.2-android\""
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 83,
+                                    "endLine": 88,
+                                    "snippet": {
+                                        "text": "    implementation(libs.datastore.preferences)\n    implementation(libs.profileinstaller)\n    constraints { implementation(\"com.google.guava:guava:33.7.2-android\") } // pulled in by Media3; older ones have a known hole\n    implementation(\"androidx.media3:media3-exoplayer:1.11.1\") // plays the exercise models\n\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Change to 33.8.0-android"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/build.gradle.kts"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 85,
+                                                "startColumn": 58,
+                                                "charOffset": 3475,
+                                                "endLine": 85,
+                                                "endColumn": 72,
+                                                "charLength": 14
+                                            },
+                                            "insertedContent": {
+                                                "text": "33.8.0-android"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "bf8fb40021b6c213"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/AppRoot.kt"
+                                },
+                                "region": {
+                                    "startLine": 176,
+                                    "startColumn": 54,
+                                    "endLine": 176,
+                                    "endColumn": 70,
+                                    "charOffset": 8124,
+                                    "charLength": 16,
+                                    "snippet": {
+                                        "text": "c.screenHeightDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 174,
+                                    "endLine": 179,
+                                    "snippet": {
+                                        "text": "fun railShown(): Boolean {\n    val c = LocalConfiguration.current\n    return c.screenWidthDp >= Dimens.railMinWidth && c.screenHeightDp >= Dimens.railMinHeight\n}\n\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "d2235ab9e339d1bf"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/AppRoot.kt"
+                                },
+                                "region": {
+                                    "startLine": 176,
+                                    "startColumn": 12,
+                                    "endLine": 176,
+                                    "endColumn": 27,
+                                    "charOffset": 8082,
+                                    "charLength": 15,
+                                    "snippet": {
+                                        "text": "c.screenWidthDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 174,
+                                    "endLine": 179,
+                                    "snippet": {
+                                        "text": "fun railShown(): Boolean {\n    val c = LocalConfiguration.current\n    return c.screenWidthDp >= Dimens.railMinWidth && c.screenHeightDp >= Dimens.railMinHeight\n}\n\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "d2235ab9e339d1bf"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/AppRoot.kt"
+                                },
+                                "region": {
+                                    "startLine": 323,
+                                    "startColumn": 16,
+                                    "endLine": 323,
+                                    "endColumn": 56,
+                                    "charOffset": 16228,
+                                    "charLength": 40,
+                                    "snippet": {
+                                        "text": "LocalConfiguration.current.screenWidthDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 321,
+                                    "endLine": 326,
+                                    "snippet": {
+                                        "text": "    val tab = me in TAB_ROUTES\n    val rail = railShown()\n    val wide = LocalConfiguration.current.screenWidthDp >= Dimens.expandedWidth\n    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.TopCenter) {\n        if (me in FULL_ROUTES) {\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "48b5379c080b5880"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/DiagnosticsScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 76,
+                                    "startColumn": 89,
+                                    "endLine": 76,
+                                    "endColumn": 108,
+                                    "charOffset": 3578,
+                                    "charLength": 19,
+                                    "snippet": {
+                                        "text": "conf.screenHeightDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 74,
+                                    "endLine": 79,
+                                    "snippet": {
+                                        "text": "                Text(\n                    \"v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\\n\" +\n                        \"${Build.MANUFACTURER} ${Build.MODEL} · ${conf.screenWidthDp}×${conf.screenHeightDp} dp · font ×$fontScale\",\n                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(sp.l),\n                )\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "f9ac6013ef1ae9de"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/DiagnosticsScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 76,
+                                    "startColumn": 67,
+                                    "endLine": 76,
+                                    "endColumn": 85,
+                                    "charOffset": 3556,
+                                    "charLength": 18,
+                                    "snippet": {
+                                        "text": "conf.screenWidthDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 74,
+                                    "endLine": 79,
+                                    "snippet": {
+                                        "text": "                Text(\n                    \"v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\\n\" +\n                        \"${Build.MANUFACTURER} ${Build.MODEL} · ${conf.screenWidthDp}×${conf.screenHeightDp} dp · font ×$fontScale\",\n                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(sp.l),\n                )\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "f9ac6013ef1ae9de"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/DiagnosticsScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 102,
+                                    "startColumn": 101,
+                                    "endLine": 102,
+                                    "endColumn": 120,
+                                    "charOffset": 5323,
+                                    "charLength": 19,
+                                    "snippet": {
+                                        "text": "conf.screenHeightDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 100,
+                                    "endLine": 105,
+                                    "snippet": {
+                                        "text": "                                    app = appName, versionName = BuildConfig.VERSION_NAME, versionCode = BuildConfig.VERSION_CODE,\n                                    android = Build.VERSION.RELEASE, api = Build.VERSION.SDK_INT, device = \"${Build.MANUFACTURER} ${Build.MODEL}\",\n                                    fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,\n                                    theme = s.theme.name, pureBlack = s.pureBlack, counters = Diagnostics.counters(ctx),\n                                    crashLog = Diagnostics.crashLog(ctx), recentLog = Diagnostics.recentLog(), time = Diagnostics.stamp(),\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "e3ff987f2b4e29de"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/DiagnosticsScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 102,
+                                    "startColumn": 70,
+                                    "endLine": 102,
+                                    "endColumn": 88,
+                                    "charOffset": 5292,
+                                    "charLength": 18,
+                                    "snippet": {
+                                        "text": "conf.screenWidthDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 100,
+                                    "endLine": 105,
+                                    "snippet": {
+                                        "text": "                                    app = appName, versionName = BuildConfig.VERSION_NAME, versionCode = BuildConfig.VERSION_CODE,\n                                    android = Build.VERSION.RELEASE, api = Build.VERSION.SDK_INT, device = \"${Build.MANUFACTURER} ${Build.MODEL}\",\n                                    fontScale = fontScale, widthDp = conf.screenWidthDp, heightDp = conf.screenHeightDp,\n                                    theme = s.theme.name, pureBlack = s.pureBlack, counters = Diagnostics.counters(ctx),\n                                    crashLog = Diagnostics.crashLog(ctx), recentLog = Diagnostics.recentLog(), time = Diagnostics.stamp(),\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "e3ff987f2b4e29de"
+                    }
+                },
+                {
+                    "ruleId": "ConfigurationScreenWidthHeight",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/WorkoutScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 180,
+                                    "startColumn": 27,
+                                    "endLine": 180,
+                                    "endColumn": 67,
+                                    "charOffset": 8849,
+                                    "charLength": 40,
+                                    "snippet": {
+                                        "text": "LocalConfiguration.current.screenWidthDp"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 178,
+                                    "endLine": 183,
+                                    "snippet": {
+                                        "text": "            IconButton({ leave = true }, Modifier.testTag(\"workout_close\")) { Icon(painterResource(R.drawable.ic_close), \"Close workout\", tint = c.onHero) }\n            // on a tablet the right half is light, so the time stays beside the close button\n            if (cardio || LocalConfiguration.current.screenWidthDp < TWO_PANE) Spacer(Modifier.weight(1f))\n            Elapsed(vm, l.workout.startedAt)\n        }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "ca94c2742c76186c"
+                    }
+                },
+                {
+                    "ruleId": "ModifierParameter",
+                    "ruleIndex": 4,
+                    "message": {
+                        "text": "Modifier parameter should be the first optional parameter"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/components/Common.kt"
+                                },
+                                "region": {
+                                    "startLine": 158,
+                                    "startColumn": 62,
+                                    "endLine": 158,
+                                    "endColumn": 70,
+                                    "charOffset": 7306,
+                                    "charLength": 8,
+                                    "snippet": {
+                                        "text": "modifier"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 156,
+                                    "endLine": 161,
+                                    "snippet": {
+                                        "text": "@Composable\nfun GroupRow(\n    i: Int, n: Int, title: String, subtitle: String? = null, modifier: Modifier = Modifier, selected: Boolean = false,\n    onClick: (() -> Unit)? = null, leading: (@Composable () -> Unit)? = null, trailing: (@Composable RowScope.() -> Unit)? = null, stack: Boolean = false,\n) {\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "25438a194a49d5c1"
+                    }
+                },
+                {
+                    "ruleId": "MutableCollectionMutableState",
+                    "ruleIndex": 5,
+                    "message": {
+                        "text": "Creating a MutableState object with a mutable collection type"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/EditWorkoutScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 75,
+                                    "startColumn": 39,
+                                    "endLine": 75,
+                                    "endColumn": 53,
+                                    "charOffset": 3295,
+                                    "charLength": 14,
+                                    "snippet": {
+                                        "text": "mutableStateOf"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 73,
+                                    "endLine": 78,
+                                    "snippet": {
+                                        "text": "    val s = MaterialTheme.colorScheme\n    // set id → \"kg|reps\"; only changed sets are here, and they survive rotation\n    var changed by rememberSaveable { mutableStateOf(hashMapOf<Long, String>()) }\n    fun now(x: SetLog): SetLog = changed[x.id]?.split('|')?.let { x.copy(weight = it[0].toDouble(), reps = it[1].toInt()) } ?: x\n    var type by rememberSaveable { mutableStateOf<String?>(null) }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "c49890999965ff6e"
+                    }
+                },
+                {
+                    "ruleId": "PluralsCandidate",
+                    "ruleIndex": 8,
+                    "message": {
+                        "text": "Formatting %d followed by words (\"exercises\"): This should probably be a plural rather than a string"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/strings.xml"
+                                },
+                                "region": {
+                                    "startLine": 7,
+                                    "startColumn": 5,
+                                    "endLine": 7,
+                                    "endColumn": 73,
+                                    "charOffset": 346,
+                                    "charLength": 68,
+                                    "snippet": {
+                                        "text": "<string name=\"reminder_body\">%1$d exercises, about %2$d min</string>"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 5,
+                                    "endLine": 10,
+                                    "snippet": {
+                                        "text": "    <string name=\"channel_reminder\">Morning reminder</string>\n    <string name=\"reminder_title\">Today: %1$s</string>\n    <string name=\"reminder_body\">%1$d exercises, about %2$d min</string>\n    <string name=\"developer_name\" translatable=\"false\">Sushant Kumar</string>\n    <string name=\"developer_email\" translatable=\"false\">sushant.sare@gmail.com</string>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "924f781340afa80d"
+                    }
+                },
+                {
+                    "ruleId": "ObsoleteSdkInt",
+                    "ruleIndex": 7,
+                    "message": {
+                        "text": "This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi.",
+                        "markdown": "This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 26. Merge all the resources in this folder into `mipmap-anydpi`."
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/mipmap-anydpi-v26"
+                                },
+                                "region": {
+                                    "startLine": 1
+                                }                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                    }
+                },
+                {
+                    "ruleId": "VectorPath",
+                    "ruleIndex": 11,
+                    "message": {
+                        "text": "Very long vector path (4321 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/drawable/ic_launcher_foreground.xml"
+                                },
+                                "region": {
+                                    "startLine": 3,
+                                    "startColumn": 59,
+                                    "endLine": 3,
+                                    "endColumn": 4380,
+                                    "charOffset": 232,
+                                    "charLength": 4321,
+                                    "snippet": {
+                                        "text": "M54.00,25.60L54.50,25.62L54.99,25.68L55.48,25.77L55.96,25.91L56.44,26.07L56.91,26.27L57.38,26.50L57.83,26.75L58.27,27.02L58.71,27.30L59.13,27.60L59.55,27.91L59.95,28.22L60.35,28.53L60.74,28.83L61.13,29.13L61.52,29.41L61.90,29.68L62.29,29.93L62.68,30.16L63.07,30.37L63.47,30.56L63.88,30.73L64.29,30.88L64.72,31.01L65.16,31.12L65.61,31.21L66.07,31.30L66.55,31.37L67.03,31.43L67.52,31.50L68.02,31.56L68.53,31.63L69.04,31.71L69.55,31.79L70.06,31.90L70.56,32.02L71.06,32.16L71.55,32.33L72.02,32.52L72.48,32.75L72.91,33.00L73.33,33.27L73.72,33.58L74.08,33.92L74.42,34.28L74.73,34.67L75.00,35.09L75.25,35.52L75.48,35.98L75.67,36.45L75.84,36.94L75.98,37.44L76.10,37.94L76.21,38.45L76.29,38.96L76.37,39.47L76.44,39.98L76.50,40.48L76.57,40.97L76.63,41.45L76.70,41.93L76.79,42.39L76.88,42.84L76.99,43.28L77.12,43.71L77.27,44.12L77.44,44.53L77.63,44.93L77.84,45.32L78.07,45.71L78.32,46.10L78.59,46.48L78.87,46.87L79.17,47.26L79.47,47.65L79.78,48.05L80.09,48.45L80.40,48.87L80.70,49.29L80.98,49.73L81.25,50.17L81.50,50.62L81.73,51.09L81.93,51.56L82.09,52.04L82.23,52.52L82.32,53.01L82.38,53.50L82.40,54.00L82.38,54.50L82.32,54.99L82.23,55.48L82.09,55.96L81.93,56.44L81.73,56.91L81.50,57.38L81.25,57.83L80.98,58.27L80.70,58.71L80.40,59.13L80.09,59.55L79.78,59.95L79.47,60.35L79.17,60.74L78.87,61.13L78.59,61.52L78.32,61.90L78.07,62.29L77.84,62.68L77.63,63.07L77.44,63.47L77.27,63.88L77.12,64.29L76.99,64.72L76.88,65.16L76.79,65.61L76.70,66.07L76.63,66.55L76.57,67.03L76.50,67.52L76.44,68.02L76.37,68.53L76.29,69.04L76.21,69.55L76.10,70.06L75.98,70.56L75.84,71.06L75.67,71.55L75.48,72.02L75.25,72.48L75.00,72.91L74.73,73.33L74.42,73.72L74.08,74.08L73.72,74.42L73.33,74.73L72.91,75.00L72.48,75.25L72.02,75.48L71.55,75.67L71.06,75.84L70.56,75.98L70.06,76.10L69.55,76.21L69.04,76.29L68.53,76.37L68.02,76.44L67.52,76.50L67.03,76.57L66.55,76.63L66.07,76.70L65.61,76.79L65.16,76.88L64.72,76.99L64.29,77.12L63.88,77.27L63.47,77.44L63.07,77.63L62.68,77.84L62.29,78.07L61.90,78.32L61.52,78.59L61.13,78.87L60.74,79.17L60.35,79.47L59.95,79.78L59.55,80.09L59.13,80.40L58.71,80.70L58.27,80.98L57.83,81.25L57.38,81.50L56.91,81.73L56.44,81.93L55.96,82.09L55.48,82.23L54.99,82.32L54.50,82.38L54.00,82.40L53.50,82.38L53.01,82.32L52.52,82.23L52.04,82.09L51.56,81.93L51.09,81.73L50.62,81.50L50.17,81.25L49.73,80.98L49.29,80.70L48.87,80.40L48.45,80.09L48.05,79.78L47.65,79.47L47.26,79.17L46.87,78.87L46.48,78.59L46.10,78.32L45.71,78.07L45.32,77.84L44.93,77.63L44.53,77.44L44.12,77.27L43.71,77.12L43.28,76.99L42.84,76.88L42.39,76.79L41.93,76.70L41.45,76.63L40.97,76.57L40.48,76.50L39.98,76.44L39.47,76.37L38.96,76.29L38.45,76.21L37.94,76.10L37.44,75.98L36.94,75.84L36.45,75.67L35.98,75.48L35.52,75.25L35.09,75.00L34.67,74.73L34.28,74.42L33.92,74.08L33.58,73.72L33.27,73.33L33.00,72.91L32.75,72.48L32.52,72.02L32.33,71.55L32.16,71.06L32.02,70.56L31.90,70.06L31.79,69.55L31.71,69.04L31.63,68.53L31.56,68.02L31.50,67.52L31.43,67.03L31.37,66.55L31.30,66.07L31.21,65.61L31.12,65.16L31.01,64.72L30.88,64.29L30.73,63.88L30.56,63.47L30.37,63.07L30.16,62.68L29.93,62.29L29.68,61.90L29.41,61.52L29.13,61.13L28.83,60.74L28.53,60.35L28.22,59.95L27.91,59.55L27.60,59.13L27.30,58.71L27.02,58.27L26.75,57.83L26.50,57.38L26.27,56.91L26.07,56.44L25.91,55.96L25.77,55.48L25.68,54.99L25.62,54.50L25.60,54.00L25.62,53.50L25.68,53.01L25.77,52.52L25.91,52.04L26.07,51.56L26.27,51.09L26.50,50.62L26.75,50.17L27.02,49.73L27.30,49.29L27.60,48.87L27.91,48.45L28.22,48.05L28.53,47.65L28.83,47.26L29.13,46.87L29.41,46.48L29.68,46.10L29.93,45.71L30.16,45.32L30.37,44.93L30.56,44.53L30.73,44.12L30.88,43.71L31.01,43.28L31.12,42.84L31.21,42.39L31.30,41.93L31.37,41.45L31.43,40.97L31.50,40.48L31.56,39.98L31.63,39.47L31.71,38.96L31.79,38.45L31.90,37.94L32.02,37.44L32.16,36.94L32.33,36.45L32.52,35.98L32.75,35.52L33.00,35.09L33.27,34.67L33.58,34.28L33.92,33.92L34.28,33.58L34.67,33.27L35.09,33.00L35.52,32.75L35.98,32.52L36.45,32.33L36.94,32.16L37.44,32.02L37.94,31.90L38.45,31.79L38.96,31.71L39.47,31.63L39.98,31.56L40.48,31.50L40.97,31.43L41.45,31.37L41.93,31.30L42.39,31.21L42.84,31.12L43.28,31.01L43.71,30.88L44.12,30.73L44.53,30.56L44.93,30.37L45.32,30.16L45.71,29.93L46.10,29.68L46.48,29.41L46.87,29.13L47.26,28.83L47.65,28.53L48.05,28.22L48.45,27.91L48.87,27.60L49.29,27.30L49.73,27.02L50.17,26.75L50.62,26.50L51.09,26.27L51.56,26.07L52.04,25.91L52.52,25.77L53.01,25.68L53.50,25.62Z"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 1,
+                                    "endLine": 6,
+                                    "snippet": {
+                                        "text": "<vector xmlns:android=\"http://schemas.android.com/apk/res/android\"\n    android:width=\"108dp\" android:height=\"108dp\" android:viewportWidth=\"108\" android:viewportHeight=\"108\">\n    <path android:fillColor=\"#FF26313D\" android:pathData=\"M54.00,25.60L54.50,25.62L54.99,25.68L55.48,25.77L55.96,25.91L56.44,26.07L56.91,26.27L57.38,26.50L57.83,26.75L58.27,27.02L58.71,27.30L59.13,27.60L59.55,27.91L59.95,28.22L60.35,28.53L60.74,28.83L61.13,29.13L61.52,29.41L61.90,29.68L62.29,29.93L62.68,30.16L63.07,30.37L63.47,30.56L63.88,30.73L64.29,30.88L64.72,31.01L65.16,31.12L65.61,31.21L66.07,31.30L66.55,31.37L67.03,31.43L67.52,31.50L68.02,31.56L68.53,31.63L69.04,31.71L69.55,31.79L70.06,31.90L70.56,32.02L71.06,32.16L71.55,32.33L72.02,32.52L72.48,32.75L72.91,33.00L73.33,33.27L73.72,33.58L74.08,33.92L74.42,34.28L74.73,34.67L75.00,35.09L75.25,35.52L75.48,35.98L75.67,36.45L75.84,36.94L75.98,37.44L76.10,37.94L76.21,38.45L76.29,38.96L76.37,39.47L76.44,39.98L76.50,40.48L76.57,40.97L76.63,41.45L76.70,41.93L76.79,42.39L76.88,42.84L76.99,43.28L77.12,43.71L77.27,44.12L77.44,44.53L77.63,44.93L77.84,45.32L78.07,45.71L78.32,46.10L78.59,46.48L78.87,46.87L79.17,47.26L79.47,47.65L79.78,48.05L80.09,48.45L80.40,48.87L80.70,49.29L80.98,49.73L81.25,50.17L81.50,50.62L81.73,51.09L81.93,51.56L82.09,52.04L82.23,52.52L82.32,53.01L82.38,53.50L82.40,54.00L82.38,54.50L82.32,54.99L82.23,55.48L82.09,55.96L81.93,56.44L81.73,56.91L81.50,57.38L81.25,57.83L80.98,58.27L80.70,58.71L80.40,59.13L80.09,59.55L79.78,59.95L79.47,60.35L79.17,60.74L78.87,61.13L78.59,61.52L78.32,61.90L78.07,62.29L77.84,62.68L77.63,63.07L77.44,63.47L77.27,63.88L77.12,64.29L76.99,64.72L76.88,65.16L76.79,65.61L76.70,66.07L76.63,66.55L76.57,67.03L76.50,67.52L76.44,68.02L76.37,68.53L76.29,69.04L76.21,69.55L76.10,70.06L75.98,70.56L75.84,71.06L75.67,71.55L75.48,72.02L75.25,72.48L75.00,72.91L74.73,73.33L74.42,73.72L74.08,74.08L73.72,74.42L73.33,74.73L72.91,75.00L72.48,75.25L72.02,75.48L71.55,75.67L71.06,75.84L70.56,75.98L70.06,76.10L69.55,76.21L69.04,76.29L68.53,76.37L68.02,76.44L67.52,76.50L67.03,76.57L66.55,76.63L66.07,76.70L65.61,76.79L65.16,76.88L64.72,76.99L64.29,77.12L63.88,77.27L63.47,77.44L63.07,77.63L62.68,77.84L62.29,78.07L61.90,78.32L61.52,78.59L61.13,78.87L60.74,79.17L60.35,79.47L59.95,79.78L59.55,80.09L59.13,80.40L58.71,80.70L58.27,80.98L57.83,81.25L57.38,81.50L56.91,81.73L56.44,81.93L55.96,82.09L55.48,82.23L54.99,82.32L54.50,82.38L54.00,82.40L53.50,82.38L53.01,82.32L52.52,82.23L52.04,82.09L51.56,81.93L51.09,81.73L50.62,81.50L50.17,81.25L49.73,80.98L49.29,80.70L48.87,80.40L48.45,80.09L48.05,79.78L47.65,79.47L47.26,79.17L46.87,78.87L46.48,78.59L46.10,78.32L45.71,78.07L45.32,77.84L44.93,77.63L44.53,77.44L44.12,77.27L43.71,77.12L43.28,76.99L42.84,76.88L42.39,76.79L41.93,76.70L41.45,76.63L40.97,76.57L40.48,76.50L39.98,76.44L39.47,76.37L38.96,76.29L38.45,76.21L37.94,76.10L37.44,75.98L36.94,75.84L36.45,75.67L35.98,75.48L35.52,75.25L35.09,75.00L34.67,74.73L34.28,74.42L33.92,74.08L33.58,73.72L33.27,73.33L33.00,72.91L32.75,72.48L32.52,72.02L32.33,71.55L32.16,71.06L32.02,70.56L31.90,70.06L31.79,69.55L31.71,69.04L31.63,68.53L31.56,68.02L31.50,67.52L31.43,67.03L31.37,66.55L31.30,66.07L31.21,65.61L31.12,65.16L31.01,64.72L30.88,64.29L30.73,63.88L30.56,63.47L30.37,63.07L30.16,62.68L29.93,62.29L29.68,61.90L29.41,61.52L29.13,61.13L28.83,60.74L28.53,60.35L28.22,59.95L27.91,59.55L27.60,59.13L27.30,58.71L27.02,58.27L26.75,57.83L26.50,57.38L26.27,56.91L26.07,56.44L25.91,55.96L25.77,55.48L25.68,54.99L25.62,54.50L25.60,54.00L25.62,53.50L25.68,53.01L25.77,52.52L25.91,52.04L26.07,51.56L26.27,51.09L26.50,50.62L26.75,50.17L27.02,49.73L27.30,49.29L27.60,48.87L27.91,48.45L28.22,48.05L28.53,47.65L28.83,47.26L29.13,46.87L29.41,46.48L29.68,46.10L29.93,45.71L30.16,45.32L30.37,44.93L30.56,44.53L30.73,44.12L30.88,43.71L31.01,43.28L31.12,42.84L31.21,42.39L31.30,41.93L31.37,41.45L31.43,40.97L31.50,40.48L31.56,39.98L31.63,39.47L31.71,38.96L31.79,38.45L31.90,37.94L32.02,37.44L32.16,36.94L32.33,36.45L32.52,35.98L32.75,35.52L33.00,35.09L33.27,34.67L33.58,34.28L33.92,33.92L34.28,33.58L34.67,33.27L35.09,33.00L35.52,32.75L35.98,32.52L36.45,32.33L36.94,32.16L37.44,32.02L37.94,31.90L38.45,31.79L38.96,31.71L39.47,31.63L39.98,31.56L40.48,31.50L40.97,31.43L41.45,31.37L41.93,31.30L42.39,31.21L42.84,31.12L43.28,31.01L43.71,30.88L44.12,30.73L44.53,30.56L44.93,30.37L45.32,30.16L45.71,29.93L46.10,29.68L46.48,29.41L46.87,29.13L47.26,28.83L47.65,28.53L48.05,28.22L48.45,27.91L48.87,27.60L49.29,27.30L49.73,27.02L50.17,26.75L50.62,26.50L51.09,26.27L51.56,26.07L52.04,25.91L52.52,25.77L53.01,25.68L53.50,25.62Z\" />\n    <group android:translateX=\"33\" android:translateY=\"33\" android:scaleX=\"0.04375\" android:scaleY=\"0.04375\">\n        <path android:fillColor=\"#FF9BE4FF\" android:pathData=\"M282,338L168,452Q157,463 140.5,463.5Q124,464 112,452Q101,441 100.5,424.5Q100,408 111,396L140,366L112,338Q100,326 100,310Q100,294 112,282L168,226L139,196Q128,185 128,168.5Q128,152 140,140Q151,129 167.5,128.5Q184,128 196,139L226,168L282,112Q294,100 310,100Q326,100 338,112L366,140L396,111Q407,100 423.5,100Q440,100 452,112Q463,123 463,140Q463,157 452,168L338,282L678,622L792,508Q803,497 819.5,496.5Q836,496 848,508Q859,519 859.5,535.5Q860,552 849,564L820,594L848,622Q860,634 860,650Q860,666 848,678L792,734L821,764Q832,775 832,791.5Q832,808 820,820Q809,831 792.5,831.5Q776,832 764,821L734,792L678,848Q666,860 650,860Q634,860 622,848L594,820L564,849Q553,860 536.5,860Q520,860 508,848Q497,837 497,820Q497,803 508,792L622,678L282,338Z\" />\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "dd95f17f6c5e213c"
+                    }
+                },
+                {
+                    "ruleId": "AutoboxingStateCreation",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "Prefer mutableFloatStateOf instead of mutableStateOf",
+                        "markdown": "Prefer `mutableFloatStateOf` instead of `mutableStateOf`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/components/FitText.kt"
+                                },
+                                "region": {
+                                    "startLine": 37,
+                                    "startColumn": 54,
+                                    "endLine": 37,
+                                    "endColumn": 68,
+                                    "charOffset": 1530,
+                                    "charLength": 14,
+                                    "snippet": {
+                                        "text": "mutableStateOf"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 35,
+                                    "endLine": 40,
+                                    "snippet": {
+                                        "text": "    val floorSp = minPhysicalSp / fontScale\n    val startSp = style.fontSize.takeIf { it.isSp }?.value ?: 14f\n    var size by remember(text, startSp, fontScale) { mutableStateOf(startSp) }\n    var wrap by remember(text, startSp, fontScale) { mutableStateOf(false) }\n    var ready by remember(text, startSp, fontScale) { mutableStateOf(false) }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with mutableFloatStateOf"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/gymone/ui/components/FitText.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 37,
+                                                "startColumn": 54,
+                                                "charOffset": 1530,
+                                                "endLine": 37,
+                                                "endColumn": 68,
+                                                "charLength": 14
+                                            },
+                                            "insertedContent": {
+                                                "text": "androidx.compose.runtime.mutableFloatStateOf"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "7c007474971f9b6f"
+                    }
+                },
+                {
+                    "ruleId": "AutoboxingStateCreation",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "Prefer mutableDoubleStateOf instead of mutableStateOf",
+                        "markdown": "Prefer `mutableDoubleStateOf` instead of `mutableStateOf`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/ProgressScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 216,
+                                    "startColumn": 35,
+                                    "endLine": 216,
+                                    "endColumn": 49,
+                                    "charOffset": 11165,
+                                    "charLength": 14,
+                                    "snippet": {
+                                        "text": "mutableStateOf"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 214,
+                                    "endLine": 219,
+                                    "snippet": {
+                                        "text": "    val h = rememberHaptics()\n    val last = d.sizes.lastOrNull() ?: BodySize(0, 30.0, 90.0, 80.0)\n    var arm by rememberSaveable { mutableStateOf(last.arm) }\n    var chest by rememberSaveable { mutableStateOf(last.chest) }\n    var waist by rememberSaveable { mutableStateOf(last.waist) }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with mutableDoubleStateOf"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/gymone/ui/screens/ProgressScreen.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 216,
+                                                "startColumn": 35,
+                                                "charOffset": 11165,
+                                                "endLine": 216,
+                                                "endColumn": 49,
+                                                "charLength": 14
+                                            },
+                                            "insertedContent": {
+                                                "text": "androidx.compose.runtime.mutableDoubleStateOf"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "1a1bd1fe94818425"
+                    }
+                },
+                {
+                    "ruleId": "AutoboxingStateCreation",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "Prefer mutableDoubleStateOf instead of mutableStateOf",
+                        "markdown": "Prefer `mutableDoubleStateOf` instead of `mutableStateOf`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/ProgressScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 217,
+                                    "startColumn": 37,
+                                    "endLine": 217,
+                                    "endColumn": 51,
+                                    "charOffset": 11228,
+                                    "charLength": 14,
+                                    "snippet": {
+                                        "text": "mutableStateOf"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 215,
+                                    "endLine": 220,
+                                    "snippet": {
+                                        "text": "    val last = d.sizes.lastOrNull() ?: BodySize(0, 30.0, 90.0, 80.0)\n    var arm by rememberSaveable { mutableStateOf(last.arm) }\n    var chest by rememberSaveable { mutableStateOf(last.chest) }\n    var waist by rememberSaveable { mutableStateOf(last.waist) }\n    var type by rememberSaveable { mutableIntStateOf(-1) }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with mutableDoubleStateOf"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/gymone/ui/screens/ProgressScreen.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 217,
+                                                "startColumn": 37,
+                                                "charOffset": 11228,
+                                                "endLine": 217,
+                                                "endColumn": 51,
+                                                "charLength": 14
+                                            },
+                                            "insertedContent": {
+                                                "text": "androidx.compose.runtime.mutableDoubleStateOf"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "f1019319dd6ac813"
+                    }
+                },
+                {
+                    "ruleId": "AutoboxingStateCreation",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "Prefer mutableDoubleStateOf instead of mutableStateOf",
+                        "markdown": "Prefer `mutableDoubleStateOf` instead of `mutableStateOf`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/ProgressScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 218,
+                                    "startColumn": 37,
+                                    "endLine": 218,
+                                    "endColumn": 51,
+                                    "charOffset": 11293,
+                                    "charLength": 14,
+                                    "snippet": {
+                                        "text": "mutableStateOf"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 216,
+                                    "endLine": 221,
+                                    "snippet": {
+                                        "text": "    var arm by rememberSaveable { mutableStateOf(last.arm) }\n    var chest by rememberSaveable { mutableStateOf(last.chest) }\n    var waist by rememberSaveable { mutableStateOf(last.waist) }\n    var type by rememberSaveable { mutableIntStateOf(-1) }\n    val get = listOf(arm, chest, waist)\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with mutableDoubleStateOf"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/gymone/ui/screens/ProgressScreen.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 218,
+                                                "startColumn": 37,
+                                                "charOffset": 11293,
+                                                "endLine": 218,
+                                                "endColumn": 51,
+                                                "charLength": 14
+                                            },
+                                            "insertedContent": {
+                                                "text": "androidx.compose.runtime.mutableDoubleStateOf"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "cbdeb2f5a56645fe"
+                    }
+                },
+                {
+                    "ruleId": "AutoboxingStateCreation",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "Prefer mutableDoubleStateOf instead of mutableStateOf",
+                        "markdown": "Prefer `mutableDoubleStateOf` instead of `mutableStateOf`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/SetupScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 152,
+                                    "startColumn": 38,
+                                    "endLine": 152,
+                                    "endColumn": 52,
+                                    "charOffset": 7200,
+                                    "charLength": 14,
+                                    "snippet": {
+                                        "text": "mutableStateOf"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 150,
+                                    "endLine": 155,
+                                    "snippet": {
+                                        "text": "    val h = rememberHaptics()\n    var step by rememberSaveable { mutableIntStateOf(1) }\n    var weight by rememberSaveable { mutableStateOf(72.0) }\n    var goal by rememberSaveable { mutableStateOf(75.0) }\n    var remind by rememberSaveable { mutableStateOf(true) }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with mutableDoubleStateOf"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/gymone/ui/screens/SetupScreen.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 152,
+                                                "startColumn": 38,
+                                                "charOffset": 7200,
+                                                "endLine": 152,
+                                                "endColumn": 52,
+                                                "charLength": 14
+                                            },
+                                            "insertedContent": {
+                                                "text": "androidx.compose.runtime.mutableDoubleStateOf"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "2cf41505e27e5fb9"
+                    }
+                },
+                {
+                    "ruleId": "AutoboxingStateCreation",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "Prefer mutableDoubleStateOf instead of mutableStateOf",
+                        "markdown": "Prefer `mutableDoubleStateOf` instead of `mutableStateOf`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/SetupScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 153,
+                                    "startColumn": 36,
+                                    "endLine": 153,
+                                    "endColumn": 50,
+                                    "charOffset": 7258,
+                                    "charLength": 14,
+                                    "snippet": {
+                                        "text": "mutableStateOf"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 151,
+                                    "endLine": 156,
+                                    "snippet": {
+                                        "text": "    var step by rememberSaveable { mutableIntStateOf(1) }\n    var weight by rememberSaveable { mutableStateOf(72.0) }\n    var goal by rememberSaveable { mutableStateOf(75.0) }\n    var remind by rememberSaveable { mutableStateOf(true) }\n    var at by rememberSaveable { mutableIntStateOf(s.reminderAt) }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with mutableDoubleStateOf"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/gymone/ui/screens/SetupScreen.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 153,
+                                                "startColumn": 36,
+                                                "charOffset": 7258,
+                                                "endLine": 153,
+                                                "endColumn": 50,
+                                                "charLength": 14
+                                            },
+                                            "insertedContent": {
+                                                "text": "androidx.compose.runtime.mutableDoubleStateOf"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "2b57e422b83a2f81"
+                    }
+                },
+                {
+                    "ruleId": "AutoboxingStateCreation",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "Prefer mutableDoubleStateOf instead of mutableStateOf",
+                        "markdown": "Prefer `mutableDoubleStateOf` instead of `mutableStateOf`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/TodayScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 307,
+                                    "startColumn": 34,
+                                    "endLine": 307,
+                                    "endColumn": 48,
+                                    "charOffset": 16429,
+                                    "charLength": 14,
+                                    "snippet": {
+                                        "text": "mutableStateOf"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 305,
+                                    "endLine": 310,
+                                    "snippet": {
+                                        "text": "    val h = rememberHaptics()\n    val last = d.weights.lastOrNull()\n    var kg by rememberSaveable { mutableStateOf(last?.kg ?: START_KG) }\n    var type by rememberSaveable { mutableStateOf(false) }\n    Sheet(onClose, \"Bodyweight today\", last?.let { \"Last time: ${oneDecimal(it.kg)} kg\" }, \"weight_sheet\") {\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with mutableDoubleStateOf"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/gymone/ui/screens/TodayScreen.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 307,
+                                                "startColumn": 34,
+                                                "charOffset": 16429,
+                                                "endLine": 307,
+                                                "endColumn": 48,
+                                                "charLength": 14
+                                            },
+                                            "insertedContent": {
+                                                "text": "androidx.compose.runtime.mutableDoubleStateOf"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "273724f30ad2fe7c"
+                    }
+                },
+                {
+                    "ruleId": "AutoboxingStateCreation",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "Prefer mutableDoubleStateOf instead of mutableStateOf",
+                        "markdown": "Prefer `mutableDoubleStateOf` instead of `mutableStateOf`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/WorkoutScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 331,
+                                    "startColumn": 66,
+                                    "endLine": 331,
+                                    "endColumn": 80,
+                                    "charOffset": 16333,
+                                    "charLength": 14,
+                                    "snippet": {
+                                        "text": "mutableStateOf"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 329,
+                                    "endLine": 334,
+                                    "snippet": {
+                                        "text": "    val setNo = mine.size + 1\n    val start = remember(mine.size, last, item.exerciseId) { guess(ex, item, mine, last, setNo) }\n    var weight by rememberSaveable(item.exerciseId, mine.size) { mutableStateOf(start.weight) }\n    var reps by rememberSaveable(item.exerciseId, mine.size) { mutableIntStateOf(start.reps) }\n    val resting = l.active.restEnds > 0\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with mutableDoubleStateOf"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/gymone/ui/screens/WorkoutScreen.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 331,
+                                                "startColumn": 66,
+                                                "charOffset": 16333,
+                                                "endLine": 331,
+                                                "endColumn": 80,
+                                                "charLength": 14
+                                            },
+                                            "insertedContent": {
+                                                "text": "androidx.compose.runtime.mutableDoubleStateOf"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "87f3b26340edd21a"
+                    }
+                },
+                {
+                    "ruleId": "UnusedResources",
+                    "ruleIndex": 9,
+                    "message": {
+                        "text": "The resource R.drawable.body_legs appears to be unused",
+                        "markdown": "The resource `R.drawable.body_legs` appears to be unused"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/drawable-nodpi/body_legs.webp"
+                                },
+                                "region": {
+                                    "byteOffset": 0
+                                }                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                    }
+                },
+                {
+                    "ruleId": "UnusedResources",
+                    "ruleIndex": 9,
+                    "message": {
+                        "text": "The resource R.color.ice appears to be unused",
+                        "markdown": "The resource `R.color.ice` appears to be unused"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/values/colors.xml"
+                                },
+                                "region": {
+                                    "startLine": 3,
+                                    "startColumn": 12,
+                                    "endLine": 3,
+                                    "endColumn": 22,
+                                    "charOffset": 62,
+                                    "charLength": 10,
+                                    "snippet": {
+                                        "text": "name=\"ice\""
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 1,
+                                    "endLine": 6,
+                                    "snippet": {
+                                        "text": "<resources>\n    <color name=\"hero\">#26313D</color>\n    <color name=\"ice\">#9BE4FF</color>\n    <color name=\"window_bg\">#F8F9FE</color>\n    <color name=\"launcher_bg\">#F4F8FB</color>\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "c5da47fb7e3eda24"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 10,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/screens/AboutScreen.kt"
+                                },
+                                "region": {
+                                    "startLine": 75,
+                                    "startColumn": 106,
+                                    "endLine": 75,
+                                    "endColumn": 144,
+                                    "charOffset": 3958,
+                                    "charLength": 38,
+                                    "snippet": {
+                                        "text": "android.net.Uri.parse(\"mailto:$email\")"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 73,
+                                    "endLine": 78,
+                                    "snippet": {
+                                        "text": "                GroupRow(0, 4, \"Developer\", stringResource(R.string.developer_name))\n                GroupRow(1, 4, \"Email\", email, Modifier.testTag(\"about_email\"), onClick = {\n                    try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse(\"mailto:$email\"))) } catch (e: android.content.ActivityNotFoundException) { snack.show(\"No email app found\") }\n                })\n                GroupRow(2, 4, \"3D body model\", \"MakeHuman, public domain\")\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/gymone/ui/screens/AboutScreen.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 75,
+                                                "startColumn": 106,
+                                                "charOffset": 3958,
+                                                "endLine": 75,
+                                                "endColumn": 144,
+                                                "charLength": 38
+                                            },
+                                            "insertedContent": {
+                                                "text": "\"mailto:$email\".toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "e2d515fffe2a5144"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 10,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/com/sushant/gymone/ui/AppVm.kt"
+                                },
+                                "region": {
+                                    "startLine": 171,
+                                    "startColumn": 96,
+                                    "endLine": 171,
+                                    "endColumn": 143,
+                                    "charOffset": 9250,
+                                    "charLength": 47,
+                                    "snippet": {
+                                        "text": "Uri.parse(app.settings.device.first().driveUri)"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 169,
+                                    "endLine": 174,
+                                    "snippet": {
+                                        "text": "    fun connectDrive(uri: Uri, then: (Boolean) -> Unit) = run { then(app.backup.connect(uri)) }\n    fun disconnectDrive() = run { app.backup.disconnect() }\n    fun readBackup(uri: Uri?, then: (BackupData?) -> Unit) = run { then(app.backup.read(uri ?: Uri.parse(app.settings.device.first().driveUri))) }\n    fun restore(b: BackupData, then: () -> Unit) = run { app.backup.restore(b); then() }\n\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/com/sushant/gymone/ui/AppVm.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 171,
+                                                "startColumn": 96,
+                                                "charOffset": 9250,
+                                                "endLine": 171,
+                                                "endColumn": 143,
+                                                "charLength": 47
+                                            },
+                                            "insertedContent": {
+                                                "text": "app.settings.device.first().driveUri.toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "1e109416843c8541"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,17 @@
+W1 app/src/main/java/com/sushant/gymone/ui/screens/BackupScreen.kt:75  review wording: "Backup failed. Check the internet and try again"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/BackupScreen.kt:116  review wording: "Copy on this phone"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/EditWorkoutScreen.kt:117  review wording: "Leave without saving?"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/EditWorkoutScreen.kt:117  review wording: "Leave"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/SetupScreen.kt:288  review wording: "Copy on this phone"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/WorkoutScreen.kt:537  review wording: "leave_sheet"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/WorkoutScreen.kt:538  review wording: "leave_partial"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/WorkoutScreen.kt:540  review wording: "leave_back"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/WorkoutScreen.kt:545  review wording: "leave_sheet"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/WorkoutScreen.kt:546  review wording: "leave_back"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/WorkoutScreen.kt:548  review wording: "leave_stop"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/WorkoutScreen.kt:552  review wording: "leave_sheet"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/WorkoutScreen.kt:553  review wording: "leave_back"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/WorkoutScreen.kt:555  review wording: "leave_partial"
+W1 app/src/main/java/com/sushant/gymone/ui/screens/WorkoutScreen.kt:557  review wording: "leave_missed"
+
+check_design_tokens: 0 error(s), 15 warning(s) to review

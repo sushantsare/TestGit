@@ -1,0 +1,185 @@
+12-23 03:19:39.598  2811  2811 I AndroidJUnitRunner: newApplication com.sushant.gymone.App
+12-23 03:19:40.668  2811  2811 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-23 03:19:40.668  2811  2811 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-23 03:19:40.926  2811  3253 D AndroidJUnitRunner: onStart is called.
+12-23 03:19:43.149  2811  3253 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-23 03:19:43.149  2811  3253 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-23 03:19:43.149  2811  3253 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-23 03:19:43.149  2811  3253 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-23 03:19:43.149  2811  3253 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-23 03:19:43.149  2811  3253 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-23 03:19:43.149  2811  3253 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~b5WafyZdExAAMoCw_La3vg==/com.sushant.gymone.test-g3DhFUU7cVJLAURQ_kYaJQ==/base.apk", zip file "/data/app/~~_f3qFeP51dEtwWdlTzGydA==/com.sushant.gymone-UZdcQg0wapfHZPH4N0enGg==/base.apk"],nativeLibraryDirectories=[/data/app/~~b5WafyZdExAAMoCw_La3vg==/com.sushant.gymone.test-g3DhFUU7cVJLAURQ_kYaJQ==/lib/x86_64, /data/app/~~_f3qFeP51dEtwWdlTzGydA==/com.sushant.gymone-UZdcQg0wapfHZPH4N0enGg==/lib/x86_64, /data/app/~~b5WafyZdExAAMoCw_La3vg==/com.sushant.gymone.test-g3DhFUU7cVJLAURQ_kYaJQ==/base.apk!/lib/x86_64, /data/app/~~_f3qFeP51dEtwWdlTzGydA==/com.sushant.gymone-UZdcQg0wapfHZPH4N0enGg==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-23 03:19:43.220  2811  3253 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-23 03:19:43.220  2811  3253 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-23 03:19:43.556  2811  3253 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-23 03:19:43.556  2811  3253 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-23 03:19:44.023  2811  3253 I TestRunner: run started: 12 tests
+12-23 03:19:44.033  2811  3253 I TestRunner: started: everyScreenPassesAtf(com.sushant.gymone.AccessibilityTest)
+12-23 03:20:30.246  2811  3253 I TestRunner: finished: everyScreenPassesAtf(com.sushant.gymone.AccessibilityTest)
+12-23 03:20:30.922  2811  3253 I TestRunner: started: currentSchemaOpens(com.sushant.gymone.MigrationTest)
+12-23 03:20:31.129  2811  3253 I TestRunner: finished: currentSchemaOpens(com.sushant.gymone.MigrationTest)
+12-23 03:20:31.131  2811  3253 I TestRunner: started: planDaysToggle(com.sushant.gymone.RepoTest)
+12-23 03:20:31.270  2811  3253 I TestRunner: finished: planDaysToggle(com.sushant.gymone.RepoTest)
+12-23 03:20:31.272  2811  3253 I TestRunner: started: swapHalfwayKeepsTheDoneSets(com.sushant.gymone.RepoTest)
+12-23 03:20:31.349  2811  3253 I TestRunner: finished: swapHalfwayKeepsTheDoneSets(com.sushant.gymone.RepoTest)
+12-23 03:20:31.353  2811  3253 I TestRunner: started: phoneCopyLandsInDownloads(com.sushant.gymone.RepoTest)
+12-23 03:20:31.533  2811  3253 I TestRunner: finished: phoneCopyLandsInDownloads(com.sushant.gymone.RepoTest)
+12-23 03:20:31.534  2811  3253 I TestRunner: started: workoutIsSavedSetBySetAndResumes(com.sushant.gymone.RepoTest)
+12-23 03:20:31.617  2811  3253 I TestRunner: finished: workoutIsSavedSetBySetAndResumes(com.sushant.gymone.RepoTest)
+12-23 03:20:31.619  2811  3253 I TestRunner: started: lastSetOfAllHasNoRest(com.sushant.gymone.RepoTest)
+12-23 03:20:31.972  2811  3253 I TestRunner: finished: lastSetOfAllHasNoRest(com.sushant.gymone.RepoTest)
+12-23 03:20:31.993  2811  3253 I TestRunner: started: backupBringsEverythingBack(com.sushant.gymone.RepoTest)
+12-23 03:20:32.436  2811  3253 I TestRunner: finished: backupBringsEverythingBack(com.sushant.gymone.RepoTest)
+12-23 03:20:32.438  2811  3253 I TestRunner: started: forgottenWorkoutCloses(com.sushant.gymone.RepoTest)
+12-23 03:20:32.621  2811  3253 I TestRunner: finished: forgottenWorkoutCloses(com.sushant.gymone.RepoTest)
+12-23 03:20:32.623  2811  3253 I TestRunner: started: a_firstLaunchAndFirstWorkout(com.sushant.gymone.WalkthroughTest)
+12-23 03:20:35.331  2811  3253 I Walk    : shot setup_1
+12-23 03:20:37.407  2811  3253 I Walk    : shot setup_1_type
+12-23 03:20:40.572  2811  3253 I Walk    : shot setup_2
+12-23 03:20:42.237  2811  3253 I Walk    : shot setup_3
+12-23 03:20:44.186  2811  3253 I Walk    : shot setup_3_time
+12-23 03:20:47.002  2811  3253 I Walk    : shot setup_4
+12-23 03:20:51.085  2811  3253 I Walk    : shot setup_5
+12-23 03:20:52.792  2811  3253 I Walk    : shot today_first
+12-23 03:20:54.441  2811  3253 I Walk    : shot plan_first
+12-23 03:20:57.172  2811  3253 I Walk    : shot progress_first
+12-23 03:20:58.792  2811  3253 I Walk    : shot calendar_first
+12-23 03:21:02.659  2811  3253 I Walk    : shot today_friday
+12-23 03:21:07.342  2811  3253 I Walk    : shot warmup
+12-23 03:21:10.860  2811  3253 I Walk    : shot warmup_paused
+12-23 03:21:18.315  2811  3253 I Walk    : shot workout_first_time
+12-23 03:21:25.589  2811  3253 I Walk    : shot workout_tips
+12-23 03:21:32.175  2811  3253 I Walk    : shot rest
+12-23 03:21:46.522  2811  3253 I Walk    : shot workout_set2
+12-23 03:21:53.730  2811  3253 I Walk    : shot rest_next_exercise
+12-23 03:21:58.833  2811  3253 I Walk    : shot workout_second
+12-23 03:22:06.771  2811  3253 I Walk    : shot workout_swap
+12-23 03:22:14.924  2811  3253 I Walk    : shot workout_swapped
+12-23 03:22:17.041  2811  3253 I Walk    : shot leave_unfinished
+12-23 03:22:32.197  2811  3253 I Walk    : shot today_continue
+12-23 03:22:36.660  2811  3253 I Walk    : shot workout_pushdown_film
+12-23 03:22:42.419  2811  3253 I Walk    : shot model_full
+12-23 03:22:45.539  2811  3253 I Walk    : shot model_full_paused
+12-23 03:23:07.144  2811  3253 I Walk    : shot cardio
+12-23 03:23:11.397  2811  3253 I Walk    : shot cardio_running
+12-23 03:23:14.168  2811  3253 I Walk    : shot finish_first
+12-23 03:23:15.907  2811  3253 I Walk    : shot today_done
+12-23 03:23:17.528  2811  3253 I Walk    : shot edit_from_today
+12-23 03:23:18.138  2811  3253 I TestRunner: finished: a_firstLaunchAndFirstWorkout(com.sushant.gymone.WalkthroughTest)
+12-23 03:23:18.380  2811  3253 I TestRunner: started: b_everyScreenWithHistory(com.sushant.gymone.WalkthroughTest)
+12-23 03:23:22.101  2811  3253 I Walk    : shot today_monday
+12-23 03:23:23.763  2811  3253 I Walk    : shot today_stuck
+12-23 03:23:25.388  2811  3253 I Walk    : shot today_swapped
+12-23 03:23:29.168  2811  3253 I Walk    : shot today_no_gym
+12-23 03:23:34.282  2811  3253 I Walk    : shot workout_reps_only
+12-23 03:23:38.316  2811  3253 I Walk    : shot leave_empty
+12-23 03:23:47.969  2811  3253 I Walk    : shot today_rest
+12-23 03:23:50.169  2811  3253 I Walk    : shot weight_sheet
+12-23 03:23:54.057  2811  3253 I Walk    : shot today_missed
+12-23 03:23:55.760  2811  3253 I Walk    : shot today_missed_done
+12-23 03:23:59.518  2811  3253 I Walk    : shot plan
+12-23 03:24:00.074  2811  3253 I Walk    : shot plan_dragging
+12-23 03:24:03.659  2811  3253 I Walk    : shot plan_edit
+12-23 03:24:07.785  2811  3253 I Walk    : shot plan_removed
+12-23 03:24:10.566  2811  3253 I Walk    : shot pick
+12-23 03:24:15.962  2811  3253 I Walk    : shot exercises
+12-23 03:24:17.748  2811  3253 I Walk    : shot exercises_legs
+12-23 03:24:19.939  2811  3253 I Walk    : shot search
+12-23 03:24:21.540  2811  3253 I Walk    : shot search_empty
+12-23 03:24:25.905  2811  3253 I Walk    : shot filter
+12-23 03:24:27.678  2811  3253 I Walk    : shot exercises_filtered
+12-23 03:24:32.447  2811  3253 I Walk    : shot exercise_film
+12-23 03:24:40.173  2811  3253 I Walk    : shot exercise_added
+12-23 03:24:43.493  2811  3253 I Walk    : shot strength_from_exercise
+12-23 03:24:49.376  2811  3253 I Walk    : shot film_barbell_bench_press
+12-23 03:24:54.416  2811  3253 I Walk    : shot film_squat
+12-23 03:24:59.246  2811  3253 I Walk    : shot film_lat_pulldown
+12-23 03:25:04.037  2811  3253 I Walk    : shot film_hip_thrust
+12-23 03:25:09.773  2811  3253 I Walk    : shot film_pull_up
+12-23 03:25:14.595  2811  3253 I Walk    : shot film_seated_cable_row
+12-23 03:25:19.332  2811  3253 I Walk    : shot film_walking_lunge
+12-23 03:25:24.381  2811  3253 I Walk    : shot film_plank
+12-23 03:25:29.001  2811  3253 I Walk    : shot film_full_plank
+12-23 03:25:33.107  2811  3253 I Walk    : shot progress
+12-23 03:25:34.603  2811  3253 I Walk    : shot progress_scrolled
+12-23 03:25:36.625  2811  3253 I Walk    : shot size_sheet
+12-23 03:25:39.294  2811  3253 I Walk    : shot strength
+12-23 03:25:40.888  2811  3253 I Walk    : shot strength_all
+12-23 03:25:43.538  2811  3253 I Walk    : shot calendar
+12-23 03:25:45.128  2811  3253 I Walk    : shot calendar_before
+12-23 03:25:47.848  2811  3253 I Walk    : shot edit
+12-23 03:25:51.494  2811  3253 I Walk    : shot edit_wrong_number
+12-23 03:25:54.539  2811  3253 I Walk    : shot edit_discard
+12-23 03:26:00.312  2811  3253 I Walk    : shot settings
+12-23 03:26:02.165  2811  3253 I Walk    : shot settings_rest
+12-23 03:26:05.064  2811  3253 I Walk    : shot settings_time
+12-23 03:26:08.522  2811  3253 I Walk    : shot backup
+12-23 03:26:12.189  2811  3253 I Walk    : shot about
+12-23 03:26:13.979  2811  3253 I Walk    : shot licences
+12-23 03:26:16.773  2811  3253 I Walk    : shot diagnostics
+12-23 03:26:20.581  2811  3253 I Walk    : shot settings_theme
+12-23 03:26:22.211  2811  3253 I Walk    : shot settings_dark
+12-23 03:26:23.825  2811  3253 I Walk    : shot settings_black
+12-23 03:26:25.442  2811  3253 I TestRunner: finished: b_everyScreenWithHistory(com.sushant.gymone.WalkthroughTest)
+12-23 03:26:25.739  2811  3253 I TestRunner: started: c_darkBlackAndLargeFonts(com.sushant.gymone.WalkthroughTest)
+12-23 03:26:31.395  2811  3253 I Walk    : shot dark_today
+12-23 03:26:32.926  2811  3253 I Walk    : shot dark_plan
+12-23 03:26:34.491  2811  3253 I Walk    : shot dark_exercises
+12-23 03:26:36.016  2811  3253 I Walk    : shot dark_progress
+12-23 03:26:37.542  2811  3253 I Walk    : shot dark_settings
+12-23 03:26:39.028  2811  3253 I Walk    : shot dark_backup
+12-23 03:26:40.508  2811  3253 I Walk    : shot dark_about
+12-23 03:26:42.020  2811  3253 I Walk    : shot dark_calendar
+12-23 03:26:43.523  2811  3253 I Walk    : shot dark_strength_squat
+12-23 03:26:45.794  2811  3253 I Walk    : shot dark_exercise_straight_bar_pushdown
+12-23 03:26:47.639  2811  3253 I Walk    : shot dark_pick_2
+12-23 03:26:49.367  2811  3253 I Walk    : shot black_today
+12-23 03:26:50.899  2811  3253 I Walk    : shot black_plan
+12-23 03:26:52.475  2811  3253 I Walk    : shot black_exercises
+12-23 03:26:53.985  2811  3253 I Walk    : shot black_progress
+12-23 03:26:55.481  2811  3253 I Walk    : shot black_settings
+12-23 03:26:56.958  2811  3253 I Walk    : shot black_backup
+12-23 03:26:58.448  2811  3253 I Walk    : shot black_about
+12-23 03:26:59.993  2811  3253 I Walk    : shot black_calendar
+12-23 03:27:01.513  2811  3253 I Walk    : shot black_strength_squat
+12-23 03:27:03.591  2811  3253 I Walk    : shot black_exercise_straight_bar_pushdown
+12-23 03:27:05.242  2811  3253 I Walk    : shot black_pick_2
+12-23 03:27:09.237  2811  3253 I Walk    : shot black_warmup
+12-23 03:27:13.875  2811  3253 I Walk    : shot black_workout
+12-23 03:27:19.033  2811  3253 I Walk    : shot black_rest
+12-23 03:27:24.900  2811  3253 I Walk    : shot black_leave
+12-23 03:27:31.627  2811  3253 I Walk    : shot black_finish
+12-23 03:27:38.042  2811  3253 I Walk    : shot font1.4_today
+12-23 03:27:39.575  2811  3253 I Walk    : shot font1.4_plan
+12-23 03:27:41.113  2811  3253 I Walk    : shot font1.4_exercises
+12-23 03:27:42.626  2811  3253 I Walk    : shot font1.4_progress
+12-23 03:27:44.143  2811  3253 I Walk    : shot font1.4_settings
+12-23 03:27:45.606  2811  3253 I Walk    : shot font1.4_backup
+12-23 03:27:47.094  2811  3253 I Walk    : shot font1.4_about
+12-23 03:27:48.582  2811  3253 I Walk    : shot font1.4_calendar
+12-23 03:27:50.094  2811  3253 I Walk    : shot font1.4_strength_squat
+12-23 03:27:52.346  2811  3253 I Walk    : shot font1.4_exercise_straight_bar_pushdown
+12-23 03:27:54.081  2811  3253 I Walk    : shot font1.4_pick_2
+12-23 03:27:58.516  2811  3253 I Walk    : shot font1.4_warmup
+12-23 03:28:02.679  2811  3253 I Walk    : shot font1.4_workout
+12-23 03:28:06.061  2811  3253 I Walk    : shot font1.4_rest
+12-23 03:28:13.173  2811  3253 I Walk    : shot font1.4_leave
+12-23 03:28:16.259  2811  3253 I Walk    : shot font1.4_finish
+12-23 03:28:22.261  2811  3253 I Walk    : shot font2.0_today
+12-23 03:28:23.821  2811  3253 I Walk    : shot font2.0_plan
+12-23 03:28:25.385  2811  3253 I Walk    : shot font2.0_exercises
+12-23 03:28:26.910  2811  3253 I Walk    : shot font2.0_progress
+12-23 03:28:28.419  2811  3253 I Walk    : shot font2.0_settings
+12-23 03:28:29.915  2811  3253 I Walk    : shot font2.0_backup
+12-23 03:28:31.390  2811  3253 I Walk    : shot font2.0_about
+12-23 03:28:32.921  2811  3253 I Walk    : shot font2.0_calendar
+12-23 03:28:34.413  2811  3253 I Walk    : shot font2.0_strength_squat
+12-23 03:28:37.332  2811  3253 I Walk    : shot font2.0_exercise_straight_bar_pushdown
+12-23 03:28:38.933  2811  3253 I Walk    : shot font2.0_pick_2
+12-23 03:28:42.575  2811  3253 I Walk    : shot font2.0_warmup
+12-23 03:28:47.542  2811  3253 I Walk    : shot font2.0_workout
+12-23 03:28:51.865  2811  3253 I Walk    : shot font2.0_rest
+12-23 03:29:01.876  2811  3253 I Walk    : shot font2.0_leave
+12-23 03:29:04.494  2811  3253 I Walk    : shot font2.0_finish
+12-23 03:29:08.244  2811  3253 I TestRunner: finished: c_darkBlackAndLargeFonts(com.sushant.gymone.WalkthroughTest)
+12-23 03:29:08.561  2811  3253 I TestRunner: run finished: 12 tests, 0 failed, 0 ignored
