@@ -608,7 +608,7 @@ private fun SwapSheet(ex: Exercise, used: List<String>, onClose: () -> Unit, onS
 private const val MAX_SWAPS = 5
 
 @Composable
-private fun FullModel(id: String, onClose: () -> Unit) {
+fun FullModel(id: String, onClose: () -> Unit) {
     val c = LocalAppColors.current
     val sp = LocalSpacing.current
     val state = rememberModelState(id)
@@ -617,22 +617,23 @@ private fun FullModel(id: String, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     WhiteBarIcons(nav = true)
     Box(Modifier.fillMaxSize().background(c.hero).clickable(remember { MutableInteractionSource() }, null) { }.testTag("full_model")) {
-        ModelView(id, name, Modifier.fillMaxSize().padding(bottom = if (film) Dimens.buttonBig else Dimens.zero), state, scale = if (film) FULL else 1f)
-        RoundButton(R.drawable.ic_close, "Close full screen", "full_close", Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(sp.m), onClick = onClose)
-        if (film) {
-            Column(Modifier.align(Alignment.BottomCenter).widthIn(max = Dimens.formMaxWidth).navigationBarsPadding().padding(sp.l).clip(HeroShapes.card).background(c.heroPanel).padding(sp.l)) {
-                Text(Models.phase(id, state.progress), style = MaterialTheme.typography.titleMedium, color = c.onHero)
-                ModelSlider(state)
-                Spacer(Modifier.height(sp.s))
-                Row(horizontalArrangement = Arrangement.spacedBy(sp.s)) {
-                    BigButton(if (state.playing) "Pause" else "Play", { state.playing = !state.playing }, Modifier.weight(1f).testTag("model_play"), Btn.ICE, if (state.playing) R.drawable.ic_pause_filled else R.drawable.ic_play_arrow_filled)
-                    SpeedButton(state)
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            ModelView(id, name, Modifier.fillMaxWidth().weight(1f).statusBarsPadding(), state)
+            if (film) {
+                Column(Modifier.widthIn(max = Dimens.formMaxWidth).navigationBarsPadding().padding(sp.l).clip(HeroShapes.card).background(c.heroPanel).padding(sp.l)) {
+                    Text(Models.phase(id, state.progress), style = MaterialTheme.typography.titleMedium, color = c.onHero)
+                    ModelSlider(state)
+                    Spacer(Modifier.height(sp.s))
+                    Row(horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+                        BigButton(if (state.playing) "Pause" else "Play", { state.playing = !state.playing }, Modifier.weight(1f).testTag("model_play"), Btn.ICE, if (state.playing) R.drawable.ic_pause_filled else R.drawable.ic_play_arrow_filled)
+                        SpeedButton(state)
+                    }
                 }
             }
         }
+        RoundButton(R.drawable.ic_close, "Close full screen", "full_close", Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(sp.m), onClick = onClose)
     }
 }
-private const val FULL = 0.86f
 
 @Composable
 fun SpeedButton(state: ModelState) = BigButton(

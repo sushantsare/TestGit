@@ -207,7 +207,8 @@ class WalkthroughTest {
         val seen = (1..6).map { Thread.sleep(300); compose.mainClock.advanceTimeBy(100); compose.waitForIdle(); at() }.toSet(); check(seen.size >= 3, "the slider follows the film: $seen"); click("favourite"); click("add_day_1"); settle(); shot("exercise_added")
         check(runBlocking { app.repo.dao.planNow().any { it.day == 1 && it.exerciseId == "straight_bar_pushdown" } }, "Add to day saves")
         click("model_play"); settle(); click("open_strength"); settle(); shot("strength_from_exercise"); back(); back()
-        listOf("barbell_bench_press", "squat", "lat_pulldown", "hip_thrust", "pull_up", "seated_cable_row", "walking_lunge", "plank").forEach { open("exercise/$it"); Thread.sleep(1500); shot("film_$it") }; back()
+        listOf("barbell_bench_press", "squat", "lat_pulldown", "hip_thrust", "pull_up", "seated_cable_row", "walking_lunge", "plank").forEach { open("exercise/$it"); Thread.sleep(1500); shot("film_$it"); if (it != "plank") back() }
+        compose.onNodeWithTag("model").performClick(); settle(); Thread.sleep(1200); waitTag("full_model"); shot("film_full_plank"); back(); check(!has("full_model"), "Back closes full screen"); back()
 
         click("tab_progress"); settle(); shot("progress")
         compose.onNodeWithTag("progress_list").performTouchInput { swipeUp() }; settle(); shot("progress_scrolled")

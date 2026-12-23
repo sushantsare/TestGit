@@ -123,7 +123,7 @@ class ScreenshotTest {
     @Test fun calendar() = shot("calendar") { CalendarContent(tue, {}, {}) }
     @Test fun calendarBlack() = shot("calendar_black", ThemeMode.DARK, true) { CalendarContent(tue, {}, {}) }
 
-    private val linked = DeviceState("content://x", true, true, 1_798_000_000_000, 1_798_000_000_000)
+    private val linked = DeviceState("content://x", true, true, 1_760_000_000_000, 1_760_000_000_000)
     @Test fun backup() = shot("backup") { BackupContent(linked, false, {}, {}, {}, {}, {}, {}, {}, {}) }
     @Test fun backupOff() = shot("backup_off") { BackupContent(DeviceState(), false, {}, {}, {}, {}, {}, {}, {}, {}) }
     @Test fun backupFont20() = shot("backup_f200", font = 2f) { BackupContent(linked, false, {}, {}, {}, {}, {}, {}, {}, {}) }

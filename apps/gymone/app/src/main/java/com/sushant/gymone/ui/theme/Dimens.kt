@@ -61,7 +61,7 @@ object Dimens {
     val todayTextWidth: Dp = 176.dp
     val todayFigure: Dp = 380.dp
     val finishHero: Dp = 330.dp
-    val exerciseHero: Dp = 372.dp
+    val exerciseHero: Dp = 468.dp
     val workoutHeroMax: Dp = 420.dp
     val workoutHeroMin: Dp = 220.dp
     val guideHero: Dp = 340.dp

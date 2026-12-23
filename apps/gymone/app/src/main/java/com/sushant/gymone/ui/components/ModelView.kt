@@ -122,14 +122,14 @@ class ModelState {
 @Composable
 fun rememberModelState(id: String) = remember(id) { ModelState() }
 
-/** The model (or the body picture) on graphite with the flower behind it. [crop] > 1 makes it larger than the area. */
+/** The model (or the body picture) on graphite with the flower behind it. */
 @Composable
-fun ModelView(id: String, name: String, modifier: Modifier = Modifier, state: ModelState = rememberModelState(id), active: Boolean = true, scale: Float = 1f) {
+fun ModelView(id: String, name: String, modifier: Modifier = Modifier, state: ModelState = rememberModelState(id), active: Boolean = true) {
     val c = LocalAppColors.current
     val has = Models.has(LocalContext.current, id)
     BoxWithConstraints(modifier.background(c.hero).clipToBounds().semantics { contentDescription = "$name, how it looks" }.testTag("model"), contentAlignment = Alignment.Center) {
         if (has) {
-            val h = maxHeight * scale
+            val h = minOf(maxHeight, maxWidth / Models.RATIO * SIDE_CROP) // all of him, as large as fits
             val hero = c.hero
             Box(
                 Modifier.requiredSize(DpSize(h * Models.RATIO, h)).drawWithContent {
@@ -187,6 +187,7 @@ private fun FilmPlayer(id: String, state: ModelState) {
 }
 
 private const val SLOW = 0.5f
+private const val SIDE_CROP = 1.08f // the films have a little empty background at the sides
 private const val FRAME_MS = 33L
 
 /** Scrub through one repetition. */
