@@ -1,10 +1,12 @@
 package com.sushant.vidone
 
-import com.sushant.vidone.ui.theme.Sym
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -19,13 +21,12 @@ import com.sushant.vidone.data.ThemeMode
 import com.sushant.vidone.ui.components.ConnectedChoice
 import com.sushant.vidone.ui.components.EmptyState
 import com.sushant.vidone.ui.components.GroupTitle
-import com.sushant.vidone.ui.components.Headline
 import com.sushant.vidone.ui.components.ProgressRing
-import com.sushant.vidone.ui.components.SegmentRow
 import com.sushant.vidone.ui.components.SettingRow
 import com.sushant.vidone.ui.components.SettingsGroup
 import com.sushant.vidone.ui.screens.CourseHeader
 import com.sushant.vidone.ui.theme.LocalSpacing
+import com.sushant.vidone.ui.theme.Sym
 import com.sushant.vidone.ui.theme.VpTheme
 import org.junit.Rule
 import org.junit.Test
@@ -56,7 +57,7 @@ class ScreenshotTest {
     @Composable
     private fun SettingsSample() {
         Column {
-            Headline("Settings")
+            Text("Settings", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(LocalSpacing.current.l))
             GroupTitle("Appearance")
             ConnectedChoice(listOf("Follow phone", "Light", "Dark"), 1, "t") {}
             SettingsGroup(rows = listOf(
@@ -97,7 +98,8 @@ class ScreenshotTest {
     private fun group(name: String, scale: Float, selected: Int) = shot(name, ThemeMode.LIGHT, fontScale = scale) {
         Column {
             ConnectedChoice(listOf("All videos", "Folders", "Recent"), selected, "g") {}
-            SegmentRow(listOf("Follow phone", "Light", "Dark"), selected, "t", Modifier.padding(LocalSpacing.current.l)) {}
+            Spacer(Modifier.height(LocalSpacing.current.l))
+            ConnectedChoice(listOf("Follow phone", "Light", "Dark"), selected, "t") {}
         }
     }
 

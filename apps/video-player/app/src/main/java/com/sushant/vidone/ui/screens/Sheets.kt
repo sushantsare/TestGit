@@ -1,6 +1,5 @@
 package com.sushant.vidone.ui.screens
 
-import com.sushant.vidone.ui.theme.Sym
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -29,6 +28,7 @@ import com.sushant.vidone.ui.enc
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalSpacing
 import com.sushant.vidone.ui.theme.LocalVp
+import com.sushant.vidone.ui.theme.Sym
 import com.sushant.vidone.ui.theme.VpShapes
 
 /** Everything you can do with one video: ⋮ sheet plus its follow-up dialogs. */
@@ -40,7 +40,7 @@ fun VideoMenu(vm: MainVm, v: Video, queue: List<Video>, onDismiss: () -> Unit) {
     val sp = LocalSpacing.current
     var step by remember { mutableStateOf("menu") }
     when (step) {
-        "menu" -> ModalBottomSheet(onDismissRequest = onDismiss, containerColor = LocalVp.current.card, shape = VpShapes.sheet) {
+        "menu" -> ModalBottomSheet(onDismissRequest = onDismiss) {
             Row(Modifier.padding(start = sp.xl, end = sp.xl, bottom = sp.l), verticalAlignment = Alignment.CenterVertically) {
                 Thumb(v, Dimens.thumbCardW, Dimens.thumbCardH, shape = VpShapes.thumbSmall)
                 Spacer(Modifier.width(sp.m + sp.xxs))
@@ -149,7 +149,7 @@ fun AddToTabSheet(vm: MainVm, kind: String, ref: String, title: String, onDismis
     val items by vm.tabItems.collectAsStateWithLifecycle()
     val vp = LocalVp.current
     val sp = LocalSpacing.current
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = vp.card, shape = VpShapes.sheet) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         Text(stringResource(R.string.add_to_tab), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = sp.xl))
         Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = sp.xl, end = sp.xl, bottom = sp.m))
@@ -188,7 +188,7 @@ fun AddToPlaylistSheet(vm: MainVm, videos: List<Video>, onDismiss: () -> Unit) {
         return
     }
     val sp = LocalSpacing.current
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = LocalVp.current.card, shape = VpShapes.sheet) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         Text(stringResource(R.string.add_to_playlist), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = sp.xl, end = sp.xl, bottom = sp.s))
         SheetItem(Sym.Add, stringResource(R.string.new_playlist), tag = "new_playlist") { naming = true }
         lists.forEach { p -> SheetItem(Sym.PlaylistAdd, p.name, tag = "pl:${p.name}") { vm.addToPlaylist(p.id, videos); onDismiss() } }
@@ -208,7 +208,7 @@ fun FolderMenu(vm: MainVm, path: String, isCourse: Boolean, showGridToggle: Bool
     val lib by vm.library.collectAsStateWithLifecycle()
     val folder = lib.folder(path)
     when (step) {
-        "menu" -> ModalBottomSheet(onDismissRequest = onDismiss, containerColor = LocalVp.current.card, shape = VpShapes.sheet) {
+        "menu" -> ModalBottomSheet(onDismissRequest = onDismiss) {
             Text(Fmt.folderName(path), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = sp.xl, end = sp.xl, bottom = sp.s))
             if (folder != null && !showGridToggle) SheetItem(Sym.PlayArrow, stringResource(R.string.play_all), tag = "menu:playall") { onDismiss(); vm.play(ctx, vm.folderQueue(folder), 0) }
             if (showGridToggle) {

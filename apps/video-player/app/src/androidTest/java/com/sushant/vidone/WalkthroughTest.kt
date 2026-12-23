@@ -143,8 +143,17 @@ class WalkthroughTest {
         app.repo.rescan()
         runCatching { compose.waitUntil(20_000) { has("folder:STET English Lectures") } }.onFailure { problem("course folder not found by the scan") }
         shot("library_folders")
-        // PageOne-style total under the title, and a real gap between the search box and the tab buttons
-        if (!has("page_total")) problem("no total size under the Library title")
+        // the count line under the tab buttons, and a real gap between the search box and the tab buttons
+        if (!has("page_total")) problem("no count line on Library")
+        // Settings: the gear on phones, the last rail item on wide windows (never both, never in the bottom bar)
+        if (has("rail")) {
+            if (!has("nav:settings")) problem("no Settings at the bottom of the rail")
+            if (has("open_settings")) problem("gear shown as well as the rail's Settings")
+        } else {
+            if (!has("open_settings")) problem("no gear on Library")
+            if (has("nav:settings")) problem("Settings in the bottom bar")
+            click("open_settings"); settle(); if (!has("pure_black") && !has("theme_0")) problem("gear did not open Settings"); back()
+        }
         runCatching {
             val search = compose.onNodeWithTag("open_search", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             val tabs = compose.onNodeWithTag("libtab_0", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
@@ -211,14 +220,16 @@ class WalkthroughTest {
         back(); back(); back(); settle() // close panel, then Back twice (pill)
         runBlocking { app.prefs.set { it.copy(playerLayout = PlayerLayout.CLEAN) } }
 
-        // library with history: Continue card and the resume FAB after scrolling
-        open("home"); settle(); shot("library_continue")
-        if (has("resume_fab") && has("continue")) problem("Continue card and the play-last button on screen together (top of Library)")
-        click("libtab_1"); settle()
-        app.resources.displayMetrics.let { d -> shell("input swipe ${d.widthPixels / 2} ${d.heightPixels * 3 / 4} ${d.widthPixels / 2} ${d.heightPixels / 4} 300") }
-        settle(); shot("library_resume_fab")
-        if (has("resume_fab") && has("continue")) problem("Continue card and the play-last button on screen together")
+        // library with history: the resume button is the one way to resume (no Continue-watching row)
+        open("home"); settle(); shot("library_resume_fab")
+        if (!has("resume_fab")) problem("no resume button on Library after playing")
+        if (has("continue")) problem("a Continue-watching row is back on Library")
+        click("libtab_1"); settle(); shot("library_all_after_play")
         click("libtab_2"); settle(); shot("library_recent")
+        // course folders: Continue is on the page, so the resume button is not
+        click("libtab_0"); settle(); click("folder:STET English Lectures"); settle()
+        if (has("continueCourse") && has("resume_fab")) problem("course folder shows Continue and the resume button together")
+        shot("course_folder_after_play"); back()
 
         // Library has no way into the Private folder (Settings only)
         open("home"); if (has("private")) problem("Private folder reachable from Library")

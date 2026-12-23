@@ -1,6 +1,5 @@
 package com.sushant.vidone.ui.screens
 
-import com.sushant.vidone.ui.theme.Sym
 import android.content.Intent
 import android.os.Build
 import androidx.compose.foundation.layout.Column
@@ -37,13 +36,14 @@ import com.sushant.vidone.R
 import com.sushant.vidone.data.BugReport
 import com.sushant.vidone.data.Diagnostics
 import com.sushant.vidone.playback.VpRenderersFactory
+import com.sushant.vidone.ui.InnerScaffold
 import com.sushant.vidone.ui.LocalNav
 import com.sushant.vidone.ui.LocalSnack
 import com.sushant.vidone.ui.MainVm
 import com.sushant.vidone.ui.components.AppCard
-import com.sushant.vidone.ui.components.ScreenScaffold
 import com.sushant.vidone.ui.components.SectionHeader
 import com.sushant.vidone.ui.theme.LocalSpacing
+import com.sushant.vidone.ui.theme.Sym
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -69,13 +69,13 @@ fun DiagnosticsScreen(vm: MainVm) {
     val cleared = stringResource(R.string.diag_cleared)
     val shareTitle = stringResource(R.string.diag_share_title)
     val appName = stringResource(R.string.app_name)
-    ScreenScaffold(stringResource(R.string.diag_title), onBack = { nav.popBackStack() }) { pad ->
+    InnerScaffold(stringResource(R.string.diag_title)) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = sp.screen)) {
             SectionHeader(stringResource(R.string.diag_device))
             AppCard(Modifier.fillMaxWidth()) {
                 Text(
                     "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +
-                        "${Build.MANUFACTURER} ${Build.MODEL} · ${winW}×${winH} dp · font ×$fontScale\n" +
+                        "${Build.MANUFACTURER} ${Build.MODEL} · $winW×$winH dp · font ×$fontScale\n" +
                         stringResource(if (VpRenderersFactory.ffmpegAvailable()) R.string.ffmpeg_on else R.string.ffmpeg_off),
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(sp.l),
                 )

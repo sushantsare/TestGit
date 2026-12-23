@@ -1,6 +1,5 @@
 package com.sushant.vidone.ui
 
-import com.sushant.vidone.ui.theme.Sym
 import android.app.Application
 import android.content.Context
 import android.content.Intent
@@ -13,33 +12,41 @@ import com.sushant.vidone.R
 import com.sushant.vidone.VpApp
 import com.sushant.vidone.data.*
 import com.sushant.vidone.playback.PlayItem
+import com.sushant.vidone.ui.theme.Sym
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 /** A bottom-bar tab: Library and Settings are fixed; the 3 middle slots are built-in or the user's own tabs. */
-data class NavTab(val key: String, val route: String, val label: String, val icon: ImageVector, val color: Int = -1)
+data class NavTab(val key: String, val route: String, val label: String, val icon: ImageVector, val color: Int = -1, val selectedIcon: ImageVector = icon)
 
 object TabIcons {
-    val all: List<Pair<String, ImageVector>> = listOf(
-        "star" to Sym.StarOutline, "school" to Sym.School, "movie" to Sym.Movie, "music" to Sym.MusicNote,
-        "cricket" to Sym.SportsCricket, "book" to Sym.MenuBook, "heart" to Sym.FavoriteBorder, "family" to Sym.FamilyRestroom,
-        "work" to Sym.WorkOutline, "language" to Sym.Translate, "science" to Sym.Science, "history" to Sym.HistoryEdu,
-        "theaters" to Sym.Theaters, "tv" to Sym.LiveTv, "kids" to Sym.ChildCare, "yoga" to Sym.SelfImprovement,
-        "travel" to Sym.TravelExplore, "party" to Sym.Celebration, "fitness" to Sym.FitnessCenter, "pets" to Sym.Pets,
+    /** key → outlined icon, filled icon (the filled one marks the selected tab). */
+    val all: List<Triple<String, ImageVector, ImageVector>> = listOf(
+        Triple("star", Sym.StarOutline, Sym.StarFilled), Triple("school", Sym.School, Sym.SchoolFilled),
+        Triple("movie", Sym.Movie, Sym.MovieFilled), Triple("music", Sym.MusicNote, Sym.MusicNoteFilled),
+        Triple("cricket", Sym.SportsCricket, Sym.SportsCricketFilled), Triple("book", Sym.MenuBook, Sym.MenuBookFilled),
+        Triple("heart", Sym.FavoriteBorder, Sym.FavoriteFilled), Triple("family", Sym.FamilyRestroom, Sym.FamilyRestroomFilled),
+        Triple("work", Sym.WorkOutline, Sym.WorkFilled), Triple("language", Sym.Translate, Sym.TranslateFilled),
+        Triple("science", Sym.Science, Sym.ScienceFilled), Triple("history", Sym.HistoryEdu, Sym.HistoryEduFilled),
+        Triple("theaters", Sym.Theaters, Sym.TheatersFilled), Triple("tv", Sym.LiveTv, Sym.LiveTvFilled),
+        Triple("kids", Sym.ChildCare, Sym.ChildCareFilled), Triple("yoga", Sym.SelfImprovement, Sym.SelfImprovementFilled),
+        Triple("travel", Sym.TravelExplore, Sym.TravelExploreFilled), Triple("party", Sym.Celebration, Sym.CelebrationFilled),
+        Triple("fitness", Sym.FitnessCenter, Sym.FitnessCenterFilled), Triple("pets", Sym.Pets, Sym.PetsFilled),
     )
     fun of(key: String): ImageVector = all.firstOrNull { it.first == key }?.second ?: Sym.StarOutline
+    fun filled(key: String): ImageVector = all.firstOrNull { it.first == key }?.third ?: Sym.StarFilled
 }
 
 object BuiltIn {
-    val courses = NavTab("builtin:courses", "courses", "Courses", Sym.School)
-    val network = NavTab("builtin:network", "network", "Network", Sym.Lan)
-    val playlists = NavTab("builtin:playlists", "playlists", "Playlists", Sym.QueueMusic)
-    val recent = NavTab("builtin:recent", "recent", "Recent", Sym.History)
+    val courses = NavTab("builtin:courses", "courses", "Courses", Sym.School, selectedIcon = Sym.SchoolFilled)
+    val network = NavTab("builtin:network", "network", "Network", Sym.Lan, selectedIcon = Sym.LanFilled)
+    val playlists = NavTab("builtin:playlists", "playlists", "Playlists", Sym.QueueMusic, selectedIcon = Sym.QueueMusicFilled)
+    val recent = NavTab("builtin:recent", "recent", "Recent", Sym.History, selectedIcon = Sym.HistoryFilled)
 
     // the Private folder opens from Settings only (not a tab, not a shortcut)
     val all = listOf(courses, network, playlists, recent)
-    val library = NavTab("library", "home", "Library", Sym.VideoLibrary)
-    val settings = NavTab("settings", "settings", "Settings", Sym.Settings)
+    val library = NavTab("library", "home", "Library", Sym.VideoLibrary, selectedIcon = Sym.VideoLibraryFilled)
+    val settings = NavTab("settings", "settings", "Settings", Sym.Settings, selectedIcon = Sym.SettingsFilled)
 }
 
 @UnstableApi
@@ -75,13 +82,14 @@ class MainVm(application: Application) : AndroidViewModel(application) {
         val mid = s.tabSlots.mapNotNull { key ->
             if (key.startsWith("custom:")) {
                 tabs.firstOrNull { it.id == key.removePrefix("custom:").toLongOrNull() }
-                    ?.let { NavTab(key, "custom/${it.id}", it.name, TabIcons.of(it.icon), it.color) }
+                    ?.let { NavTab(key, "custom/${it.id}", it.name, TabIcons.of(it.icon), it.color, TabIcons.filled(it.icon)) }
             } else {
                 BuiltIn.all.firstOrNull { it.key == key }
             }
         }.take(3)
-        listOf(BuiltIn.library) + mid + BuiltIn.settings
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, listOf(BuiltIn.library, BuiltIn.courses, BuiltIn.network, BuiltIn.playlists, BuiltIn.settings))
+        // Settings is not a tab: a gear at the top right on phones, the last rail item (pinned at the bottom) on tablets
+        listOf(BuiltIn.library) + mid
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, listOf(BuiltIn.library, BuiltIn.courses, BuiltIn.network, BuiltIn.playlists))
 
     /** The last video played (any source): the MX-style resume button plays it from where it stopped. */
     val lastPlayed: StateFlow<PlayItem?> = combine(states, library) { st, lib ->

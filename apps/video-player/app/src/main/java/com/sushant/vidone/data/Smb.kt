@@ -41,6 +41,7 @@ object SmbPool {
 
     /** Plain-language messages (set from resources at app start, so they can be translated). */
     @Volatile var textRemoved: String = "This computer was removed"
+
     @Volatile var textBadLink: String = "Bad shared folder link"
 
     private fun open(s: SmbServerEntity, password: String): Live {

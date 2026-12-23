@@ -2,13 +2,13 @@
 
 package com.sushant.vidone.ui.screens
 
-import com.sushant.vidone.ui.theme.Sym
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +20,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
@@ -39,14 +42,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.sushant.vidone.BuildConfig
 import com.sushant.vidone.R
+import com.sushant.vidone.ui.InnerScaffold
 import com.sushant.vidone.ui.LocalNav
 import com.sushant.vidone.ui.LocalSnack
 import com.sushant.vidone.ui.components.AppCard
 import com.sushant.vidone.ui.components.NavRow
-import com.sushant.vidone.ui.components.ScreenScaffold
+import com.sushant.vidone.ui.components.segColors
 import com.sushant.vidone.ui.go
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalSpacing
+import com.sushant.vidone.ui.theme.Sym
 
 private const val DIAG_TAPS = 5
 
@@ -64,12 +69,10 @@ fun AboutScreen() {
     var licences by remember { mutableStateOf(false) }
     val noMailApp = stringResource(R.string.no_mail_app)
     val email = stringResource(R.string.developer_email)
-    ScreenScaffold(stringResource(R.string.about_title), onBack = { nav.popBackStack() }) { pad ->
+    InnerScaffold(stringResource(R.string.about_title)) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = sp.screen), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(sp.xl))
-            Box(Modifier.size(Dimens.appIcon).clip(androidx.compose.material3.MaterialShapes.Cookie9Sided.toShape()), contentAlignment = Alignment.Center) {
-                Image(painterResource(R.drawable.about_icon), null, Modifier.size(Dimens.appIcon))
-            }
+            Image(painterResource(R.drawable.about_icon), null, Modifier.size(Dimens.appIcon))
             Spacer(Modifier.height(sp.l))
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
             Text(
@@ -81,16 +84,22 @@ fun AboutScreen() {
                 }.padding(sp.m).testTag("about_version"),
             )
             Spacer(Modifier.height(sp.l))
-            AppCard(Modifier.fillMaxWidth()) {
-                NavRow(Sym.Person, stringResource(R.string.developed_by), stringResource(R.string.developer_name), tag = "about_dev") { }
-                NavRow(Sym.Email, email, tag = "about_email") {
+            // name + email only (house rule); the name row is information, not a button
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                SegmentedListItem(shapes = ListItemDefaults.segmentedShapes(0, 3), colors = segColors(), modifier = Modifier.testTag("about_dev"),
+                    leadingContent = { Icon(Sym.Person, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    supportingContent = { Text(stringResource(R.string.developer_name)) }) { Text(stringResource(R.string.developed_by)) }
+                SegmentedListItem(onClick = {
                     try {
                         ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email")))
                     } catch (e: ActivityNotFoundException) {
                         snack.show(noMailApp)
                     }
-                }
-                NavRow(Sym.Description, stringResource(R.string.licences), tag = "about_licences") { licences = true }
+                }, shapes = ListItemDefaults.segmentedShapes(1, 3), colors = segColors(), modifier = Modifier.testTag("about_email"),
+                    leadingContent = { Icon(Sym.Email, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }) { Text(email) }
+                SegmentedListItem(onClick = { licences = true }, shapes = ListItemDefaults.segmentedShapes(2, 3), colors = segColors(), modifier = Modifier.testTag("about_licences"),
+                    leadingContent = { Icon(Sym.Description, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    trailingContent = { Icon(Sym.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }) { Text(stringResource(R.string.licences)) }
             }
             Spacer(Modifier.height(sp.xl))
         }

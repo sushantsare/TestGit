@@ -116,6 +116,7 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     }
 
     // ------------------------------------------------------------------ track memory (per video)
+
     /** The audio and subtitle track the user picked for each video, restored when that video plays again. */
     private val trackMemory by lazy { context.getSharedPreferences("track_memory", Context.MODE_PRIVATE) }
     private var restoredFor: String? = null
@@ -241,6 +242,7 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         }
     }
     fun seekBy(ms: Long) = seekTo(player.currentPosition + ms)
+
     /** The video that plays after this one, if auto-next will move on (for the "Up next" card). */
     fun upNext(): PlayItem? = if (prefs.now.autoNext && !_ui.value.repeatOne && !_ui.value.autoNextCancelled) queue.getOrNull(index + 1) else null
     fun cancelAutoNext() = set { it.copy(autoNextCancelled = true) }

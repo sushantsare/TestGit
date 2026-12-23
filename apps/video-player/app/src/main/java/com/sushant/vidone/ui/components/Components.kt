@@ -2,7 +2,6 @@
 
 package com.sushant.vidone.ui.components
 
-import com.sushant.vidone.ui.theme.Sym
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -44,45 +43,61 @@ import com.sushant.vidone.data.Video
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalSpacing
 import com.sushant.vidone.ui.theme.LocalVp
+import com.sushant.vidone.ui.theme.Sym
 import com.sushant.vidone.ui.theme.ThumbPalette
 import com.sushant.vidone.ui.theme.ThumbScrim
 import com.sushant.vidone.ui.theme.VpShapes
 
-/** Card on the paper background (Expressive: big rounded corners, no border in grouped lists). */
+/** Card on the page background: a tonal container (surfaceContainer), never the bare page (§43.5 #3). */
 @Composable
-fun VpCard(modifier: Modifier = Modifier, shape: Shape = VpShapes.groupItem(0, 1), onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val vp = LocalVp.current
+fun VpCard(modifier: Modifier = Modifier, shape: Shape = MaterialTheme.shapes.extraLarge, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.clip(shape).background(vp.card).border(Dimens.border, vp.cardBorder, shape)
+        modifier.clip(shape).background(LocalVp.current.card)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         content = content,
     )
 }
 
+/** Shapes of the segmented-list row being drawn (set by [GroupedList]); rows that support it read it. */
+val LocalSegment = compositionLocalOf<ListItemShapes?> { null }
+
+/** Rows sit in tonal containers (surfaceContainer), never on the bare page (§43.5 #3, card-contrast norm). */
+@Composable
+fun segColors(): ListItemColors = ListItemDefaults.colors(containerColor = LocalVp.current.card, contentColor = MaterialTheme.colorScheme.onSurface)
+
+@Composable
+fun segSelectedColors(): ListItemColors = ListItemDefaults.colors(
+    containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+)
+
 /**
- * Expressive grouped list: items share one card look with 3 dp gaps, big outer corners and small inner corners.
- * [item] draws one row inside its own clipped surface.
+ * Material 3 Expressive segmented list: big outer corners, small inner corners, 2 dp gaps (§41 G4.2).
+ * [item] gets its row's shapes; [LocalSegment] carries them too for rows such as [SettingRow].
  */
 @Composable
-fun <T> GroupedList(items: List<T>, modifier: Modifier = Modifier, key: ((T) -> Any)? = null, item: @Composable (T, Shape) -> Unit) {
+fun <T> GroupedList(items: List<T>, modifier: Modifier = Modifier, key: ((T) -> Any)? = null, item: @Composable (T, ListItemShapes) -> Unit) {
     val sp = LocalSpacing.current
-    Column(modifier.padding(horizontal = sp.l), verticalArrangement = Arrangement.spacedBy(Dimens.groupGap)) {
+    Column(modifier.padding(horizontal = sp.l), verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
         items.forEachIndexed { i, t ->
-            val shape = VpShapes.groupItem(i, items.size)
-            if (key != null) key(key(t)) { item(t, shape) } else item(t, shape)
+            val shapes = ListItemDefaults.segmentedShapes(i, items.size)
+            if (key != null) {
+                key(key(t)) { CompositionLocalProvider(LocalSegment provides shapes) { item(t, shapes) } }
+            } else {
+                CompositionLocalProvider(LocalSegment provides shapes) { item(t, shapes) }
+            }
         }
     }
 }
 
-/** Surface for one grouped-list row. */
+/** Surface for one free-form segmented row (custom layouts that are not a list item). */
 @Composable
-fun GroupRow(shape: Shape, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().clip(shape).background(LocalVp.current.card), content = content)
+fun GroupRow(shapes: ListItemShapes, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().clip(shapes.shape).background(LocalVp.current.card), content = content)
 }
 
 /** Expressive wavy progress line (done part waves, the rest is a flat track). */
 @Composable
-fun WavyBar(fraction: Float, modifier: Modifier = Modifier, color: Color = LocalVp.current.saffron, track: Color = LocalVp.current.track) {
+fun WavyBar(fraction: Float, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, track: Color = LocalVp.current.track) {
     LinearWavyProgressIndicator(progress = { fraction.coerceIn(0f, 1f) }, modifier = modifier, color = color, trackColor = track)
 }
 
@@ -107,73 +122,72 @@ fun Thumb(video: Video?, width: Dp, height: Dp, modifier: Modifier = Modifier, s
         }
         if (progress in 0.001f..0.999f) {
             WavyBar(progress, Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = sp.s, vertical = sp.xs).height(Dimens.progressSmallH),
-                color = LocalVp.current.saffron, track = ThumbScrim.track)
+                color = MaterialTheme.colorScheme.primary, track = ThumbScrim.track)
         }
     }
 }
 
+/** A short status word next to a title ("New", "Course", "2 new"): coloured text, no pill (§43.5). */
 @Composable
-fun Badge(text: String, container: Color = LocalVp.current.saffron, content: Color = LocalVp.current.onSaffron) {
-    val sp = LocalSpacing.current
-    Text(text, color = content, style = MaterialTheme.typography.labelSmall, maxLines = 1,
-        modifier = Modifier.background(container, VpShapes.badge).padding(horizontal = sp.s))
+fun Badge(text: String, color: Color = MaterialTheme.colorScheme.primary) {
+    Text(text, color = color, style = MaterialTheme.typography.labelLarge, maxLines = 1)
 }
 
-/** One video row: big thumbnail, 2-line title, watched / in-progress / NEW, ⋮ menu. Long-press selects. */
+/**
+ * One video row (segmented list item): thumbnail, 2-line title, watched / in progress / New, ⋮ menu. Long-press
+ * selects. [shapes] come from the group it sits in (falls back to [LocalSegment], then a single rounded row).
+ */
 @Composable
 fun VideoRow(
     v: Video, onClick: () -> Unit, onMenu: () -> Unit, modifier: Modifier = Modifier,
     sub: String = listOf(Fmt.badge(v.e.width, v.e.height), Fmt.size(v.e.size)).filter { it.isNotEmpty() }.joinToString(" · "),
-    selected: Boolean? = null, onLongClick: (() -> Unit)? = null, highlight: String = "", card: Boolean = false,
+    selected: Boolean? = null, onLongClick: (() -> Unit)? = null, highlight: String = "", shapes: ListItemShapes? = null,
 ) {
     val vp = LocalVp.current
     val sp = LocalSpacing.current
-    Row(
-        modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .background(if (selected == true) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-            .padding(horizontal = if (card) sp.m else sp.l, vertical = if (card) sp.m else sp.s).testTag("video:${v.e.fileName}"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box {
-            if (card) Thumb(v, Dimens.thumbCardW, Dimens.thumbCardH) else Thumb(v, Dimens.thumbW, Dimens.thumbH)
-            if (selected == true) {
-                Icon(Sym.CheckCircleFilled, null, tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.align(Alignment.TopStart).padding(sp.xs).background(MaterialTheme.colorScheme.surface, CircleShape))
+    val seg = shapes ?: LocalSegment.current ?: ListItemDefaults.segmentedShapes(0, 1)
+    SegmentedListItem(
+        onClick = onClick, shapes = seg, onLongClick = onLongClick,
+        colors = if (selected == true) segSelectedColors() else segColors(),
+        modifier = modifier.testTag("video:${v.e.fileName}"),
+        leadingContent = {
+            Box {
+                Thumb(v, Dimens.thumbCardW, Dimens.thumbCardH)
+                if (selected == true) {
+                    Icon(Sym.CheckCircleFilled, null, tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.align(Alignment.TopStart).padding(sp.xs).background(MaterialTheme.colorScheme.surface, CircleShape))
+                }
             }
-        }
-        Spacer(Modifier.width(sp.m + sp.xxs))
-        Column(Modifier.weight(1f)) {
-            Text(highlighted(v.e.title, highlight), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
-            Spacer(Modifier.height(sp.xs))
+        },
+        supportingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 when {
-                    v.watched -> { Icon(Sym.CheckCircleFilled, null, tint = vp.success, modifier = Modifier.size(Dimens.iconTiny)); Spacer(Modifier.width(sp.xs)); Text(stringResource(R.string.watched), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    v.inProgress -> Text(stringResource(R.string.in_progress), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    v.isNew -> Badge(stringResource(R.string.new_badge))
+                    v.watched -> { Icon(Sym.CheckCircleFilled, null, tint = vp.success, modifier = Modifier.size(Dimens.iconTiny)); Spacer(Modifier.width(sp.xs)); Text(stringResource(R.string.watched), maxLines = 1) }
+                    v.inProgress -> Text(stringResource(R.string.in_progress), maxLines = 1)
+                    v.isNew -> Badge(stringResource(R.string.new_word))
                 }
-                if (sub.isNotEmpty()) {
-                    Text((if (v.watched || v.inProgress || v.isNew) " · " else "") + sub, style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                if (sub.isNotEmpty()) Text((if (v.watched || v.inProgress || v.isNew) " · " else "") + sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-        }
-        if (selected == null) IconButton(onClick = onMenu) { Icon(Sym.MoreVert, stringResource(R.string.more_options_for, v.e.title), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-    }
+        },
+        trailingContent = if (selected == null) {
+            { IconButton(onClick = onMenu) { Icon(Sym.MoreVert, stringResource(R.string.more_options_for, v.e.title), tint = MaterialTheme.colorScheme.onSurfaceVariant) } }
+        } else {
+            null
+        },
+    ) { Text(highlighted(v.e.title, highlight), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 
-/** Videos as an Expressive grouped list of cards (folder / all videos / recent). */
+/** Videos as a segmented group (short lists inside a scrolling column). */
 @Composable
 fun VideoGroup(
     videos: List<Video>, onOpen: (Video) -> Unit, onMenu: (Video) -> Unit, modifier: Modifier = Modifier,
     selected: Set<String>? = null, onLongClick: ((Video) -> Unit)? = null, highlight: String = "", sub: ((Video) -> String)? = null,
 ) {
-    GroupedList(videos, modifier, key = { it.key }) { v, shape ->
-        GroupRow(shape) {
-            if (sub != null) {
-                VideoRow(v, { onOpen(v) }, { onMenu(v) }, sub = sub(v), selected = selected?.let { v.key in it }, onLongClick = onLongClick?.let { f -> { f(v) } }, highlight = highlight, card = true)
-            } else {
-                VideoRow(v, { onOpen(v) }, { onMenu(v) }, selected = selected?.let { v.key in it }, onLongClick = onLongClick?.let { f -> { f(v) } }, highlight = highlight, card = true)
-            }
+    GroupedList(videos, modifier, key = { it.key }) { v, shapes ->
+        if (sub != null) {
+            VideoRow(v, { onOpen(v) }, { onMenu(v) }, sub = sub(v), selected = selected?.let { v.key in it }, onLongClick = onLongClick?.let { f -> { f(v) } }, highlight = highlight, shapes = shapes)
+        } else {
+            VideoRow(v, { onOpen(v) }, { onMenu(v) }, selected = selected?.let { v.key in it }, onLongClick = onLongClick?.let { f -> { f(v) } }, highlight = highlight, shapes = shapes)
         }
     }
 }
@@ -196,7 +210,7 @@ fun VideoCell(v: Video, onClick: () -> Unit, onMenu: () -> Unit, modifier: Modif
             Column(Modifier.weight(1f).padding(top = sp.s, start = sp.xs)) {
                 Text(v.e.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(when { v.watched -> stringResource(R.string.watched); v.inProgress -> stringResource(R.string.in_progress); v.isNew -> stringResource(R.string.new_word); else -> Fmt.size(v.e.size) },
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    style = MaterialTheme.typography.bodySmall, color = if (v.isNew && !v.watched && !v.inProgress) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
             if (selected == null) IconButton(onClick = onMenu, modifier = Modifier.size(Dimens.touchTarget)) { Icon(Sym.MoreVert, stringResource(R.string.more_options_for, v.e.title), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
@@ -238,39 +252,6 @@ fun GroupTitle(text: String) {
         modifier = Modifier.padding(start = sp.xl + sp.xs, end = sp.xl, top = sp.l + sp.xs, bottom = sp.s).semantics { heading() })
 }
 
-/** Big Expressive headline row ("Library") with optional actions on the right. */
-@Composable
-fun Headline(text: String, modifier: Modifier = Modifier, subtitle: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
-    val sp = LocalSpacing.current
-    Row(modifier.fillMaxWidth().padding(start = sp.l + sp.xs, end = sp.s, top = sp.l, bottom = sp.s), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(text, style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            // e.g. "248 videos · 36.4 GB on this phone" (PageOne style total)
-            subtitle?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("page_total"))
-            }
-        }
-        actions()
-    }
-}
-
-/** Search-bar app bar: a big pill that opens Search, with one trailing action. */
-@Composable
-fun SearchPill(hint: String, onClick: () -> Unit, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
-    val sp = LocalSpacing.current
-    Row(
-        modifier.padding(horizontal = sp.l).fillMaxWidth().heightIn(min = Dimens.searchBarHeight).clip(VpShapes.searchBar)
-            .background(LocalVp.current.searchBar).clickable(role = Role.Button, onClick = onClick).padding(start = sp.l + sp.xxs, end = sp.xs).testTag("open_search"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Sym.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.width(sp.m))
-        Text(hint, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        trailing()
-    }
-}
-
 /**
  * Expressive connected button group (single choice): equal widths, the selected one turns into a full pill.
  * The check icon only shows when there is room; label space stays equal on both sides (selected-state symmetry).
@@ -289,11 +270,7 @@ fun ConnectedChoice(options: List<String>, selected: Int, tagPrefix: String, mod
                     options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
-                colors = ToggleButtonColors(
-                    containerColor = LocalVp.current.searchBar, contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    disabledContainerColor = LocalVp.current.searchBar, disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
-                    checkedContainerColor = MaterialTheme.colorScheme.primary, checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
+                colors = ToggleButtonDefaults.toggleButtonColors(),
                 modifier = Modifier.weight(1f).heightIn(min = Dimens.buttonGroupHeight).semantics { role = Role.RadioButton }.testTag("${tagPrefix}_$i"),
                 contentPadding = PaddingValues(horizontal = sp.s),
             ) { FitText(label) }
@@ -307,7 +284,7 @@ fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifie
     val (bg, fg) = tint ?: (MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer)
     val sp = LocalSpacing.current
     Column(modifier.fillMaxWidth().padding(horizontal = sp.xxl + sp.s, vertical = sp.xl), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(Dimens.illustrationCleared).clip(MaterialShapes.Cookie9Sided.toShape()).background(bg), contentAlignment = Alignment.Center) { Icon(icon, null, tint = fg, modifier = Modifier.size(Dimens.iconLarge)) }
+        Box(Modifier.size(Dimens.illustrationCleared).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) { Icon(icon, null, tint = fg, modifier = Modifier.size(Dimens.iconLarge)) }
         Spacer(Modifier.height(sp.xl))
         Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Spacer(Modifier.height(sp.s))
@@ -319,71 +296,69 @@ fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifie
     }
 }
 
-/** Settings row: rounded icon tile, title, optional subtitle, and a switch / value / chevron on the right. */
+/**
+ * Settings row: icon, title, optional subtitle, and a switch / value / chevron on the right. Inside a
+ * [SettingsGroup] it is a segmented list item (toggle rows use the checked variant); elsewhere a plain row.
+ */
 @Composable
 fun SettingRow(icon: ImageVector?, title: String, subtitle: String? = null, value: String? = null, checked: Boolean? = null, chevron: Boolean = false,
     danger: Boolean = false, tag: String? = null, onClick: () -> Unit) {
     val color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     val sp = LocalSpacing.current
     val haptics = rememberHaptics()
+    val tagMod = if (tag != null) Modifier.testTag(tag) else Modifier
+    val leading: (@Composable () -> Unit)? = icon?.let { { Icon(it, null, tint = if (danger) color else MaterialTheme.colorScheme.onSurfaceVariant) } }
+    val supporting: (@Composable () -> Unit)? = subtitle?.let { { Text(it) } }
+    val trailing: (@Composable () -> Unit)? = when {
+        checked != null -> { { Switch(checked = checked, onCheckedChange = null, thumbContent = if (checked) { { Icon(Sym.CheckFilled, null, Modifier.size(SwitchDefaults.IconSize)) } } else null) } }
+        value != null -> { { Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1) } }
+        chevron -> { { Icon(Sym.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } }
+        else -> null
+    }
+    val seg = LocalSegment.current
+    if (seg != null) {
+        if (checked != null) {
+            SegmentedListItem(checked = checked, onCheckedChange = { haptics.tick(); onClick() }, shapes = seg, modifier = tagMod, colors = segColors(),
+                leadingContent = leading, supportingContent = supporting, trailingContent = trailing) { Text(title, color = color) }
+        } else {
+            SegmentedListItem(onClick = onClick, shapes = seg, modifier = tagMod, colors = segColors(),
+                leadingContent = leading, supportingContent = supporting, trailingContent = trailing) { Text(title, color = color) }
+        }
+        return
+    }
     Row(
         Modifier.fillMaxWidth().heightIn(min = Dimens.listRowMin - sp.s)
             .clickable(role = if (checked != null) Role.Switch else Role.Button) { if (checked != null) haptics.tick(); onClick() }
-            .padding(start = sp.l + sp.xxs, end = sp.l + sp.xxs, top = sp.m, bottom = sp.m)
-            .then(if (tag != null) Modifier.testTag(tag) else Modifier),
+            .padding(horizontal = sp.l + sp.xxs, vertical = sp.m).then(tagMod),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) {
-            Box(Modifier.size(Dimens.avatar).clip(VpShapes.chip).background(LocalVp.current.searchBar), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = if (danger) color else MaterialTheme.colorScheme.primary)
-            }
-            Spacer(Modifier.width(sp.l))
-        }
+        if (leading != null) { leading(); Spacer(Modifier.width(sp.l)) }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = color)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        when {
-            checked != null -> Switch(checked = checked, onCheckedChange = null, thumbContent = if (checked) {
-                { Icon(Sym.CheckFilled, null, Modifier.size(SwitchDefaults.IconSize)) }
-            } else {
-                null
-            })
-
-            value != null -> Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1)
-
-            chevron -> Icon(Sym.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        trailing?.invoke()
     }
 }
 
-/** A group of settings rows drawn as one Expressive grouped card. */
+/** A group of settings rows drawn as one segmented list. */
 @Composable
 fun SettingsGroup(modifier: Modifier = Modifier, rows: List<@Composable () -> Unit>) {
-    GroupedList(rows, modifier) { r, shape -> GroupRow(shape) { r() } }
+    GroupedList(rows, modifier) { r, _ -> r() }
 }
 
 /** Circular wavy progress with the percent inside (course progress). */
 @Composable
-fun ProgressRing(percent: Int, size: Dp = Dimens.ring, color: Color = LocalVp.current.success) {
+fun ProgressRing(percent: Int, size: Dp = Dimens.ring, color: Color = MaterialTheme.colorScheme.primary) {
     Box(Modifier.size(size).semantics { contentDescription = "$percent percent done" }, contentAlignment = Alignment.Center) {
         CircularWavyProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxSize(), color = color, trackColor = LocalVp.current.track)
-        Text("$percent%", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold)
+        Text("$percent%", style = MaterialTheme.typography.titleMediumEmphasized)
     }
 }
 
 @Composable
-fun MiniBar(fraction: Float, modifier: Modifier = Modifier, color: Color = LocalVp.current.success) {
+fun MiniBar(fraction: Float, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
     WavyBar(fraction, modifier.height(Dimens.progressSmallH), color = color)
-}
-
-/** Cookie-shaped saffron play button (Expressive). */
-@Composable
-fun SaffronPlay(onClick: () -> Unit, desc: String, size: Dp = Dimens.heroPlay) {
-    val vp = LocalVp.current
-    Box(Modifier.size(size).clip(MaterialShapes.Cookie9Sided.toShape()).background(vp.saffron).clickable(onClick = onClick).semantics { contentDescription = desc }, contentAlignment = Alignment.Center) {
-        Icon(Sym.PlayArrowFilled, null, tint = vp.onSaffron, modifier = Modifier.size(size / 2))
-    }
 }
 
 /** Expressive shaped icon (folder icons, tab icons): rounded polygon background + icon. */
@@ -472,4 +447,40 @@ fun QuickActions(items: List<Triple<ImageVector, String, () -> Unit>>, modifier:
             }
         }
     }
+}
+
+/**
+ * Pull to refresh (house rule, Dec 2026): the Material 3 Expressive contained loading indicator, a haptic tick when
+ * the pull passes the release point, and no message afterwards when nothing new came in.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RefreshBox(refreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val state = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
+    val haptics = rememberHaptics()
+    val armed by remember { derivedStateOf { state.distanceFraction >= 1f } }
+    LaunchedEffect(armed) { if (armed && !refreshing) haptics.tick() }
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = refreshing, onRefresh = onRefresh, modifier = modifier.testTag("refresh"), state = state,
+        indicator = {
+            androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.LoadingIndicator(
+                state = state, isRefreshing = refreshing, modifier = Modifier.align(Alignment.TopCenter),
+            )
+        },
+        content = content,
+    )
+}
+
+/**
+ * Slider on the current state-based API (the value/onValueChange overload is deprecated in material3 1.5; house
+ * rule: no deprecated elements). [value] comes from outside; [onChange] runs while the thumb moves.
+ */
+@Composable
+fun AppSlider(
+    value: Float, onChange: (Float) -> Unit, range: ClosedFloatingPointRange<Float>, modifier: Modifier = Modifier,
+    colors: SliderColors = SliderDefaults.colors(), onDone: (() -> Unit)? = null,
+) {
+    val state = remember(range) { SliderState(value = value.coerceIn(range), trackRange = range) }
+    SideEffect { if (!state.isDragging) state.value = value.coerceIn(range) }
+    Slider(state = state, onValueChange = { state.value = it; onChange(it) }, modifier = modifier, onValueChangeFinished = onDone, colors = colors)
 }

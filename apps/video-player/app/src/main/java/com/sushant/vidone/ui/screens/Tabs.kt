@@ -1,6 +1,5 @@
 package com.sushant.vidone.ui.screens
 
-import com.sushant.vidone.ui.theme.Sym
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,13 +37,14 @@ import com.sushant.vidone.ui.components.*
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalVp
 import com.sushant.vidone.ui.theme.Space
+import com.sushant.vidone.ui.theme.Sym
 
 // ---------------------------------------------------------------- Search
 
 @OptIn(ExperimentalMaterial3Api::class)
 @UnstableApi
 @Composable
-fun SearchScreen(vm: MainVm) {
+fun SearchScreen(vm: MainVm, folder: String = "") {
     val nav = LocalNav.current
     val ctx = LocalContext.current
     val lib by vm.library.collectAsStateWithLifecycle()
@@ -59,14 +59,16 @@ fun SearchScreen(vm: MainVm) {
         if (debounced.isEmpty()) {
             emptyList()
         } else {
-            lib.videos.filter { it.e.title.contains(debounced, true) || Fmt.folderName(it.e.folder).contains(debounced, true) }
+            // from a folder page the search stays inside that folder
+            lib.videos.filter { (folder.isEmpty() || it.e.folder == folder) && (it.e.title.contains(debounced, true) || Fmt.folderName(it.e.folder).contains(debounced, true)) }
                 .sortedWith(NaturalOrder.by { it.e.title })
         }
     }
-    Scaffold(containerColor = MaterialTheme.colorScheme.background, snackbarHost = { SnackbarHost(LocalSnack.current.host) }) { pad ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background, snackbarHost = { SwipeSnackbarHost(LocalSnack.current.host) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             OutlinedTextField(q, { q = it }, modifier = Modifier.fillMaxWidth().padding(Space.l, Space.s).focusRequester(focus).testTag("searchField"),
-                placeholder = { Text(stringResource(R.string.search_hint)) }, singleLine = true, shape = RoundedCornerShape(50),
+                placeholder = { Text(if (folder.isEmpty()) stringResource(R.string.search_hint) else stringResource(R.string.search_in_x, Fmt.folderName(folder)), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                singleLine = true, shape = RoundedCornerShape(50),
                 leadingIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Sym.ArrowBack, stringResource(R.string.back)) } },
                 trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Sym.Close, stringResource(R.string.clear)) } },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -90,10 +92,8 @@ fun SearchScreen(vm: MainVm) {
 
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = Space.xl)) {
                     item { SectionLabel(pluralStringResourceSafe(R.plurals.results_count, results.size)) }
-                    items(results, key = { it.key }) { v ->
-                        VideoRow(v, onClick = { recent = (listOf(debounced) + recent).distinct().take(6); vm.play(ctx, results, results.indexOf(v)) },
-                            onMenu = { menuFor = v }, sub = Fmt.folderName(v.e.folder), highlight = debounced)
-                    }
+                    itemsGrouped(results, onPlay = { v -> recent = (listOf(debounced) + recent).distinct().take(6); vm.play(ctx, results, results.indexOf(v)) },
+                        onMenu = { v -> menuFor = v }, sub = { v -> Fmt.folderName(v.e.folder) }, highlight = debounced)
                 }
             }
         }
@@ -111,44 +111,84 @@ fun CoursesScreen(vm: MainVm) {
     val lib by vm.library.collectAsStateWithLifecycle()
     val marks by vm.bookmarks.collectAsStateWithLifecycle()
     val courses = remember(lib) { lib.folders.filter { it.isCourse }.sortedByDescending { f -> f.videos.maxOfOrNull { it.state?.lastPlayedAt ?: 0 } ?: 0 } }
-    val cont = remember(courses) { courses.flatMap { it.videos }.filter { it.inProgress }.maxByOrNull { it.state?.lastPlayedAt ?: 0 } }
+    // the hero is the course you touched last that still has a lecture to watch
+    val hero = remember(courses) { courses.firstOrNull { it.next != null } }
+    val rest = remember(courses, hero) { courses.filter { it.path != hero?.path } }
     val total = if (courses.isEmpty()) null else pluralStringResourceSafe(R.plurals.videos_count, courses.sumOf { it.count }) + " · " + Fmt.size(courses.sumOf { it.size })
-    TabScaffold(vm, "courses", topBar = { TabTopBar(stringResource(R.string.courses), total) { IconButton(onClick = { nav.navigate("search") }) { Icon(Sym.Search, stringResource(R.string.search)) } } }) { pad ->
+    TabScaffold(vm, "courses", topBar = { TabTopBar(stringResource(R.string.courses), total) }) { pad ->
         if (courses.isEmpty()) {
             Box(Modifier.padding(pad).fillMaxSize()) {
-                EmptyState(Sym.School, stringResource(R.string.no_courses_t), stringResource(R.string.no_courses_b), Modifier.padding(top = Dimens.avatar),
-                    tint = LocalVp.current.info to LocalVp.current.onInfo)
+                EmptyState(Sym.School, stringResource(R.string.no_courses_t), stringResource(R.string.no_courses_b), Modifier.padding(top = Dimens.avatar))
             }
             return@TabScaffold
         }
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = Space.xl)) {
-            if (cont != null) item { ContinueCard(cont, vm, stringResource(R.string.continue_learning)); Spacer(Modifier.height(Space.m)) }
-            items(courses, key = { it.path }) { f ->
-                VpCard(Modifier.padding(horizontal = Space.l, vertical = (Space.xs + Space.xxs)).fillMaxWidth().testTag("course:${f.name}"), onClick = { nav.navigate("folder/" + enc(f.path)) }) {
-                    Row(Modifier.padding(Space.m), verticalAlignment = Alignment.CenterVertically) {
-                        Thumb(f.next ?: f.videos.firstOrNull(), Dimens.thumbCardW, Dimens.thumbCardH, showDuration = false, progress = 0f)
-                        Spacer(Modifier.width(Space.m))
-                        Column(Modifier.weight(1f)) {
-                            Text(f.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(stringResource(R.string.course_line, f.done, f.count, f.next?.e?.title ?: stringResource(R.string.course_finished)),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            MiniBar(f.percent / 100f, Modifier.padding(top = Space.s).fillMaxWidth())
-                        }
-                        Spacer(Modifier.width((Space.s + Space.xxs)))
-                        Text("${f.percent}%", style = MaterialTheme.typography.titleMedium, color = LocalVp.current.success)
+            if (hero != null) item(key = "hero") { CourseHero(vm, hero, marks.count { it.folder == hero.path }) }
+            if (rest.isNotEmpty()) {
+                item { GroupTitle(stringResource(R.string.all_courses)) }
+                item {
+                    GroupedList(rest, key = { it.path }) { f, shapes ->
+                        SegmentedListItem(
+                            onClick = { nav.navigate("folder/" + enc(f.path)) }, shapes = shapes, colors = segColors(),
+                            modifier = Modifier.testTag("course:${f.name}"),
+                            leadingContent = { FolderIcon(f) },
+                            supportingContent = { Text(stringResource(R.string.lectures_of, f.done, f.count), maxLines = 1) },
+                            trailingContent = { Text("${f.percent}%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                        ) { Text(f.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
             }
             val latest = marks.filter { m -> courses.any { it.path == m.folder } }.take(5)
             if (latest.isNotEmpty()) {
                 item { GroupTitle(stringResource(R.string.latest_bookmarks)) }
-                items(latest, key = { "b${it.id}" }) { b ->
-                    BookmarkRow(b, onClick = {
-                        val f = lib.folder(b.folder); val v = lib.video(b.videoKey)
-                        if (f != null && v != null) { val q = vm.folderQueue(f); vm.app.engine.open(q.map { it.toItem() }, q.indexOf(v).coerceAtLeast(0), b.positionMs); ctx.startActivity(android.content.Intent(ctx, com.sushant.vidone.PlayerActivity::class.java)) }
-                    }, onEdit = { nav.navigate("folder/" + enc(b.folder)) }, onDelete = { vm.deleteBookmark(b) })
+                item {
+                    GroupedList(latest, key = { "b${it.id}" }) { b, shapes ->
+                        GroupRow(shapes) {
+                            BookmarkRow(b, onClick = {
+                                val f = lib.folder(b.folder); val v = lib.video(b.videoKey)
+                                if (f != null && v != null) { val q = vm.folderQueue(f); vm.app.engine.open(q.map { it.toItem() }, q.indexOf(v).coerceAtLeast(0), b.positionMs); ctx.startActivity(android.content.Intent(ctx, com.sushant.vidone.PlayerActivity::class.java)) }
+                            }, onEdit = { nav.navigate("folder/" + enc(b.folder)) }, onDelete = { vm.deleteBookmark(b) })
+                        }
+                    }
                 }
             }
+        }
+    }
+}
+
+/** Courses hero (mockup 2): "Keep going", the course, "8 of 12 lectures · 3 bookmarks", wavy ring, up next, one button. */
+@UnstableApi
+@Composable
+private fun CourseHero(vm: MainVm, f: Folder, bookmarks: Int) {
+    val ctx = LocalContext.current
+    val nav = LocalNav.current
+    val next = f.next ?: return
+    val ink = MaterialTheme.colorScheme.onPrimaryContainer
+    Column(
+        Modifier.padding(horizontal = Space.l, vertical = Space.s).fillMaxWidth().clip(MaterialTheme.shapes.extraLarge)
+            .background(MaterialTheme.colorScheme.primaryContainer).clickable { nav.navigate("folder/" + enc(f.path)) }.padding(Space.l + Space.xs).testTag("course_hero"),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.keep_going), style = MaterialTheme.typography.labelLarge, color = ink)
+                Text(f.name, style = MaterialTheme.typography.titleLarge, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.lectures_of, f.done, f.count) + " · " + pluralStringResourceSafe(R.plurals.bookmarks_count, bookmarks),
+                    style = MaterialTheme.typography.bodyMedium, color = ink)
+            }
+            Spacer(Modifier.width(Space.m))
+            ProgressRing(f.percent, Dimens.heroRing)
+        }
+        Spacer(Modifier.height(Space.l))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Thumb(next, Dimens.upNextThumbW, Dimens.upNextThumbW * 9 / 16, progress = next.progress)
+            Column(Modifier.weight(1f).padding(start = Space.m)) {
+                Text(stringResource(R.string.up_next), style = MaterialTheme.typography.labelMedium, color = ink)
+                Text(next.e.title, style = MaterialTheme.typography.titleSmall, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Spacer(Modifier.height(Space.l))
+        Button(onClick = { val q = vm.folderQueue(f); vm.play(ctx, q, q.indexOf(next).coerceAtLeast(0)) }, modifier = Modifier.fillMaxWidth().testTag("play_next_lecture")) {
+            Icon(Sym.PlayArrowFilled, null, Modifier.size(Dimens.iconSmall)); Spacer(Modifier.width(Space.s)); Text(stringResource(R.string.play_next_lecture))
         }
     }
 }
@@ -185,37 +225,35 @@ fun CustomTabScreen(vm: MainVm, id: Long) {
         }
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = Space.xl)) {
             if (folders.isNotEmpty()) {
-                item { SectionLabel(stringResource(R.string.tab_folders)) }
+                item { GroupTitle(stringResource(R.string.tab_folders)) }
                 item {
-                    VpCard(Modifier.padding(horizontal = Space.l).fillMaxWidth()) {
-                        folders.forEachIndexed { i, f ->
-                            Row(Modifier.fillMaxWidth().clickable { nav.navigate("folder/" + enc(f.path)) }.heightIn(min = Dimens.ring).padding((Space.m + Space.xxs), Space.s), verticalAlignment = Alignment.CenterVertically) {
-                                FolderIcon(f.copy(isCourse = f.isCourse || tab.courseView))
-                                Spacer(Modifier.width((Space.m + Space.xxs)))
-                                Column(Modifier.weight(1f)) {
-                                    Text(f.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(pluralStringResourceSafe(R.plurals.videos_count, f.count) + if (tab.courseView || f.isCourse) " · " + stringResource(R.string.pct_done, f.percent) else "",
-                                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    if (tab.courseView || f.isCourse) MiniBar(f.percent / 100f, Modifier.padding(top = (Space.xs + Space.xxs)).width(Dimens.introStage))
-                                }
-                                if (tab.courseView) f.next?.let { n -> SaffronPlay({ val q = vm.folderQueue(f); vm.play(ctx, q, q.indexOf(n)) }, stringResource(R.string.resume_x, n.e.title), Dimens.avatar) }
-                            }
-                            if (i < folders.lastIndex) HorizontalDivider(color = LocalVp.current.cardBorder)
-                        }
+                    GroupedList(folders, key = { it.path }) { f, shapes ->
+                        val course = tab.courseView || f.isCourse
+                        SegmentedListItem(
+                            onClick = { nav.navigate("folder/" + enc(f.path)) }, shapes = shapes, colors = segColors(),
+                            leadingContent = { FolderIcon(f) },
+                            supportingContent = {
+                                Text(pluralStringResourceSafe(R.plurals.videos_count, f.count) + if (course) " · " + stringResource(R.string.pct_done, f.percent) else "", maxLines = 1)
+                            },
+                            trailingContent = if (f.newCount > 0) { { Badge(stringResource(R.string.n_new, f.newCount)) } } else null,
+                        ) { Text(f.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
             }
             if (videos.isNotEmpty()) {
-                item { SectionLabel(stringResource(R.string.videos)) }
-                items(videos, key = { "v" + it.key }) { v -> VideoRow(v, { vm.play(ctx, videos, videos.indexOf(v)) }, { menuFor = v }, sub = Fmt.folderName(v.e.folder)) }
+                item { GroupTitle(stringResource(R.string.videos)) }
+                itemsGrouped(videos, onPlay = { v -> vm.play(ctx, videos, videos.indexOf(v)) }, onMenu = { v -> menuFor = v }, sub = { v -> Fmt.folderName(v.e.folder) })
             }
             if (lists.isNotEmpty()) {
-                item { SectionLabel(stringResource(R.string.playlists)) }
-                items(lists, key = { "p" + it.id }) { p ->
-                    val n = plItems.count { it.playlistId == p.id }
-                    Row(Modifier.fillMaxWidth().clickable { nav.navigate("playlist/${p.id}") }.heightIn(min = Space.huge).padding(horizontal = Space.xl), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Sym.QueueMusic, null, tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(Space.l))
-                        Column { Text(p.name, style = MaterialTheme.typography.titleMedium); Text(pluralStringResourceSafe(R.plurals.videos_count, n), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item { GroupTitle(stringResource(R.string.playlists)) }
+                item {
+                    GroupedList(lists, key = { "p" + it.id }) { p, shapes ->
+                        val n = plItems.count { it.playlistId == p.id }
+                        SegmentedListItem(
+                            onClick = { nav.navigate("playlist/${p.id}") }, shapes = shapes, colors = segColors(),
+                            leadingContent = { Icon(Sym.QueueMusic, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                            supportingContent = { Text(pluralStringResourceSafe(R.plurals.videos_count, n)) },
+                        ) { Text(p.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
             }
@@ -248,8 +286,6 @@ fun CustomizeTabsScreen(vm: MainVm) {
     @Composable fun TabLine(key: String, fixed: Boolean, inBar: Boolean, index: Int = -1) {
         val (label, icon, color) = if (key == "library") {
             Triple(BuiltIn.library.label, BuiltIn.library.icon, -1)
-        } else if (key == "settings") {
-            Triple(BuiltIn.settings.label, BuiltIn.settings.icon, -1)
         } else {
             labelOf(key)
         }
@@ -272,7 +308,6 @@ fun CustomizeTabsScreen(vm: MainVm) {
                 Text(label, style = MaterialTheme.typography.titleMedium)
                 Text(when {
                     key == "library" -> stringResource(R.string.always_first)
-                    key == "settings" -> stringResource(R.string.always_last)
                     key.startsWith("custom:") -> stringResource(R.string.your_tab)
                     else -> stringResource(R.string.built_in)
                 }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -292,18 +327,17 @@ fun CustomizeTabsScreen(vm: MainVm) {
     }
 
     InnerScaffold(stringResource(R.string.customize_tabs), fab = {
-        ExtendedFloatingActionButton(onClick = { nav.navigate("tabedit?id=0&add=") }, containerColor = vp.saffron, contentColor = vp.onSaffron,
+        ExtendedFloatingActionButton(onClick = { nav.navigate("tabedit?id=0&add=") },
             modifier = Modifier.testTag("newTab")) { Icon(Sym.Add, null); Spacer(Modifier.width(Space.s)); Text(stringResource(R.string.new_tab)) }
     }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = Dimens.illustrationCleared)) {
             item {
                 VpCard(Modifier.padding(horizontal = Space.l).fillMaxWidth()) {
                     Text(stringResource(R.string.preview), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding((Space.m + Space.xxs), (Space.s + Space.xxs), (Space.m + Space.xxs), 0.dp))
-                    NavigationBar(containerColor = vp.card, tonalElevation = 0.dp) {
+                    ShortNavigationBar(containerColor = vp.card, windowInsets = WindowInsets(0)) {
                         bar.forEachIndexed { i, t ->
-                            val (bg, fg) = if (i == 0) MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer else androidx.compose.ui.graphics.Color.Transparent to MaterialTheme.colorScheme.onSurfaceVariant
-                            NavigationBarItem(selected = i == 0, onClick = {}, icon = { Icon(t.icon, null, tint = fg) }, label = { Text(t.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium) },
-                                colors = NavigationBarItemDefaults.colors(indicatorColor = bg))
+                            ShortNavigationBarItem(selected = i == 0, onClick = {}, icon = { Icon(if (i == 0) t.selectedIcon else t.icon, null) },
+                                label = { Text(t.label, maxLines = 1, overflow = TextOverflow.Ellipsis) })
                         }
                     }
                 }
@@ -311,7 +345,6 @@ fun CustomizeTabsScreen(vm: MainVm) {
             item { GroupTitle(stringResource(R.string.in_bar_n, bar.size)) }
             item { TabLine("library", fixed = true, inBar = true) }
             slots.forEachIndexed { i, k -> item(key = "s$k") { TabLine(k, fixed = false, inBar = true, index = i) } }
-            item { TabLine("settings", fixed = true, inBar = true) }
             if (notInBar.isNotEmpty()) {
                 item { GroupTitle(stringResource(R.string.not_in_bar)) }
                 notInBar.forEach { k -> item(key = "n$k") { TabLine(k, fixed = false, inBar = false) } }

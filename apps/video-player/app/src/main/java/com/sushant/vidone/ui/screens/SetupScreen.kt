@@ -2,7 +2,6 @@
 
 package com.sushant.vidone.ui.screens
 
-import com.sushant.vidone.ui.theme.Sym
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -37,9 +36,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
@@ -79,10 +81,12 @@ import com.sushant.vidone.ui.components.ConnectedChoice
 import com.sushant.vidone.ui.components.IconBadge
 import com.sushant.vidone.ui.components.MorphButton
 import com.sushant.vidone.ui.components.SwitchRow
+import com.sushant.vidone.ui.components.segColors
 import com.sushant.vidone.ui.theme.AppMotion
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalSpacing
 import com.sushant.vidone.ui.theme.LocalVp
+import com.sushant.vidone.ui.theme.Sym
 import com.sushant.vidone.ui.theme.isDark
 import com.sushant.vidone.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.delay
@@ -125,7 +129,7 @@ private fun Intro(onDone: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(Dimens.heroIcon).scale(pop.value).rotate((1f - pop.value) * -90f).clip(MaterialShapes.Cookie9Sided.toShape()), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(Dimens.heroIcon).scale(pop.value).rotate((1f - pop.value) * -90f), contentAlignment = Alignment.Center) {
                 Image(painterResource(R.drawable.about_icon), null, Modifier.size(Dimens.heroIcon))
             }
             Spacer(Modifier.height(LocalSpacing.current.l))
@@ -212,13 +216,15 @@ private fun Guide(vm: MainVm) {
                             s.theme.ordinal, "setup_theme",
                         ) { i -> vm.updateSettings { it.copy(theme = ThemeMode.entries[i]) } }
                         Spacer(Modifier.height(sp.m))
-                        val dark = isDark(s.theme)
-                        AppCard(Modifier.fillMaxWidth()) {
-                            SwitchRow(
-                                Sym.Contrast, stringResource(R.string.pure_black),
-                                stringResource(if (dark) R.string.pure_black_sub else R.string.pure_black_sub_off),
-                                s.pureBlack && dark, enabled = dark, tag = "setup_black",
-                            ) { on -> vm.updateSettings { it.copy(pureBlack = on) } }
+                        // Pure black exists only in dark mode, so the switch only shows there
+                        if (isDark(s.theme)) {
+                            SegmentedListItem(
+                                checked = s.pureBlack, onCheckedChange = { on -> vm.updateSettings { it.copy(pureBlack = on) } },
+                                shapes = ListItemDefaults.segmentedShapes(0, 1), colors = segColors(), modifier = Modifier.testTag("setup_black"),
+                                leadingContent = { Icon(Sym.Contrast, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                supportingContent = { Text(stringResource(R.string.pure_black_sub)) },
+                                trailingContent = { Switch(checked = s.pureBlack, onCheckedChange = null) },
+                            ) { Text(stringResource(R.string.pure_black)) }
                         }
                     }
 

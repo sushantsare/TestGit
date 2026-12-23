@@ -75,6 +75,7 @@ object NaturalOrder {
         }
         return ca.size - cb.size
     }
+
     /** Each name is split into chunks once per sort (not once per comparison). */
     fun <T> by(sel: (T) -> String): Comparator<T> {
         val memo = HashMap<String, List<Any>>()

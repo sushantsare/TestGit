@@ -1,6 +1,5 @@
 package com.sushant.vidone.ui.screens
 
-import com.sushant.vidone.ui.theme.Sym
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,6 +33,8 @@ import com.sushant.vidone.ui.components.*
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalVp
 import com.sushant.vidone.ui.theme.Space
+import com.sushant.vidone.ui.theme.Sym
+import com.sushant.vidone.ui.theme.VpShapes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -54,66 +55,67 @@ fun NetworkScreen(vm: MainVm) {
     var tried by rememberSaveable { mutableStateOf(false) }
     var help by remember { mutableStateOf(false) }
     val bad = tried && !looksLikeUrl(url)
-    TabScaffold(vm, "network", topBar = { TabTopBar(stringResource(R.string.network)) { IconButton(onClick = { help = true }) { Icon(Sym.HelpOutline, stringResource(R.string.help)) } } }) { pad ->
-        LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = Space.xl)) {
-            item { GroupTitle(stringResource(R.string.play_link)) }
+    TabScaffold(vm, "network", topBar = { TabTopBar(stringResource(R.string.network)) { IconButton(onClick = { help = true }, modifier = Modifier.testTag("network_help")) { Icon(Sym.HelpOutline, stringResource(R.string.help)) } } }) { pad ->
+        LazyColumn(Modifier.padding(pad).fillMaxSize().imePadding(), contentPadding = PaddingValues(bottom = Space.xl)) {
+            // mockup 2: a pill link field and one Play button on the same line
             item {
-                OutlinedTextField(url, { url = it.trim() }, label = { Text(stringResource(R.string.video_link)) }, singleLine = true,
-                    leadingIcon = { Icon(Sym.Link, null) },
-                    trailingIcon = { if (url.isNotEmpty()) IconButton(onClick = { url = ""; tried = false }) { Icon(Sym.Close, stringResource(R.string.clear)) } },
-                    isError = bad, supportingText = { Text(if (bad) stringResource(R.string.link_bad) else stringResource(R.string.link_hint)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
-                    keyboardActions = KeyboardActions(onGo = { tried = true; if (looksLikeUrl(url)) vm.playUrl(ctx, url) }),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = Space.l).testTag("urlField"))
-            }
-            item {
-                Button(onClick = { tried = true; if (looksLikeUrl(url)) vm.playUrl(ctx, url) }, enabled = url.isNotBlank(),
-                    colors = ButtonDefaults.buttonColors(containerColor = LocalVp.current.saffron, contentColor = LocalVp.current.onSaffron),
-                    modifier = Modifier.fillMaxWidth().padding(Space.l, (Space.xs + Space.xxs)).heightIn(min = Dimens.touchTarget).testTag("playLink")) {
-                    Icon(Sym.PlayArrow, null); Spacer(Modifier.width((Space.xs + Space.xxs))); Text(stringResource(R.string.play_link_btn))
+                Row(Modifier.padding(horizontal = Space.l, vertical = Space.s), verticalAlignment = Alignment.Top) {
+                    TextField(url, { url = it.trim() }, placeholder = { Text(stringResource(R.string.type_link), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true,
+                        leadingIcon = { Icon(Sym.Link, null) },
+                        trailingIcon = { if (url.isNotEmpty()) IconButton(onClick = { url = ""; tried = false }) { Icon(Sym.Close, stringResource(R.string.clear)) } },
+                        isError = bad, supportingText = if (bad) { { Text(stringResource(R.string.link_bad)) } } else null,
+                        shape = VpShapes.searchBar,
+                        colors = TextFieldDefaults.colors(focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                            errorIndicatorColor = androidx.compose.ui.graphics.Color.Transparent),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+                        keyboardActions = KeyboardActions(onGo = { tried = true; if (looksLikeUrl(url)) vm.playUrl(ctx, url) }),
+                        modifier = Modifier.weight(1f).testTag("urlField"))
+                    Spacer(Modifier.width(Space.s))
+                    Button(onClick = { tried = true; if (looksLikeUrl(url)) vm.playUrl(ctx, url) }, enabled = url.isNotBlank(),
+                        modifier = Modifier.height(Dimens.searchBarHeight).testTag("playLink")) { Text(stringResource(R.string.play)) }
                 }
             }
             if (urls.isNotEmpty()) {
                 item { GroupTitle(stringResource(R.string.recent_links)) }
-                items(urls, key = { it.url }) { u ->
-                    var menu by remember { mutableStateOf(false) }
-                    Row(Modifier.fillMaxWidth().clickable { vm.playUrl(ctx, u.url) }.heightIn(min = Dimens.searchBarHeight).padding(start = Space.xl, end = Space.s), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Sym.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(Space.l))
-                        Column(Modifier.weight(1f)) {
-                            Text(u.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(u.url, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        Box {
-                            IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, stringResource(R.string.more_options)) }
-                            DropdownMenu(menu, { menu = false }) {
-                                DropdownMenuItem(text = { Text(stringResource(R.string.edit_link)) }, onClick = { menu = false; url = u.url })
-                                DropdownMenuItem(text = { Text(stringResource(R.string.remove)) }, onClick = { menu = false; vm.deleteUrl(u.url) })
-                            }
-                        }
+                item {
+                    GroupedList(urls, key = { it.url }) { u, shapes ->
+                        var menu by remember { mutableStateOf(false) }
+                        SegmentedListItem(
+                            onClick = { vm.playUrl(ctx, u.url) }, shapes = shapes, colors = segColors(),
+                            onLongClick = { menu = true }, onLongClickLabel = stringResource(R.string.more_options),
+                            leadingContent = { Icon(Sym.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                            supportingContent = { Text(u.url, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            trailingContent = {
+                                Box {
+                                    IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, stringResource(R.string.more_options)) }
+                                    DropdownMenu(menu, { menu = false }) {
+                                        DropdownMenuItem(text = { Text(stringResource(R.string.edit_link)) }, onClick = { menu = false; url = u.url })
+                                        DropdownMenuItem(text = { Text(stringResource(R.string.remove)) }, onClick = { menu = false; vm.deleteUrl(u.url) })
+                                    }
+                                }
+                            },
+                        ) { Text(u.title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
             }
             item { GroupTitle(stringResource(R.string.computers_wifi)) }
             item {
-                VpCard(Modifier.padding(horizontal = Space.l).fillMaxWidth()) {
-                    servers.forEach { sv ->
-                        Row(Modifier.fillMaxWidth().clickable { nav.navigate("smb/${sv.id}?path=") }.heightIn(min = Space.huge).padding(start = Space.l, end = Space.xs).testTag("server:${sv.name}"),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(Dimens.avatar), contentAlignment = Alignment.Center) {
-                                Icon(Sym.Computer, null, tint = LocalVp.current.onInfo)
-                            }
-                            Spacer(Modifier.width(Space.m))
-                            Column(Modifier.weight(1f)) {
-                                Text(sv.name, style = MaterialTheme.typography.titleMedium)
-                                Text("\\\\${sv.host}\\${sv.share}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                            IconButton(onClick = { nav.navigate("addserver?id=${sv.id}") }) { Icon(Sym.Edit, stringResource(R.string.edit_x, sv.name)) }
-                        }
-                        HorizontalDivider(color = LocalVp.current.cardBorder)
-                    }
-                    Row(Modifier.fillMaxWidth().clickable { nav.navigate("addserver?id=0") }.heightIn(min = Dimens.searchBarHeight).padding(horizontal = Space.l).testTag("addComputer"), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Sym.Add, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(Space.m))
-                        Text(stringResource(R.string.add_computer), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                // computers, then "Add a computer" as the last row of the same group; long-press a computer to edit it
+                GroupedList(servers.map<SmbServerEntity, SmbServerEntity?> { it } + null) { sv, shapes ->
+                    if (sv != null) {
+                        SegmentedListItem(
+                            onClick = { nav.navigate("smb/${sv.id}?path=") }, shapes = shapes, colors = segColors(),
+                            onLongClick = { nav.navigate("addserver?id=${sv.id}") }, onLongClickLabel = stringResource(R.string.edit_x, sv.name),
+                            modifier = Modifier.testTag("server:${sv.name}"),
+                            leadingContent = { Icon(Sym.Computer, null, tint = MaterialTheme.colorScheme.primary) },
+                            supportingContent = { Text("\\\\${sv.host}\\${sv.share}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            trailingContent = { Icon(Sym.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                        ) { Text(sv.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    } else {
+                        SegmentedListItem(
+                            onClick = { nav.navigate("addserver?id=0") }, shapes = shapes, colors = segColors(), modifier = Modifier.testTag("addComputer"),
+                            leadingContent = { Icon(Sym.Add, null, tint = MaterialTheme.colorScheme.primary) },
+                        ) { Text(stringResource(R.string.add_computer), color = MaterialTheme.colorScheme.primary) }
                     }
                 }
             }

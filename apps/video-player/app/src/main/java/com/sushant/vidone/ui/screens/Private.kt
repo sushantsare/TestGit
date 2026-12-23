@@ -1,6 +1,5 @@
 package com.sushant.vidone.ui.screens
 
-import com.sushant.vidone.ui.theme.Sym
 import android.app.Activity
 import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -43,6 +42,7 @@ import com.sushant.vidone.ui.components.*
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalVp
 import com.sushant.vidone.ui.theme.Space
+import com.sushant.vidone.ui.theme.Sym
 import kotlinx.coroutines.delay
 
 /** Blocks screenshots and the Recents preview while a private screen is visible. */
@@ -198,7 +198,7 @@ private fun PrivateList(vm: MainVm) {
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Dimens.illustrationCleared)) {
             item {
-                Surface(color = vp.info, contentColor = vp.onInfo, shape = RoundedCornerShape(Space.m), modifier = Modifier.padding(Space.l, Space.xs).fillMaxWidth()) {
+                Surface(color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer, shape = MaterialTheme.shapes.large, modifier = Modifier.padding(Space.l, Space.xs).fillMaxWidth()) {
                     Row(Modifier.padding(Space.m), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Sym.VisibilityOff, null); Spacer(Modifier.width((Space.s + Space.xxs)))
                         Text(stringResource(R.string.private_note), style = MaterialTheme.typography.bodySmall)
@@ -206,20 +206,24 @@ private fun PrivateList(vm: MainVm) {
                 }
             }
             if (items.isEmpty()) {
-                item { EmptyState(Sym.Lock, stringResource(R.string.private_empty_t), stringResource(R.string.private_empty_b), Modifier.padding(top = Space.xl), tint = vp.info to vp.onInfo) }
+                item { EmptyState(Sym.Lock, stringResource(R.string.private_empty_t), stringResource(R.string.private_empty_b), Modifier.padding(top = Space.xl)) }
             } else {
                 item { SectionLabel(pluralStringResourceSafe(R.plurals.videos_count, items.size)) }
             }
-            items(items, key = { it.privatePath }) { p ->
+            items(items.size, key = { items[it].privatePath }) { i ->
+                val p = items[i]
                 val v = Video(VideoEntity(p.privatePath, android.net.Uri.fromFile(java.io.File(p.privatePath)).toString(), "", p.title, p.title, p.durationMs, p.size, 0, 0, p.addedAt, 0), null)
-                VideoRow(v, onClick = {
-                    val all = items.map { PlayItem(it.privatePath, android.net.Uri.fromFile(java.io.File(it.privatePath)).toString(), it.title) }
-                    vm.playItems(ctx, all, items.indexOf(p))
-                }, onMenu = { menuFor = p }, sub = if (p.originalPath.isNotEmpty()) stringResource(R.string.from_x, Fmt.folderName(java.io.File(p.originalPath).parent ?: "")) else Fmt.size(p.size))
+                Box(Modifier.padding(horizontal = Space.l, vertical = ListItemDefaults.SegmentedGap / 2)) {
+                    VideoRow(v, onClick = {
+                        val all = items.map { PlayItem(it.privatePath, android.net.Uri.fromFile(java.io.File(it.privatePath)).toString(), it.title) }
+                        vm.playItems(ctx, all, i)
+                    }, onMenu = { menuFor = p }, sub = if (p.originalPath.isNotEmpty()) stringResource(R.string.from_x, Fmt.folderName(java.io.File(p.originalPath).parent ?: "")) else Fmt.size(p.size),
+                        shapes = ListItemDefaults.segmentedShapes(i, items.size))
+                }
             }
         }
         ExtendedFloatingActionButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
-            containerColor = vp.saffron, contentColor = vp.onSaffron, modifier = Modifier.align(Alignment.BottomEnd).padding(Space.l).testTag("addPrivate")) {
+            modifier = Modifier.align(Alignment.BottomEnd).padding(Space.l).testTag("addPrivate")) {
             Icon(Sym.Add, null); Spacer(Modifier.width(Space.s)); Text(stringResource(R.string.add_videos))
         }
     }

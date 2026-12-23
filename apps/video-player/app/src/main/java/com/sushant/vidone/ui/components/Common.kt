@@ -2,10 +2,10 @@
 
 package com.sushant.vidone.ui.components
 
-import com.sushant.vidone.ui.theme.Sym
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.View
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
@@ -31,34 +31,43 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import com.sushant.vidone.R
 import com.sushant.vidone.ui.theme.AppMotion
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalSpacing
 import com.sushant.vidone.ui.theme.LocalVp
+import com.sushant.vidone.ui.theme.Sym
 
 /** One haptics map for the whole app (android-ui-designer §18). No VIBRATE permission needed. */
 class Haptics(private val view: View) {
@@ -74,38 +83,7 @@ fun rememberHaptics(): Haptics {
     return remember(view) { Haptics(view) }
 }
 
-/** Every screen's frame: top bar (with Back when [onBack] is given), optional FAB, content. */
-@Composable
-fun ScreenScaffold(
-    title: String,
-    onBack: (() -> Unit)? = null,
-    fab: @Composable () -> Unit = {},
-    actions: @Composable () -> Unit = {},
-    content: @Composable (PaddingValues) -> Unit,
-) {
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            TopAppBar(
-                title = { Text(title, maxLines = 1) },
-                navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onClick = onBack, modifier = Modifier.testTag("back")) {
-                            Icon(Sym.ArrowBack, stringResource(R.string.cd_back))
-                        }
-                    }
-                },
-                actions = { actions() },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            )
-        },
-        floatingActionButton = fab,
-        content = content,
-    )
-}
-
-/** House card: surface colour from the theme, 1 dp border (#262626 in pure black via LocalVp). */
+/** House card: a tonal container (surfaceContainer; #1A1A1A in pure black), no border (§43.5 #3). */
 @Composable
 fun AppCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = LocalVp.current
@@ -113,7 +91,6 @@ fun AppCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = c.card),
-        border = BorderStroke(Dimens.border, c.cardBorder),
     ) { Column(Modifier.padding(vertical = LocalSpacing.current.xs), content = content) }
 }
 
@@ -165,60 +142,47 @@ fun NavRow(icon: ImageVector, title: String, subtitle: String? = null, tag: Stri
     }
 }
 
+/** The guide's shapes, fewest sides to most (every one has five or more), one per page; the last page is a circle. */
+private val guideShapes = listOf(MaterialShapes.Pentagon, MaterialShapes.Cookie6Sided, MaterialShapes.Cookie7Sided, MaterialShapes.Cookie9Sided, MaterialShapes.Cookie12Sided)
+
 /**
- * Segmented choice with equal segments and NO checkmark (icon = {}): the filled container shows the choice, so
- * the label keeps equal left/right space in both states (selected-state symmetry rule). Labels use FitText.
+ * Setup guide's next button, bottom right (house rule, Dec 2026, Pixel Play style): one Material 3 Expressive shape
+ * that morphs into the next shape on every page and turns a full circle per step; on the last page it becomes a
+ * circle with a tick. The step's label ("Get started", "Allow file access", "Next") sits beside it.
  */
 @Composable
-fun SegmentRow(options: List<String>, selected: Int, tagPrefix: String, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
-    val haptics = rememberHaptics()
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        options.forEachIndexed { i, label ->
-            SegmentedButton(
-                selected = i == selected,
-                onClick = { if (i != selected) { haptics.tick(); onSelect(i) } },
-                shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                icon = {},
-                label = { FitText(label) },
-                modifier = Modifier.testTag("${tagPrefix}_$i"),
-            )
+fun MorphButton(step: Int, last: Boolean, label: String, onClick: () -> Unit) {
+    val sp = LocalSpacing.current
+    val reduced = com.sushant.vidone.ui.theme.rememberReducedMotion()
+    val target = if (last) MaterialShapes.Circle else guideShapes[(step - 1).coerceIn(0, guideShapes.lastIndex)]
+    var from by remember { mutableStateOf(target) }
+    var to by remember { mutableStateOf(target) }
+    val progress = remember { Animatable(1f) }
+    LaunchedEffect(target) {
+        if (target !== to) {
+            from = to; to = target
+            if (reduced) progress.snapTo(1f) else { progress.snapTo(0f); progress.animateTo(1f, AppMotion.morph()) }
         }
     }
-}
-
-/** Setup guide's next button: circle → rounded square → leaf, a quarter turn every step, a tick on the last. */
-@Composable
-fun MorphButton(step: Int, last: Boolean, label: String, onClick: () -> Unit) {
-    val c = LocalVp.current
-    val shape = step % 3
-    val round = Dimens.morphButtonHeight / 2
-    val tl by animateDpAsState(if (shape == 1) LocalSpacing.current.l else round, AppMotion.morph(), label = "tl")
-    val tr by animateDpAsState(if (shape == 2) {
-        LocalSpacing.current.xs
-    } else if (shape == 1) {
-        LocalSpacing.current.l
-    } else {
-        round
-    }, AppMotion.morph(), label = "tr")
-    val turn by animateFloatAsState(step * 90f, AppMotion.turn(), label = "turn")
-    val sp = LocalSpacing.current
+    val morph = remember(from, to) { androidx.graphics.shapes.Morph(from, to) }
+    val turn by animateFloatAsState(if (reduced) 0f else step * 360f, AppMotion.turn(), label = "turn")
+    val color = MaterialTheme.colorScheme.primary
     Row(
-        Modifier.heightIn(min = Dimens.morphButtonHeight).clip(RoundedCornerShape(round)).background(MaterialTheme.colorScheme.primary)
-            .clickable(onClick = onClick).padding(start = sp.l + sp.xs, end = sp.xs + sp.xxs).testTag("setup_next"),
+        Modifier.clip(CircleShape).clickable(onClick = onClick).semantics { contentDescription = label; role = Role.Button }.padding(start = sp.m).testTag("setup_next"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
     ) {
-        Text(label, color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Text(label, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, maxLines = 1,
+            modifier = Modifier.clearAndSetSemantics { })
         Spacer(Modifier.width(sp.m))
-        Box(
-            Modifier.size(Dimens.morphButton).rotate(if (last) 0f else turn)
-                .clip(RoundedCornerShape(topStart = tl, topEnd = tr, bottomEnd = tl, bottomStart = tr)).background(c.saffron),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                if (last) Sym.Check else Sym.ArrowForward, null,
-                tint = c.onSaffron, modifier = Modifier.rotate(if (last) 0f else -turn),
+        Box(Modifier.size(Dimens.morphButtonHeight), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.matchParentSize().graphicsLayer { rotationZ = turn }.drawBehind {
+                    val path = morph.toPath(progress.value)
+                    path.transform(Matrix().apply { scale(size.width, size.height) })
+                    drawPath(path, color)
+                },
             )
+            Icon(if (last) Sym.Check else Sym.ArrowForward, null, tint = MaterialTheme.colorScheme.onPrimary)
         }
     }
 }

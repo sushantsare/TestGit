@@ -2,13 +2,13 @@
 
 package com.sushant.vidone.ui.screens
 
-import com.sushant.vidone.ui.theme.Sym
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,8 +22,8 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.*
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,6 +45,7 @@ import com.sushant.vidone.ui.components.*
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalSpacing
 import com.sushant.vidone.ui.theme.LocalVp
+import com.sushant.vidone.ui.theme.Sym
 import com.sushant.vidone.ui.theme.VpShapes
 
 enum class LibTab { FOLDERS, ALL, RECENT }
@@ -74,9 +76,9 @@ fun sortFolders(list: List<Folder>, s: Settings): List<Folder> {
 }
 
 /**
- * Library (mockups-mx-format/mx-01): search bar app bar, big "Library" headline, connected Folders / All videos /
- * Recent group, Continue-watching hero, folders as an Expressive grouped list, and MX's bottom-right resume button
- * that slides in once the hero has scrolled away.
+ * Library (1.2.0 mockup 1): the Material 3 Expressive search app bar (gear last on phones), connected
+ * Folders / All videos / Recent group, a count line with Sort and List/Grid, then the segmented list.
+ * No Continue-watching row: the resume button (bottom right) is the one way to resume (Sushant, Dec 2026).
  */
 @UnstableApi
 @Composable
@@ -103,47 +105,43 @@ fun LibraryScreen(vm: MainVm) {
 
     val visibleFolders = remember(lib, s) { sortFolders(lib.folders.filter { s.showHiddenFolders || it.path !in lib.hiddenFolders }, s) }
     val visibleVideos = remember(lib, s) { lib.videos.filter { s.showHiddenFolders || it.e.folder !in lib.hiddenFolders } }
-    val cont = remember(lib) { visibleVideos.filter { it.inProgress }.maxByOrNull { it.state?.lastPlayedAt ?: 0 } }
-    val listState = rememberLazyListState()
-    val gridState = rememberLazyGridState()
-    // the resume button only shows once the Continue-watching card is off screen (never the same action twice)
-    val heroGone by remember(cont, tab, s.libraryGrid) {
-        derivedStateOf {
-            cont == null || tab != LibTab.FOLDERS ||
-                (if (s.libraryGrid) gridState.firstVisibleItemIndex > 0 else listState.firstVisibleItemIndex > 0)
-        }
-    }
 
-    TabScaffold(vm, "home", fab = { if (hasAccess) ResumeFab(vm, visible = heroGone) }) { pad ->
+    TabScaffold(vm, "home", topBar = { LibrarySearchBar() }, fab = { if (hasAccess) ResumeFab(vm) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             Spacer(Modifier.height(sp.s))
-            // title row first (sort + list/grid), then the search box (no Private entry here: Settings only)
-            val shown = lib.folders
-            val total = stringResource(R.string.total_on_phone, pluralStringResourceSafe(R.plurals.videos_count, shown.sumOf { it.count }), Fmt.size(shown.sumOf { it.size }))
-            Headline(stringResource(R.string.library), subtitle = if (lib.loaded && shown.isNotEmpty()) total else null) {
-                IconButton(onClick = { sortSheet = true }, modifier = Modifier.testTag("sort")) { Icon(Sym.Sort, stringResource(R.string.sort_view)) }
-                // one list/grid switch for the whole Library: Folders uses the folder view, All videos / Recent the video view
-                val grid = if (tab == LibTab.FOLDERS) s.libraryGrid else s.folderGrid
-                IconButton(onClick = {
-                    vm.updateSettings { x -> if (tab == LibTab.FOLDERS) x.copy(libraryGrid = !x.libraryGrid) else x.copy(folderGrid = !x.folderGrid) }
-                }, modifier = Modifier.testTag("toggleView")) {
-                    Icon(if (grid) Sym.ViewList else Sym.GridView, stringResource(if (grid) R.string.show_as_list else R.string.show_as_grid))
-                }
-            }
-            SearchPill(stringResource(R.string.search_hint), onClick = { nav.navigate("search") })
-            Spacer(Modifier.height(sp.m)) // breathing room before the Folders / All videos / Recent buttons
             ConnectedChoice(
                 listOf(stringResource(R.string.tab_folders), stringResource(R.string.tab_all), stringResource(R.string.tab_recent)),
                 tab.ordinal, "libtab",
             ) { tab = LibTab.entries[it] }
-            Spacer(Modifier.height(sp.m))
             if (!hasAccess) {
                 EmptyState(Sym.FolderOff, stringResource(R.string.no_access_t), stringResource(R.string.no_access_b),
                     modifier = Modifier.padding(top = sp.xl), action = stringResource(R.string.allow_access),
                     onAction = { if (!Access.openAllFilesPage(ctx)) legacy.launch(Access.legacyPermissions) })
                 return@Column
             }
-            PullToRefreshBox(isRefreshing = scanning, onRefresh = { vm.rescan() }, modifier = Modifier.fillMaxSize()) {
+            // one count line with the two view actions (Recent has neither: it is always newest first, as a list)
+            if (tab != LibTab.RECENT && lib.loaded) {
+                val count = if (tab == LibTab.FOLDERS) {
+                    pluralStringResourceSafe(R.plurals.folders_count, visibleFolders.size) + " · " + pluralStringResourceSafe(R.plurals.videos_count, visibleFolders.sumOf { it.count })
+                } else {
+                    pluralStringResourceSafe(R.plurals.videos_count, visibleVideos.size) + " · " + sortLabel(s)
+                }
+                Row(Modifier.fillMaxWidth().padding(start = sp.l + sp.xs, end = sp.s, top = sp.s), verticalAlignment = Alignment.CenterVertically) {
+                    Text(count, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).testTag("page_total"))
+                    IconButton(onClick = { sortSheet = true }, modifier = Modifier.testTag("sort")) { Icon(Sym.Sort, stringResource(R.string.sort_view)) }
+                    // one list/grid switch: Folders uses the folder view, All videos the video view
+                    val grid = if (tab == LibTab.FOLDERS) s.libraryGrid else s.folderGrid
+                    IconButton(onClick = {
+                        vm.updateSettings { x -> if (tab == LibTab.FOLDERS) x.copy(libraryGrid = !x.libraryGrid) else x.copy(folderGrid = !x.folderGrid) }
+                    }, modifier = Modifier.testTag("toggleView")) {
+                        Icon(if (grid) Sym.ViewList else Sym.GridView, stringResource(if (grid) R.string.show_as_list else R.string.show_as_grid))
+                    }
+                }
+            } else {
+                Spacer(Modifier.height(sp.s))
+            }
+            RefreshBox(refreshing = scanning, onRefresh = { vm.rescan() }, modifier = Modifier.fillMaxSize()) {
                 when (tab) {
                     LibTab.FOLDERS -> {
                         if (lib.loaded && visibleFolders.isEmpty() && !scanning) {
@@ -152,13 +150,13 @@ fun LibraryScreen(vm: MainVm) {
                         } else if (expanded) {
                             val sel = selectedFolder?.let { p -> visibleFolders.firstOrNull { it.path == p } } ?: visibleFolders.firstOrNull()
                             Row(Modifier.fillMaxSize()) {
-                                FolderList(Modifier.widthIn(max = Dimens.contentMaxWidth / 2).fillMaxHeight(), visibleFolders, cont, vm, s, selected = sel?.path, listState, gridState,
-                                    onOpen = { selectedFolder = it.path }, onMenu = { folderMenu = it }, onToggleView = { vm.updateSettings { x -> x.copy(libraryGrid = !x.libraryGrid) } })
+                                FolderList(Modifier.widthIn(max = Dimens.contentMaxWidth / 2).fillMaxHeight(), visibleFolders, s, selected = sel?.path,
+                                    onOpen = { selectedFolder = it.path }, onMenu = { folderMenu = it })
                                 if (sel != null) FolderContent(vm, sel, Modifier.weight(1f), onMenu = { v, q -> menuFor = v; menuQueue = q })
                             }
                         } else {
-                            FolderList(Modifier.fillMaxSize(), visibleFolders, cont, vm, s, selected = null, listState, gridState,
-                                onOpen = { nav.navigate("folder/" + enc(it.path)) }, onMenu = { folderMenu = it }, onToggleView = { vm.updateSettings { x -> x.copy(libraryGrid = !x.libraryGrid) } })
+                            FolderList(Modifier.fillMaxSize(), visibleFolders, s, selected = null,
+                                onOpen = { nav.navigate("folder/" + enc(it.path)) }, onMenu = { folderMenu = it })
                         }
                     }
 
@@ -174,123 +172,97 @@ fun LibraryScreen(vm: MainVm) {
     folderMenu?.let { f -> FolderMenu(vm, f.path, f.isCourse) { folderMenu = null } }
 }
 
-/** Continue-watching hero: big indigo card, thumbnail, title, wavy progress and a cookie-shaped play button. */
-@UnstableApi
+/**
+ * Material 3 Expressive search app bar (AppBarWithSearch): a search icon at the start and one trailing slot, the
+ * gear (phones only). Tapping the field opens the Search page, which owns typing and results.
+ */
 @Composable
-fun ContinueCard(v: Video, vm: MainVm, label: String = stringResource(R.string.continue_watching)) {
-    val ctx = LocalContext.current
-    val sp = LocalSpacing.current
-    val vp = LocalVp.current
-    val lib by vm.library.collectAsStateWithLifecycle()
-    val play = { val f = lib.folder(v.e.folder); val q = f?.let { vm.folderQueue(it) } ?: listOf(v); vm.play(ctx, q, q.indexOf(v).coerceAtLeast(0)) }
-    val heroBg = MaterialTheme.colorScheme.primaryContainer
-    val heroInk = MaterialTheme.colorScheme.onPrimaryContainer
-    Column(
-        Modifier.padding(horizontal = sp.l).fillMaxWidth().clip(VpShapes.hero).background(heroBg).clickable(onClick = play).padding(sp.l).testTag("continue"),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Thumb(v, Dimens.heroThumbW, Dimens.heroThumbH, progress = 0f, shape = VpShapes.tile)
-            Spacer(Modifier.width(sp.m + sp.xxs))
-            Column(Modifier.weight(1f)) {
-                Text(label.uppercase(), style = MaterialTheme.typography.labelMedium, color = heroInk)
-                Text(v.e.title, style = MaterialTheme.typography.titleLarge, color = heroInk, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val speed = v.state?.speed ?: 1f
-                Text(stringResource(R.string.x_of_y, Fmt.duration(v.state?.positionMs ?: 0), Fmt.duration(v.e.durationMs)) + if (speed != 1f) " · ${Fmt.speed(speed)}" else "",
-                    style = MaterialTheme.typography.bodySmall, color = heroInk)
-            }
-        }
-        Spacer(Modifier.height(sp.m))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            WavyBar(v.progress, Modifier.weight(1f).height(Dimens.progressH), color = vp.saffron, track = heroInk.copy(alpha = 0.25f))
-            Spacer(Modifier.width(sp.l))
-            SaffronPlay(play, stringResource(R.string.resume_x, v.e.title))
+private fun LibrarySearchBar() {
+    val nav = LocalNav.current
+    val focus = LocalFocusManager.current
+    val state = rememberSearchBarState()
+    val text = rememberTextFieldState()
+    LaunchedEffect(state.targetValue) {
+        if (state.targetValue == SearchBarValue.Expanded) {
+            focus.clearFocus()
+            state.snapTo(0f)
+            nav.navigate("search") { launchSingleTop = true }
         }
     }
+    AppBarWithSearch(
+        state = state,
+        inputField = {
+            SearchBarDefaults.InputField(
+                textFieldState = text, searchBarState = state, onSearch = {},
+                placeholder = { Text(stringResource(R.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                leadingIcon = { Icon(Sym.Search, null) },
+                modifier = Modifier.testTag("open_search"),
+            )
+        },
+        actions = { GearButton() },
+        colors = SearchBarDefaults.appBarWithSearchColors(appBarContainerColor = MaterialTheme.colorScheme.background),
+    )
 }
 
 @UnstableApi
 @Composable
-private fun FolderList(modifier: Modifier, folders: List<Folder>, cont: Video?, vm: MainVm, s: Settings, selected: String?,
-    listState: LazyListState, gridState: LazyGridState,
-    onOpen: (Folder) -> Unit, onMenu: (Folder) -> Unit, onToggleView: () -> Unit) {
+private fun FolderList(modifier: Modifier, folders: List<Folder>, s: Settings, selected: String?, onOpen: (Folder) -> Unit, onMenu: (Folder) -> Unit) {
     val sp = LocalSpacing.current
-    val total = folders.sumOf { it.count }
     if (s.libraryGrid) {
-        LazyVerticalGrid(GridCells.Adaptive(Dimens.illustrationFirst - sp.l), modifier, state = gridState,
-            contentPadding = PaddingValues(start = sp.m, end = sp.m, bottom = Dimens.resumeFab + sp.xl), horizontalArrangement = Arrangement.spacedBy(sp.s), verticalArrangement = Arrangement.spacedBy(sp.s)) {
-            if (cont != null) item(span = { GridItemSpan(maxLineSpan) }) { Column { ContinueCard(cont, vm); Spacer(Modifier.height(sp.l)) } }
-            item(span = { GridItemSpan(maxLineSpan) }) { FolderCountHeader(folders.size, total, s.libraryGrid, onToggleView) }
+        LazyVerticalGrid(GridCells.Adaptive(Dimens.illustrationFirst - sp.l), modifier,
+            contentPadding = PaddingValues(start = sp.m, end = sp.m, top = sp.xs, bottom = Dimens.resumeFab + sp.xl), horizontalArrangement = Arrangement.spacedBy(sp.s), verticalArrangement = Arrangement.spacedBy(sp.s)) {
             items(folders, key = { it.path }) { f -> FolderCell(f, selected == f.path, { onOpen(f) }, { onMenu(f) }) }
         }
     } else {
-        LazyColumn(modifier, state = listState, contentPadding = PaddingValues(bottom = Dimens.resumeFab + sp.xl)) {
-            if (cont != null) item(key = "hero") { ContinueCard(cont, vm); Spacer(Modifier.height(sp.l)) }
-            item(key = "count") { FolderCountHeader(folders.size, total, s.libraryGrid, onToggleView) }
-            item(key = "folders") {
-                GroupedList(folders, key = { it.path }) { f, shape -> GroupRow(shape) { FolderRow(f, selected == f.path, { onOpen(f) }, { onMenu(f) }) } }
+        LazyColumn(modifier, contentPadding = PaddingValues(top = sp.xs, bottom = Dimens.resumeFab + sp.xl)) {
+            items(folders.size, key = { folders[it].path }) { i ->
+                Box(Modifier.padding(horizontal = sp.l, vertical = ListItemDefaults.SegmentedGap / 2)) {
+                    FolderRow(folders[i], ListItemDefaults.segmentedShapes(i, folders.size), selected == folders[i].path, { onOpen(folders[i]) }, { onMenu(folders[i]) })
+                }
             }
         }
     }
-}
-
-@Composable
-private fun FolderCountHeader(folders: Int, videos: Int, grid: Boolean, onToggle: () -> Unit) {
-    val sp = LocalSpacing.current
-    // count only: the list/grid switch lives next to Sort in the title row
-    SectionLabel(pluralStringResourceSafe(R.plurals.folders_count, folders) + " · " + pluralStringResourceSafe(R.plurals.videos_count, videos))
 }
 
 @Composable
 fun pluralStringResourceSafe(id: Int, n: Int): String = androidx.compose.ui.res.pluralStringResource(id, n, n)
 
+/** One folder (segmented list item): newest video's frame, name, "24 videos · 6.1 GB", "3 new". Long-press: folder menu. */
 @Composable
-private fun FolderRow(f: Folder, selected: Boolean, onClick: () -> Unit, onMenu: () -> Unit) {
-    val vp = LocalVp.current
-    val sp = LocalSpacing.current
-    Row(Modifier.fillMaxWidth().heightIn(min = Dimens.listRowMin).background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-        .clickable(onClick = onClick).padding(start = sp.m + sp.xxs, end = sp.xs, top = sp.m, bottom = sp.m).testTag("folder:${f.name}"), verticalAlignment = Alignment.CenterVertically) {
-        FolderIcon(f)
-        Spacer(Modifier.width(sp.m + sp.xxs))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(f.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                if (f.isCourse) { Spacer(Modifier.width(sp.s)); Badge(stringResource(R.string.course_badge), vp.info, vp.onInfo) } else if (f.newCount > 0) { Spacer(Modifier.width(sp.s)); Badge(stringResource(R.string.n_new, f.newCount)) }
-            }
+private fun FolderRow(f: Folder, shapes: ListItemShapes, selected: Boolean, onClick: () -> Unit, onMenu: () -> Unit) {
+    val haptics = rememberHaptics()
+    SegmentedListItem(
+        onClick = onClick, shapes = shapes, onLongClick = { haptics.longPress(); onMenu() }, onLongClickLabel = stringResource(R.string.more_options_for, f.name),
+        colors = if (selected) segSelectedColors() else segColors(),
+        modifier = Modifier.testTag("folder:${f.name}"),
+        leadingContent = { FolderIcon(f) },
+        supportingContent = {
             val sub = pluralStringResourceSafe(if (f.isCourse) R.plurals.lectures_count else R.plurals.videos_count, f.count) +
                 if (f.isCourse) " · " + stringResource(R.string.pct_done, f.percent) else " · " + Fmt.size(f.size)
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (f.isCourse) MiniBar(f.percent / 100f, Modifier.padding(top = sp.s).width(Dimens.illustrationFirst - sp.xxl))
-        }
-        IconButton(onClick = onMenu) { Icon(Sym.MoreVert, stringResource(R.string.more_options_for, f.name), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-    }
+            Text(sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        },
+        trailingContent = when {
+            f.isCourse -> { { Badge(stringResource(R.string.course_badge), MaterialTheme.colorScheme.tertiary) } }
+            f.newCount > 0 -> { { Badge(stringResource(R.string.n_new, f.newCount)) } }
+            else -> null
+        },
+    ) { Text(f.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
-/** Folder icon on an Expressive shape (cookie, clover, sunny...), stable per folder. */
+/** A folder is shown by its newest video's frame (rounded square, §43.5 #7 real content). */
 @Composable
-fun FolderIcon(f: Folder, size: Dp = Dimens.folderShape) {
-    val vp = LocalVp.current
-    val n = f.name.lowercase()
-    val icon = when {
-        f.isCourse -> Sym.School
-        "camera" in n || "dcim" in n -> Sym.PhotoCamera
-        "whatsapp" in n -> Sym.Chat
-        "download" in n -> Sym.Download
-        "movie" in n -> Sym.Movie
-        "telegram" in n -> Sym.Send
-        "screen" in n -> Sym.ScreenshotMonitor
-        "private" in n -> Sym.Lock
-        else -> Sym.Folder
-    }
-    val (bg, fg) = if (f.isCourse) vp.info to vp.onInfo else MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
-    ShapedIcon(icon, VpShapes.folderIcon(f.path.hashCode()), bg, fg, size)
+fun FolderIcon(f: Folder, size: Dp = Dimens.folderThumb) {
+    val newest = remember(f) { f.videos.maxByOrNull { it.e.dateAdded } }
+    Thumb(newest, size, size, showDuration = false, progress = 0f, seed = f.path.hashCode(), shape = VpShapes.thumbSmall)
 }
 
 @Composable
 private fun FolderCell(f: Folder, selected: Boolean, onClick: () -> Unit, onMenu: () -> Unit) {
     val vp = LocalVp.current
     val sp = LocalSpacing.current
-    Column(Modifier.clip(VpShapes.tile).background(vp.card).then(if (selected) Modifier.border(Dimens.border * 2, MaterialTheme.colorScheme.primary, VpShapes.tile) else Modifier)
-        .clickable(onClick = onClick).padding(sp.s).testTag("folder:${f.name}")) {
+    val haptics = rememberHaptics()
+    Column(Modifier.clip(MaterialTheme.shapes.large).background(if (selected) MaterialTheme.colorScheme.secondaryContainer else vp.card)
+        .combinedClickable(onClick = onClick, onLongClick = { haptics.longPress(); onMenu() }).padding(sp.s).testTag("folder:${f.name}")) {
         val sample = f.videos.sortedByDescending { it.e.dateAdded }.take(4)
         BoxWithConstraints {
             val w = (maxWidth - sp.xs) / 2
@@ -303,12 +275,11 @@ private fun FolderCell(f: Folder, selected: Boolean, onClick: () -> Unit, onMenu
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).padding(top = sp.s, start = sp.xxs)) {
+            Column(Modifier.weight(1f).padding(top = sp.s, start = sp.xxs, bottom = sp.xs)) {
                 Text(f.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(pluralStringResourceSafe(R.plurals.videos_count, f.count) + if (f.isCourse) " · ${f.percent}%" else "",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
-            IconButton(onClick = onMenu, modifier = Modifier.size(Dimens.touchTarget)) { Icon(Sym.MoreVert, stringResource(R.string.more_options_for, f.name), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
 }
@@ -330,12 +301,10 @@ private fun AllVideos(vm: MainVm, videos: List<Video>, s: Settings, onMenu: (Vid
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = sp.l), horizontalArrangement = Arrangement.spacedBy(sp.s)) {
             listOf(VFilter.ALL to R.string.f_all, VFilter.UNWATCHED to R.string.f_unwatched, VFilter.PROGRESS to R.string.f_progress, VFilter.HD to R.string.f_hd).forEach { (f, label) ->
-                FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text(stringResource(label)) }, shape = if (filter == f) VpShapes.chipOn else VpShapes.chip,
-                    modifier = Modifier.testTag("filter_${f.name}"))
+                FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text(stringResource(label)) }, modifier = Modifier.testTag("filter_${f.name}"))
             }
         }
-        // count only: the list/grid switch is the one next to Sort at the top (it follows the open tab)
-        SectionLabel(pluralStringResourceSafe(R.plurals.videos_count, list.size) + " · " + sortLabel(s))
+        Spacer(Modifier.height(sp.s))
         if (list.isEmpty()) {
             EmptyState(Sym.SearchOff, stringResource(R.string.no_match_t), stringResource(R.string.no_match_b),
                 action = stringResource(R.string.clear_filters), onAction = { filter = VFilter.ALL })
@@ -381,13 +350,12 @@ fun androidx.compose.foundation.lazy.LazyListScope.itemsGrouped(
     items(list.size, key = { list[it].key }) { i ->
         val v = list[i]
         val sp = LocalSpacing.current
-        Box(Modifier.padding(horizontal = sp.l, vertical = Dimens.groupGap / 2)) {
-            GroupRow(VpShapes.groupItem(i, list.size)) {
-                if (sub != null) {
-                    VideoRow(v, { onPlay(v) }, { onMenu(v) }, sub = sub(v), onLongClick = onLongPress?.let { f -> { f(v) } }, selected = selection?.contains(v.key), card = true, highlight = highlight)
-                } else {
-                    VideoRow(v, { onPlay(v) }, { onMenu(v) }, onLongClick = onLongPress?.let { f -> { f(v) } }, selected = selection?.contains(v.key), card = true, highlight = highlight)
-                }
+        val shapes = ListItemDefaults.segmentedShapes(i, list.size)
+        Box(Modifier.padding(horizontal = sp.l, vertical = ListItemDefaults.SegmentedGap / 2)) {
+            if (sub != null) {
+                VideoRow(v, { onPlay(v) }, { onMenu(v) }, sub = sub(v), onLongClick = onLongPress?.let { f -> { f(v) } }, selected = selection?.contains(v.key), highlight = highlight, shapes = shapes)
+            } else {
+                VideoRow(v, { onPlay(v) }, { onMenu(v) }, onLongClick = onLongPress?.let { f -> { f(v) } }, selected = selection?.contains(v.key), highlight = highlight, shapes = shapes)
             }
         }
     }
@@ -452,7 +420,7 @@ private fun SortSheet(vm: MainVm, s: Settings, onDismiss: () -> Unit) {
     val nav = LocalNav.current
     val sp = LocalSpacing.current
     val tabs by vm.navTabs.collectAsStateWithLifecycle()
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = LocalVp.current.card, shape = VpShapes.sheet) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(bottom = sp.xl)) {
             Text(stringResource(R.string.sort_view), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = sp.xl, bottom = sp.s))
             listOf(SortBy.NAME to R.string.sort_name, SortBy.DATE to R.string.sort_date, SortBy.SIZE to R.string.sort_size, SortBy.LENGTH to R.string.sort_length, SortBy.LAST_PLAYED to R.string.sort_last).forEach { (k, l) ->
@@ -463,10 +431,6 @@ private fun SortSheet(vm: MainVm, s: Settings, onDismiss: () -> Unit) {
             Spacer(Modifier.height(sp.s))
             ConnectedChoice(listOf(stringResource(R.string.desc_first), stringResource(R.string.asc_first)), if (s.sortAsc) 1 else 0, "sortdir") { i ->
                 vm.updateSettings { it.copy(sortAsc = i == 1) }
-            }
-            GroupTitle(stringResource(R.string.view))
-            ConnectedChoice(listOf(stringResource(R.string.list), stringResource(R.string.grid)), if (s.libraryGrid) 1 else 0, "viewmode") { i ->
-                vm.updateSettings { it.copy(libraryGrid = i == 1, folderGrid = i == 1) }
             }
             Spacer(Modifier.height(sp.s))
             SettingRow(Sym.VisibilityOff, stringResource(R.string.show_hidden_folders), checked = s.showHiddenFolders, tag = "show_hidden") { vm.updateSettings { it.copy(showHiddenFolders = !it.showHiddenFolders) } }

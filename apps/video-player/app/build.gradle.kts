@@ -72,6 +72,14 @@ composeCompiler {
     includeComposeMappingFile.set(false)
 }
 
+// Material 3 Expressive components (flexible app bars, segmented lists, wide rail, loading indicators) are
+// still marked experimental in material3 1.5; the app opts in once here instead of in every file.
+kotlin {
+    compilerOptions {
+        optIn.addAll("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi", "androidx.compose.material3.ExperimentalMaterial3Api")
+    }
+}
+
 dependencies {
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)

@@ -1,6 +1,5 @@
 package com.sushant.vidone.ui.screens
 
-import com.sushant.vidone.ui.theme.Sym
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,6 +34,7 @@ import com.sushant.vidone.ui.theme.LocalSpacing
 import com.sushant.vidone.ui.theme.LocalVp
 import com.sushant.vidone.ui.theme.PlayerColors
 import com.sushant.vidone.ui.theme.SubtitlePalette
+import com.sushant.vidone.ui.theme.Sym
 import com.sushant.vidone.ui.theme.VpShapes
 import com.sushant.vidone.ui.theme.isDark
 
@@ -50,24 +50,25 @@ fun SettingsScreen(vm: MainVm) {
     var pick by remember { mutableStateOf<String?>(null) }
     var clearHist by remember { mutableStateOf(false) }
     var bio by remember { mutableStateOf(vm.app.pin.biometric) }
-    TabScaffold(vm, "settings") { pad ->
+    // phones: a page with Back (opened from the gear); wide windows: the last rail destination, no Back
+    val page: @Composable (PaddingValues) -> Unit = { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = sp.xl)) {
-            Headline(stringResource(R.string.settings))
-
             GroupTitle(stringResource(R.string.appearance))
             ConnectedChoice(
                 listOf(stringResource(R.string.theme_system), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)),
                 s.theme.ordinal, "theme",
             ) { i -> vm.updateSettings { it.copy(theme = ThemeMode.entries[i]) } }
             Spacer(Modifier.height(sp.m))
-            SettingsGroup(rows = listOf(
-                {
-                    SettingRow(Sym.Contrast, stringResource(R.string.pure_black),
-                        stringResource(if (dark) R.string.pure_black_sub else R.string.pure_black_sub_off),
-                        checked = s.pureBlack && dark, tag = "pure_black") { if (dark) vm.updateSettings { it.copy(pureBlack = !it.pureBlack) } }
-                },
-                { SettingRow(Sym.Tab, stringResource(R.string.customize_tabs), tabs.joinToString(", ") { it.label }, chevron = true, tag = "customizeTabs") { nav.navigate("tabs") } },
-            ))
+            SettingsGroup(rows = buildList<@Composable () -> Unit> {
+                // Pure black only exists in dark mode, so the switch is only shown there
+                if (dark) {
+                    add {
+                        SettingRow(Sym.Contrast, stringResource(R.string.pure_black), stringResource(R.string.pure_black_sub),
+                            checked = s.pureBlack, tag = "pure_black") { vm.updateSettings { it.copy(pureBlack = !it.pureBlack) } }
+                    }
+                }
+                add { SettingRow(Sym.Tab, stringResource(R.string.customize_tabs), tabs.joinToString(", ") { it.label }, chevron = true, tag = "customizeTabs") { nav.navigate("tabs") } }
+            })
 
             GroupTitle(stringResource(R.string.player))
             SettingsGroup(rows = listOf(
@@ -105,6 +106,11 @@ fun SettingsScreen(vm: MainVm) {
                 { SettingRow(Sym.Info, stringResource(R.string.about), stringResource(R.string.version_x, BuildConfig.VERSION_NAME), chevron = true, tag = "open_about") { nav.navigate("about") } },
             ))
         }
+    }
+    if (isWide()) {
+        TabScaffold(vm, "settings", topBar = { TabTopBar(stringResource(R.string.settings)) }, content = page)
+    } else {
+        InnerScaffold(stringResource(R.string.settings), large = true, content = page)
     }
     when (pick) {
         "layout" -> LayoutPickDialog(s.playerLayout, { pick = null }) { v -> vm.updateSettings { it.copy(playerLayout = v) }; pick = null }
@@ -220,7 +226,7 @@ fun SubtitleStyleScreen(vm: MainVm) {
                 { SettingRow(Sym.FormatColorFill, stringResource(R.string.sub_background), stringResource(R.string.sub_background_b), checked = s.subBackground, tag = "subbg") { vm.updateSettings { it.copy(subBackground = !it.subBackground) } } },
             ))
             GroupTitle(stringResource(R.string.sub_position))
-            Slider(value = s.subBottomPad.toFloat(), onValueChange = { v -> vm.updateSettings { it.copy(subBottomPad = v.toInt()) } }, valueRange = 8f..120f, modifier = Modifier.padding(horizontal = sp.xl).testTag("subpos"))
+            AppSlider(s.subBottomPad.toFloat(), { v -> vm.updateSettings { it.copy(subBottomPad = v.toInt()) } }, range = 8f..120f, modifier = Modifier.padding(horizontal = sp.xl).testTag("subpos"))
         }
     }
 }
@@ -255,19 +261,19 @@ fun SoundScreen(vm: MainVm) {
                     val cur = s.eqBands.getOrNull(b) ?: eq.getBandLevel(b.toShort()).toInt()
                     Row(Modifier.padding(horizontal = sp.xl), verticalAlignment = Alignment.CenterVertically) {
                         Text(if (freq >= 1000) "${freq / 1000} kHz" else "$freq Hz", style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(sp.huge))
-                        Slider(value = cur.toFloat(), onValueChange = { v ->
+                        AppSlider(cur.toFloat(), { v ->
                             vm.updateSettings { st -> val l = (st.eqBands.takeIf { it.size == bands.size } ?: bands.map { eq.getBandLevel(it.toShort()).toInt() }).toMutableList(); l[b] = v.toInt(); st.copy(eqBands = l, eqPreset = -1, eqEnabled = true) }
                             vm.app.engine.applyFx()
-                        }, valueRange = range[0].toFloat()..range[1].toFloat(), modifier = Modifier.weight(1f))
+                        }, range = range[0].toFloat()..range[1].toFloat(), modifier = Modifier.weight(1f))
                         Text("${cur / 100} dB", style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(sp.huge - sp.s), textAlign = TextAlign.End)
                     }
                 }
             }
             GroupTitle(stringResource(R.string.bass_boost))
-            Slider(value = s.bassBoost.toFloat(), onValueChange = { v -> vm.updateSettings { it.copy(bassBoost = v.toInt()) }; vm.app.engine.applyFx() }, valueRange = 0f..1000f, modifier = Modifier.padding(horizontal = sp.xl).testTag("bass"))
+            AppSlider(s.bassBoost.toFloat(), { v -> vm.updateSettings { it.copy(bassBoost = v.toInt()) }; vm.app.engine.applyFx() }, range = 0f..1000f, modifier = Modifier.padding(horizontal = sp.xl).testTag("bass"))
             GroupTitle(stringResource(R.string.boost_limit))
             Text(stringResource(R.string.boost_limit_b, s.boostMax), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = sp.xl))
-            Slider(value = s.boostMax.toFloat(), onValueChange = { v -> vm.updateSettings { it.copy(boostMax = (v / 10).toInt() * 10) } }, valueRange = 100f..200f, modifier = Modifier.padding(horizontal = sp.xl).testTag("boostmax"))
+            AppSlider(s.boostMax.toFloat(), { v -> vm.updateSettings { it.copy(boostMax = (v / 10).toInt() * 10) } }, range = 100f..200f, modifier = Modifier.padding(horizontal = sp.xl).testTag("boostmax"))
         }
     }
 }

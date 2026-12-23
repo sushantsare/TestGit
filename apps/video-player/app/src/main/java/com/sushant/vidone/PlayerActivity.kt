@@ -89,7 +89,8 @@ class PlayerActivity : AppCompatActivity() {
         hideBars()
         ContextCompat.registerReceiver(this, pipReceiver, IntentFilter(ACTION_PIP), ContextCompat.RECEIVER_NOT_EXPORTED)
         setContent {
-            VpTheme(app.prefs.now.theme, app.prefs.now.pureBlack) {
+            // the player is always dark, whatever the app theme (its toolbar, sheets and dialogs too)
+            VpTheme(com.sushant.vidone.data.ThemeMode.DARK, app.prefs.now.pureBlack) {
                 PlayerHost(this, app, onBack = { finishPlayer() })
             }
         }

@@ -72,3 +72,21 @@ object PlayerMotion {
     fun <T> slideIn(): FiniteAnimationSpec<T> = tween(250)
     fun <T> slideOut(): FiniteAnimationSpec<T> = tween(200)
 }
+
+/**
+ * Floating buttons appear and leave softly (android-ui-designer §19, Dec 2026): grow from 60 % with a fade on a
+ * decelerate curve, leave faster on an accelerate curve; the shadow scales and fades with the button.
+ * A button whose condition flips within [SETTLE_MS] keeps its current state (no flicker).
+ */
+object FabMotion {
+    const val FROM_SCALE = 0.6f
+    const val SETTLE_MS = 300L
+    fun <T> enter(): FiniteAnimationSpec<T> = tween(250, easing = androidx.compose.animation.core.CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f))
+    fun <T> exit(): FiniteAnimationSpec<T> = tween(180, easing = androidx.compose.animation.core.CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f))
+}
+
+/** Up next card in the player and the timeline preview bubble. */
+object UpNextMotion {
+    fun <T> show(): FiniteAnimationSpec<T> = tween(250, easing = FastOutSlowInEasing)
+    fun <T> hide(): FiniteAnimationSpec<T> = tween(180)
+}

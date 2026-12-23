@@ -2,7 +2,6 @@
 
 package com.sushant.vidone.ui.screens
 
-import com.sushant.vidone.ui.theme.Sym
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,9 +28,11 @@ import com.sushant.vidone.ui.components.*
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalSpacing
 import com.sushant.vidone.ui.theme.LocalVp
+import com.sushant.vidone.ui.theme.Sym
 import com.sushant.vidone.ui.theme.VpShapes
 
-/** Inside a folder (mockups-mx-format/mx-03): big-thumbnail cards, NEW tags, Play all in the top bar, resume button bottom right. */
+/** Inside a folder (1.2.0 mockup 2): medium flexible bar (name + "12 videos · 1.8 GB"), folder search, shuffle,
+ *  ⋮; segmented video rows; the resume button bottom right (not on course folders: Continue does that there). */
 @UnstableApi
 @Composable
 fun FolderScreen(vm: MainVm, path: String) {
@@ -69,14 +70,15 @@ fun FolderScreen(vm: MainVm, path: String) {
 
     val total = folder?.let { pluralStringResourceSafe(R.plurals.videos_count, it.count) + " · " + Fmt.size(it.size) }
     InnerScaffold(Fmt.folderName(path), subtitle = total, actions = {
-        IconButton(onClick = { nav.navigate("search") }, modifier = Modifier.testTag("folder_search")) { Icon(Sym.Search, stringResource(R.string.search)) }
-        if (folder != null && folder.videos.isNotEmpty()) {
-            IconButton(onClick = { val q = vm.folderQueue(folder); vm.play(ctx, q, 0) }, modifier = Modifier.testTag("play_all")) {
-                Icon(Sym.PlaylistPlay, stringResource(R.string.play_all))
+        // searches this folder only (the Library search covers everything)
+        IconButton(onClick = { nav.navigate("search?folder=" + enc(path)) }, modifier = Modifier.testTag("folder_search")) { Icon(Sym.Search, stringResource(R.string.search_folder)) }
+        if (folder != null && folder.videos.size > 1) {
+            IconButton(onClick = { val q = vm.folderQueue(folder).shuffled(); vm.play(ctx, q, 0) }, modifier = Modifier.testTag("shuffle")) {
+                Icon(Sym.Shuffle, stringResource(R.string.shuffle_play))
             }
         }
         IconButton(onClick = { folderMenu = true }, modifier = Modifier.testTag("folderMenu")) { Icon(Sym.MoreVert, stringResource(R.string.more_options)) }
-    }, fab = { ResumeFab(vm) }) { pad ->
+    }, fab = { ResumeFab(vm, visible = folder?.isCourse != true) }) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
             if (folder == null) {
                 EmptyState(Sym.FolderOff, stringResource(R.string.folder_empty_t), stringResource(R.string.folder_empty_b), Modifier.padding(top = LocalSpacing.current.xxl))
@@ -136,13 +138,13 @@ fun FolderContent(vm: MainVm, folder: Folder, modifier: Modifier, onMenu: (Video
 fun CourseHeader(folder: Folder, onContinue: () -> Unit) {
     val next = folder.next
     val sp = LocalSpacing.current
-    val vp = LocalVp.current
-    Column(Modifier.padding(horizontal = sp.l, vertical = sp.xs).fillMaxWidth().clip(VpShapes.hero).background(vp.info).padding(sp.l + sp.xxs)) {
+    val ink = MaterialTheme.colorScheme.onPrimaryContainer
+    Column(Modifier.padding(horizontal = sp.l, vertical = sp.xs).fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(MaterialTheme.colorScheme.primaryContainer).padding(sp.l + sp.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ProgressRing(folder.percent, color = vp.onInfo)
+            ProgressRing(folder.percent)
             Spacer(Modifier.width(sp.l))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.course_done_of, folder.done, folder.count).uppercase(), style = MaterialTheme.typography.labelMedium, color = vp.onInfo)
+                Text(stringResource(R.string.course_done_of, folder.done, folder.count).uppercase(), style = MaterialTheme.typography.labelMedium, color = ink)
                 Text(if (next != null) {
                     stringResource(R.string.next_x, next.e.title)
                 } else if (folder.count == 0) {
@@ -150,12 +152,12 @@ fun CourseHeader(folder: Folder, onContinue: () -> Unit) {
                 } else {
                     stringResource(R.string.course_finished)
                 },
-                    style = MaterialTheme.typography.titleMedium, color = vp.onInfo, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    style = MaterialTheme.typography.titleMedium, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         if (next != null) {
             Spacer(Modifier.height(sp.m))
-            Button(onClick = onContinue, colors = ButtonDefaults.buttonColors(containerColor = vp.saffron, contentColor = vp.onSaffron),
+            Button(onClick = onContinue,
                 modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.searchBarHeight).testTag("continueCourse")) {
                 Icon(Sym.PlayArrow, null); Spacer(Modifier.width(sp.s)); Text(stringResource(R.string.continue_word), style = MaterialTheme.typography.titleMedium)
             }

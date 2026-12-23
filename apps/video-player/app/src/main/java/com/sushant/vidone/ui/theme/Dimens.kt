@@ -49,6 +49,17 @@ object Dimens {
     val searchBarHeight: Dp = 56.dp
     val buttonGroupHeight: Dp = 44.dp
     val folderShape: Dp = 48.dp
+
+    /** Folder rows show the newest frame at this size (mockup 1). */
+    val folderThumb: Dp = 56.dp
+
+    /** Playlists grid (mockup 2): column width and the gap between the four frames of a mosaic. */
+    val playlistCell: Dp = 160.dp
+    val mosaicGap: Dp = 2.dp
+
+    /** Courses hero: the progress ring and the up-next frame (mockup 2). */
+    val heroRing: Dp = 84.dp
+    val upNextThumbW: Dp = 96.dp
     val listRowMin: Dp = 76.dp
     val thumbW: Dp = 136.dp
     val thumbH: Dp = 76.dp
@@ -76,6 +87,14 @@ object Dimens {
 
     // player
     val playerBigPlay: Dp = 84.dp
+
+    /** Player tips and short messages sit just under the top bar (item 7). */
+    val playerTipTop: Dp = 76.dp
+
+    /** Timeline preview frame width, and the Up next card's width and distance from the bottom. */
+    val previewW: Dp = 160.dp
+    val upNextW: Dp = 300.dp
+    val upNextBottom: Dp = 132.dp
     val playerBigPlayPortrait: Dp = 96.dp
     val playerMxPlay: Dp = 72.dp
     val playerControl: Dp = 56.dp
