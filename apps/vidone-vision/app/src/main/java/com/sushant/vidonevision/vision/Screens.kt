@@ -101,7 +101,7 @@ fun FolderTopBar(title: String, subtitle: String, back: Boolean = true) {
         subtitle = { Text(subtitle) },
         navigationIcon = { if (back) IconButton(onClick = {}) { Ic(R.drawable.ic_arrow_back) } },
         actions = {
-            IconButton(onClick = {}) { Ic(R.drawable.ic_search) }
+            if (back) IconButton(onClick = {}) { Ic(R.drawable.ic_search) }
             IconButton(onClick = {}) { Ic(R.drawable.ic_shuffle) }
             IconButton(onClick = {}) { Ic(R.drawable.ic_more_vert) }
         },
@@ -443,21 +443,31 @@ fun TabletLibraryScreen() {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerLow)) {
         Row(Modifier.fillMaxSize().padding(top = StatusH)) {
             WideNavigationRail(
-                header = { Box(Modifier.padding(vertical = 8.dp)) { GearButton() } },
                 colors = androidx.compose.material3.WideNavigationRailDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 ),
                 windowInsets = NoInsets,
+                arrangement = Arrangement.SpaceBetween,
+                contentPadding = PaddingValues(top = 24.dp, bottom = 24.dp),
             ) {
-                Tab.entries.forEach { t ->
-                    WideNavigationRailItem(
-                        selected = t == Tab.LIBRARY,
-                        onClick = {},
-                        icon = { Ic(if (t == Tab.LIBRARY) t.filled else t.icon) },
-                        label = { Text(t.label) },
-                        railExpanded = false,
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Tab.entries.forEach { t ->
+                        WideNavigationRailItem(
+                            selected = t == Tab.LIBRARY,
+                            onClick = {},
+                            icon = { Ic(if (t == Tab.LIBRARY) t.filled else t.icon) },
+                            label = { Text(t.label) },
+                            railExpanded = false,
+                        )
+                    }
                 }
+                WideNavigationRailItem(
+                    selected = false,
+                    onClick = {},
+                    icon = { Ic(R.drawable.ic_settings) },
+                    label = { Text("Settings") },
+                    railExpanded = false,
+                )
             }
             // list pane
             Surface(
