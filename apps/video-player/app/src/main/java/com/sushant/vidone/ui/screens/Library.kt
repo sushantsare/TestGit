@@ -2,6 +2,7 @@
 
 package com.sushant.vidone.ui.screens
 
+import com.sushant.vidone.ui.theme.Sym
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,10 +22,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Sort
-import androidx.compose.material.icons.automirrored.outlined.ViewList
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
@@ -124,13 +121,13 @@ fun LibraryScreen(vm: MainVm) {
             val shown = lib.folders
             val total = stringResource(R.string.total_on_phone, pluralStringResourceSafe(R.plurals.videos_count, shown.sumOf { it.count }), Fmt.size(shown.sumOf { it.size }))
             Headline(stringResource(R.string.library), subtitle = if (lib.loaded && shown.isNotEmpty()) total else null) {
-                IconButton(onClick = { sortSheet = true }, modifier = Modifier.testTag("sort")) { Icon(Icons.AutoMirrored.Outlined.Sort, stringResource(R.string.sort_view)) }
+                IconButton(onClick = { sortSheet = true }, modifier = Modifier.testTag("sort")) { Icon(Sym.Sort, stringResource(R.string.sort_view)) }
                 // one list/grid switch for the whole Library: Folders uses the folder view, All videos / Recent the video view
                 val grid = if (tab == LibTab.FOLDERS) s.libraryGrid else s.folderGrid
                 IconButton(onClick = {
                     vm.updateSettings { x -> if (tab == LibTab.FOLDERS) x.copy(libraryGrid = !x.libraryGrid) else x.copy(folderGrid = !x.folderGrid) }
                 }, modifier = Modifier.testTag("toggleView")) {
-                    Icon(if (grid) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.GridView, stringResource(if (grid) R.string.show_as_list else R.string.show_as_grid))
+                    Icon(if (grid) Sym.ViewList else Sym.GridView, stringResource(if (grid) R.string.show_as_list else R.string.show_as_grid))
                 }
             }
             SearchPill(stringResource(R.string.search_hint), onClick = { nav.navigate("search") })
@@ -141,7 +138,7 @@ fun LibraryScreen(vm: MainVm) {
             ) { tab = LibTab.entries[it] }
             Spacer(Modifier.height(sp.m))
             if (!hasAccess) {
-                EmptyState(Icons.Outlined.FolderOff, stringResource(R.string.no_access_t), stringResource(R.string.no_access_b),
+                EmptyState(Sym.FolderOff, stringResource(R.string.no_access_t), stringResource(R.string.no_access_b),
                     modifier = Modifier.padding(top = sp.xl), action = stringResource(R.string.allow_access),
                     onAction = { if (!Access.openAllFilesPage(ctx)) legacy.launch(Access.legacyPermissions) })
                 return@Column
@@ -150,7 +147,7 @@ fun LibraryScreen(vm: MainVm) {
                 when (tab) {
                     LibTab.FOLDERS -> {
                         if (lib.loaded && visibleFolders.isEmpty() && !scanning) {
-                            EmptyState(Icons.Outlined.VideoLibrary, stringResource(R.string.no_videos_t), stringResource(R.string.no_videos_b),
+                            EmptyState(Sym.VideoLibrary, stringResource(R.string.no_videos_t), stringResource(R.string.no_videos_b),
                                 modifier = Modifier.padding(top = sp.xl), action = stringResource(R.string.rescan), onAction = { vm.rescan() })
                         } else if (expanded) {
                             val sel = selectedFolder?.let { p -> visibleFolders.firstOrNull { it.path == p } } ?: visibleFolders.firstOrNull()
@@ -264,7 +261,7 @@ private fun FolderRow(f: Folder, selected: Boolean, onClick: () -> Unit, onMenu:
             Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (f.isCourse) MiniBar(f.percent / 100f, Modifier.padding(top = sp.s).width(Dimens.illustrationFirst - sp.xxl))
         }
-        IconButton(onClick = onMenu) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_options_for, f.name), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+        IconButton(onClick = onMenu) { Icon(Sym.MoreVert, stringResource(R.string.more_options_for, f.name), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
@@ -274,15 +271,15 @@ fun FolderIcon(f: Folder, size: Dp = Dimens.folderShape) {
     val vp = LocalVp.current
     val n = f.name.lowercase()
     val icon = when {
-        f.isCourse -> Icons.Outlined.School
-        "camera" in n || "dcim" in n -> Icons.Outlined.PhotoCamera
-        "whatsapp" in n -> Icons.Outlined.Chat
-        "download" in n -> Icons.Outlined.Download
-        "movie" in n -> Icons.Outlined.Movie
-        "telegram" in n -> Icons.Outlined.Send
-        "screen" in n -> Icons.Outlined.ScreenshotMonitor
-        "private" in n -> Icons.Outlined.Lock
-        else -> Icons.Outlined.Folder
+        f.isCourse -> Sym.School
+        "camera" in n || "dcim" in n -> Sym.PhotoCamera
+        "whatsapp" in n -> Sym.Chat
+        "download" in n -> Sym.Download
+        "movie" in n -> Sym.Movie
+        "telegram" in n -> Sym.Send
+        "screen" in n -> Sym.ScreenshotMonitor
+        "private" in n -> Sym.Lock
+        else -> Sym.Folder
     }
     val (bg, fg) = if (f.isCourse) vp.info to vp.onInfo else MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
     ShapedIcon(icon, VpShapes.folderIcon(f.path.hashCode()), bg, fg, size)
@@ -311,7 +308,7 @@ private fun FolderCell(f: Folder, selected: Boolean, onClick: () -> Unit, onMenu
                 Text(pluralStringResourceSafe(R.plurals.videos_count, f.count) + if (f.isCourse) " · ${f.percent}%" else "",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
-            IconButton(onClick = onMenu, modifier = Modifier.size(Dimens.touchTarget)) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_options_for, f.name), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            IconButton(onClick = onMenu, modifier = Modifier.size(Dimens.touchTarget)) { Icon(Sym.MoreVert, stringResource(R.string.more_options_for, f.name), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
 }
@@ -340,7 +337,7 @@ private fun AllVideos(vm: MainVm, videos: List<Video>, s: Settings, onMenu: (Vid
         // count only: the list/grid switch is the one next to Sort at the top (it follows the open tab)
         SectionLabel(pluralStringResourceSafe(R.plurals.videos_count, list.size) + " · " + sortLabel(s))
         if (list.isEmpty()) {
-            EmptyState(Icons.Outlined.SearchOff, stringResource(R.string.no_match_t), stringResource(R.string.no_match_b),
+            EmptyState(Sym.SearchOff, stringResource(R.string.no_match_t), stringResource(R.string.no_match_b),
                 action = stringResource(R.string.clear_filters), onAction = { filter = VFilter.ALL })
         } else {
             VideoListOrGrid(list, s.folderGrid, onPlay = { v -> vm.play(ctx, list, list.indexOf(v)) }, onMenu = { v -> onMenu(v, list) })
@@ -406,7 +403,7 @@ fun RecentList(vm: MainVm, onMenu: (Video, List<Video>) -> Unit) {
     val lib by vm.library.collectAsStateWithLifecycle()
     val recent = remember(states) { states.sortedByDescending { it.lastPlayedAt }.take(100) }
     if (recent.isEmpty()) {
-        EmptyState(Icons.Outlined.History, stringResource(R.string.no_recent_t), stringResource(R.string.no_recent_b), Modifier.padding(top = sp.xl))
+        EmptyState(Sym.History, stringResource(R.string.no_recent_t), stringResource(R.string.no_recent_b), Modifier.padding(top = sp.xl))
         return
     }
     val vids = recent.map { st -> lib.video(st.key) ?: Video(VideoEntity(st.key, st.uri, "", st.title, st.title, st.durationMs, 0, 0, 0, st.lastPlayedAt, 0), st) }
@@ -472,11 +469,11 @@ private fun SortSheet(vm: MainVm, s: Settings, onDismiss: () -> Unit) {
                 vm.updateSettings { it.copy(libraryGrid = i == 1, folderGrid = i == 1) }
             }
             Spacer(Modifier.height(sp.s))
-            SettingRow(Icons.Outlined.VisibilityOff, stringResource(R.string.show_hidden_folders), checked = s.showHiddenFolders, tag = "show_hidden") { vm.updateSettings { it.copy(showHiddenFolders = !it.showHiddenFolders) } }
-            SettingRow(Icons.Outlined.Refresh, stringResource(R.string.rescan), tag = "rescan") { vm.rescan(); onDismiss() }
-            if (tabs.none { it.route == "network" }) SettingRow(Icons.Outlined.Lan, stringResource(R.string.open_network), chevron = true) { onDismiss(); nav.navigate("network") }
-            if (tabs.none { it.route == "playlists" }) SettingRow(Icons.Outlined.PlaylistPlay, stringResource(R.string.open_playlists), chevron = true) { onDismiss(); nav.navigate("playlists") }
-            if (tabs.none { it.route == "courses" }) SettingRow(Icons.Outlined.School, stringResource(R.string.open_courses), chevron = true) { onDismiss(); nav.navigate("courses") }
+            SettingRow(Sym.VisibilityOff, stringResource(R.string.show_hidden_folders), checked = s.showHiddenFolders, tag = "show_hidden") { vm.updateSettings { it.copy(showHiddenFolders = !it.showHiddenFolders) } }
+            SettingRow(Sym.Refresh, stringResource(R.string.rescan), tag = "rescan") { vm.rescan(); onDismiss() }
+            if (tabs.none { it.route == "network" }) SettingRow(Sym.Lan, stringResource(R.string.open_network), chevron = true) { onDismiss(); nav.navigate("network") }
+            if (tabs.none { it.route == "playlists" }) SettingRow(Sym.PlaylistPlay, stringResource(R.string.open_playlists), chevron = true) { onDismiss(); nav.navigate("playlists") }
+            if (tabs.none { it.route == "courses" }) SettingRow(Sym.School, stringResource(R.string.open_courses), chevron = true) { onDismiss(); nav.navigate("courses") }
         }
     }
 }

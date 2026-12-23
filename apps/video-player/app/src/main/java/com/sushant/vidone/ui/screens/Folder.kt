@@ -2,17 +2,13 @@
 
 package com.sushant.vidone.ui.screens
 
+import com.sushant.vidone.ui.theme.Sym
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
-import androidx.compose.material.icons.automirrored.outlined.ViewList
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -56,10 +52,10 @@ fun FolderScreen(vm: MainVm, path: String) {
     if (selecting) {
         val chosen = folder?.videos?.filter { it.key in selection }.orEmpty()
         InnerScaffold(pluralStringResourceSafe(R.plurals.selected_count, selection.size), onBack = { selection = emptySet() }, actions = {
-            IconButton(onClick = { selection = folder?.videos?.map { it.key }?.toSet().orEmpty() }, modifier = Modifier.testTag("select_all")) { Icon(Icons.Outlined.SelectAll, stringResource(R.string.select_all)) }
-            IconButton(onClick = { vm.share(ctx, chosen) }, modifier = Modifier.testTag("share_sel")) { Icon(Icons.Outlined.Share, stringResource(R.string.share)) }
-            IconButton(onClick = { addPl = true }, modifier = Modifier.testTag("pl_sel")) { Icon(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(R.string.add_to_playlist)) }
-            IconButton(onClick = { confirmDelete = true }, modifier = Modifier.testTag("delete_sel")) { Icon(Icons.Outlined.Delete, stringResource(R.string.delete)) }
+            IconButton(onClick = { selection = folder?.videos?.map { it.key }?.toSet().orEmpty() }, modifier = Modifier.testTag("select_all")) { Icon(Sym.SelectAll, stringResource(R.string.select_all)) }
+            IconButton(onClick = { vm.share(ctx, chosen) }, modifier = Modifier.testTag("share_sel")) { Icon(Sym.Share, stringResource(R.string.share)) }
+            IconButton(onClick = { addPl = true }, modifier = Modifier.testTag("pl_sel")) { Icon(Sym.PlaylistAdd, stringResource(R.string.add_to_playlist)) }
+            IconButton(onClick = { confirmDelete = true }, modifier = Modifier.testTag("delete_sel")) { Icon(Sym.Delete, stringResource(R.string.delete)) }
         }) { pad ->
             Box(Modifier.padding(pad)) { if (folder != null) FolderContent(vm, folder, Modifier.fillMaxSize(), selection = selection, onSelect = { k -> selection = if (k in selection) selection - k else selection + k }, onMenu = { _, _ -> }) }
         }
@@ -73,17 +69,17 @@ fun FolderScreen(vm: MainVm, path: String) {
 
     val total = folder?.let { pluralStringResourceSafe(R.plurals.videos_count, it.count) + " · " + Fmt.size(it.size) }
     InnerScaffold(Fmt.folderName(path), subtitle = total, actions = {
-        IconButton(onClick = { nav.navigate("search") }, modifier = Modifier.testTag("folder_search")) { Icon(Icons.Outlined.Search, stringResource(R.string.search)) }
+        IconButton(onClick = { nav.navigate("search") }, modifier = Modifier.testTag("folder_search")) { Icon(Sym.Search, stringResource(R.string.search)) }
         if (folder != null && folder.videos.isNotEmpty()) {
             IconButton(onClick = { val q = vm.folderQueue(folder); vm.play(ctx, q, 0) }, modifier = Modifier.testTag("play_all")) {
-                Icon(Icons.Outlined.PlaylistPlay, stringResource(R.string.play_all))
+                Icon(Sym.PlaylistPlay, stringResource(R.string.play_all))
             }
         }
-        IconButton(onClick = { folderMenu = true }, modifier = Modifier.testTag("folderMenu")) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_options)) }
+        IconButton(onClick = { folderMenu = true }, modifier = Modifier.testTag("folderMenu")) { Icon(Sym.MoreVert, stringResource(R.string.more_options)) }
     }, fab = { ResumeFab(vm) }) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
             if (folder == null) {
-                EmptyState(Icons.Outlined.FolderOff, stringResource(R.string.folder_empty_t), stringResource(R.string.folder_empty_b), Modifier.padding(top = LocalSpacing.current.xxl))
+                EmptyState(Sym.FolderOff, stringResource(R.string.folder_empty_t), stringResource(R.string.folder_empty_b), Modifier.padding(top = LocalSpacing.current.xxl))
             } else {
                 FolderContent(vm, folder, Modifier.fillMaxSize(), onMenu = { v, q -> menuFor = v; menuQueue = q },
                     onSelect = { k -> selection = selection + k })
@@ -118,13 +114,13 @@ fun FolderContent(vm: MainVm, folder: Folder, modifier: Modifier, onMenu: (Video
                 if (folder.isCourse) "" else " · " + sortLabel(s)) {
                 if (selection == null && onSelect != null && list.isNotEmpty()) {
                     TextButton(onClick = { onSelect(list.first().key) }, modifier = Modifier.testTag("select")) {
-                        Icon(Icons.Outlined.Checklist, null, Modifier.size(Dimens.iconSmall)); Spacer(Modifier.width(sp.xs)); Text(stringResource(R.string.select))
+                        Icon(Sym.Checklist, null, Modifier.size(Dimens.iconSmall)); Spacer(Modifier.width(sp.xs)); Text(stringResource(R.string.select))
                     }
                 }
             }
         }
         if (list.isEmpty()) {
-            EmptyState(Icons.Outlined.VideoLibrary, stringResource(R.string.folder_empty_t), stringResource(R.string.folder_empty_b))
+            EmptyState(Sym.VideoLibrary, stringResource(R.string.folder_empty_t), stringResource(R.string.folder_empty_b))
         } else {
             VideoListOrGrid(list, s.folderGrid,
                 onPlay = { v -> if (selection != null) onSelect?.invoke(v.key) else vm.play(ctx, playOrder, playOrder.indexOf(v).coerceAtLeast(0)) },
@@ -161,7 +157,7 @@ fun CourseHeader(folder: Folder, onContinue: () -> Unit) {
             Spacer(Modifier.height(sp.m))
             Button(onClick = onContinue, colors = ButtonDefaults.buttonColors(containerColor = vp.saffron, contentColor = vp.onSaffron),
                 modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.searchBarHeight).testTag("continueCourse")) {
-                Icon(Icons.Outlined.PlayArrow, null); Spacer(Modifier.width(sp.s)); Text(stringResource(R.string.continue_word), style = MaterialTheme.typography.titleMedium)
+                Icon(Sym.PlayArrow, null); Spacer(Modifier.width(sp.s)); Text(stringResource(R.string.continue_word), style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -179,14 +175,14 @@ fun CourseBookmarks(vm: MainVm, folderPath: String, title: String) {
     var edit by remember { mutableStateOf<BookmarkEntity?>(null) }
     var exportMenu by remember { mutableStateOf(false) }
     if (marks.isEmpty()) {
-        EmptyState(Icons.Outlined.BookmarkBorder, stringResource(R.string.no_bookmarks_t), stringResource(R.string.no_bookmarks_b), Modifier.padding(top = sp.xl))
+        EmptyState(Sym.BookmarkBorder, stringResource(R.string.no_bookmarks_t), stringResource(R.string.no_bookmarks_b), Modifier.padding(top = sp.xl))
         return
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Dimens.resumeFab + sp.xl)) {
         item {
             SectionLabel(pluralStringResourceSafe(R.plurals.bookmarks_count, marks.size)) {
                 Box {
-                    TextButton(onClick = { exportMenu = true }, modifier = Modifier.testTag("export")) { Icon(Icons.Outlined.IosShare, null, Modifier.size(Dimens.iconSmall)); Spacer(Modifier.width(sp.xs)); Text(stringResource(R.string.export)) }
+                    TextButton(onClick = { exportMenu = true }, modifier = Modifier.testTag("export")) { Icon(Sym.IosShare, null, Modifier.size(Dimens.iconSmall)); Spacer(Modifier.width(sp.xs)); Text(stringResource(R.string.export)) }
                     DropdownMenu(exportMenu, { exportMenu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.export_pdf)) }, onClick = { exportMenu = false; Export.shareFile(ctx, Export.pdf(ctx, title, marks), "application/pdf") })
                         DropdownMenuItem(text = { Text(stringResource(R.string.export_text)) }, onClick = { exportMenu = false; Export.shareText(ctx, title, Export.text(title, marks)) })
@@ -224,7 +220,7 @@ fun BookmarkRow(b: BookmarkEntity, onClick: () -> Unit, onEdit: () -> Unit, onDe
             Text((if (showVideo) b.videoTitle + " · " else "") + Fmt.duration(b.positionMs), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Box {
-            IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_options)) }
+            IconButton(onClick = { menu = true }) { Icon(Sym.MoreVert, stringResource(R.string.more_options)) }
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.edit_note)) }, onClick = { menu = false; onEdit() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }, onClick = { menu = false; onDelete() })

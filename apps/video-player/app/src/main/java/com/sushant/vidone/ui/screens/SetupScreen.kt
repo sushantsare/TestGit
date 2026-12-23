@@ -2,6 +2,7 @@
 
 package com.sushant.vidone.ui.screens
 
+import com.sushant.vidone.ui.theme.Sym
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,18 +34,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Contrast
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -182,7 +171,7 @@ private fun Guide(vm: MainVm) {
         Row(Modifier.fillMaxWidth().padding(horizontal = sp.xs), verticalAlignment = Alignment.CenterVertically) {
             if (step > 1) {
                 IconButton(onClick = { go(step - 1) }, modifier = Modifier.testTag("back")) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back))
+                    Icon(Sym.ArrowBack, stringResource(R.string.cd_back))
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -196,16 +185,16 @@ private fun Guide(vm: MainVm) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = sp.xl).widthIn(max = Dimens.formMaxWidth)) {
                 when (st) {
                     1 -> Page(stringResource(R.string.setup_welcome_title), stringResource(R.string.setup_welcome_body)) {
-                        Feature(Icons.Outlined.VideoLibrary, stringResource(R.string.setup_feature_1))
-                        Feature(Icons.Outlined.School, stringResource(R.string.setup_feature_2))
-                        Feature(Icons.Outlined.GraphicEq, stringResource(R.string.setup_feature_3))
+                        Feature(Sym.VideoLibrary, stringResource(R.string.setup_feature_1))
+                        Feature(Sym.School, stringResource(R.string.setup_feature_2))
+                        Feature(Sym.GraphicEq, stringResource(R.string.setup_feature_3))
                     }
 
                     2 -> Page(stringResource(R.string.perm_files_t), stringResource(R.string.perm_files_b)) {
                         if (access) {
-                            Feature(Icons.Outlined.CheckCircle, stringResource(R.string.perm_files_granted))
+                            Feature(Sym.CheckCircle, stringResource(R.string.perm_files_granted))
                         } else {
-                            if (filesSkipped) Feature(Icons.Outlined.FolderOpen, stringResource(R.string.perm_files_denied_b))
+                            if (filesSkipped) Feature(Sym.FolderOpen, stringResource(R.string.perm_files_denied_b))
                             // the big button at the bottom asks for access; this is the only other choice (no duplicate Allow button)
                             TextButton(onClick = { filesSkipped = true; go(3) }, modifier = Modifier.testTag("setup_skip_files")) {
                                 Text(stringResource(R.string.setup_files_skip))
@@ -226,7 +215,7 @@ private fun Guide(vm: MainVm) {
                         val dark = isDark(s.theme)
                         AppCard(Modifier.fillMaxWidth()) {
                             SwitchRow(
-                                Icons.Outlined.Contrast, stringResource(R.string.pure_black),
+                                Sym.Contrast, stringResource(R.string.pure_black),
                                 stringResource(if (dark) R.string.pure_black_sub else R.string.pure_black_sub_off),
                                 s.pureBlack && dark, enabled = dark, tag = "setup_black",
                             ) { on -> vm.updateSettings { it.copy(pureBlack = on) } }
@@ -279,7 +268,7 @@ private fun Done() {
     LaunchedEffect(Unit) { tick.animateTo(1f, AppMotion.celebrate()) }
     Column(Modifier.fillMaxWidth().padding(top = sp.huge), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Top) {
         Box(Modifier.size(Dimens.heroIcon).scale(tick.value).clip(CircleShape).background(c.successContainer), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Check, null, tint = c.success, modifier = Modifier.size(Dimens.iconLarge))
+            Icon(Sym.Check, null, tint = c.success, modifier = Modifier.size(Dimens.iconLarge))
         }
         Spacer(Modifier.height(sp.xl))
         Text(stringResource(R.string.setup_done_title), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)

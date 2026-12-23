@@ -1,11 +1,9 @@
 package com.sushant.vidone.ui
 
+import com.sushant.vidone.ui.theme.Sym
 import android.app.Application
 import android.content.Context
 import android.content.Intent
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.QueueMusic
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,25 +21,25 @@ data class NavTab(val key: String, val route: String, val label: String, val ico
 
 object TabIcons {
     val all: List<Pair<String, ImageVector>> = listOf(
-        "star" to Icons.Outlined.StarOutline, "school" to Icons.Outlined.School, "movie" to Icons.Outlined.Movie, "music" to Icons.Outlined.MusicNote,
-        "cricket" to Icons.Outlined.SportsCricket, "book" to Icons.Outlined.MenuBook, "heart" to Icons.Outlined.FavoriteBorder, "family" to Icons.Outlined.FamilyRestroom,
-        "work" to Icons.Outlined.WorkOutline, "language" to Icons.Outlined.Translate, "science" to Icons.Outlined.Science, "history" to Icons.Outlined.HistoryEdu,
-        "theaters" to Icons.Outlined.Theaters, "tv" to Icons.Outlined.LiveTv, "kids" to Icons.Outlined.ChildCare, "yoga" to Icons.Outlined.SelfImprovement,
-        "travel" to Icons.Outlined.TravelExplore, "party" to Icons.Outlined.Celebration, "fitness" to Icons.Outlined.FitnessCenter, "pets" to Icons.Outlined.Pets,
+        "star" to Sym.StarOutline, "school" to Sym.School, "movie" to Sym.Movie, "music" to Sym.MusicNote,
+        "cricket" to Sym.SportsCricket, "book" to Sym.MenuBook, "heart" to Sym.FavoriteBorder, "family" to Sym.FamilyRestroom,
+        "work" to Sym.WorkOutline, "language" to Sym.Translate, "science" to Sym.Science, "history" to Sym.HistoryEdu,
+        "theaters" to Sym.Theaters, "tv" to Sym.LiveTv, "kids" to Sym.ChildCare, "yoga" to Sym.SelfImprovement,
+        "travel" to Sym.TravelExplore, "party" to Sym.Celebration, "fitness" to Sym.FitnessCenter, "pets" to Sym.Pets,
     )
-    fun of(key: String): ImageVector = all.firstOrNull { it.first == key }?.second ?: Icons.Outlined.StarOutline
+    fun of(key: String): ImageVector = all.firstOrNull { it.first == key }?.second ?: Sym.StarOutline
 }
 
 object BuiltIn {
-    val courses = NavTab("builtin:courses", "courses", "Courses", Icons.Outlined.School)
-    val network = NavTab("builtin:network", "network", "Network", Icons.Outlined.Lan)
-    val playlists = NavTab("builtin:playlists", "playlists", "Playlists", Icons.AutoMirrored.Outlined.QueueMusic)
-    val recent = NavTab("builtin:recent", "recent", "Recent", Icons.Outlined.History)
+    val courses = NavTab("builtin:courses", "courses", "Courses", Sym.School)
+    val network = NavTab("builtin:network", "network", "Network", Sym.Lan)
+    val playlists = NavTab("builtin:playlists", "playlists", "Playlists", Sym.QueueMusic)
+    val recent = NavTab("builtin:recent", "recent", "Recent", Sym.History)
 
     // the Private folder opens from Settings only (not a tab, not a shortcut)
     val all = listOf(courses, network, playlists, recent)
-    val library = NavTab("library", "home", "Library", Icons.Outlined.VideoLibrary)
-    val settings = NavTab("settings", "settings", "Settings", Icons.Outlined.Settings)
+    val library = NavTab("library", "home", "Library", Sym.VideoLibrary)
+    val settings = NavTab("settings", "settings", "Settings", Sym.Settings)
 }
 
 @UnstableApi

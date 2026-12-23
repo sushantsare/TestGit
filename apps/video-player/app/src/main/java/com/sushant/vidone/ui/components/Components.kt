@@ -2,6 +2,7 @@
 
 package com.sushant.vidone.ui.components
 
+import com.sushant.vidone.ui.theme.Sym
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -11,11 +12,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -141,7 +137,7 @@ fun VideoRow(
         Box {
             if (card) Thumb(v, Dimens.thumbCardW, Dimens.thumbCardH) else Thumb(v, Dimens.thumbW, Dimens.thumbH)
             if (selected == true) {
-                Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.primary,
+                Icon(Sym.CheckCircleFilled, null, tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.align(Alignment.TopStart).padding(sp.xs).background(MaterialTheme.colorScheme.surface, CircleShape))
             }
         }
@@ -151,7 +147,7 @@ fun VideoRow(
             Spacer(Modifier.height(sp.xs))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 when {
-                    v.watched -> { Icon(Icons.Filled.CheckCircle, null, tint = vp.success, modifier = Modifier.size(Dimens.iconTiny)); Spacer(Modifier.width(sp.xs)); Text(stringResource(R.string.watched), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    v.watched -> { Icon(Sym.CheckCircleFilled, null, tint = vp.success, modifier = Modifier.size(Dimens.iconTiny)); Spacer(Modifier.width(sp.xs)); Text(stringResource(R.string.watched), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     v.inProgress -> Text(stringResource(R.string.in_progress), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     v.isNew -> Badge(stringResource(R.string.new_badge))
                 }
@@ -161,7 +157,7 @@ fun VideoRow(
                 }
             }
         }
-        if (selected == null) IconButton(onClick = onMenu) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_options_for, v.e.title), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (selected == null) IconButton(onClick = onMenu) { Icon(Sym.MoreVert, stringResource(R.string.more_options_for, v.e.title), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
@@ -191,7 +187,7 @@ fun VideoCell(v: Video, onClick: () -> Unit, onMenu: () -> Unit, modifier: Modif
             Box {
                 Thumb(v, w, w * 9 / 16, shape = VpShapes.thumbSmall)
                 if (selected == true) {
-                    Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.primary,
+                    Icon(Sym.CheckCircleFilled, null, tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.align(Alignment.TopStart).padding(sp.s).background(MaterialTheme.colorScheme.surface, CircleShape))
                 }
             }
@@ -202,7 +198,7 @@ fun VideoCell(v: Video, onClick: () -> Unit, onMenu: () -> Unit, modifier: Modif
                 Text(when { v.watched -> stringResource(R.string.watched); v.inProgress -> stringResource(R.string.in_progress); v.isNew -> stringResource(R.string.new_word); else -> Fmt.size(v.e.size) },
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
-            if (selected == null) IconButton(onClick = onMenu, modifier = Modifier.size(Dimens.touchTarget)) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_options_for, v.e.title), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (selected == null) IconButton(onClick = onMenu, modifier = Modifier.size(Dimens.touchTarget)) { Icon(Sym.MoreVert, stringResource(R.string.more_options_for, v.e.title), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
 }
@@ -268,7 +264,7 @@ fun SearchPill(hint: String, onClick: () -> Unit, modifier: Modifier = Modifier,
             .background(LocalVp.current.searchBar).clickable(role = Role.Button, onClick = onClick).padding(start = sp.l + sp.xxs, end = sp.xs).testTag("open_search"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Sym.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(sp.m))
         Text(hint, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         trailing()
@@ -349,14 +345,14 @@ fun SettingRow(icon: ImageVector?, title: String, subtitle: String? = null, valu
         }
         when {
             checked != null -> Switch(checked = checked, onCheckedChange = null, thumbContent = if (checked) {
-                { Icon(Icons.Filled.Check, null, Modifier.size(SwitchDefaults.IconSize)) }
+                { Icon(Sym.CheckFilled, null, Modifier.size(SwitchDefaults.IconSize)) }
             } else {
                 null
             })
 
             value != null -> Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1)
 
-            chevron -> Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            chevron -> Icon(Sym.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -386,7 +382,7 @@ fun MiniBar(fraction: Float, modifier: Modifier = Modifier, color: Color = Local
 fun SaffronPlay(onClick: () -> Unit, desc: String, size: Dp = Dimens.heroPlay) {
     val vp = LocalVp.current
     Box(Modifier.size(size).clip(MaterialShapes.Cookie9Sided.toShape()).background(vp.saffron).clickable(onClick = onClick).semantics { contentDescription = desc }, contentAlignment = Alignment.Center) {
-        Icon(Icons.Filled.PlayArrow, null, tint = vp.onSaffron, modifier = Modifier.size(size / 2))
+        Icon(Sym.PlayArrowFilled, null, tint = vp.onSaffron, modifier = Modifier.size(size / 2))
     }
 }
 

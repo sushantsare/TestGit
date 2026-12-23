@@ -1,5 +1,4 @@
 <resources>
-    <color name="saffron">#FFE68A1E</color>
-    <color name="window_bg">#FFFBF6EE</color>
-    <color name="nav_bg">#FFF4ECDF</color>
+    <!-- Mirrors LightColors.background / surfaceContainer (Calm, seed #0F6B50) for the window and splash. -->
+    <color name="window_bg">#FFF6FAF6</color>
 </resources>

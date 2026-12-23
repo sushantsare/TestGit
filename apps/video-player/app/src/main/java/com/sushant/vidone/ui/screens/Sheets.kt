@@ -1,15 +1,12 @@
 package com.sushant.vidone.ui.screens
 
+import com.sushant.vidone.ui.theme.Sym
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
-import androidx.compose.material.icons.automirrored.outlined.ViewList
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -54,19 +51,19 @@ fun VideoMenu(vm: MainVm, v: Video, queue: List<Video>, onDismiss: () -> Unit) {
                 }
             }
             QuickActions(listOf(
-                Triple(Icons.Outlined.PlayArrow, stringResource(R.string.play)) { onDismiss(); vm.play(ctx, queue, queue.indexOf(v).coerceAtLeast(0)) },
-                Triple(Icons.Outlined.Tab, stringResource(R.string.add_to_tab)) { step = "tab" },
-                Triple(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(R.string.playlist_short)) { step = "playlist" },
-                Triple(Icons.Outlined.Share, stringResource(R.string.share)) { onDismiss(); vm.share(ctx, listOf(v)) },
+                Triple(Sym.PlayArrow, stringResource(R.string.play)) { onDismiss(); vm.play(ctx, queue, queue.indexOf(v).coerceAtLeast(0)) },
+                Triple(Sym.Tab, stringResource(R.string.add_to_tab)) { step = "tab" },
+                Triple(Sym.PlaylistAdd, stringResource(R.string.playlist_short)) { step = "playlist" },
+                Triple(Sym.Share, stringResource(R.string.share)) { onDismiss(); vm.share(ctx, listOf(v)) },
             ))
             Spacer(Modifier.height(sp.s))
             Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = sp.l)) {
-                SheetItem(if (v.watched) Icons.Outlined.RemoveDone else Icons.Outlined.DoneAll, stringResource(if (v.watched) R.string.mark_unwatched else R.string.mark_watched)) { vm.setWatched(v, !v.watched); onDismiss() }
-                SheetItem(Icons.Outlined.Edit, stringResource(R.string.rename)) { step = "rename" }
-                SheetItem(Icons.Outlined.DriveFileMove, stringResource(R.string.move_to_folder)) { step = "move" }
-                SheetItem(Icons.Outlined.Lock, stringResource(R.string.hide_private), tag = "menu:hide") { step = "hide" }
-                SheetItem(Icons.Outlined.Info, stringResource(R.string.details)) { step = "details" }
-                SheetItem(Icons.Outlined.Delete, stringResource(R.string.delete), danger = true, tag = "menu:delete") { step = "delete" }
+                SheetItem(if (v.watched) Sym.RemoveDone else Sym.DoneAll, stringResource(if (v.watched) R.string.mark_unwatched else R.string.mark_watched)) { vm.setWatched(v, !v.watched); onDismiss() }
+                SheetItem(Sym.Edit, stringResource(R.string.rename)) { step = "rename" }
+                SheetItem(Sym.DriveFileMove, stringResource(R.string.move_to_folder)) { step = "move" }
+                SheetItem(Sym.Lock, stringResource(R.string.hide_private), tag = "menu:hide") { step = "hide" }
+                SheetItem(Sym.Info, stringResource(R.string.details)) { step = "details" }
+                SheetItem(Sym.Delete, stringResource(R.string.delete), danger = true, tag = "menu:delete") { step = "delete" }
             }
         }
 
@@ -134,7 +131,7 @@ private fun MoveDialog(vm: MainVm, v: Video, onDismiss: () -> Unit) {
         Column(Modifier.heightIn(max = Dimens.illustrationFirst * 2 + sp.huge).verticalScroll(rememberScrollState())) {
             folders.forEach { f ->
                 Row(Modifier.fillMaxWidth().heightIn(min = Dimens.searchBarHeight).clickable { vm.move(v, f); onDismiss() }.padding(horizontal = sp.xs), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Folder, null, tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(sp.m))
+                    Icon(Sym.Folder, null, tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(sp.m))
                     Column { Text(f.name, style = MaterialTheme.typography.bodyLarge); Text(f.path, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
@@ -173,7 +170,7 @@ fun AddToTabSheet(vm: MainVm, kind: String, ref: String, title: String, onDismis
                 Checkbox(checked = on, onCheckedChange = null)
             }
         }
-        SheetItem(Icons.Outlined.Add, stringResource(R.string.new_tab)) { onDismiss(); nav.navigate("tabedit?id=0&add=" + enc("$kind|$ref|$title")) }
+        SheetItem(Sym.Add, stringResource(R.string.new_tab)) { onDismiss(); nav.navigate("tabedit?id=0&add=" + enc("$kind|$ref|$title")) }
         Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(start = sp.xl, end = sp.xl, top = sp.s, bottom = sp.xl).heightIn(min = Dimens.searchBarHeight).testTag("addtab_done")) { Text(stringResource(R.string.done)) }
     }
 }
@@ -193,8 +190,8 @@ fun AddToPlaylistSheet(vm: MainVm, videos: List<Video>, onDismiss: () -> Unit) {
     val sp = LocalSpacing.current
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = LocalVp.current.card, shape = VpShapes.sheet) {
         Text(stringResource(R.string.add_to_playlist), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = sp.xl, end = sp.xl, bottom = sp.s))
-        SheetItem(Icons.Outlined.Add, stringResource(R.string.new_playlist), tag = "new_playlist") { naming = true }
-        lists.forEach { p -> SheetItem(Icons.AutoMirrored.Outlined.PlaylistAdd, p.name, tag = "pl:${p.name}") { vm.addToPlaylist(p.id, videos); onDismiss() } }
+        SheetItem(Sym.Add, stringResource(R.string.new_playlist), tag = "new_playlist") { naming = true }
+        lists.forEach { p -> SheetItem(Sym.PlaylistAdd, p.name, tag = "pl:${p.name}") { vm.addToPlaylist(p.id, videos); onDismiss() } }
         Spacer(Modifier.height(sp.l + sp.xs))
     }
 }
@@ -213,16 +210,16 @@ fun FolderMenu(vm: MainVm, path: String, isCourse: Boolean, showGridToggle: Bool
     when (step) {
         "menu" -> ModalBottomSheet(onDismissRequest = onDismiss, containerColor = LocalVp.current.card, shape = VpShapes.sheet) {
             Text(Fmt.folderName(path), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = sp.xl, end = sp.xl, bottom = sp.s))
-            if (folder != null && !showGridToggle) SheetItem(Icons.Outlined.PlayArrow, stringResource(R.string.play_all), tag = "menu:playall") { onDismiss(); vm.play(ctx, vm.folderQueue(folder), 0) }
+            if (folder != null && !showGridToggle) SheetItem(Sym.PlayArrow, stringResource(R.string.play_all), tag = "menu:playall") { onDismiss(); vm.play(ctx, vm.folderQueue(folder), 0) }
             if (showGridToggle) {
-                SheetItem(if (s.folderGrid) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.GridView, stringResource(if (s.folderGrid) R.string.show_as_list else R.string.show_as_grid), tag = "menu:grid") {
+                SheetItem(if (s.folderGrid) Sym.ViewList else Sym.GridView, stringResource(if (s.folderGrid) R.string.show_as_list else R.string.show_as_grid), tag = "menu:grid") {
                     vm.updateSettings { it.copy(folderGrid = !it.folderGrid) }; onDismiss()
                 }
             }
-            SheetItem(Icons.Outlined.School, stringResource(if (isCourse) R.string.not_a_course else R.string.mark_course), tag = "menu:course") { vm.setCourse(path, !isCourse); onDismiss() }
-            SheetItem(Icons.Outlined.Tab, stringResource(R.string.add_to_tab), tag = "menu:foldertab") { step = "tab" }
-            if (folder != null) SheetItem(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(R.string.add_all_to_playlist), tag = "menu:folderpl") { step = "playlist" }
-            SheetItem(Icons.Outlined.VisibilityOff, stringResource(R.string.hide_folder), tag = "menu:hidefolder") { vm.hideFolder(path); onDismiss() }
+            SheetItem(Sym.School, stringResource(if (isCourse) R.string.not_a_course else R.string.mark_course), tag = "menu:course") { vm.setCourse(path, !isCourse); onDismiss() }
+            SheetItem(Sym.Tab, stringResource(R.string.add_to_tab), tag = "menu:foldertab") { step = "tab" }
+            if (folder != null) SheetItem(Sym.PlaylistAdd, stringResource(R.string.add_all_to_playlist), tag = "menu:folderpl") { step = "playlist" }
+            SheetItem(Sym.VisibilityOff, stringResource(R.string.hide_folder), tag = "menu:hidefolder") { vm.hideFolder(path); onDismiss() }
             Spacer(Modifier.height(sp.l + sp.xs))
         }
 

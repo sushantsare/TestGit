@@ -2,6 +2,7 @@
 
 package com.sushant.vidone.ui.player
 
+import com.sushant.vidone.ui.theme.Sym
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -28,11 +29,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
@@ -218,7 +214,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
                 if (locked || !app.prefs.now.gesturePinch) return
                 zoom = (zoom * zoom2).coerceIn(0.5f, 4f)
                 pan = if (zoom <= 1f) Offset.Zero else pan + pan2
-                hud = Hud(Icons.Outlined.ZoomIn, "${(zoom * 100).roundToInt()}%", (zoom - 0.5f) / 3.5f)
+                hud = Hud(Sym.ZoomIn, "${(zoom * 100).roundToInt()}%", (zoom - 0.5f) / 3.5f)
             }
             override fun onVerticalStart(leftSide: Boolean) {
                 if (locked) return
@@ -231,17 +227,17 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
                 if (vLeft && cur.gestureBrightness) {
                     vStartLevel = (vStartLevel + deltaFraction * 1.4f).coerceIn(0.01f, 1f)
                     activity.setBrightness(vStartLevel)
-                    hud = Hud(Icons.Filled.LightMode, "${(vStartLevel * 100).roundToInt()}%", vStartLevel)
+                    hud = Hud(Sym.LightModeFilled, "${(vStartLevel * 100).roundToInt()}%", vStartLevel)
                 } else if (!vLeft && cur.gestureVolume) {
                     val max = cur.boostMax / 100f
                     vStartLevel = (vStartLevel + deltaFraction * 1.4f).coerceIn(0f, max)
                     val l = activity.setVolumeLevel(vStartLevel)
                     hud = Hud(if (l > 1f) {
-                        Icons.Filled.VolumeUp
+                        Sym.VolumeUpFilled
                     } else if (l == 0f) {
-                        Icons.Filled.VolumeOff
+                        Sym.VolumeOffFilled
                     } else {
-                        Icons.AutoMirrored.Filled.VolumeUp
+                        Sym.VolumeUpFilled
                     },
                         "${(l * 100).roundToInt()}%", l / max, boost = l > 1f)
                 }
@@ -279,7 +275,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         if (activity.inPip) return@Box
 
         // ---------------- hold 2x / double tap / seek preview / HUD
-        if (holding) Pill(Modifier.align(Alignment.TopCenter).padding(top = Dimens.ring), Icons.Filled.FastForward, stringResource(R.string.hold_2x))
+        if (holding) Pill(Modifier.align(Alignment.TopCenter).padding(top = Dimens.ring), Sym.FastForwardFilled, stringResource(R.string.hold_2x))
         tapSide?.let { (left, sec) ->
             Box(Modifier.fillMaxHeight().fillMaxWidth(0.42f).align(if (left) Alignment.CenterStart else Alignment.CenterEnd)
                 .background(Brush.horizontalGradient(if (left) listOf(PC.track, Color.Transparent) else listOf(Color.Transparent, PC.track))), contentAlignment = Alignment.Center) {
@@ -292,7 +288,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
                 Text("${Fmt.duration(p)} / ${Fmt.duration(ui.durationMs)}", color = PC.dim2, style = MaterialTheme.typography.titleSmall)
             }
         }
-        hud?.let { h -> HudBar(h, Modifier.align(if (h.icon == Icons.Filled.LightMode) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = Dimens.chipHeight)) }
+        hud?.let { h -> HudBar(h, Modifier.align(if (h.icon == Sym.LightModeFilled) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = Dimens.chipHeight)) }
 
         // ---------------- controls
         AnimatedVisibility(controls && !locked, enter = fadeIn(PlayerMotion.show()), exit = fadeOut(PlayerMotion.hide()), modifier = Modifier.fillMaxSize()) {
@@ -309,7 +305,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
             Box(Modifier.align(Alignment.BottomStart).padding(Dimens.iconMedium).size(Dimens.searchBarHeight).clip(CircleShape).background(PC.chipBg)
                 .combinedClickable(onClick = { say(res.getString(R.string.unlock_hint)) }, onLongClick = { locked = false; controls = true; say(res.getString(R.string.unlocked)) })
                 .semantics { contentDescription = res.getString(R.string.unlock_desc) }.testTag("unlock"), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.Lock, null, tint = PC.accent)
+                Icon(Sym.LockFilled, null, tint = PC.accent)
             }
         }
 
@@ -344,9 +340,9 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         if (ui.audioNotice != null && !noticeHidden && ui.error == null) {
             Row(Modifier.align(Alignment.TopCenter).padding(top = Space.huge, start = Space.xl, end = Space.xl).clip(RoundedCornerShape((Space.m + Space.xxs))).background(PC.sheet).padding(start = (Space.m + Space.xxs), end = Space.xs, top = (Space.xs + Space.xxs), bottom = (Space.xs + Space.xxs)),
                 verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.VolumeOff, null, tint = PC.peach); Spacer(Modifier.width((Space.s + Space.xxs)))
+                Icon(Sym.VolumeOff, null, tint = PC.peach); Spacer(Modifier.width((Space.s + Space.xxs)))
                 Text(ui.audioNotice!!, color = PC.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
-                IconButton(onClick = { noticeHidden = true }) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = PC.sub) }
+                IconButton(onClick = { noticeHidden = true }) { Icon(Sym.Close, stringResource(R.string.close), tint = PC.sub) }
             }
         }
         // "Press back again to exit": dark see-through pill near the bottom (MX style)
@@ -377,7 +373,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
             if (kidsBanner) {
                 Row(Modifier.align(Alignment.TopCenter).padding(top = Space.huge).clip(VpShapes.chipOn).background(PC.chipBg).padding(horizontal = Space.l, vertical = Space.s),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.ChildCare, null, tint = PC.accent); Spacer(Modifier.width(Space.s))
+                    Icon(Sym.ChildCareFilled, null, tint = PC.accent); Spacer(Modifier.width(Space.s))
                     Text(stringResource(R.string.kids_locked), color = PC.text, style = MaterialTheme.typography.labelLarge)
                 }
             }
@@ -494,19 +490,19 @@ private fun Controls(
         // top bar
         Column(Modifier.fillMaxWidth().align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.displayCutout).padding(start = sp.s, end = sp.s, top = sp.m)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), "back", tonal = true) { onBack() }
+                PIcon(Sym.ArrowBackFilled, stringResource(R.string.back), "back", tonal = true) { onBack() }
                 Column(Modifier.weight(1f).padding(start = sp.s)) {
                     Text(ui.item?.title ?: "", color = PC.text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val sub = listOf(ui.item?.let { com.sushant.vidone.playback.Fmtx.folderLabel(it) } ?: "", if (ui.count > 1) "${ui.index + 1} / ${ui.count}" else "").filter { it.isNotEmpty() }.joinToString(" · ")
                     if (sub.isNotEmpty()) Text(sub, color = PC.sub, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                 }
                 if (every) {
-                    PIcon(Icons.Outlined.Subtitles, stringResource(R.string.subtitles_audio), "subs") { onPanel(Panel.SUBS) }
-                    PIcon(Icons.Outlined.Audiotrack, stringResource(R.string.audio_tracks), "audio") { onPanel(Panel.SUBS) }
-                    if (side) PIcon(Icons.Outlined.BookmarkAdd, stringResource(R.string.add_bookmark), "bookmarkAdd") { onBookmark() }
+                    PIcon(Sym.Subtitles, stringResource(R.string.subtitles_audio), "subs") { onPanel(Panel.SUBS) }
+                    PIcon(Sym.Audiotrack, stringResource(R.string.audio_tracks), "audio") { onPanel(Panel.SUBS) }
+                    if (side) PIcon(Sym.BookmarkAdd, stringResource(R.string.add_bookmark), "bookmarkAdd") { onBookmark() }
                 }
                 // Clean layout opens the panel from its Tools button only; MX style has no Tools button, so ⋮ is its way in
-                if (every) PIcon(Icons.Filled.MoreVert, stringResource(R.string.tools), "more") { onPanel(Panel.TOOLS) }
+                if (every) PIcon(Sym.MoreVertFilled, stringResource(R.string.tools), "more") { onPanel(Panel.TOOLS) }
             }
             if (every) {
                 Spacer(Modifier.height(sp.s))
@@ -528,32 +524,32 @@ private fun Controls(
             Spacer(Modifier.height(sp.s))
             if (every) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Ctrl(Icons.Outlined.LockOpen, stringResource(R.string.lock_screen), "lock") { onLock() }
+                    Ctrl(Sym.LockOpen, stringResource(R.string.lock_screen), "lock") { onLock() }
                     Spacer(Modifier.weight(1f))
-                    Ctrl(Icons.Filled.SkipPrevious, stringResource(R.string.previous), "prev") { engine.previous(); onInteract() }
+                    Ctrl(Sym.SkipPreviousFilled, stringResource(R.string.previous), "prev") { engine.previous(); onInteract() }
                     Spacer(Modifier.width(sp.m))
                     BigPlay(ui, Dimens.playerMxPlay) { engine.playPause(); onInteract() }
                     Spacer(Modifier.width(sp.m))
-                    Ctrl(Icons.Filled.SkipNext, stringResource(R.string.next), "next", enabled = engine.hasNext()) { engine.next(); onInteract() }
+                    Ctrl(Sym.SkipNextFilled, stringResource(R.string.next), "next", enabled = engine.hasNext()) { engine.next(); onInteract() }
                     Spacer(Modifier.weight(1f))
-                    Ctrl(Icons.Outlined.ScreenRotation, stringResource(R.string.rotate), "rotate") { activity.toggleRotation() }
-                    if (side) { Spacer(Modifier.width(sp.s)); Ctrl(Icons.Outlined.FitScreen, stringResource(R.string.zoom_fit), "aspect") { onPanel(Panel.ASPECT) } }
+                    Ctrl(Sym.ScreenRotation, stringResource(R.string.rotate), "rotate") { activity.toggleRotation() }
+                    if (side) { Spacer(Modifier.width(sp.s)); Ctrl(Sym.FitScreen, stringResource(R.string.zoom_fit), "aspect") { onPanel(Panel.ASPECT) } }
                 }
             } else {
                 // floating toolbar (Expressive)
                 Row(Modifier.clip(VpShapes.toolbar).background(PC.toolbar).padding(sp.xs + sp.xxs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
-                    ToolbarItem(Icons.Outlined.LockOpen, null, stringResource(R.string.lock_screen), "lock") { onLock() }
+                    ToolbarItem(Sym.LockOpen, null, stringResource(R.string.lock_screen), "lock") { onLock() }
                     ToolbarSep()
-                    ToolbarItem(Icons.Outlined.Tune, stringResource(R.string.tools), stringResource(R.string.tools), "tools", on = true) { onPanel(Panel.TOOLS) }
-                    ToolbarItem(Icons.Outlined.Speed, Fmt.speed(ui.speed), stringResource(R.string.speed_x, Fmt.speed(ui.speed)), "speed") { onPanel(Panel.SPEED) }
+                    ToolbarItem(Sym.Tune, stringResource(R.string.tools), stringResource(R.string.tools), "tools", on = true) { onPanel(Panel.TOOLS) }
+                    ToolbarItem(Sym.Speed, Fmt.speed(ui.speed), stringResource(R.string.speed_x, Fmt.speed(ui.speed)), "speed") { onPanel(Panel.SPEED) }
                     if (side) {
                         ToolbarSep()
-                        ToolbarItem(Icons.Outlined.ScreenRotation, null, stringResource(R.string.rotate), "rotate") { activity.toggleRotation() }
-                        ToolbarItem(Icons.Outlined.PictureInPictureAlt, null, stringResource(R.string.pip), "pip") { activity.enterPip() }
-                        ToolbarItem(Icons.Outlined.Headphones, null, stringResource(R.string.background), "background", on = activity.sessionBackground) { onBackground() }
+                        ToolbarItem(Sym.ScreenRotation, null, stringResource(R.string.rotate), "rotate") { activity.toggleRotation() }
+                        ToolbarItem(Sym.PictureInPictureAlt, null, stringResource(R.string.pip), "pip") { activity.enterPip() }
+                        ToolbarItem(Sym.Headphones, null, stringResource(R.string.background), "background", on = activity.sessionBackground) { onBackground() }
                     } else {
-                        ToolbarItem(Icons.Outlined.ScreenRotation, null, stringResource(R.string.rotate), "rotate") { activity.toggleRotation() }
-                        ToolbarItem(Icons.Outlined.PictureInPictureAlt, null, stringResource(R.string.pip), "pip") { activity.enterPip() }
+                        ToolbarItem(Sym.ScreenRotation, null, stringResource(R.string.rotate), "rotate") { activity.toggleRotation() }
+                        ToolbarItem(Sym.PictureInPictureAlt, null, stringResource(R.string.pip), "pip") { activity.enterPip() }
                     }
                 }
             }
@@ -567,7 +563,7 @@ private fun BigPlay(ui: PlayerUi, size: Dp, modifier: Modifier = Modifier, onCli
     val desc = stringResource(if (ui.isPlaying) R.string.pause else R.string.play)
     Box(modifier.size(size).clip(MaterialShapes.Cookie9Sided.toShape()).background(PC.accent).clickable(onClick = onClick)
         .semantics { contentDescription = desc }.testTag("playPause"), contentAlignment = Alignment.Center) {
-        Icon(if (ui.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, tint = PC.onAccent, modifier = Modifier.size(size / 2))
+        Icon(if (ui.isPlaying) Sym.PauseFilled else Sym.PlayArrowFilled, null, tint = PC.onAccent, modifier = Modifier.size(size / 2))
     }
 }
 
@@ -602,14 +598,14 @@ private fun ToolbarSep() {
 private fun QuickRow(ui: PlayerUi, activity: PlayerActivity, onPanel: (Panel) -> Unit, onShot: () -> Unit, onPopup: () -> Unit, onBackground: () -> Unit, onSkipSilence: () -> Unit) {
     val sp = LocalSpacing.current
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = sp.s), horizontalArrangement = Arrangement.spacedBy(sp.s)) {
-        QuickChip(Icons.Outlined.Speed, Fmt.speed(ui.speed), "q_speed", on = ui.speed != 1f) { onPanel(Panel.SPEED) }
-        QuickChip(Icons.Outlined.Repeat, stringResource(R.string.ab), "q_ab", on = ui.ab.active) { onPanel(Panel.BOOKMARKS) }
-        QuickChip(Icons.Outlined.Bedtime, stringResource(R.string.sleep), "q_sleep", on = ui.sleepEndsAt > 0 || ui.sleepEndOfVideo) { onPanel(Panel.SLEEP) }
-        QuickChip(Icons.Outlined.PhotoCamera, stringResource(R.string.screenshot), "q_shot") { onShot() }
-        QuickChip(Icons.Outlined.Equalizer, stringResource(R.string.sound), "q_sound", on = ui.boostPct > 100) { onPanel(Panel.SOUND) }
-        QuickChip(Icons.Outlined.FastForward, stringResource(R.string.skip_silence), "q_silence", on = ui.skipSilence) { onSkipSilence() }
-        QuickChip(Icons.Outlined.OpenInNew, stringResource(R.string.popup), "q_popup") { onPopup() }
-        QuickChip(Icons.Outlined.Headphones, stringResource(R.string.background), "q_bg", on = activity.sessionBackground) { onBackground() }
+        QuickChip(Sym.Speed, Fmt.speed(ui.speed), "q_speed", on = ui.speed != 1f) { onPanel(Panel.SPEED) }
+        QuickChip(Sym.Repeat, stringResource(R.string.ab), "q_ab", on = ui.ab.active) { onPanel(Panel.BOOKMARKS) }
+        QuickChip(Sym.Bedtime, stringResource(R.string.sleep), "q_sleep", on = ui.sleepEndsAt > 0 || ui.sleepEndOfVideo) { onPanel(Panel.SLEEP) }
+        QuickChip(Sym.PhotoCamera, stringResource(R.string.screenshot), "q_shot") { onShot() }
+        QuickChip(Sym.Equalizer, stringResource(R.string.sound), "q_sound", on = ui.boostPct > 100) { onPanel(Panel.SOUND) }
+        QuickChip(Sym.FastForward, stringResource(R.string.skip_silence), "q_silence", on = ui.skipSilence) { onSkipSilence() }
+        QuickChip(Sym.OpenInNew, stringResource(R.string.popup), "q_popup") { onPopup() }
+        QuickChip(Sym.Headphones, stringResource(R.string.background), "q_bg", on = activity.sessionBackground) { onBackground() }
     }
 }
 
@@ -698,7 +694,7 @@ private fun SeekBar(ui: PlayerUi, marks: List<BookmarkEntity>, onSeek: (Long) ->
             Column(Modifier.offset(x = (x - Dimens.bookmarkTipW / 2).coerceIn(Dimens.zero, maxWidth - Dimens.bookmarkTipW), y = -(Dimens.illustrationCleared))
                 .width(Dimens.bookmarkTipW).clip(VpShapes.tile).background(PC.sheet).padding(sp.m).testTag("bookmark_tip")) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Bookmark, null, tint = PC.lilac, modifier = Modifier.size(Dimens.iconSmall))
+                    Icon(Sym.BookmarkFilled, null, tint = PC.lilac, modifier = Modifier.size(Dimens.iconSmall))
                     Spacer(Modifier.width(sp.s))
                     Text(Fmt.duration(b.positionMs), color = PC.accent, style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.weight(1f))
@@ -726,7 +722,7 @@ private fun Modifier.pointerInputSeek(dur: Long, onStart: (Float) -> Unit, onMov
 private fun ErrorOverlay(msg: String, canSoftware: Boolean, onRetry: () -> Unit, onSoftware: () -> Unit, onNext: (() -> Unit)?, onBack: () -> Unit) {
     Box(Modifier.fillMaxSize().background(PC.errorScrim).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
         Column(Modifier.widthIn(max = (Dimens.panelWidth + Space.huge + Space.l)).padding(Dimens.iconMedium), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Outlined.ErrorOutline, null, tint = PC.peach, modifier = Modifier.size(Dimens.touchTarget))
+            Icon(Sym.ErrorOutline, null, tint = PC.peach, modifier = Modifier.size(Dimens.touchTarget))
             Spacer(Modifier.height((Space.m + Space.xxs)))
             Text(msg, color = PC.text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.testTag("errorText"))
             Spacer(Modifier.height(Dimens.iconSmall))
@@ -747,9 +743,9 @@ private fun ErrorOverlay(msg: String, canSoftware: Boolean, onRetry: () -> Unit,
 private fun EndedOverlay(hasNext: Boolean, onReplay: () -> Unit, onNext: () -> Unit, onBack: () -> Unit) {
     Box(Modifier.fillMaxSize().background(PC.endScrim), contentAlignment = Alignment.Center) {
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.iconMedium)) {
-            EndBtn(Icons.Filled.Replay, stringResource(R.string.replay), onReplay)
-            if (hasNext) EndBtn(Icons.Filled.SkipNext, stringResource(R.string.next_video), onNext)
-            EndBtn(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), onBack)
+            EndBtn(Sym.ReplayFilled, stringResource(R.string.replay), onReplay)
+            if (hasNext) EndBtn(Sym.SkipNextFilled, stringResource(R.string.next_video), onNext)
+            EndBtn(Sym.ArrowBackFilled, stringResource(R.string.back), onBack)
         }
     }
 }
@@ -808,25 +804,25 @@ private fun ToolsPanel(ui: PlayerUi, activity: PlayerActivity, side: Boolean, on
     onPopup: () -> Unit, onLock: () -> Unit, onSkipSilence: () -> Unit, onRepeat: () -> Unit, onKids: () -> Unit) {
     data class T(val icon: ImageVector, val label: String, val tag: String, val active: Boolean, val go: () -> Unit)
     val tools = listOf(
-        T(Icons.Outlined.Speed, stringResource(R.string.speed_x, Fmt.speed(ui.speed)), "speed", ui.speed != 1f) { onPick(Panel.SPEED) },
-        T(Icons.Outlined.Subtitles, stringResource(R.string.subtitles), "subs", ui.externalSel >= 0 || ui.embeddedTextOn) { onPick(Panel.SUBS) },
-        T(Icons.Outlined.Audiotrack, stringResource(R.string.audio), "audio", false) { onPick(Panel.SUBS) },
-        T(Icons.Outlined.BookmarkAdd, stringResource(R.string.bookmark), "bookmark", false) { onPick(Panel.BOOKMARKS) },
-        T(Icons.Outlined.Repeat, stringResource(R.string.ab_repeat), "ab", ui.ab.active) { onPick(Panel.BOOKMARKS) },
-        T(Icons.Outlined.AspectRatio, stringResource(R.string.zoom_fit), "aspect", false) { onPick(Panel.ASPECT) },
-        T(Icons.Outlined.Equalizer, stringResource(R.string.sound), "sound", ui.boostPct > 100) { onPick(Panel.SOUND) },
-        T(Icons.Outlined.PhotoCamera, stringResource(R.string.screenshot), "shot", false) { onShot() },
-        T(Icons.Outlined.Bedtime, stringResource(R.string.sleep), "sleep", ui.sleepEndsAt > 0 || ui.sleepEndOfVideo) { onPick(Panel.SLEEP) },
-        T(Icons.Outlined.FastForward, stringResource(R.string.skip_silence), "silence", ui.skipSilence) { onSkipSilence() },
-        T(Icons.Outlined.Bluetooth, stringResource(R.string.audio_delay), "sync", ui.audioDelayMs != 0L) { onPick(Panel.SYNC) },
-        T(Icons.Outlined.Headphones, stringResource(R.string.background), "bg", activity.sessionBackground) { onBackground() },
-        T(Icons.Outlined.OpenInNew, stringResource(R.string.popup), "popup", false) { onPopup() },
-        T(Icons.Outlined.RepeatOne, stringResource(R.string.repeat_one), "repeat", ui.repeatOne) { onRepeat() },
-        T(Icons.Outlined.Lock, stringResource(R.string.lock), "lockTool", false) { onLock() },
-        T(Icons.Outlined.ChildCare, stringResource(R.string.kids_lock), "kidsLock", false) { onKids() },
+        T(Sym.Speed, stringResource(R.string.speed_x, Fmt.speed(ui.speed)), "speed", ui.speed != 1f) { onPick(Panel.SPEED) },
+        T(Sym.Subtitles, stringResource(R.string.subtitles), "subs", ui.externalSel >= 0 || ui.embeddedTextOn) { onPick(Panel.SUBS) },
+        T(Sym.Audiotrack, stringResource(R.string.audio), "audio", false) { onPick(Panel.SUBS) },
+        T(Sym.BookmarkAdd, stringResource(R.string.bookmark), "bookmark", false) { onPick(Panel.BOOKMARKS) },
+        T(Sym.Repeat, stringResource(R.string.ab_repeat), "ab", ui.ab.active) { onPick(Panel.BOOKMARKS) },
+        T(Sym.AspectRatio, stringResource(R.string.zoom_fit), "aspect", false) { onPick(Panel.ASPECT) },
+        T(Sym.Equalizer, stringResource(R.string.sound), "sound", ui.boostPct > 100) { onPick(Panel.SOUND) },
+        T(Sym.PhotoCamera, stringResource(R.string.screenshot), "shot", false) { onShot() },
+        T(Sym.Bedtime, stringResource(R.string.sleep), "sleep", ui.sleepEndsAt > 0 || ui.sleepEndOfVideo) { onPick(Panel.SLEEP) },
+        T(Sym.FastForward, stringResource(R.string.skip_silence), "silence", ui.skipSilence) { onSkipSilence() },
+        T(Sym.Bluetooth, stringResource(R.string.audio_delay), "sync", ui.audioDelayMs != 0L) { onPick(Panel.SYNC) },
+        T(Sym.Headphones, stringResource(R.string.background), "bg", activity.sessionBackground) { onBackground() },
+        T(Sym.OpenInNew, stringResource(R.string.popup), "popup", false) { onPopup() },
+        T(Sym.RepeatOne, stringResource(R.string.repeat_one), "repeat", ui.repeatOne) { onRepeat() },
+        T(Sym.Lock, stringResource(R.string.lock), "lockTool", false) { onLock() },
+        T(Sym.ChildCare, stringResource(R.string.kids_lock), "kidsLock", false) { onKids() },
     )
     Column(Modifier.verticalScroll(rememberScrollState())) {
-        PanelTitle(Icons.Outlined.Tune, stringResource(R.string.tools))
+        PanelTitle(Sym.Tune, stringResource(R.string.tools))
         val cols = if (side) 3 else 4
         tools.chunked(cols).forEach { row ->
             Row(Modifier.fillMaxWidth().padding(bottom = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
@@ -844,13 +840,13 @@ private fun SpeedPanel(app: VpApp, ui: PlayerUi) {
     val lib by app.repo.library.collectAsStateWithLifecycle()
     val folder = ui.item?.folder?.let { lib.folder(it) }
     Column(Modifier.verticalScroll(rememberScrollState())) {
-        PanelTitle(Icons.Outlined.Speed, stringResource(R.string.playback_speed))
+        PanelTitle(Sym.Speed, stringResource(R.string.playback_speed))
         Text(Fmt.speed(ui.speed), color = PC.text, style = PlayerNumber, modifier = Modifier.align(Alignment.CenterHorizontally).testTag("speedValue"))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { e.setSpeed((ui.speed - 0.05f).coerceAtLeast(0.25f)) }) { Icon(Icons.Outlined.Remove, stringResource(R.string.slower), tint = PC.text) }
+            IconButton(onClick = { e.setSpeed((ui.speed - 0.05f).coerceAtLeast(0.25f)) }) { Icon(Sym.Remove, stringResource(R.string.slower), tint = PC.text) }
             Slider(ui.speed, { e.setSpeed((it * 20).roundToInt() / 20f) }, valueRange = 0.25f..4f, modifier = Modifier.weight(1f),
                 colors = SliderDefaults.colors(thumbColor = PC.accent, activeTrackColor = PC.accent, inactiveTrackColor = PC.panelBorder))
-            IconButton(onClick = { e.setSpeed((ui.speed + 0.05f).coerceAtMost(4f)) }) { Icon(Icons.Outlined.Add, stringResource(R.string.faster), tint = PC.text) }
+            IconButton(onClick = { e.setSpeed((ui.speed + 0.05f).coerceAtMost(4f)) }) { Icon(Sym.Add, stringResource(R.string.faster), tint = PC.text) }
         }
         val presets = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 3f)
         presets.chunked(4).forEach { row ->
@@ -881,12 +877,12 @@ private fun SubsPanel(app: VpApp, ui: PlayerUi) {
         }
     }
     Column(Modifier.verticalScroll(rememberScrollState())) {
-        PanelTitle(Icons.Outlined.Subtitles, stringResource(R.string.subtitles_audio))
+        PanelTitle(Sym.Subtitles, stringResource(R.string.subtitles_audio))
         Opt(stringResource(R.string.off), ui.externalSel < 0 && !ui.embeddedTextOn, "subOff") { e.selectExternal(-1); e.selectEmbeddedText(null) }
         ui.externalSubs.forEachIndexed { i, n -> Opt(n, ui.externalSel == i, "sub:$n", hint = stringResource(R.string.from_file)) { e.selectExternal(i) } }
         ui.textTracks.forEach { t -> Opt(t.label, ui.embeddedTextOn && t.selected, "emb:${t.label}", hint = stringResource(R.string.inside_video)) { e.selectEmbeddedText(t) } }
         Row(Modifier.fillMaxWidth().heightIn(min = Dimens.touchTarget).clickable { picker.launch(arrayOf("*/*")) }, verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.FolderOpen, null, tint = PC.peach); Spacer(Modifier.width(Space.m)); Text(stringResource(R.string.load_subtitle), color = PC.text, fontWeight = FontWeight.SemiBold)
+            Icon(Sym.FolderOpen, null, tint = PC.peach); Spacer(Modifier.width(Space.m)); Text(stringResource(R.string.load_subtitle), color = PC.text, fontWeight = FontWeight.SemiBold)
         }
         if (ui.externalSel >= 0) {
             SectionHead(stringResource(R.string.subtitle_delay))
@@ -905,7 +901,7 @@ private fun SubsPanel(app: VpApp, ui: PlayerUi) {
 @Composable
 private fun Opt(label: String, on: Boolean, tag: String, hint: String? = null, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = Dimens.touchTarget).clickable(onClick = onClick).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
-        Icon(if (on) Icons.Filled.RadioButtonChecked else Icons.Filled.RadioButtonUnchecked, null, tint = if (on) PC.accent else PC.sub)
+        Icon(if (on) Sym.RadioButtonCheckedFilled else Sym.RadioButtonUncheckedFilled, null, tint = if (on) PC.accent else PC.sub)
         Spacer(Modifier.width(Space.m))
         Column(Modifier.weight(1f)) {
             Text(label, color = PC.text, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -917,9 +913,9 @@ private fun Opt(label: String, on: Boolean, tag: String, hint: String? = null, o
 @Composable
 private fun DelayRow(value: Long, step: Int, min: Int, max: Int, onChange: (Long) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { onChange((value - step).coerceAtLeast(min.toLong())) }) { Icon(Icons.Outlined.Remove, stringResource(R.string.earlier_btn), tint = PC.text) }
+        IconButton(onClick = { onChange((value - step).coerceAtLeast(min.toLong())) }) { Icon(Sym.Remove, stringResource(R.string.earlier_btn), tint = PC.text) }
         Text((if (value > 0) "+" else "") + "%.2f s".format(value / 1000f), color = PC.text, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-        IconButton(onClick = { onChange((value + step).coerceAtMost(max.toLong())) }) { Icon(Icons.Outlined.Add, stringResource(R.string.later_btn), tint = PC.text) }
+        IconButton(onClick = { onChange((value + step).coerceAtMost(max.toLong())) }) { Icon(Sym.Add, stringResource(R.string.later_btn), tint = PC.text) }
         TextButton(onClick = { onChange(0) }) { Text(stringResource(R.string.reset), color = PC.accent) }
     }
 }
@@ -935,7 +931,7 @@ private fun BookmarksPanel(app: VpApp, ui: PlayerUi, onAdd: () -> Unit) {
     val scope = rememberCoroutineScope()
     LazyColumn {
         item {
-            PanelTitle(Icons.Outlined.Bookmarks, stringResource(R.string.bookmarks)) {
+            PanelTitle(Sym.Bookmarks, stringResource(R.string.bookmarks)) {
                 if (marks.isNotEmpty()) {
                     TextButton(onClick = { com.sushant.vidone.data.Export.shareText(ctx, ui.item?.title ?: "Video", com.sushant.vidone.data.Export.text(ui.item?.title ?: "Video", marks)) }) {
                         Text(stringResource(R.string.export), color = PC.accent) }
@@ -944,7 +940,7 @@ private fun BookmarksPanel(app: VpApp, ui: PlayerUi, onAdd: () -> Unit) {
         }
         item {
             Button(onClick = onAdd, colors = ButtonDefaults.buttonColors(containerColor = PC.accent, contentColor = PC.onAccent), modifier = Modifier.fillMaxWidth().heightIn(min = (Dimens.avatar + Space.xs + Space.xxs)).testTag("addBookmark")) {
-                Icon(Icons.Outlined.BookmarkAdd, null); Spacer(Modifier.width((Space.xs + Space.xxs))); Text(stringResource(R.string.add_bookmark_at, Fmt.duration(ui.positionMs)))
+                Icon(Sym.BookmarkAdd, null); Spacer(Modifier.width((Space.xs + Space.xxs))); Text(stringResource(R.string.add_bookmark_at, Fmt.duration(ui.positionMs)))
             }
         }
         if (marks.isEmpty()) item { Text(stringResource(R.string.no_bookmarks_player), color = PC.sub, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = (Space.s + Space.xxs))) }
@@ -952,7 +948,7 @@ private fun BookmarksPanel(app: VpApp, ui: PlayerUi, onAdd: () -> Unit) {
             Row(Modifier.fillMaxWidth().clickable { e.seekTo(b.positionMs) }.padding(vertical = (Space.s + Space.xxs)), verticalAlignment = Alignment.CenterVertically) {
                 Text(Fmt.duration(b.positionMs), color = PC.accent, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(Space.huge))
                 Text(b.note.ifBlank { stringResource(R.string.no_note) }, color = PC.text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                IconButton(onClick = { scope.launch { app.repo.dao.deleteBookmark(b) } }) { Icon(Icons.Outlined.Delete, stringResource(R.string.delete), tint = PC.sub) }
+                IconButton(onClick = { scope.launch { app.repo.dao.deleteBookmark(b) } }) { Icon(Sym.Delete, stringResource(R.string.delete), tint = PC.sub) }
             }
         }
         item {
@@ -974,7 +970,7 @@ private fun BookmarksPanel(app: VpApp, ui: PlayerUi, onAdd: () -> Unit) {
 @Composable
 private fun AspectPanel(current: Aspect, zoom: Float, onPick: (Aspect?) -> Unit) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
-        PanelTitle(Icons.Outlined.AspectRatio, stringResource(R.string.zoom_fit))
+        PanelTitle(Sym.AspectRatio, stringResource(R.string.zoom_fit))
         Aspect.entries.forEach { a -> Opt(stringResource(a.label), a == current && zoom == 1f, "aspect:${a.name}") { onPick(a) } }
         if (zoom != 1f) TextButton(onClick = { onPick(null) }) { Text(stringResource(R.string.zoom_reset_x, (zoom * 100).roundToInt()), color = PC.accent) }
         Text(stringResource(R.string.pinch_hint), color = PC.sub, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Space.s))
@@ -988,7 +984,7 @@ private fun SoundPanel(app: VpApp, ui: PlayerUi) {
     val s by app.prefs.settings.collectAsStateWithLifecycle()
     val eq = e.eqInfo()
     Column(Modifier.verticalScroll(rememberScrollState())) {
-        PanelTitle(Icons.Outlined.Equalizer, stringResource(R.string.sound))
+        PanelTitle(Sym.Equalizer, stringResource(R.string.sound))
         SectionHead(stringResource(R.string.volume_boost))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Slider(ui.boostPct.toFloat(), { e.setBoost(((it / 10).roundToInt() * 10)) }, valueRange = 100f..s.boostMax.coerceAtLeast(101).toFloat(), modifier = Modifier.weight(1f).testTag("boost"),
@@ -1031,7 +1027,7 @@ private fun SleepPanel(app: VpApp, ui: PlayerUi, onDone: () -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(ui.sleepEndsAt) { while (ui.sleepEndsAt > 0) { now = System.currentTimeMillis(); delay(1000) } }
     Column(Modifier.verticalScroll(rememberScrollState())) {
-        PanelTitle(Icons.Outlined.Bedtime, stringResource(R.string.sleep_timer))
+        PanelTitle(Sym.Bedtime, stringResource(R.string.sleep_timer))
         if (ui.sleepEndsAt > 0) Text(stringResource(R.string.sleep_left, Fmt.duration(ui.sleepEndsAt - now)), color = PC.accent, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = (Space.xs + Space.xxs)))
         Opt(stringResource(R.string.off), ui.sleepEndsAt == 0L && !ui.sleepEndOfVideo, "sleep:0") { e.sleep(0); onDone() }
         listOf(15, 30, 45, 60, 90).forEach { m -> Opt(androidx.compose.ui.res.pluralStringResource(R.plurals.n_minutes, m, m), false, "sleep:$m") { e.sleep(m); onDone() } }
@@ -1043,7 +1039,7 @@ private fun SleepPanel(app: VpApp, ui: PlayerUi, onDone: () -> Unit) {
 @Composable
 private fun SyncPanel(app: VpApp, ui: PlayerUi) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
-        PanelTitle(Icons.Outlined.Bluetooth, stringResource(R.string.audio_delay))
+        PanelTitle(Sym.Bluetooth, stringResource(R.string.audio_delay))
         Text(stringResource(R.string.audio_delay_b), color = PC.sub, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(Space.s))
         DelayRow(ui.audioDelayMs, 50, -1000, 2000) { app.engine.setAudioDelay(it) }

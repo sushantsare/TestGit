@@ -2,6 +2,7 @@
 
 package com.sushant.vidone.ui.components
 
+import com.sushant.vidone.ui.theme.Sym
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -26,11 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -96,7 +92,7 @@ fun ScreenScaffold(
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack, modifier = Modifier.testTag("back")) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back))
+                            Icon(Sym.ArrowBack, stringResource(R.string.cd_back))
                         }
                     }
                 },
@@ -165,7 +161,7 @@ fun NavRow(icon: ImageVector, title: String, subtitle: String? = null, tag: Stri
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Sym.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -220,7 +216,7 @@ fun MorphButton(step: Int, last: Boolean, label: String, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                if (last) Icons.Outlined.Check else Icons.AutoMirrored.Outlined.ArrowForward, null,
+                if (last) Sym.Check else Sym.ArrowForward, null,
                 tint = c.onSaffron, modifier = Modifier.rotate(if (last) 0f else -turn),
             )
         }

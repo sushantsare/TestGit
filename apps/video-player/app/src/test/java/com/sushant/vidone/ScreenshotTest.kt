@@ -1,12 +1,8 @@
 package com.sushant.vidone
 
+import com.sushant.vidone.ui.theme.Sym
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Contrast
-import androidx.compose.material.icons.outlined.FolderOff
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Swipe
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -64,9 +60,9 @@ class ScreenshotTest {
             GroupTitle("Appearance")
             ConnectedChoice(listOf("Follow phone", "Light", "Dark"), 1, "t") {}
             SettingsGroup(rows = listOf(
-                { SettingRow(Icons.Outlined.Contrast, "Pure black", "Darker dark mode for OLED screens", checked = true) {} },
-                { SettingRow(Icons.Outlined.Swipe, "Gestures", "Brightness, volume, seek, zoom", chevron = true) {} },
-                { SettingRow(Icons.Outlined.Speed, "Default speed", value = "1.25×") {} },
+                { SettingRow(Sym.Contrast, "Pure black", "Darker dark mode for OLED screens", checked = true) {} },
+                { SettingRow(Sym.Swipe, "Gestures", "Brightness, volume, seek, zoom", chevron = true) {} },
+                { SettingRow(Sym.Speed, "Default speed", value = "1.25×") {} },
             ))
         }
     }
@@ -86,7 +82,7 @@ class ScreenshotTest {
     @Test fun progressRingDark() = shot("ring_dark", ThemeMode.DARK) { ProgressRing(63) }
 
     @Test fun emptyState() = shot("empty_light", ThemeMode.LIGHT) {
-        EmptyState(Icons.Outlined.FolderOff, "No hidden folders", "Folders you hide from the Library show up here.", action = "Rescan", onAction = {})
+        EmptyState(Sym.FolderOff, "No hidden folders", "Folders you hide from the Library show up here.", action = "Rescan", onAction = {})
     }
 
     // VIS8: the longest label selected and not selected, at 1.4x and 2.0x — equal side space in both states

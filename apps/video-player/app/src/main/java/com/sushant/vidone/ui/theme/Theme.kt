@@ -11,7 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.sushant.vidone.data.ThemeMode
 
-/** Sushant picks one house style per app. VidOne: Material 3 Expressive with the Warm ledger palette. */
+/** Sushant picks one house style per app. VidOne (1.2.0): Material 3 Expressive with engine colours (Calm) and Google Sans. */
 enum class AppStyle { WARM_LEDGER, EXPRESSIVE }
 val APP_STYLE = AppStyle.EXPRESSIVE
 

@@ -199,7 +199,7 @@
     <string name="lectures">Lectures</string>
     <string name="library_privacy">Library and privacy</string>
     <string name="licences">Open-source licences</string>
-    <string name="licences_b">Media3 ExoPlayer, FFmpeg (LGPL), smbj, AndroidX, Manrope font</string>
+    <string name="licences_b">Media3 ExoPlayer, FFmpeg (LGPL), smbj, AndroidX, Material Symbols, Google Sans fonts</string>
     <string name="link_bad">Enter a full link starting with http:// or https://</string>
     <string name="link_hint">Video files, .m3u8 and .mpd streams</string>
     <string name="list">List</string>
@@ -473,7 +473,7 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="developer_name" translatable="false">Sushant Kumar</string>
     <string name="developer_email" translatable="false">sushant.sare@gmail.com</string>
     <string name="no_mail_app">No email app found</string>
-    <string name="licences_body">Built with Jetpack Compose, Material 3, AndroidX (Room, DataStore, Navigation, Lifecycle) and Kotlin coroutines, all under the Apache License 2.0. Manrope font under the SIL Open Font License 1.1.</string>
+    <string name="licences_body">Built with Jetpack Compose, Material 3, AndroidX (Room, DataStore, Navigation, Lifecycle) and Kotlin coroutines, all under the Apache License 2.0. Material Symbols icons under the Apache License 2.0. Google Sans and Google Sans Flex fonts under the SIL Open Font License 1.1.</string>
     <string name="diag_title">Diagnostics</string>
     <string name="diag_device">This phone</string>
     <string name="diag_counters">Usage counters</string>

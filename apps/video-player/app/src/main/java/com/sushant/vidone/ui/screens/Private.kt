@@ -1,5 +1,6 @@
 package com.sushant.vidone.ui.screens
 
+import com.sushant.vidone.ui.theme.Sym
 import android.app.Activity
 import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -15,10 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Backspace
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -77,7 +74,7 @@ fun PrivateGate(vm: MainVm, asTab: Boolean) {
         TabScaffold(vm, "privatetab", topBar = { TabTopBar(stringResource(R.string.private_folder)) }, content = body)
     } else {
         InnerScaffold(stringResource(R.string.private_folder), actions = {
-            if (unlocked) IconButton(onClick = { vm.privateUnlocked.value = false }) { Icon(Icons.Outlined.Lock, stringResource(R.string.lock_now)) }
+            if (unlocked) IconButton(onClick = { vm.privateUnlocked.value = false }) { Icon(Sym.Lock, stringResource(R.string.lock_now)) }
         }, content = body)
     }
 }
@@ -103,8 +100,8 @@ private fun Keypad(onDigit: (Char) -> Unit, onBack: () -> Unit, onBio: (() -> Un
                         when (k) { "<" -> onBack(); "x" -> onBio?.invoke(); else -> onDigit(k[0]) }
                     }.testTag("key:$k"), contentAlignment = Alignment.Center) {
                         when (k) {
-                            "<" -> Icon(Icons.AutoMirrored.Outlined.Backspace, stringResource(R.string.delete_digit), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            "x" -> if (onBio != null) Icon(Icons.Outlined.Fingerprint, stringResource(R.string.use_fingerprint), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size((Space.xl + Space.xs + Space.xxs)))
+                            "<" -> Icon(Sym.Backspace, stringResource(R.string.delete_digit), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            "x" -> if (onBio != null) Icon(Sym.Fingerprint, stringResource(R.string.use_fingerprint), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size((Space.xl + Space.xs + Space.xxs)))
                             else -> Text(k, style = MaterialTheme.typography.headlineMedium)
                         }
                     }
@@ -117,7 +114,7 @@ private fun Keypad(onDigit: (Char) -> Unit, onBack: () -> Unit, onBio: (() -> Un
 @Composable
 private fun LockHeader(title: String, sub: String) {
     val vp = LocalVp.current
-    Box(Modifier.size(Dimens.ring).clip(RoundedCornerShape(Space.xl)).background(vp.info), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Lock, null, tint = vp.onInfo, modifier = Modifier.size(Dimens.chipHeight)) }
+    Box(Modifier.size(Dimens.ring).clip(RoundedCornerShape(Space.xl)).background(vp.info), contentAlignment = Alignment.Center) { Icon(Sym.LockFilled, null, tint = vp.onInfo, modifier = Modifier.size(Dimens.chipHeight)) }
     Spacer(Modifier.height(Dimens.iconSmall))
     Text(title, style = MaterialTheme.typography.titleLarge)
     Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space.xxl))
@@ -203,13 +200,13 @@ private fun PrivateList(vm: MainVm) {
             item {
                 Surface(color = vp.info, contentColor = vp.onInfo, shape = RoundedCornerShape(Space.m), modifier = Modifier.padding(Space.l, Space.xs).fillMaxWidth()) {
                     Row(Modifier.padding(Space.m), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Outlined.VisibilityOff, null); Spacer(Modifier.width((Space.s + Space.xxs)))
+                        Icon(Sym.VisibilityOff, null); Spacer(Modifier.width((Space.s + Space.xxs)))
                         Text(stringResource(R.string.private_note), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
             if (items.isEmpty()) {
-                item { EmptyState(Icons.Outlined.Lock, stringResource(R.string.private_empty_t), stringResource(R.string.private_empty_b), Modifier.padding(top = Space.xl), tint = vp.info to vp.onInfo) }
+                item { EmptyState(Sym.Lock, stringResource(R.string.private_empty_t), stringResource(R.string.private_empty_b), Modifier.padding(top = Space.xl), tint = vp.info to vp.onInfo) }
             } else {
                 item { SectionLabel(pluralStringResourceSafe(R.plurals.videos_count, items.size)) }
             }
@@ -223,14 +220,14 @@ private fun PrivateList(vm: MainVm) {
         }
         ExtendedFloatingActionButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
             containerColor = vp.saffron, contentColor = vp.onSaffron, modifier = Modifier.align(Alignment.BottomEnd).padding(Space.l).testTag("addPrivate")) {
-            Icon(Icons.Outlined.Add, null); Spacer(Modifier.width(Space.s)); Text(stringResource(R.string.add_videos))
+            Icon(Sym.Add, null); Spacer(Modifier.width(Space.s)); Text(stringResource(R.string.add_videos))
         }
     }
     menuFor?.let { p ->
         AlertDialog(onDismissRequest = { menuFor = null }, title = { Text(p.title, maxLines = 2, overflow = TextOverflow.Ellipsis) }, text = {
             Column {
-                SheetItem(Icons.Outlined.LockOpen, stringResource(R.string.move_back)) { vm.unhide(p); menuFor = null }
-                SheetItem(Icons.Outlined.Delete, stringResource(R.string.delete_forever), danger = true) { deleting = p; menuFor = null }
+                SheetItem(Sym.LockOpen, stringResource(R.string.move_back)) { vm.unhide(p); menuFor = null }
+                SheetItem(Sym.Delete, stringResource(R.string.delete_forever), danger = true) { deleting = p; menuFor = null }
             }
         }, confirmButton = { TextButton(onClick = { menuFor = null }) { Text(stringResource(R.string.close)) } })
     }

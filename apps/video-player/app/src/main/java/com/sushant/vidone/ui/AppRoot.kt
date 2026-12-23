@@ -2,6 +2,7 @@
 
 package com.sushant.vidone.ui
 
+import com.sushant.vidone.ui.theme.Sym
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -15,9 +16,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -272,7 +270,7 @@ fun InnerScaffold(
                 },
                 navigationIcon = {
                     IconButton(onClick = { onBack?.invoke() ?: nav.popBackStack() }, modifier = Modifier.testTag("back")) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+                        Icon(Sym.ArrowBack, stringResource(R.string.back)) }
                 },
                 actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background, scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -345,7 +343,7 @@ fun ResumeFab(vm: MainVm, visible: Boolean = true) {
                         .combinedClickable(onClick = { if (item != null) vm.resumeLast(ctx) }, onLongClick = { haptics.longPress(); tip = true })
                         .semantics { contentDescription = label }.testTag("resume_fab"),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Filled.PlayArrow, null, tint = vp.onSaffron, modifier = Modifier.size(Dimens.iconLarge)) }
+                ) { Icon(Sym.PlayArrowFilled, null, tint = vp.onSaffron, modifier = Modifier.size(Dimens.iconLarge)) }
             }
         }
     }

@@ -2,6 +2,7 @@
 
 package com.sushant.vidone.ui.screens
 
+import com.sushant.vidone.ui.theme.Sym
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -18,10 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -85,15 +82,15 @@ fun AboutScreen() {
             )
             Spacer(Modifier.height(sp.l))
             AppCard(Modifier.fillMaxWidth()) {
-                NavRow(Icons.Outlined.Person, stringResource(R.string.developed_by), stringResource(R.string.developer_name), tag = "about_dev") { }
-                NavRow(Icons.Outlined.Email, email, tag = "about_email") {
+                NavRow(Sym.Person, stringResource(R.string.developed_by), stringResource(R.string.developer_name), tag = "about_dev") { }
+                NavRow(Sym.Email, email, tag = "about_email") {
                     try {
                         ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email")))
                     } catch (e: ActivityNotFoundException) {
                         snack.show(noMailApp)
                     }
                 }
-                NavRow(Icons.Outlined.Description, stringResource(R.string.licences), tag = "about_licences") { licences = true }
+                NavRow(Sym.Description, stringResource(R.string.licences), tag = "about_licences") { licences = true }
             }
             Spacer(Modifier.height(sp.xl))
         }

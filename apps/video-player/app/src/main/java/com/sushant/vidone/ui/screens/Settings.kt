@@ -1,5 +1,6 @@
 package com.sushant.vidone.ui.screens
 
+import com.sushant.vidone.ui.theme.Sym
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,10 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -65,47 +62,47 @@ fun SettingsScreen(vm: MainVm) {
             Spacer(Modifier.height(sp.m))
             SettingsGroup(rows = listOf(
                 {
-                    SettingRow(Icons.Outlined.Contrast, stringResource(R.string.pure_black),
+                    SettingRow(Sym.Contrast, stringResource(R.string.pure_black),
                         stringResource(if (dark) R.string.pure_black_sub else R.string.pure_black_sub_off),
                         checked = s.pureBlack && dark, tag = "pure_black") { if (dark) vm.updateSettings { it.copy(pureBlack = !it.pureBlack) } }
                 },
-                { SettingRow(Icons.Outlined.Tab, stringResource(R.string.customize_tabs), tabs.joinToString(", ") { it.label }, chevron = true, tag = "customizeTabs") { nav.navigate("tabs") } },
+                { SettingRow(Sym.Tab, stringResource(R.string.customize_tabs), tabs.joinToString(", ") { it.label }, chevron = true, tag = "customizeTabs") { nav.navigate("tabs") } },
             ))
 
             GroupTitle(stringResource(R.string.player))
             SettingsGroup(rows = listOf(
-                { SettingRow(Icons.Outlined.DashboardCustomize, stringResource(R.string.player_layout), value = stringResource(if (s.playerLayout == PlayerLayout.CLEAN) R.string.layout_clean_short else R.string.layout_every_short), tag = "playerLayout") { pick = "layout" } },
-                { SettingRow(Icons.Outlined.Swipe, stringResource(R.string.gestures), stringResource(R.string.gestures_b), chevron = true, tag = "open_gestures") { nav.navigate("gestures") } },
-                { SettingRow(Icons.Outlined.Forward10, stringResource(R.string.double_tap_skips), value = stringResource(R.string.seconds_short, s.doubleTapSec), tag = "skip") { pick = "skip" } },
-                { SettingRow(Icons.Outlined.Speed, stringResource(R.string.default_speed), value = Fmt.speed(s.defaultSpeed), tag = "speed") { pick = "speed" } },
-                { SettingRow(Icons.Outlined.History, stringResource(R.string.resume), stringResource(R.string.resume_b), checked = s.resume, tag = "resume") { vm.updateSettings { it.copy(resume = !it.resume) } } },
-                { SettingRow(Icons.Outlined.PictureInPictureAlt, stringResource(R.string.pip_on_leave), stringResource(R.string.pip_on_leave_b), checked = s.pipOnLeave, tag = "pip") { vm.updateSettings { it.copy(pipOnLeave = !it.pipOnLeave) } } },
-                { SettingRow(Icons.Outlined.Headphones, stringResource(R.string.background_play), stringResource(R.string.background_play_b), checked = s.backgroundPlay, tag = "bg") { vm.updateSettings { it.copy(backgroundPlay = !it.backgroundPlay) } } },
-                { SettingRow(Icons.Outlined.SkipNext, stringResource(R.string.auto_next), checked = s.autoNext, tag = "autonext") { vm.updateSettings { it.copy(autoNext = !it.autoNext) } } },
-                { SettingRow(Icons.Outlined.Memory, stringResource(R.string.decoder), stringResource(R.string.decoder_b), value = stringResource(when (s.decoder) { Decoder.AUTO -> R.string.dec_auto; Decoder.HW -> R.string.dec_hw; Decoder.SW -> R.string.dec_sw }), tag = "decoder") { pick = "decoder" } },
+                { SettingRow(Sym.DashboardCustomize, stringResource(R.string.player_layout), value = stringResource(if (s.playerLayout == PlayerLayout.CLEAN) R.string.layout_clean_short else R.string.layout_every_short), tag = "playerLayout") { pick = "layout" } },
+                { SettingRow(Sym.Swipe, stringResource(R.string.gestures), stringResource(R.string.gestures_b), chevron = true, tag = "open_gestures") { nav.navigate("gestures") } },
+                { SettingRow(Sym.Forward10, stringResource(R.string.double_tap_skips), value = stringResource(R.string.seconds_short, s.doubleTapSec), tag = "skip") { pick = "skip" } },
+                { SettingRow(Sym.Speed, stringResource(R.string.default_speed), value = Fmt.speed(s.defaultSpeed), tag = "speed") { pick = "speed" } },
+                { SettingRow(Sym.History, stringResource(R.string.resume), stringResource(R.string.resume_b), checked = s.resume, tag = "resume") { vm.updateSettings { it.copy(resume = !it.resume) } } },
+                { SettingRow(Sym.PictureInPictureAlt, stringResource(R.string.pip_on_leave), stringResource(R.string.pip_on_leave_b), checked = s.pipOnLeave, tag = "pip") { vm.updateSettings { it.copy(pipOnLeave = !it.pipOnLeave) } } },
+                { SettingRow(Sym.Headphones, stringResource(R.string.background_play), stringResource(R.string.background_play_b), checked = s.backgroundPlay, tag = "bg") { vm.updateSettings { it.copy(backgroundPlay = !it.backgroundPlay) } } },
+                { SettingRow(Sym.SkipNext, stringResource(R.string.auto_next), checked = s.autoNext, tag = "autonext") { vm.updateSettings { it.copy(autoNext = !it.autoNext) } } },
+                { SettingRow(Sym.Memory, stringResource(R.string.decoder), stringResource(R.string.decoder_b), value = stringResource(when (s.decoder) { Decoder.AUTO -> R.string.dec_auto; Decoder.HW -> R.string.dec_hw; Decoder.SW -> R.string.dec_sw }), tag = "decoder") { pick = "decoder" } },
             ))
 
             GroupTitle(stringResource(R.string.subtitles_audio))
             SettingsGroup(rows = listOf(
-                { SettingRow(Icons.Outlined.Subtitles, stringResource(R.string.subtitle_style), stringResource(R.string.subtitle_style_b), chevron = true, tag = "open_subs") { nav.navigate("subtitles") } },
-                { SettingRow(Icons.Outlined.Equalizer, stringResource(R.string.eq_boost), chevron = true, tag = "open_sound") { nav.navigate("sound") } },
-                { SettingRow(Icons.Outlined.HeadsetOff, stringResource(R.string.pause_unplug), stringResource(R.string.pause_unplug_b), checked = s.pauseOnUnplug, tag = "unplug") { vm.updateSettings { it.copy(pauseOnUnplug = !it.pauseOnUnplug) }; vm.app.engine.rebuildIfIdle() } },
-                { SettingRow(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.fade_in), stringResource(R.string.fade_in_b), checked = s.fadeIn, tag = "fade") { vm.updateSettings { it.copy(fadeIn = !it.fadeIn) } } },
+                { SettingRow(Sym.Subtitles, stringResource(R.string.subtitle_style), stringResource(R.string.subtitle_style_b), chevron = true, tag = "open_subs") { nav.navigate("subtitles") } },
+                { SettingRow(Sym.Equalizer, stringResource(R.string.eq_boost), chevron = true, tag = "open_sound") { nav.navigate("sound") } },
+                { SettingRow(Sym.HeadsetOff, stringResource(R.string.pause_unplug), stringResource(R.string.pause_unplug_b), checked = s.pauseOnUnplug, tag = "unplug") { vm.updateSettings { it.copy(pauseOnUnplug = !it.pauseOnUnplug) }; vm.app.engine.rebuildIfIdle() } },
+                { SettingRow(Sym.VolumeUp, stringResource(R.string.fade_in), stringResource(R.string.fade_in_b), checked = s.fadeIn, tag = "fade") { vm.updateSettings { it.copy(fadeIn = !it.fadeIn) } } },
             ))
 
             GroupTitle(stringResource(R.string.library_privacy))
             SettingsGroup(rows = buildList<@Composable () -> Unit> {
-                add { SettingRow(Icons.Outlined.FolderOff, stringResource(R.string.hidden_folders), chevron = true, tag = "open_hidden") { nav.navigate("hidden") } }
-                add { SettingRow(Icons.Outlined.VisibilityOff, stringResource(R.string.respect_nomedia), stringResource(R.string.respect_nomedia_b), checked = s.respectNomedia, tag = "nomedia") { vm.updateSettings { it.copy(respectNomedia = !it.respectNomedia) } } }
-                add { SettingRow(Icons.Outlined.NewReleases, stringResource(R.string.new_tag), stringResource(R.string.new_tag_b), value = if (s.newTagDays == 0) stringResource(R.string.off) else androidx.compose.ui.res.pluralStringResource(R.plurals.days_n, s.newTagDays, s.newTagDays), tag = "newtag") { pick = "new" } }
-                add { SettingRow(Icons.Outlined.Lock, stringResource(R.string.private_folder), stringResource(R.string.private_settings_b), chevron = true, tag = "open_private") { nav.navigate("private") } }
-                if (vm.app.pin.hasPin) add { SettingRow(Icons.Outlined.Fingerprint, stringResource(R.string.unlock_fingerprint), checked = bio, tag = "bio") { bio = !bio; vm.app.pin.biometric = bio } }
-                add { SettingRow(Icons.Outlined.DeleteSweep, stringResource(R.string.clear_history), stringResource(R.string.clear_history_b), tag = "clear_history") { clearHist = true } }
+                add { SettingRow(Sym.FolderOff, stringResource(R.string.hidden_folders), chevron = true, tag = "open_hidden") { nav.navigate("hidden") } }
+                add { SettingRow(Sym.VisibilityOff, stringResource(R.string.respect_nomedia), stringResource(R.string.respect_nomedia_b), checked = s.respectNomedia, tag = "nomedia") { vm.updateSettings { it.copy(respectNomedia = !it.respectNomedia) } } }
+                add { SettingRow(Sym.NewReleases, stringResource(R.string.new_tag), stringResource(R.string.new_tag_b), value = if (s.newTagDays == 0) stringResource(R.string.off) else androidx.compose.ui.res.pluralStringResource(R.plurals.days_n, s.newTagDays, s.newTagDays), tag = "newtag") { pick = "new" } }
+                add { SettingRow(Sym.Lock, stringResource(R.string.private_folder), stringResource(R.string.private_settings_b), chevron = true, tag = "open_private") { nav.navigate("private") } }
+                if (vm.app.pin.hasPin) add { SettingRow(Sym.Fingerprint, stringResource(R.string.unlock_fingerprint), checked = bio, tag = "bio") { bio = !bio; vm.app.pin.biometric = bio } }
+                add { SettingRow(Sym.DeleteSweep, stringResource(R.string.clear_history), stringResource(R.string.clear_history_b), tag = "clear_history") { clearHist = true } }
             })
 
             GroupTitle(stringResource(R.string.more))
             SettingsGroup(rows = listOf(
-                { SettingRow(Icons.Outlined.Info, stringResource(R.string.about), stringResource(R.string.version_x, BuildConfig.VERSION_NAME), chevron = true, tag = "open_about") { nav.navigate("about") } },
+                { SettingRow(Sym.Info, stringResource(R.string.about), stringResource(R.string.version_x, BuildConfig.VERSION_NAME), chevron = true, tag = "open_about") { nav.navigate("about") } },
             ))
         }
     }
@@ -180,12 +177,12 @@ fun GesturesScreen(vm: MainVm) {
     InnerScaffold(stringResource(R.string.gestures)) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
             SettingsGroup(rows = listOf(
-                { SettingRow(Icons.Outlined.LightMode, stringResource(R.string.g_brightness), stringResource(R.string.g_brightness_b), checked = s.gestureBrightness, tag = "g_bright") { vm.updateSettings { it.copy(gestureBrightness = !it.gestureBrightness) } } },
-                { SettingRow(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.g_volume), stringResource(R.string.g_volume_b), checked = s.gestureVolume, tag = "g_vol") { vm.updateSettings { it.copy(gestureVolume = !it.gestureVolume) } } },
-                { SettingRow(Icons.Outlined.SwipeRight, stringResource(R.string.g_seek), stringResource(R.string.g_seek_b), checked = s.gestureSeek, tag = "g_seek") { vm.updateSettings { it.copy(gestureSeek = !it.gestureSeek) } } },
-                { SettingRow(Icons.Outlined.TouchApp, stringResource(R.string.g_double), stringResource(R.string.g_double_b, s.doubleTapSec), checked = s.gestureDoubleTap, tag = "g_double") { vm.updateSettings { it.copy(gestureDoubleTap = !it.gestureDoubleTap) } } },
-                { SettingRow(Icons.Outlined.ZoomOutMap, stringResource(R.string.g_pinch), stringResource(R.string.g_pinch_b), checked = s.gesturePinch, tag = "g_pinch") { vm.updateSettings { it.copy(gesturePinch = !it.gesturePinch) } } },
-                { SettingRow(Icons.Outlined.FastForward, stringResource(R.string.g_hold), stringResource(R.string.g_hold_b), checked = s.gestureHold2x, tag = "g_hold") { vm.updateSettings { it.copy(gestureHold2x = !it.gestureHold2x) } } },
+                { SettingRow(Sym.LightMode, stringResource(R.string.g_brightness), stringResource(R.string.g_brightness_b), checked = s.gestureBrightness, tag = "g_bright") { vm.updateSettings { it.copy(gestureBrightness = !it.gestureBrightness) } } },
+                { SettingRow(Sym.VolumeUp, stringResource(R.string.g_volume), stringResource(R.string.g_volume_b), checked = s.gestureVolume, tag = "g_vol") { vm.updateSettings { it.copy(gestureVolume = !it.gestureVolume) } } },
+                { SettingRow(Sym.SwipeRight, stringResource(R.string.g_seek), stringResource(R.string.g_seek_b), checked = s.gestureSeek, tag = "g_seek") { vm.updateSettings { it.copy(gestureSeek = !it.gestureSeek) } } },
+                { SettingRow(Sym.TouchApp, stringResource(R.string.g_double), stringResource(R.string.g_double_b, s.doubleTapSec), checked = s.gestureDoubleTap, tag = "g_double") { vm.updateSettings { it.copy(gestureDoubleTap = !it.gestureDoubleTap) } } },
+                { SettingRow(Sym.ZoomOutMap, stringResource(R.string.g_pinch), stringResource(R.string.g_pinch_b), checked = s.gesturePinch, tag = "g_pinch") { vm.updateSettings { it.copy(gesturePinch = !it.gesturePinch) } } },
+                { SettingRow(Sym.FastForward, stringResource(R.string.g_hold), stringResource(R.string.g_hold_b), checked = s.gestureHold2x, tag = "g_hold") { vm.updateSettings { it.copy(gestureHold2x = !it.gestureHold2x) } } },
             ), modifier = Modifier.padding(top = LocalSpacing.current.s))
         }
     }
@@ -214,13 +211,13 @@ fun SubtitleStyleScreen(vm: MainVm) {
                         .border(if (on) Dimens.border * 3 else Dimens.border, if (on) MaterialTheme.colorScheme.primary else LocalVp.current.cardBorder, CircleShape)
                         .clickable { vm.updateSettings { it.copy(subColor = argb(c)) } }.testTag("subcolor_$i")
                         .semantics { if (on) contentDescription = selectedLabel }, contentAlignment = Alignment.Center) {
-                        if (on) Icon(Icons.Outlined.Check, null, tint = PlayerColors.onLight)
+                        if (on) Icon(Sym.Check, null, tint = PlayerColors.onLight)
                     }
                 }
             }
             Spacer(Modifier.height(sp.m))
             SettingsGroup(rows = listOf(
-                { SettingRow(Icons.Outlined.FormatColorFill, stringResource(R.string.sub_background), stringResource(R.string.sub_background_b), checked = s.subBackground, tag = "subbg") { vm.updateSettings { it.copy(subBackground = !it.subBackground) } } },
+                { SettingRow(Sym.FormatColorFill, stringResource(R.string.sub_background), stringResource(R.string.sub_background_b), checked = s.subBackground, tag = "subbg") { vm.updateSettings { it.copy(subBackground = !it.subBackground) } } },
             ))
             GroupTitle(stringResource(R.string.sub_position))
             Slider(value = s.subBottomPad.toFloat(), onValueChange = { v -> vm.updateSettings { it.copy(subBottomPad = v.toInt()) } }, valueRange = 8f..120f, modifier = Modifier.padding(horizontal = sp.xl).testTag("subpos"))
@@ -239,7 +236,7 @@ fun SoundScreen(vm: MainVm) {
     InnerScaffold(stringResource(R.string.eq_boost)) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(bottom = sp.xl)) {
             SettingsGroup(rows = listOf(
-                { SettingRow(Icons.Outlined.Equalizer, stringResource(R.string.equalizer), stringResource(R.string.equalizer_b), checked = s.eqEnabled, tag = "eq_on") { vm.updateSettings { it.copy(eqEnabled = !it.eqEnabled) }; vm.app.engine.applyFx() } },
+                { SettingRow(Sym.Equalizer, stringResource(R.string.equalizer), stringResource(R.string.equalizer_b), checked = s.eqEnabled, tag = "eq_on") { vm.updateSettings { it.copy(eqEnabled = !it.eqEnabled) }; vm.app.engine.applyFx() } },
             ), modifier = Modifier.padding(top = sp.s))
             if (eq == null) {
                 Text(stringResource(R.string.eq_after_play), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = sp.xl, vertical = sp.s))
@@ -282,14 +279,14 @@ fun HiddenFoldersScreen(vm: MainVm) {
     val sp = LocalSpacing.current
     InnerScaffold(stringResource(R.string.hidden_folders)) { pad ->
         if (lib.hiddenFolders.isEmpty()) {
-            Box(Modifier.padding(pad).fillMaxSize()) { EmptyState(Icons.Outlined.FolderOff, stringResource(R.string.no_hidden_t), stringResource(R.string.no_hidden_b), Modifier.padding(top = sp.xxl + sp.s)) }
+            Box(Modifier.padding(pad).fillMaxSize()) { EmptyState(Sym.FolderOff, stringResource(R.string.no_hidden_t), stringResource(R.string.no_hidden_b), Modifier.padding(top = sp.xxl + sp.s)) }
         } else {
             LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(top = sp.s, bottom = sp.xl)) {
                 item {
                     GroupedList(lib.hiddenFolders.toList()) { p, shape ->
                         GroupRow(shape) {
                             Row(Modifier.fillMaxWidth().heightIn(min = Dimens.listRowMin - sp.s).padding(start = sp.l, end = sp.s), verticalAlignment = Alignment.CenterVertically) {
-                                ShapedIcon(Icons.Outlined.FolderOff, VpShapes.folderIcon(p.hashCode()), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, Dimens.avatar)
+                                ShapedIcon(Sym.FolderOff, VpShapes.folderIcon(p.hashCode()), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, Dimens.avatar)
                                 Spacer(Modifier.width(sp.l))
                                 Column(Modifier.weight(1f)) { Text(Fmt.folderName(p), style = MaterialTheme.typography.titleMedium); Text(p, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                                 TextButton(onClick = { vm.unhideFolder(p) }, modifier = Modifier.testTag("unhide_${Fmt.folderName(p)}")) { Text(stringResource(R.string.show)) }

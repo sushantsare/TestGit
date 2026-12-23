@@ -1,5 +1,6 @@
 package com.sushant.vidone.ui.screens
 
+import com.sushant.vidone.ui.theme.Sym
 import android.content.Intent
 import android.os.Build
 import androidx.compose.foundation.layout.Column
@@ -11,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -115,7 +114,7 @@ fun DiagnosticsScreen(vm: MainVm) {
                         ctx.startActivity(Intent.createChooser(send, shareTitle))
                     }
                 }, modifier = Modifier.testTag("diag_export")) {
-                    Icon(Icons.Outlined.BugReport, null)
+                    Icon(Sym.BugReport, null)
                     Spacer(Modifier.width(sp.s))
                     Text(stringResource(R.string.diag_export))
                 }

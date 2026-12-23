@@ -1,5 +1,6 @@
 package com.sushant.vidone.ui.screens
 
+import com.sushant.vidone.ui.theme.Sym
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,10 +12,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.QueueMusic
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -70,8 +67,8 @@ fun SearchScreen(vm: MainVm) {
         Column(Modifier.padding(pad).fillMaxSize()) {
             OutlinedTextField(q, { q = it }, modifier = Modifier.fillMaxWidth().padding(Space.l, Space.s).focusRequester(focus).testTag("searchField"),
                 placeholder = { Text(stringResource(R.string.search_hint)) }, singleLine = true, shape = RoundedCornerShape(50),
-                leadingIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } },
-                trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Icons.Outlined.Close, stringResource(R.string.clear)) } },
+                leadingIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Sym.ArrowBack, stringResource(R.string.back)) } },
+                trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Sym.Close, stringResource(R.string.clear)) } },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { if (q.isNotBlank()) recent = (listOf(q.trim()) + recent).distinct().take(6) }))
             when {
@@ -80,16 +77,16 @@ fun SearchScreen(vm: MainVm) {
                         SectionLabel(stringResource(R.string.recent_searches))
                         recent.forEach { r ->
                             Row(Modifier.fillMaxWidth().clickable { q = r }.heightIn(min = Dimens.touchTarget).padding(start = Space.xl, end = Space.s), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Outlined.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(Space.l))
-                                Text(r, Modifier.weight(1f)); IconButton(onClick = { recent = recent - r }) { Icon(Icons.Outlined.Close, stringResource(R.string.remove)) }
+                                Icon(Sym.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(Space.l))
+                                Text(r, Modifier.weight(1f)); IconButton(onClick = { recent = recent - r }) { Icon(Sym.Close, stringResource(R.string.remove)) }
                             }
                         }
                     } else {
-                        EmptyState(Icons.Outlined.Search, stringResource(R.string.search_t), stringResource(R.string.search_b), Modifier.padding(top = Dimens.avatar))
+                        EmptyState(Sym.Search, stringResource(R.string.search_t), stringResource(R.string.search_b), Modifier.padding(top = Dimens.avatar))
                     }
                 }
 
-                results.isEmpty() -> EmptyState(Icons.Outlined.SearchOff, stringResource(R.string.no_results_for, debounced), stringResource(R.string.no_results_b), Modifier.padding(top = Dimens.avatar))
+                results.isEmpty() -> EmptyState(Sym.SearchOff, stringResource(R.string.no_results_for, debounced), stringResource(R.string.no_results_b), Modifier.padding(top = Dimens.avatar))
 
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = Space.xl)) {
                     item { SectionLabel(pluralStringResourceSafe(R.plurals.results_count, results.size)) }
@@ -116,10 +113,10 @@ fun CoursesScreen(vm: MainVm) {
     val courses = remember(lib) { lib.folders.filter { it.isCourse }.sortedByDescending { f -> f.videos.maxOfOrNull { it.state?.lastPlayedAt ?: 0 } ?: 0 } }
     val cont = remember(courses) { courses.flatMap { it.videos }.filter { it.inProgress }.maxByOrNull { it.state?.lastPlayedAt ?: 0 } }
     val total = if (courses.isEmpty()) null else pluralStringResourceSafe(R.plurals.videos_count, courses.sumOf { it.count }) + " · " + Fmt.size(courses.sumOf { it.size })
-    TabScaffold(vm, "courses", topBar = { TabTopBar(stringResource(R.string.courses), total) { IconButton(onClick = { nav.navigate("search") }) { Icon(Icons.Outlined.Search, stringResource(R.string.search)) } } }) { pad ->
+    TabScaffold(vm, "courses", topBar = { TabTopBar(stringResource(R.string.courses), total) { IconButton(onClick = { nav.navigate("search") }) { Icon(Sym.Search, stringResource(R.string.search)) } } }) { pad ->
         if (courses.isEmpty()) {
             Box(Modifier.padding(pad).fillMaxSize()) {
-                EmptyState(Icons.Outlined.School, stringResource(R.string.no_courses_t), stringResource(R.string.no_courses_b), Modifier.padding(top = Dimens.avatar),
+                EmptyState(Sym.School, stringResource(R.string.no_courses_t), stringResource(R.string.no_courses_b), Modifier.padding(top = Dimens.avatar),
                     tint = LocalVp.current.info to LocalVp.current.onInfo)
             }
             return@TabScaffold
@@ -176,13 +173,13 @@ fun CustomTabScreen(vm: MainVm, id: Long) {
     val lists = mine.filter { it.kind == "PLAYLIST" }.mapNotNull { r -> pls.firstOrNull { it.id.toString() == r.ref } }
     TabScaffold(vm, "custom/$id", topBar = {
         TabTopBar(tab?.name ?: "") {
-            IconButton(onClick = { nav.navigate("search") }) { Icon(Icons.Outlined.Search, stringResource(R.string.search)) }
-            IconButton(onClick = { nav.navigate("tabedit?id=$id&add=") }, modifier = Modifier.testTag("editTab")) { Icon(Icons.Outlined.Edit, stringResource(R.string.edit_tab)) }
+            IconButton(onClick = { nav.navigate("search") }) { Icon(Sym.Search, stringResource(R.string.search)) }
+            IconButton(onClick = { nav.navigate("tabedit?id=$id&add=") }, modifier = Modifier.testTag("editTab")) { Icon(Sym.Edit, stringResource(R.string.edit_tab)) }
         }
     }) { pad ->
         if (mine.isEmpty() || tab == null) {
             Box(Modifier.padding(pad).fillMaxSize()) {
-                EmptyState(tab?.let { TabIcons.of(it.icon) } ?: Icons.Outlined.Tab, stringResource(R.string.tab_empty_t), stringResource(R.string.tab_empty_b), Modifier.padding(top = Dimens.avatar))
+                EmptyState(tab?.let { TabIcons.of(it.icon) } ?: Sym.Tab, stringResource(R.string.tab_empty_t), stringResource(R.string.tab_empty_b), Modifier.padding(top = Dimens.avatar))
             }
             return@TabScaffold
         }
@@ -217,7 +214,7 @@ fun CustomTabScreen(vm: MainVm, id: Long) {
                 items(lists, key = { "p" + it.id }) { p ->
                     val n = plItems.count { it.playlistId == p.id }
                     Row(Modifier.fillMaxWidth().clickable { nav.navigate("playlist/${p.id}") }.heightIn(min = Space.huge).padding(horizontal = Space.xl), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.AutoMirrored.Outlined.QueueMusic, null, tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(Space.l))
+                        Icon(Sym.QueueMusic, null, tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(Space.l))
                         Column { Text(p.name, style = MaterialTheme.typography.titleMedium); Text(pluralStringResourceSafe(R.plurals.videos_count, n), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                 }
@@ -243,9 +240,9 @@ fun CustomizeTabsScreen(vm: MainVm) {
 
     fun labelOf(key: String): Triple<String, androidx.compose.ui.graphics.vector.ImageVector, Int> =
         if (key.startsWith("custom:")) {
-            tabs.firstOrNull { "custom:${it.id}" == key }?.let { Triple(it.name, TabIcons.of(it.icon), it.color) } ?: Triple("?", Icons.Outlined.Tab, -1)
+            tabs.firstOrNull { "custom:${it.id}" == key }?.let { Triple(it.name, TabIcons.of(it.icon), it.color) } ?: Triple("?", Sym.Tab, -1)
         } else {
-            BuiltIn.all.firstOrNull { it.key == key }?.let { Triple(it.label, it.icon, -1) } ?: Triple("?", Icons.Outlined.Tab, -1)
+            BuiltIn.all.firstOrNull { it.key == key }?.let { Triple(it.label, it.icon, -1) } ?: Triple("?", Sym.Tab, -1)
         }
 
     @Composable fun TabLine(key: String, fixed: Boolean, inBar: Boolean, index: Int = -1) {
@@ -259,13 +256,13 @@ fun CustomizeTabsScreen(vm: MainVm) {
         val (bg, fg) = if (color >= 0) vp.cat[color % vp.cat.size] else MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
         Row(Modifier.fillMaxWidth().heightIn(min = Space.huge).padding(start = Space.l, end = Space.s).testTag("tabrow:$label"), verticalAlignment = Alignment.CenterVertically) {
             if (fixed) {
-                Icon(Icons.Outlined.Lock, stringResource(R.string.fixed), tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(Dimens.iconSmall))
+                Icon(Sym.Lock, stringResource(R.string.fixed), tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(Dimens.iconSmall))
             } else {
                 Column {
                     IconButton(onClick = { if (index > 0) vm.setSlots(slots.toMutableList().apply { add(index - 1, removeAt(index)) }) }, enabled = inBar && index > 0, modifier = Modifier.size(Space.xxl)) {
-                        Icon(Icons.Outlined.KeyboardArrowUp, stringResource(R.string.move_up), modifier = Modifier.size(Dimens.iconSmall)) }
+                        Icon(Sym.KeyboardArrowUp, stringResource(R.string.move_up), modifier = Modifier.size(Dimens.iconSmall)) }
                     IconButton(onClick = { if (index in 0 until slots.lastIndex) vm.setSlots(slots.toMutableList().apply { add(index + 1, removeAt(index)) }) }, enabled = inBar && index in 0 until slots.lastIndex, modifier = Modifier.size(Space.xxl)) {
-                        Icon(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.move_down), modifier = Modifier.size(Dimens.iconSmall)) }
+                        Icon(Sym.KeyboardArrowDown, stringResource(R.string.move_down), modifier = Modifier.size(Dimens.iconSmall)) }
                 }
             }
             Spacer(Modifier.width((Space.s + Space.xxs)))
@@ -282,13 +279,13 @@ fun CustomizeTabsScreen(vm: MainVm) {
             }
             if (!fixed) {
                 if (key.startsWith("custom:")) {
-                    IconButton(onClick = { nav.navigate("tabedit?id=${key.removePrefix("custom:")}&add=") }) { Icon(Icons.Outlined.Edit, stringResource(R.string.edit_x, label)) }
+                    IconButton(onClick = { nav.navigate("tabedit?id=${key.removePrefix("custom:")}&add=") }) { Icon(Sym.Edit, stringResource(R.string.edit_x, label)) }
                 }
                 if (inBar) {
-                    IconButton(onClick = { vm.setSlots(slots - key) }, modifier = Modifier.testTag("remove:$label")) { Icon(Icons.Outlined.RemoveCircleOutline, stringResource(R.string.remove_from_bar, label)) }
+                    IconButton(onClick = { vm.setSlots(slots - key) }, modifier = Modifier.testTag("remove:$label")) { Icon(Sym.RemoveCircleOutline, stringResource(R.string.remove_from_bar, label)) }
                 } else {
                     IconButton(onClick = { if (slots.size < 3) vm.setSlots(slots + key) else vm.say("The bar is full. Remove a tab first.") }, modifier = Modifier.testTag("add:$label")) {
-                        Icon(Icons.Outlined.AddCircleOutline, stringResource(R.string.add_to_bar, label)) }
+                        Icon(Sym.AddCircleOutline, stringResource(R.string.add_to_bar, label)) }
                 }
             }
         }
@@ -296,7 +293,7 @@ fun CustomizeTabsScreen(vm: MainVm) {
 
     InnerScaffold(stringResource(R.string.customize_tabs), fab = {
         ExtendedFloatingActionButton(onClick = { nav.navigate("tabedit?id=0&add=") }, containerColor = vp.saffron, contentColor = vp.onSaffron,
-            modifier = Modifier.testTag("newTab")) { Icon(Icons.Outlined.Add, null); Spacer(Modifier.width(Space.s)); Text(stringResource(R.string.new_tab)) }
+            modifier = Modifier.testTag("newTab")) { Icon(Sym.Add, null); Spacer(Modifier.width(Space.s)); Text(stringResource(R.string.new_tab)) }
     }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = Dimens.illustrationCleared)) {
             item {
