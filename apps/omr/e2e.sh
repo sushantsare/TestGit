@@ -28,23 +28,6 @@ adb exec-out screencap -p > $OUT/screens/e2e_${TAG}_launch.png
 # ---------- AUDIT (main run): debug build for StrictMode / LeakCanary / test hooks
 adb uninstall $PKG >/dev/null 2>&1; adb install -r -t "$DBG" >> $LOG 2>&1
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
-start_debug --ei seed 40 --ei testSeconds 3000
-
-# T3 crash crawl
-# keep the monkey inside the app: a pulled-down shade takes focus and gives a false "no focused window" ANR
-adb shell cmd statusbar disable-for-setup true >/dev/null 2>&1
-adb shell monkey -p $PKG -s 42 --throttle 80 --pct-syskeys 0 -v 5000 > $A/T3-monkey.txt 2>&1
-adb shell cmd statusbar disable-for-setup false >/dev/null 2>&1
-adb logcat -d | grep -A25 "ANR in $PKG" > $A/T3-anr.txt
-echo "T3 crashes=$(crashes) anrs=$(anrs)" | tee -a $LOG > $A/T3.txt
-# T4 StrictMode / T5 leaks (debug build logs them)
-# only this app's violations: blocks whose stack mentions the app's own package
-adb logcat -d -s StrictMode:D | grep -A30 "policy violation" > $A/T4-strictmode-all.txt
-V=$(awk -v p="$PKG" '/policy violation/{if(b&&hit)n++; b=1; hit=0} index($0,"at " p){hit=1} END{if(b&&hit)n++; print n+0}' $A/T4-strictmode-all.txt)
-echo "T4 app_violations=$V" >> $LOG
-adb logcat -d -s LeakCanary:D | grep -oE "[0-9]+ APPLICATION LEAKS" > $A/T5-leaks.txt
-adb logcat -d -s LeakCanary:D | grep -A70 "APPLICATION LEAKS" > $A/T5-leak-traces.txt
-L=$(awk '{s+=$1} END{print s+0}' $A/T5-leaks.txt); echo "T5 app_leaks=$L" >> $LOG
 # T6 startup (release APK = what ships)
 adb uninstall $PKG >/dev/null 2>&1; adb install -r "$REL" >/dev/null 2>&1
 for i in $(seq 1 10); do adb shell am force-stop $PKG; sleep 1; adb shell am start -W -n $ACT | grep TotalTime | awk '{print $2}'; done > $A/T6-cold.txt
@@ -175,6 +158,26 @@ tap_id view; adb exec-out screencap -p > $OUT/screens/NAV3_one.png
 adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1; adb exec-out screencap -p > $OUT/screens/NAV3_home.png
 adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural >/dev/null 2>&1; sleep 3
 echo "real_use crashes=$(crashes) anrs=$(anrs)" >> $LOG
+
+# ---------- last, because locking the notification shade for the monkey cannot be undone reliably
+adb logcat -c
+start_debug --ei seed 40 --ei testSeconds 3000
+
+# T3 crash crawl
+# keep the monkey inside the app: a pulled-down shade takes focus and gives a false "no focused window" ANR
+adb shell cmd statusbar disable-for-setup true >/dev/null 2>&1
+adb shell monkey -p $PKG -s 42 --throttle 80 --pct-syskeys 0 -v 5000 > $A/T3-monkey.txt 2>&1
+adb shell cmd statusbar disable-for-setup false >/dev/null 2>&1
+adb logcat -d | grep -A25 "ANR in $PKG" > $A/T3-anr.txt
+echo "T3 crashes=$(crashes) anrs=$(anrs)" | tee -a $LOG > $A/T3.txt
+# T4 StrictMode / T5 leaks (debug build logs them)
+# only this app's violations: blocks whose stack mentions the app's own package
+adb logcat -d -s StrictMode:D | grep -A30 "policy violation" > $A/T4-strictmode-all.txt
+V=$(awk -v p="$PKG" '/policy violation/{if(b&&hit)n++; b=1; hit=0} index($0,"at " p){hit=1} END{if(b&&hit)n++; print n+0}' $A/T4-strictmode-all.txt)
+echo "T4 app_violations=$V" >> $LOG
+adb logcat -d -s LeakCanary:D | grep -oE "[0-9]+ APPLICATION LEAKS" > $A/T5-leaks.txt
+adb logcat -d -s LeakCanary:D | grep -A70 "APPLICATION LEAKS" > $A/T5-leak-traces.txt
+L=$(awk '{s+=$1} END{print s+0}' $A/T5-leaks.txt); echo "T5 app_leaks=$L" >> $LOG
 
 FAILS=$(grep -cE "=FAILED|crashes=[1-9]|anrs=[1-9]|app_leaks=[1-9]" $LOG)
 [ "$FAILS" = "0" ] && echo PASSED > $OUT/E2E || echo FAILED > $OUT/E2E

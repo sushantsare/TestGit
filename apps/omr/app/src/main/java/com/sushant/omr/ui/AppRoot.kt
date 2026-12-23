@@ -122,9 +122,6 @@ fun AppRoot(vm: AppVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
         val running = vm.live.value?.test?.paused == false
         if (ready && running && route == "home") nav.root("sheet")
     }
-    LaunchedEffect(nav) {
-        vm.finished.collect { f -> if (nav.currentDestination?.route == "sheet") nav.root("finished/${f.id}") }
-    }
     LaunchedEffect(pendingRoute, back, ready) {
         val r = pendingRoute ?: return@LaunchedEffect
         if (back == null || !ready) return@LaunchedEffect

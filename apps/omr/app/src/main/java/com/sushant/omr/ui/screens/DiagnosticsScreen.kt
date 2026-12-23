@@ -31,7 +31,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sushant.omr.BuildConfig
 import com.sushant.omr.R
@@ -107,7 +106,7 @@ fun DiagnosticsScreen(vm: AppVm) {
                             )
                             File(ctx.cacheDir, "share").apply { mkdirs() }.resolve("bug-report.txt").apply { writeText(text) }
                         }
-                        val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
+                        val uri = shareUri(ctx, file)
                         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         send.clipData = ClipData.newRawUri(file.name, uri)

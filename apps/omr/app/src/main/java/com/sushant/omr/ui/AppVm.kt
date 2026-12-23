@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.sushant.omr.App
 import com.sushant.omr.data.Diagnostics
 import com.sushant.omr.data.Draft
-import com.sushant.omr.data.Finished
 import com.sushant.omr.data.NewTest
 import com.sushant.omr.data.Settings
 import com.sushant.omr.data.Sheet
@@ -17,8 +16,6 @@ import com.sushant.omr.ui.theme.AppMotion
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -36,15 +33,17 @@ class AppVm(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.Eagerly, app.settings.state.value ?: Settings())
     val live: StateFlow<Sheet?> = engine.live
     val ready: StateFlow<Boolean> = engine.ready
-    val finished: SharedFlow<Finished> = engine.finished
 
     /** null until the list is read, so an empty message never flashes. */
     val past: StateFlow<List<TestRow>?> = dao.observePast().map<List<TestRow>, List<TestRow>?> { it }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), null)
 
-    /** A submitted sheet; null when it does not exist (yet). */
-    fun sheet(id: Long): Flow<Sheet?> = dao.observe(id).map { t ->
-        t?.takeIf { it.submittedAt != null }?.let { Sheet(it, dao.answers(id).associate { a -> a.q to a.choice }, dao.marks(id).map { m -> m.q }.toSet()) }
+    /** A submitted sheet, or null when it does not exist. Waits for everything that is still being saved. */
+    suspend fun submitted(id: Long): Sheet? {
+        engine.awaitReady()
+        engine.flush()
+        val t = dao.byId(id)?.takeIf { it.submittedAt != null } ?: return null
+        return Sheet(t, dao.answers(id).associate { it.q to it.choice }, dao.marks(id).map { it.q }.toSet())
     }
 
     fun setTheme(mode: ThemeMode) = viewModelScope.launch { app.settings.setTheme(mode) }
@@ -96,10 +95,7 @@ class AppVm(application: Application) : AndroidViewModel(application) {
 
     suspend fun pdf(sheet: Sheet): File = withContext(Dispatchers.IO) { SheetPdf(app).create(sheet) }
 
-    suspend fun pdf(id: Long): File? = withContext(Dispatchers.IO) {
-        val t = dao.byId(id) ?: return@withContext null
-        SheetPdf(app).create(Sheet(t, dao.answers(id).associate { it.q to it.choice }, dao.marks(id).map { it.q }.toSet()))
-    }
+    suspend fun pdf(id: Long): File? = submitted(id)?.let { pdf(it) }
 
     private companion object { const val STOP_MS = 5_000L }
 }

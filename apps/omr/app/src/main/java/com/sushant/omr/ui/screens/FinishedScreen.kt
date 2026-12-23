@@ -30,7 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -53,13 +52,11 @@ import com.sushant.omr.ui.components.LockedRow
 import com.sushant.omr.ui.components.MainButton
 import com.sushant.omr.ui.components.ScreenScaffold
 import com.sushant.omr.ui.components.bubbleCell
+import com.sushant.omr.ui.root
 import com.sushant.omr.ui.theme.Dimens
 import com.sushant.omr.ui.theme.LocalSpacing
 import com.sushant.omr.ui.theme.SheetShapes
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-private const val WAIT_MS = 1_500L
 
 /** A submitted sheet: locked for good, ready to share. */
 @Composable
@@ -68,19 +65,19 @@ fun FinishedScreen(vm: AppVm, id: Long) {
     val snack = LocalSnack.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val sheet by produceState<Sheet?>(null, id) { vm.sheet(id).collect { value = it } }
+    var sheet by remember(id) { mutableStateOf<Sheet?>(null) }
     var working by remember { mutableStateOf(false) }
     val missing = stringResource(R.string.sheet_missing)
     val failed = stringResource(R.string.share_failed)
-    val s = sheet
-    if (s == null) {
-        LaunchedEffect(Unit) {
-            delay(WAIT_MS)
+    LaunchedEffect(id) {
+        val found = vm.submitted(id)
+        sheet = found
+        if (found == null) {
+            nav.root("home")
             snack.show(missing)
-            nav.popBackStack("home", inclusive = false)
         }
-        return
     }
+    val s = sheet ?: return
     FinishedContent(s, working, onBack = { nav.popBackStack() }) {
         if (working) return@FinishedContent
         working = true

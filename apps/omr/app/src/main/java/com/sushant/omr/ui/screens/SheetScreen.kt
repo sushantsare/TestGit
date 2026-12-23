@@ -45,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -80,6 +81,7 @@ import com.sushant.omr.ui.components.SheetRow
 import com.sushant.omr.ui.components.bubbleCell
 import com.sushant.omr.ui.components.polygonShape
 import com.sushant.omr.ui.components.rememberHaptics
+import com.sushant.omr.ui.root
 import com.sushant.omr.ui.theme.CapFontScale
 import com.sushant.omr.ui.theme.Dimens
 import com.sushant.omr.ui.theme.LocalSpacing
@@ -88,7 +90,6 @@ import com.sushant.omr.ui.theme.SheetType
 import com.sushant.omr.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.delay
 
-private const val GONE_MS = 600L
 private const val SECOND = 1_000L
 private const val COMFORT = 0.75f
 
@@ -108,16 +109,18 @@ fun SheetScreen(vm: AppVm) {
     val live by vm.live.collectAsStateWithLifecycle()
     val s by vm.settings.collectAsStateWithLifecycle()
     val sheet = live
+    // survives a closed app, so a test whose time ran out meanwhile still opens its finished sheet
+    var shown by rememberSaveable { mutableLongStateOf(0) }
     if (sheet == null) {
-        // submitting opens the finished sheet by itself; anything else that ends here goes Home
         if (ready) {
             LaunchedEffect(Unit) {
-                delay(GONE_MS)
-                if (nav.currentDestination?.route == "sheet") nav.popBackStack("home", inclusive = false)
+                val done = vm.submitted(shown) != null
+                if (nav.currentDestination?.route == "sheet") nav.root(if (done) "finished/$shown" else "home")
             }
         }
         return
     }
+    SideEffect { shown = sheet.test.id }
     if (sheet.test.paused) {
         PausedContent(sheet.test.remainingMs) { vm.resume() }
         return
