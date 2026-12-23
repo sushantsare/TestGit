@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.core.net.toUri
 import com.sushant.newsone.BuildConfig
 import com.sushant.newsone.R
 import com.sushant.newsone.ui.LocalNav
