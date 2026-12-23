@@ -16,6 +16,8 @@ import com.sushant.gymone.data.Repo
 import com.sushant.gymone.data.Session
 import com.sushant.gymone.data.Workout
 import com.sushant.gymone.data.WorkoutStatus
+import com.sushant.gymone.ui.components.FILMS
+import com.sushant.gymone.ui.components.Models
 import com.sushant.gymone.ui.components.gridValues
 import com.sushant.gymone.ui.screens.Filters
 import com.sushant.gymone.ui.screens.findExercises
@@ -132,6 +134,20 @@ class LogicTest {
         assertEquals(listOf("leg_curl"), f("", x = Filters(mine = true)))
         assertEquals(17, f("", x = Filters(equip = setOf(Equip.NONE))).size)
         assertTrue(f("", Part.CHEST).all { Library[it].part == Part.CHEST })
+    }
+
+    @Test fun everyMoveHasItsFilmAndWords() {
+        val moves = (Library.all.map { it.id } + (Library.warmUpper + Library.warmLower + Library.warmPull).map { it.id }).toSet()
+        val dir = java.io.File("src/main/assets/models")
+        moves.forEach { id ->
+            assertTrue("film of $id", java.io.File(dir, "$id.mp4").length() > 50_000)
+            val f = FILMS.getValue(id)
+            assertTrue(id, f.ms > 1000 && f.steps.last().first == 1f && f.steps.toList().zipWithNext().all { (a, b) -> a.first < b.first })
+        }
+        assertEquals("no film without a move", moves, FILMS.keys)
+        assertEquals("Lower slowly", Models.phase("barbell_bench_press", 0.2f))
+        assertEquals("Push up", Models.phase("barbell_bench_press", 0.9f))
+        assertEquals("Return slowly", Models.phase("straight_bar_pushdown", 1f))
     }
 
     @Test fun reminderIsTodayOrTomorrow() {

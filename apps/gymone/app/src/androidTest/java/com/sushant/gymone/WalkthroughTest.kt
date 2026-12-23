@@ -132,7 +132,7 @@ class WalkthroughTest {
         click("open_calendar"); settle(); shot("calendar_first"); back()
 
         jump(5) // Friday: shoulders and arms, ends with the straight-bar pushdown film
-        shot("today_friday"); click("start"); settle(); waitTag("warm_time"); shot("warmup")
+        shot("today_friday"); click("start"); settle(); waitTag("warm_time"); Thread.sleep(1500); shot("warmup")
         click("warm_pause"); settle(); shot("warmup_paused"); click("warm_skip"); settle()
         waitTag("exercise_name_0"); shot("workout_first_time")
         click("kg_plus"); click("reps_minus"); click("tips"); settle(); shot("workout_tips"); back()
@@ -207,7 +207,7 @@ class WalkthroughTest {
         val seen = (1..6).map { Thread.sleep(300); compose.mainClock.advanceTimeBy(100); compose.waitForIdle(); at() }.toSet(); check(seen.size >= 3, "the slider follows the film: $seen"); click("favourite"); click("add_day_1"); settle(); shot("exercise_added")
         check(runBlocking { app.repo.dao.planNow().any { it.day == 1 && it.exerciseId == "straight_bar_pushdown" } }, "Add to day saves")
         click("model_play"); settle(); click("open_strength"); settle(); shot("strength_from_exercise"); back(); back()
-        open("exercise/plank"); shot("exercise_plank"); back()
+        listOf("barbell_bench_press", "squat", "lat_pulldown", "hip_thrust", "pull_up", "seated_cable_row", "walking_lunge", "plank").forEach { open("exercise/$it"); Thread.sleep(1500); shot("film_$it") }; back()
 
         click("tab_progress"); settle(); shot("progress")
         compose.onNodeWithTag("progress_list").performTouchInput { swipeUp() }; settle(); shot("progress_scrolled")

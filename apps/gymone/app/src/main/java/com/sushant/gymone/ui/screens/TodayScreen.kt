@@ -167,11 +167,11 @@ private fun TodayHero(d: GymData, dp: DayPlan, list: List<PlannedExercise>, live
     val art = figure(list)
     Box(Modifier.fillMaxWidth().clip(HeroShapes.today).background(c.hero)) {
         Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomEnd) {
-            Box(Modifier.requiredSize(Dimens.todayFigure).offset(x = sp.huge, y = sp.xl).clip(flower).background(c.heroShape))
+            Box(Modifier.requiredSize(Dimens.todayFigure).offset(x = sp.huge, y = sp.xxxl).clip(flower).background(c.heroShape))
             val legs = art == R.drawable.body_legs_hero
             Image(
                 painterResource(art), null,
-                Modifier.height(if (legs) Dimens.todayHero else Dimens.todayFigure).offset(x = if (legs) Dimens.zero else sp.xxxl, y = if (legs) Dimens.zero else sp.xl),
+                Modifier.height(if (legs) Dimens.todayHero else Dimens.todayFigure).offset(x = if (legs) Dimens.zero else sp.xxxl, y = if (legs) Dimens.zero else sp.xxxl),
                 contentScale = ContentScale.FillHeight,
             )
         }

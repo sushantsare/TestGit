@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
@@ -62,8 +63,6 @@ import kotlinx.coroutines.isActive
  */
 object Models {
     private const val DIR = "models"
-    private const val PUSH_END = 0.31f
-    private const val HOLD_END = 0.42f
     const val RATIO = 0.8f
     @Volatile private var known: Set<String>? = null
 
@@ -74,7 +73,7 @@ object Models {
     fun uri(id: String) = "asset:///$DIR/$id.mp4"
 
     /** What happens at this moment of the repetition. */
-    fun phase(p: Float): String = when { p < PUSH_END -> "Push down"; p < HOLD_END -> "Squeeze"; else -> "Return slowly" }
+    fun phase(id: String, p: Float): String = FILMS[id]?.steps?.let { s -> (s.firstOrNull { p < it.first } ?: s.last()).second }.orEmpty()
 
     fun body(id: String): Int = when (Library[id].takeIf { Library.has(id) }?.part) {
         Part.CHEST -> R.drawable.body_push
@@ -142,7 +141,7 @@ fun ModelView(id: String, name: String, modifier: Modifier = Modifier, state: Mo
                     drawRect(Brush.verticalGradient(listOf(hero, hero.copy(alpha = 0f)), 0f, f))
                     drawRect(Brush.verticalGradient(listOf(hero.copy(alpha = 0f), hero), size.height - f, size.height))
                 },
-            ) { if (active) Film(id, state) }
+            ) { if (active && !LocalInspectionMode.current) FilmPlayer(id, state) }
         } else {
             val flower = rememberFlower()
             Box(Modifier.requiredSize(maxHeight * 0.98f).offset(y = maxHeight * 0.08f).clip(flower).background(c.heroShape))
@@ -154,7 +153,7 @@ fun ModelView(id: String, name: String, modifier: Modifier = Modifier, state: Mo
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
-private fun Film(id: String, state: ModelState) {
+private fun FilmPlayer(id: String, state: ModelState) {
     val ctx = LocalContext.current
     val player = remember(id) {
         ExoPlayer.Builder(ctx).build().apply {
@@ -162,7 +161,7 @@ private fun Film(id: String, state: ModelState) {
             repeatMode = Player.REPEAT_MODE_ONE
             volume = 0f
             setSeekParameters(SeekParameters.EXACT)
-            if (state.progress > 0f) seekTo((state.progress * FILM_MS).toLong())
+            if (state.progress > 0f) seekTo((state.progress * (FILMS[id]?.ms ?: 0L)).toLong())
             prepare()
         }
     }
@@ -189,7 +188,6 @@ private fun Film(id: String, state: ModelState) {
 
 private const val SLOW = 0.5f
 private const val FRAME_MS = 33L
-private const val FILM_MS = 3_900L
 
 /** Scrub through one repetition. */
 @Composable

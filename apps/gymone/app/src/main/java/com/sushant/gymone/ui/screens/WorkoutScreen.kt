@@ -621,7 +621,7 @@ private fun FullModel(id: String, onClose: () -> Unit) {
         RoundButton(R.drawable.ic_close, "Close full screen", "full_close", Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(sp.m), onClick = onClose)
         if (film) {
             Column(Modifier.align(Alignment.BottomCenter).widthIn(max = Dimens.formMaxWidth).navigationBarsPadding().padding(sp.l).clip(HeroShapes.card).background(c.heroPanel).padding(sp.l)) {
-                Text(Models.phase(state.progress), style = MaterialTheme.typography.titleMedium, color = c.onHero)
+                Text(Models.phase(id, state.progress), style = MaterialTheme.typography.titleMedium, color = c.onHero)
                 ModelSlider(state)
                 Spacer(Modifier.height(sp.s))
                 Row(horizontalArrangement = Arrangement.spacedBy(sp.s)) {

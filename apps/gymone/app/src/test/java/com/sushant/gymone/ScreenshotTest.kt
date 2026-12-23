@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
@@ -85,6 +86,9 @@ class ScreenshotTest {
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 
+    /** Without the film: a video player has no picture on the test machine. */
+    @Composable private fun still(content: @Composable () -> Unit) = CompositionLocalProvider(LocalInspectionMode provides true, content = content)
+
     private val tue get() = data(monday + 1)
 
     @Test fun todayWeek() = shot("today_week") { TodayContent(data(monday, ack = false), null, TodayActions()) }
@@ -108,8 +112,8 @@ class ScreenshotTest {
     @Test fun exercises() = list("exercises")
     @Test fun exercisesBlack() = list("exercises_black", ThemeMode.DARK, true)
     @Test fun exercisesFont20() = list("exercises_f200", font = 2f)
-    @Test fun exercisePage() = shot("exercise_bench") { ExerciseContent(Library["barbell_bench_press"], tue, {}, {}, {}, {}) }
-    @Test fun exercisePageFont20() = shot("exercise_f200", font = 2f) { ExerciseContent(Library["squat"], tue, {}, {}, {}, {}) }
+    @Test fun exercisePage() = shot("exercise_bench") { still { ExerciseContent(Library["barbell_bench_press"], tue, {}, {}, {}, {}) } }
+    @Test fun exercisePageFont20() = shot("exercise_f200", font = 2f) { still { ExerciseContent(Library["squat"], tue, {}, {}, {}, {}) } }
 
     @Test fun progress() = shot("progress") { ProgressContent(tue, {}, {}, {}, {}) }
     @Test fun progressBlack() = shot("progress_black", ThemeMode.DARK, true) { ProgressContent(tue, {}, {}, {}, {}) }
