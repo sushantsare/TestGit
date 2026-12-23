@@ -68,7 +68,7 @@ import com.sushant.vidonevision.R
 
 @Composable
 fun ResumeFab() {
-    // The one decorative shape in the app: the resume button (§41 G1.4), a convex circle under it casts no shadow issue in mockups.
+    // The one decorative shape in the app: the resume button (§41 G1.4).
     MediumFloatingActionButton(
         onClick = {},
         shape = MaterialShapes.Cookie9Sided.toShape(),
@@ -82,6 +82,7 @@ fun ResumeFab() {
 fun VideoRow(v: VVideo, shapes: androidx.compose.material3.ListItemShapes, thumbWidth: androidx.compose.ui.unit.Dp = 120.dp) {
     SegmentedListItem(
         shapes = shapes,
+        colors = segColors(),
         leadingContent = { Thumb(v, thumbWidth) },
         supportingContent = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -127,7 +128,7 @@ fun FolderScreen() = Phone {
 @Composable
 fun PlayerScreen() {
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        Image(painterResource(R.drawable.t_physics), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Image(painterResource(R.drawable.t_physics_hd), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
@@ -290,6 +291,7 @@ fun CoursesScreen() = Phone {
                             Text(c.name, style = MaterialTheme.typography.titleLarge)
                             Text("${c.done} of ${c.total} lectures · ${c.bookmarks} bookmarks", style = MaterialTheme.typography.bodyMedium)
                         }
+                        Spacer(Modifier.width(12.dp))
                         Box(contentAlignment = Alignment.Center) {
                             CircularWavyProgressIndicator(
                                 progress = { c.done.toFloat() / c.total },
@@ -321,7 +323,7 @@ fun CoursesScreen() = Phone {
             Group(rest.size) { i, s ->
                 val k = rest[i]
                 Row2(
-                    s, k.name, "${k.done} of ${k.total} lectures · ${k.bookmarks} bookmarks",
+                    s, k.name, "${k.done} of ${k.total} lectures",
                     leading = { FolderThumb(k.thumb) },
                     trailing = {
                         Text(
@@ -349,7 +351,7 @@ fun NetworkScreen() = Phone {
                 TextField(
                     value = "",
                     onValueChange = {},
-                    placeholder = { Text("Type or share a video link") },
+                    placeholder = { Text("Type a video link", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingIcon = { Ic(R.drawable.ic_link) },
                     singleLine = true,
                     shape = RoundedCornerShape(28.dp),
@@ -376,7 +378,7 @@ fun NetworkScreen() = Phone {
                 when (i) {
                     0 -> Row2(s, "Sushant's laptop", "192.168.1.5 · Videos · connected", leading = { Ic(R.drawable.ic_computer, tint = MaterialTheme.colorScheme.primary) }, trailing = { Chevron() })
                     1 -> Row2(s, "Hostel PC", "192.168.1.12 · not reachable", leading = { Ic(R.drawable.ic_computer, tint = MaterialTheme.colorScheme.onSurfaceVariant) }, trailing = { Chevron() })
-                    else -> SegmentedListItem(shapes = s, leadingContent = { Ic(R.drawable.ic_add, tint = MaterialTheme.colorScheme.primary) }) {
+                    else -> SegmentedListItem(shapes = s, colors = segColors(), leadingContent = { Ic(R.drawable.ic_add, tint = MaterialTheme.colorScheme.primary) }) {
                         Text("Add a computer", color = MaterialTheme.colorScheme.primary)
                     }
                 }

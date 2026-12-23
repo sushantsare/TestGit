@@ -135,7 +135,7 @@ fun LibraryBody(modifier: Modifier = Modifier, wide: Boolean = false, selectedFo
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                 } else {
-                    androidx.compose.material3.ListItemDefaults.segmentedColors()
+                    segColors()
                 },
                 leadingContent = { FolderThumb(f.thumb) },
                 supportingContent = { Text("${f.count} videos · ${f.size}") },

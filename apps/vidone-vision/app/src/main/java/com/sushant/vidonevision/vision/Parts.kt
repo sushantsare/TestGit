@@ -126,11 +126,19 @@ fun Row2(
 ) {
     SegmentedListItem(
         shapes = shapes,
+        colors = segColors(),
         leadingContent = leading,
         trailingContent = trailing,
         supportingContent = supporting?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
     ) { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
+
+/** Rows sit in tonal containers (surfaceContainer), never on the bare page (§43.5 #3, card-contrast norm). */
+@Composable
+fun segColors() = ListItemDefaults.colors(
+    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    contentColor = MaterialTheme.colorScheme.onSurface,
+)
 
 @Composable
 fun Chevron() = Ic(R.drawable.ic_chevron_right, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -149,7 +157,18 @@ fun ConnectedTabs(labels: List<String>, selected: Int, modifier: Modifier = Modi
                     labels.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
-            ) { Text(l, maxLines = 1) }
+            ) {
+                val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+                Text(
+                    l,
+                    maxLines = 1,
+                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                        minFontSize = androidx.compose.ui.unit.TextUnit(12f / scale, androidx.compose.ui.unit.TextUnitType.Sp),
+                        maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
+                        stepSize = androidx.compose.ui.unit.TextUnit(0.5f, androidx.compose.ui.unit.TextUnitType.Sp),
+                    ),
+                )
+            }
         }
     }
 }
