@@ -239,5 +239,19 @@ chosen there: Settings has a "Home screen" group with the Floating play button s
    - Card vs page dL*: light 3.8 -> 5.9, dark 5.0 -> 7.8, pure black 9.3 -> 15.2. Text on cards stays above 4.5:1.
    - No contrast slider. Record the level in DESIGN_SPEC.md. Check with the card-contrast audit on every page.
 
+20. **Cards to the exact Material 3 Expressive list spec** (26 Dec 2026, Sushant felt they were not)
+   - Source: androidx compose material3 `ListTokens.kt` / `ListItem.kt` (androidx-main, read 26 Dec 2026).
+   - Already right: SegmentedListItem, 16 dp outer corners, 4 dp inner corners, 2 dp gap.
+   - Fix: pictures get 8 dp corners (now `VpShapes.thumb` 18, `thumbSmall` 14); video picture 114 x 64 (now 120 x 68); folder
+     picture stays 56 x 56; row icons in segmented lists 20 dp (now 24), touch areas stay 48; padding 16 sides, 10 top and
+     bottom, 12 between; rows at least 56 / 72 / 88 dp (folder rows 76, video rows 84). Connected buttons 40 dp tall (now
+     44), 48 dp touch; chips 8 dp corners (now 14). Pressed / selected row grows to 16 dp corners.
+   - Remove custom values from Shape.kt / Dimens.kt that duplicate these; use the component's defaults.
+   - LIGHT COLOURS, waiting for his pick: Google puts light cards (`surface`) on a tinted page. Option 3 = page #E2EAE4, cards and
+     unselected pills #F6FAF6 (same strength as item 19, swapped). Option 2 = keep item 19. Dark and pure black keep item 19
+     (lighter cards on a darker page) either way.
+   - The round play button stays a circle: his choice, Google's standard one is a rounded square.
+   - Drawings: scratch `gen_spec.py`; comparison design/cards-google-comparison.jpg.
+
 **Design direction: decided** (26 Dec 2026). Sushant prefers design/mockups-1.3 over the creative concept "Tapes"
 (design/concept-tapes/, rejected, keep only as reference, don't offer again).
