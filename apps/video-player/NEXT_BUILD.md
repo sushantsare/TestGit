@@ -68,9 +68,9 @@ Optional ideas from the same screenshot (only if he picks them):
    - Small single-row app bar, so the name and the icons share one centre line; same on tablets.
 
 8. **Floating play (resume) button: Google's rounded square, and can be turned off** (25 Dec 2026)
-   - Shape (Sushant changed it 26 Dec; was a circle): the standard Material 3 `FloatingActionButton`, 56 dp, 16 dp corners,
-     24 dp play icon, 16 dp from the edges and above the navigation bar. Use the component's own shape and shadow, no custom
-     shape. FabMotion and the long-press tip stay.
+   - Shape (Sushant changed it 26 Dec; was a circle): rounded square, FINAL SIZE 64 dp (he picked B of 56 / 64 / 80), 18 dp
+     corners, 30 dp play icon, 16 dp from the edges and above the navigation bar. Material 3 `FloatingActionButton` with
+     its own shadow and colours, only size and shape set (one token each). FabMotion and the long-press tip stay.
    - Colour (Sushant, 26 Dec): same as the selected pill (Folders): `primary` with an `onPrimary` triangle. Light theme: dark
      green with a light triangle. Dark and pure black: the pill is mint there, so the button is mint with the pill's dark
      triangle (a light one would not be readable). Was primaryContainer.

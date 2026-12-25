@@ -28,7 +28,7 @@ CSS='''@font-face{font-family:GS;src:url(google_sans.ttf);font-weight:100 900}@f
 .fi{width:56px;height:56px;border-radius:8px;background-size:cover;background-position:center;flex:none}
 .th{width:114px;height:64px;border-radius:8px;background-size:cover;background-position:center;flex:none;position:relative;overflow:hidden}
 .du{position:absolute;right:7px;bottom:7px;background:rgba(0,0,0,.72);color:#fff;font:500 11px/16px GS;padding:0 6px;border-radius:6px}.pr{position:absolute;left:8px;right:8px;bottom:5px;height:4px;border-radius:2px;background:rgba(255,255,255,.45);overflow:hidden}.pr b{display:block;height:4px;border-radius:2px;background:var(--pg,#A1D1BB)}
-.fab{position:absolute;right:16px;bottom:40px;width:56px;height:56px;border-radius:16px;background:var(--primary);color:var(--onPrimary);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.28)}.fab .i{font-size:24px}
+.fab{position:absolute;right:16px;bottom:40px;width:64px;height:64px;border-radius:18px;background:var(--primary);color:var(--onPrimary);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.28)}.fab .i{font-size:30px}
 .hd{font:400 32px/40px GF;padding:14px 20px 8px}.gt{font:500 14px GS;color:var(--primary);padding:18px 28px 8px}
 .sw{width:52px;height:32px;border-radius:16px;background:var(--primary);position:relative;flex:none}.sw:after{content:'check';font:500 16px/24px Sym;text-align:center;color:var(--primary);position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:12px;background:var(--onPrimary)}
 .sw.x{background:var(--surfaceContainerHighest);border:2px solid var(--outline)}.sw.x:after{content:'';width:16px;height:16px;left:6px;top:6px;background:var(--outline)}
