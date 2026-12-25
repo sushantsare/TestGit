@@ -189,3 +189,33 @@ Optional ideas from the same screenshot (only if he picks them):
    - Tests: unit tests for key/UUID mapping and the read order; e2e with an emulator virtual disk (`sm set-virtual-disk
      true`, partition as public, push clips) on Android 17 and 16: appears, browse, play, next, eject while playing.
    - Needs real phone: a pen drive through OTG (FAT32 and exFAT), replug, pull out while playing.
+
+17. **Maximum format support: a second playback engine as automatic backup** (25 Dec 2026)
+   - Today (1.2.1): Media3 1.11.1 for files + the phone's video decoders + our FFmpeg library, which decodes AUDIO only
+     (AC3, E-AC3, DTS, TrueHD...). Gaps: containers Media3 has no reader for (WMV/ASF, RM/RMVB, VOB variants...), old AVI
+     codecs, and video codecs the phone lacks (MPEG-2, VC-1/WMV, DivX/Xvid variants, 10-bit H.264, Theora, RealVideo).
+     Those end in "This file type isn't supported".
+   - Add libVLC (org.videolan.android:libvlc-all, LGPL-2.1, 3.7.6 seen on Maven Central on 25 Dec; re-check the version,
+     16 KB page alignment and compileSdk 37 fit first). Preferred over libmpv: official Maven release, clear licence.
+     Not nextlib: GPL-3.0 and it covers few video codecs.
+   - Order: Media3 stays the main engine (battery, HDR, smoothness). libVLC takes over by itself when Media3 reports an
+     unsupported container, unsupported or failing decoder, OR when it would play only sound or only picture because one
+     track is unsupported (check Tracks for unsupported selected groups: today that fails silently). Same position, no
+     error screen, no question. Remember the engine per file so next time it opens directly.
+   - A true error only after both engines fail, in plain words: damaged file, copy-protected (DRM), missing, no permission.
+   - One player interface over both engines: same controls, seek bar, gestures, speed, subtitles and audio track choice,
+     A-B, resume, Up next, PiP, background, notification, sleep timer. Anything the backup engine cannot do (skip silence,
+     for example) is hidden for that video, never a dead button.
+   - Decoder setting: Auto (default) / Hardware / Software; Software may use the backup engine. Details shows container,
+     video codec, audio codec and which engine is used.
+   - Finding files: MediaStore skips types it does not know, so with All files access also walk storage for the extended
+     list (add rm, rmvb, asf, divx, f4v, mts, 3g2, mxf, ogm, dat...) and merge without duplicates; respect .nomedia and hidden
+     folders. Thumbnails and durations for them come from the backup engine. Extend "Open with" filters. Same for USB.
+   - Size: the APK grows a lot. Build a per-phone APK (arm64-v8a) for delivery to keep it down; record before/after size.
+     Load libVLC only when needed so cold start does not change.
+   - Licences page: libVLC (LGPL) and FFmpeg notices with source links.
+   - Scope read: sound INSIDE videos, every type. Not a music library: audio files belong to Tarang.
+   - Test matrix, generated with FFmpeg in CI where it can encode, small free samples otherwise: containers mp4 mkv avi
+     mov wmv/asf flv ts m2ts mpg vob ogv 3gp webm rmvb x video H.264 8/10-bit, H.265 8/10-bit, VP8, VP9, AV1, MPEG-1/2,
+     MPEG-4/Xvid, WMV1/2/3, VC-1, Theora, MJPEG, ProRes, RealVideo x audio AAC MP3 AC3 E-AC3 DTS TrueHD FLAC ALAC Opus Vorbis
+     WMA PCM AMR MP2 Cook. Each must show picture AND sound, seek, and resume. Publish the pass/fail table with the APK.
