@@ -102,5 +102,7 @@ Optional ideas from the same screenshot (only if he picks them):
      line, it is in the Sort sheet). Size = the visible folders only, so it matches what is on screen.
    - Tighter: no extra gap above the row, row about 40 dp tall with the text centred on the Sort and List/Grid icons,
      and only ~4 dp to the first folder. Touch areas of the two icons stay 48 dp (they may overlap the gap).
+   - The Sort and List/Grid icons move up together with the text (Sushant confirmed): one row, one shared centre line,
+     never left behind at the old height. Check: text centre and both icon centres are within 1 dp of each other.
    - Long text shrinks to fit one line at large fonts, never cut: the size is the last part and must stay readable.
    - Same on All videos, list and grid, phone and tablet. Check: first folder starts at least 12 dp higher than in 1.2.1.
