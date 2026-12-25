@@ -122,3 +122,14 @@ Optional ideas from the same screenshot (only if he picks them):
      that order automatically.
    - Check: walkthrough opens the ⋮ menu from every place and compares the exact list of options; no text in the app
      contains "course", "playlist" or "tab" as a feature.
+
+13. **Player seek bar: slim straight line with a round dot, no wave, never grows** (25 Dec 2026)
+   - Now: LinearWavyProgressIndicator with an upright knob; the wave distracts while watching.
+   - Wanted (option 5 of the comparison, in its resting look): 4 dp straight line, accent for the played part and
+     translucent white for the rest, no gap, a 12 dp round dot at the position. It looks exactly the same while touched
+     or dragged: no thicker line, no bigger dot, no handle, no animation.
+   - Touch area stays large (48 dp tall) although the line is thin. Both layouts, portrait and landscape.
+   - Unchanged: bookmark dots, A-B marks, tap to jump, preview frame and time while dragging.
+   - Bookmark dots must stay distinguishable from the position dot (different colour and smaller).
+   - Thumbnail progress lines (also wavy today): OPEN, asked whether to straighten them too.
+   - Check: screenshots of the bar at rest and mid-drag show the same line and dot size.
