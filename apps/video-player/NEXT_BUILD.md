@@ -223,3 +223,6 @@ Optional ideas from the same screenshot (only if he picks them):
 
 **Mock screens for this list** (26 Dec 2026): design/mockups-1.3/*.jpg, 18 screens, waiting for Sushant's comments. Placement
 chosen there: Settings has a "Home screen" group with the Floating play button switch and the Network row.
+
+**Creative concept "Tapes"** (26 Dec 2026, he asked to see it): design/concept-tapes/. NOT part of the build list unless
+Sushant picks it. Until then the approved direction is design/mockups-1.3.
