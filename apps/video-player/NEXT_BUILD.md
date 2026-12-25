@@ -55,8 +55,9 @@ Optional ideas from the same screenshot (only if he picks them):
      design/icon/icon-colours-1.3.png. Replaces emerald on cream.
    - Remove the 9-sided cookie shape. Keep only the video-library symbol, large: the drawn symbol is 46 of the 108
      units (glyph box 55, was 27), as on the sheet; inside the 72-unit visible circle on every mask.
-   - Splash and About: the white symbol on a black circle; in dark and pure black themes the circle gets a thin
-     #333333 edge or sits on a lighter tile so it doesn't vanish into the page.
+   - INSIDE the app (About, and the same for setup intro and splash) there is no background behind the icon: just the
+     symbol, black #000000 in light theme, white #FFFFFF in dark and pure black (Sushant, 26 Dec). It follows the app's
+     theme setting, not only the phone's (splash can only follow the phone). The black background is for the launcher icon only.
    - The app's own green (Calm, seed #0F6B50) does not change; only the icon does.
    - Apply to every place the icon appears: launcher, themed (mono) icon, splash, About, setup intro, design SVGs.
      The notification icon already has no cookie. (The in-app resume button also loses its cookie: item 8.)
