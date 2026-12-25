@@ -70,6 +70,9 @@ Optional ideas from the same screenshot (only if he picks them):
 8. **Floating play (resume) button: circular, and can be turned off** (25 Dec 2026)
    - Shape: a plain circle instead of the 9-sided cookie. Same size, colour, soft FabMotion and long-press tip.
      The separate shadow circle under the cookie is no longer needed (a circle can cast its own shadow).
+   - Colour (Sushant, 26 Dec): same as the selected pill (Folders): `primary` with an `onPrimary` triangle. Light theme: dark
+     green with a light triangle. Dark and pure black: the pill is mint there, so the button is mint with the pill's dark
+     triangle (a light one would not be readable). Was primaryContainer.
    - Settings: a switch "Floating play button" ("Resume your last video from the home screen"), on by default.
      Off = hidden everywhere it appears (home and folder pages); the bottom padding it needs goes too.
    - With it off, the last video is still first in Recent, so resuming stays possible.
@@ -224,5 +227,8 @@ Optional ideas from the same screenshot (only if he picks them):
 **Mock screens for this list** (26 Dec 2026): design/mockups-1.3/*.jpg, 18 screens, waiting for Sushant's comments. Placement
 chosen there: Settings has a "Home screen" group with the Floating play button switch and the Network row.
 
-**Creative concept "Tapes"** (26 Dec 2026, he asked to see it): design/concept-tapes/. NOT part of the build list unless
-Sushant picks it. Until then the approved direction is design/mockups-1.3.
+18. **Settings: theme option "Follow phone" is renamed "System"** (26 Dec 2026)
+   - System · Light · Dark. Same behaviour, only the label (`theme_system`); also in the setup guide if shown there.
+
+**Design direction: decided** (26 Dec 2026). Sushant prefers design/mockups-1.3 over the creative concept "Tapes"
+(design/concept-tapes/, rejected, keep only as reference, don't offer again).
