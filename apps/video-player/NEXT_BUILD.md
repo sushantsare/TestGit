@@ -230,5 +230,14 @@ chosen there: Settings has a "Home screen" group with the Floating play button s
 18. **Settings: theme option "Follow phone" is renamed "System"** (26 Dec 2026)
    - System · Light · Dark. Same behaviour, only the label (`theme_system`); also in the setup guide if shown there.
 
+19. **Cards one full step stronger against the page** (26 Dec 2026, Sushant: "contrast of the cards to 1 more")
+   - `CardContrast: 5` on the house 1-10 scale (one full step; 1.2.1 is level 1). A quarter step (level 2) is hardly visible.
+   - Every container role moves to the next tone; page colours stay (light #F6FAF6, dark #0B0F0D, pure black #000000):
+     light Low #E8F0EA, cards #E2EAE4, High #DAE5DE, Highest #D2DDD5;
+     dark Low #141B18, cards #19211D, High #1E2823, Highest #252E29, Bright #2C3630;
+     pure black Low #1A1A1A, cards #262626, High/Variant #313131, Highest #3A3A3A, Bright/outlineVariant #404040.
+   - Card vs page dL*: light 3.8 -> 5.9, dark 5.0 -> 7.8, pure black 9.3 -> 15.2. Text on cards stays above 4.5:1.
+   - No contrast slider. Record the level in DESIGN_SPEC.md. Check with the card-contrast audit on every page.
+
 **Design direction: decided** (26 Dec 2026). Sushant prefers design/mockups-1.3 over the creative concept "Tapes"
 (design/concept-tapes/, rejected, keep only as reference, don't offer again).
