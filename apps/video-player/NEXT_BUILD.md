@@ -51,9 +51,13 @@ Optional ideas from the same screenshot (only if he picks them):
      upgrade; a migration test covers it).
 
 6. **App icon: no cookie, just the symbol, larger** (25 Dec 2026; no mockups wanted)
-   - Remove the 9-sided cookie shape. Keep only the video-library symbol, in emerald #0F6B50 on the cream #FBF3E2
-     background (the symbol was cream on the cookie, so it takes the cookie's emerald to stay visible).
-   - Make the symbol clearly larger: about 48-52 of the 108 units (was 27), still inside the 66 dp safe zone.
+   - FINAL COLOUR (Sushant picked no. 5 of 12, 25 Dec): white symbol #FFFFFF on black #111111. Sheet:
+     design/icon/icon-colours-1.3.png. Replaces emerald on cream.
+   - Remove the 9-sided cookie shape. Keep only the video-library symbol, large: the drawn symbol is 46 of the 108
+     units (glyph box 55, was 27), as on the sheet; inside the 72-unit visible circle on every mask.
+   - Splash and About: the white symbol on a black circle; in dark and pure black themes the circle gets a thin
+     #333333 edge or sits on a lighter tile so it doesn't vanish into the page.
+   - The app's own green (Calm, seed #0F6B50) does not change; only the icon does.
    - Apply to every place the icon appears: launcher, themed (mono) icon, splash, About, setup intro, design SVGs.
      The notification icon already has no cookie. (The in-app resume button also loses its cookie: item 8.)
 
