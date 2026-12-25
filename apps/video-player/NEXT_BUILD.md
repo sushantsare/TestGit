@@ -34,13 +34,14 @@ Optional ideas from the same screenshot (only if he picks them):
    - Remove the bottom navigation bar (Library · Courses · Network · Playlists) and, on tablets, the rail. Home is one
      screen: Library.
    - Keep the connected buttons at the top (Folders · All videos · Recent): they already cover All videos and Recent.
-   - Omit the Courses, Network and Playlists pages. That also removes, in the same build:
-     - Network: playing a typed link and browsing shared computers (SMB), recent links, the user-agent/cleartext setup
-       stays only if something else plays links (nothing does → remove the smbj dependency and the network permission
-       if nothing else needs it);
-     - Playlists: "Add to playlist" in video menus, the playlist pages and the playlist tables' screens (data kept,
-       unused — no destructive migration);
-     - Courses page: course folders keep working inside Library (Mark as course, progress ring, Continue).
+   - Playlists and Courses are removed as features (25 Dec 2026):
+     - Playlists: the pages, "Add to playlist" in video menus and the walkthrough steps go; saved playlist data is
+       left in the database unused (no destructive migration);
+     - Courses: the page and the course features go (Mark as course, progress ring, Continue, course header);
+       folders become ordinary folders again. Course flags in old installs are ignored, no crash on upgrade.
+   - Network moves into Settings: a "Network" row (play a link, computers on Wi-Fi) opens the same Network page,
+     now an inner page with Back. Link playing, recent links, shared computers (SMB), cleartext for user media and
+     the user agent all stay.
    - Settings stays the gear at the top right on every screen size.
    - The resume button, pull-to-refresh and two-pane tablet folders stay.
 
