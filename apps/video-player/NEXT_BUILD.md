@@ -24,3 +24,20 @@ Optional ideas from the same screenshot (only if he picks them):
    a. Right-hand time shows the time left ("-01:05"); tapping it switches between time left and total length.
    b. Decoder label in the top bar (MX's "HW+"): shows the decoder in use (hardware / software / FFmpeg audio) and
       opens a small switch for it.
+
+3. **Search is a lens icon, not a search bar** (25 Dec 2026)
+   - Now: Library opens with the full-width Material 3 search bar ("Search videos and folders").
+   - Wanted: a plain magnifier (lens) icon in the top bar, next to the gear; tapping it opens the Search page as now.
+     The home top bar becomes a normal app bar (app name / page title on the left, lens + gear on the right).
+
+4. **No tab layout on the home screen** (25 Dec 2026)
+   - Remove the bottom navigation bar (Library · Courses · Network · Playlists) and the Folders / All videos / Recent
+     buttons. Home is one screen: the folder list (MX style), with the count line, Sort and List/Grid kept.
+   - Where Courses, Network, Playlists, All videos and Recent go: OPEN — ask Sushant before designing (menu, side
+     drawer or rows at the top of the list). Tablets lose the rail the same way.
+   - The resume button, pull-to-refresh and two-pane tablet folders stay.
+
+5. **Settings: remove "Customize tabs"** (25 Dec 2026)
+   - With no tabs, the Customize tabs row and its page go, together with its strings, the tab editor screen, the
+     custom-tab pages and their walkthrough steps. Saved custom tabs in old installs are left unused (no crash on
+     upgrade; a migration test covers it).
