@@ -219,3 +219,6 @@ Optional ideas from the same screenshot (only if he picks them):
      mov wmv/asf flv ts m2ts mpg vob ogv 3gp webm rmvb x video H.264 8/10-bit, H.265 8/10-bit, VP8, VP9, AV1, MPEG-1/2,
      MPEG-4/Xvid, WMV1/2/3, VC-1, Theora, MJPEG, ProRes, RealVideo x audio AAC MP3 AC3 E-AC3 DTS TrueHD FLAC ALAC Opus Vorbis
      WMA PCM AMR MP2 Cook. Each must show picture AND sound, seek, and resume. Publish the pass/fail table with the APK.
+
+**Mock screens for this list** (26 Dec 2026): design/mockups-1.3/*.jpg, 18 screens, waiting for Sushant's comments. Placement
+chosen there: Settings has a "Home screen" group with the Floating play button switch and the Network row.
