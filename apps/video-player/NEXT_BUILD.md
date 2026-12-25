@@ -106,3 +106,19 @@ Optional ideas from the same screenshot (only if he picks them):
      never left behind at the old height. Check: text centre and both icon centres are within 1 dp of each other.
    - Long text shrinks to fit one line at large fonts, never cut: the size is the last part and must stay readable.
    - Same on All videos, list and grid, phone and tablet. Check: first folder starts at least 12 dp higher than in 1.2.1.
+
+12. **⋮ menus match the new app** (25 Dec 2026; follows from items 4 and 5)
+   - Video ⋮ (home, folder, All videos, Recent, search): remove "Add to tab" and "Playlist". Left, as one plain list
+     (the row of four big buttons goes, only two would remain): Play · Share · Mark as watched / not watched · Rename ·
+     Move to folder · Hide in private folder · Details · Delete.
+   - Folder ⋮: remove "Mark as a course", "Add to tab", "Add all to playlist". Left: Play all (or list/grid inside the
+     folder) · Hide folder · **Bookmarks** (new, only when the folder has some).
+   - Why Bookmarks: the page with a folder's saved bookmarks and its PDF/text export is reachable only through the course
+     view today; without this row, removing courses would lose it.
+   - Selecting several videos: remove the "Add to playlist" icon (Select all · Share · Delete stay).
+   - Same clean-up elsewhere: strings that mention courses, playlists or tabs (setup guide "course progress", Clear
+     history "Bookmarks and playlists stay", speed panel's course note, empty states), per-course speed memory, unused
+     strings/icons/DAO calls. "Name" sort must use natural order (Lecture 2 before Lecture 10), since course folders got
+     that order automatically.
+   - Check: walkthrough opens the ⋮ menu from every place and compares the exact list of options; no text in the app
+     contains "course", "playlist" or "tab" as a feature.
