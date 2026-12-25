@@ -56,3 +56,8 @@ Optional ideas from the same screenshot (only if he picks them):
    - Make the symbol clearly larger: about 48-52 of the 108 units (was 27), still inside the 66 dp safe zone.
    - Apply to every place the icon appears: launcher, themed (mono) icon, splash, About, setup intro, design SVGs.
      The notification icon already has no cookie. The in-app resume button keeps its cookie (not part of this).
+
+7. **App name at the top left of the home screen** (25 Dec 2026)
+   - The home top bar shows "VidOne" at the top left, on the same line as the lens and gear icons on the right.
+     Only the name: no icon, no subtitle, no "Library" title. (Settles the open "app name / page title" in item 3.)
+   - Small single-row app bar, so the name and the icons share one centre line; same on tablets.
