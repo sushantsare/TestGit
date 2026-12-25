@@ -30,11 +30,18 @@ Optional ideas from the same screenshot (only if he picks them):
    - Wanted: a plain magnifier (lens) icon in the top bar, next to the gear; tapping it opens the Search page as now.
      The home top bar becomes a normal app bar (app name / page title on the left, lens + gear on the right).
 
-4. **No tab layout on the home screen** (25 Dec 2026)
-   - Remove the bottom navigation bar (Library · Courses · Network · Playlists) and the Folders / All videos / Recent
-     buttons. Home is one screen: the folder list (MX style), with the count line, Sort and List/Grid kept.
-   - Where Courses, Network, Playlists, All videos and Recent go: OPEN — ask Sushant before designing (menu, side
-     drawer or rows at the top of the list). Tablets lose the rail the same way.
+4. **No tab layout on the home screen** (25 Dec 2026; his answer the same day)
+   - Remove the bottom navigation bar (Library · Courses · Network · Playlists) and, on tablets, the rail. Home is one
+     screen: Library.
+   - Keep the connected buttons at the top (Folders · All videos · Recent): they already cover All videos and Recent.
+   - Omit the Courses, Network and Playlists pages. That also removes, in the same build:
+     - Network: playing a typed link and browsing shared computers (SMB), recent links, the user-agent/cleartext setup
+       stays only if something else plays links (nothing does → remove the smbj dependency and the network permission
+       if nothing else needs it);
+     - Playlists: "Add to playlist" in video menus, the playlist pages and the playlist tables' screens (data kept,
+       unused — no destructive migration);
+     - Courses page: course folders keep working inside Library (Mark as course, progress ring, Continue).
+   - Settings stays the gear at the top right on every screen size.
    - The resume button, pull-to-refresh and two-pane tablet folders stay.
 
 5. **Settings: remove "Customize tabs"** (25 Dec 2026)
