@@ -69,3 +69,15 @@ Optional ideas from the same screenshot (only if he picks them):
      Off = hidden everywhere it appears (home and folder pages); the bottom padding it needs goes too.
    - With it off, the last video is still first in Recent, so resuming stays possible.
    - Check: walkthrough turns the switch off, sees no button on home and in a folder, turns it back on.
+
+9. **Floating play button hides and returns with scrolling, smoothly** (25 Dec 2026)
+   - Now (bug in 1.2.0/1.2.1): the soft animation (FabMotion) exists, but no list tells the button about scrolling:
+     ResumeFab is called with a constant `visible`, so it never moves.
+   - Wanted: scrolling down through the list hides it; scrolling up brings it back at once. Always shown at the very
+     top and when the list is too short to scroll. On Folders, All videos, Recent, list and grid, and folder pages.
+   - Feel: FabMotion. Grow 60 -> 100 % with fade, 250 ms decelerate; leave 180 ms accelerate; no bounce, shadow moves
+     with it. A scroll reversal mid-animation continues from the current size, never restarts. Direction changes under
+     ~12 dp are ignored so a small finger wobble doesn't make it flicker. Driven in the draw layer (graphicsLayer),
+     so the list doesn't re-layout and scrolling stays at full frame rate.
+   - Check: a unit test for the scroll logic; e2e with 200 videos: swipe down -> button gone, swipe up -> back, at the
+     top -> shown; a recording of both directions stepped frame by frame, and gfxinfo jank not worse than without it.
