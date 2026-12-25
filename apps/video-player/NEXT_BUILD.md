@@ -131,7 +131,7 @@ Optional ideas from the same screenshot (only if he picks them):
    - Touch area stays large (48 dp tall) although the line is thin. Both layouts, portrait and landscape.
    - Unchanged: bookmark dots, A-B marks, tap to jump, preview frame and time while dragging.
    - Bookmark dots must stay distinguishable from the position dot (different colour and smaller).
-   - Thumbnail progress lines (also wavy today): OPEN, asked whether to straighten them too.
+   - Thumbnail progress lines (also wavy today) become straight too (Sushant, 25 Dec): 4 dp line, no dot.
    - Check: screenshots of the bar at rest and mid-drag show the same line and dot size.
 
 14. **Player controls rearranged: plain icons in the corners, no floating bar** (25 Dec 2026)
@@ -140,16 +140,23 @@ Optional ideas from the same screenshot (only if he picks them):
      behind it, like the two top-right icons today (white glyph, soft shadow, 48 dp touch area).
    - Top left: plain back arrow (item 2), title, folder and position.
    - Top right, left to right: Add bookmark, then Tools (sliders icon) in the corner.
-   - Bottom left corner: Lock (the padlock now in the toolbar; "child's lock" read as this one). Kids lock stays in Tools.
+   - Bottom left corner: Lock (the padlock now in the toolbar; "child's lock" read as this one). Kids lock is removed (item 15).
    - Bottom right corner, left to right: Zoom / fit, Rotate, Picture-in-picture.
    - Moved into the Tools panel: Subtitles & audio (first tile) and Speed (second tile, shows the current speed, tinted
      when not 1x). Both leave the main screen, so nothing appears twice.
    - Tools panel order: Subtitles & audio, Speed, Bookmarks, Sound, Screenshot, Sleep timer, Skip silence, Background,
-     Pop-up, Repeat one, Kids lock.
-   - Seek bar (item 13) with both times sits just above the bottom corner icons. Play/Pause stays in the centre with its
-     green circle (not mentioned; asked).
+     Pop-up, Repeat one.
+   - Seek bar (item 13) with both times sits just above the bottom row.
+   - Play/Pause leaves the middle of the video: it sits under the seek bar, centred on the screen in the bottom row, as
+     a plain glyph without its green circle (Sushant, 25 Dec). A little larger than its neighbours (about 40 dp glyph,
+     56 dp touch area). Nothing is left in the middle of the picture.
    - Everything inside the system bars and cutout (item 1). Up next card must clear the new bottom row. Long titles end
      with an ellipsis before the bookmark icon.
    - The MX style layout keeps its own arrangement, only with plain icons.
    - Check: screenshots in portrait, landscape and tablet on a bright and a dark video frame; every icon readable; action
      inventory shows each action once.
+
+15. **Kids lock removed for now** (25 Dec 2026)
+   - Remove the Kids lock tile (Clean and MX style), its locked state, the four-corner unlock, strings, icon if unused,
+     and its unit and walkthrough tests. It may come back later: the code stays in git history (1.2.1).
+   - The normal Lock (padlock, bottom left) and the private folder's PIN are separate and stay.
