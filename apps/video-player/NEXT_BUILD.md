@@ -164,3 +164,28 @@ Optional ideas from the same screenshot (only if he picks them):
    - Remove the Kids lock tile (Clean and MX style), its locked state, the four-corner unlock, strings, icon if unused,
      and its unit and walkthrough tests. It may come back later: the code stays in git history (1.2.1).
    - The normal Lock (padlock, bottom left) and the private folder's PIN are separate and stay.
+
+16. **USB storage: pen drives, card readers, USB hard drives** (25 Dec 2026)
+   - Today: not supported. Scanner.kt only reads MediaStore, and Android normally leaves USB drives out of it (AOSP advises
+     phone makers against indexing them), so a plugged-in drive shows nothing.
+   - Detect plug and unplug while the app is open and on resume: StorageManager.registerStorageVolumeCallback (API 30+),
+     ACTION_MEDIA_MOUNTED / UNMOUNTED / EJECT / BAD_REMOVAL receiver on older versions. No new permission.
+   - Home, Folders view: while a drive is connected, one USB card sits on top of the folder list (USB icon, drive name,
+     free / total size when known). Gone when unplugged. Not mixed into "All videos" or the count line.
+   - Reading the drive, in this order:
+     a) direct path (StorageVolume.getDirectory(), All files access) where the phone exposes it;
+     b) otherwise Android's folder picker opened at that drive (StorageVolume.createOpenDocumentTreeIntent, API 29+;
+        plain ACTION_OPEN_DOCUMENT_TREE below), with a one-line reason first. Take the persistable read grant and reuse it
+        for the same drive (by volume UUID); if it no longer works after replugging, ask again, never a silent empty page.
+   - USB page (inner page with Back): folders and videos of the drive, same rows, list/grid and sort as Library, built
+     folder by folder off the main thread (DocumentsContract queries, not DocumentFile loops). Only folders and videos
+     shown. Loading, empty, access refused and drive removed states.
+   - Playback straight from the drive, no copying: next / previous in the folder, Up next, subtitles beside the video,
+     thumbnails, resume position and Recent. Saved positions use volume UUID + relative path so they survive replugging.
+     A USB entry in Recent with the drive out says "Connect the USB drive".
+   - Drive pulled out while playing: save the position, close the player cleanly, snackbar "USB drive removed". No crash.
+   - Menu on USB videos: Play, Share, Mark watched, Details. Read only: no rename, move, hide or delete on the drive.
+   - Same path covers SD cards the phone does not index. SD cards it does index stay in the normal library.
+   - Tests: unit tests for key/UUID mapping and the read order; e2e with an emulator virtual disk (`sm set-virtual-disk
+     true`, partition as public, push clips) on Android 17 and 16: appears, browse, play, next, eject while playing.
+   - Needs real phone: a pen drive through OTG (FAT32 and exFAT), replug, pull out while playing.
