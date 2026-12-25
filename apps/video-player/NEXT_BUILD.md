@@ -49,3 +49,10 @@ Optional ideas from the same screenshot (only if he picks them):
    - With no tabs, the Customize tabs row and its page go, together with its strings, the tab editor screen, the
      custom-tab pages and their walkthrough steps. Saved custom tabs in old installs are left unused (no crash on
      upgrade; a migration test covers it).
+
+6. **App icon: no cookie, just the symbol, larger** (25 Dec 2026; no mockups wanted)
+   - Remove the 9-sided cookie shape. Keep only the video-library symbol, in emerald #0F6B50 on the cream #FBF3E2
+     background (the symbol was cream on the cookie, so it takes the cookie's emerald to stay visible).
+   - Make the symbol clearly larger: about 48-52 of the 108 units (was 27), still inside the 66 dp safe zone.
+   - Apply to every place the icon appears: launcher, themed (mono) icon, splash, About, setup intro, design SVGs.
+     The notification icon already has no cookie. The in-app resume button keeps its cookie (not part of this).
