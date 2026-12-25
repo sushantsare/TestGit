@@ -81,3 +81,16 @@ Optional ideas from the same screenshot (only if he picks them):
      so the list doesn't re-layout and scrolling stays at full frame rate.
    - Check: a unit test for the scroll logic; e2e with 200 videos: swipe down -> button gone, swipe up -> back, at the
      top -> shown; a recording of both directions stepped frame by frame, and gfxinfo jank not worse than without it.
+
+10. **No end screen: play the next video, or leave the player** (25 Dec 2026, as MX Player does)
+   - Now: when nothing plays next, `EndedOverlay` covers the player with Replay / Next / Back.
+   - Wanted: a next video in the list → it plays (as now). No next video → the player closes by itself and returns to
+     the screen the video was opened from (home, or the folder), with the normal fade. Remove EndedOverlay and its
+     strings.
+   - Also closes (nothing should play next): "Play the next video" off in Settings, Cancel tapped on the Up next card,
+     and sleep timer "end of video". Repeat one keeps repeating. The Up next card stays.
+   - The finished video is saved as watched before closing. Opened from another app (file manager, share): closes back
+     to that app. Picture-in-picture and pop-up: the small window closes. Background sound: playback and its
+     notification stop. A playback error still shows its message, never closes silently.
+   - Check: e2e — two short videos: the first ends → second plays; the second ends → library is on screen, no player
+     activity left, no sound, watched mark set; the same with auto-next off, Cancel, sleep at end, and in PiP.
