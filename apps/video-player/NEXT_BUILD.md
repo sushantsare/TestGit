@@ -247,9 +247,10 @@ chosen there: Settings has a "Home screen" group with the Floating play button s
      bottom, 12 between; rows at least 56 / 72 / 88 dp (folder rows 76, video rows 84). Connected buttons 40 dp tall (now
      44), 48 dp touch; chips 8 dp corners (now 14). Pressed / selected row grows to 16 dp corners.
    - Remove custom values from Shape.kt / Dimens.kt that duplicate these; use the component's defaults.
-   - LIGHT COLOURS, waiting for his pick: Google puts light cards (`surface`) on a tinted page. Option 3 = page #E2EAE4, cards and
-     unselected pills #F6FAF6 (same strength as item 19, swapped). Option 2 = keep item 19. Dark and pure black keep item 19
-     (lighter cards on a darker page) either way.
+   - LIGHT COLOURS, DECIDED (Sushant, 26 Dec: "the full Google one"): light cards on a tinted page. Page/background and top
+     bar #E2EAE4; cards, unselected pills, text fields #F6FAF6; bottom sheets #E8F0EA; switch-off track #D2DDD5. This
+     replaces item 19's light values (same strength, swapped). Dark and pure black keep item 19. Check text on the tinted
+     page stays at least 4.5:1 and that dialogs, snackbars, setup guide and empty states follow the swap.
    - The round play button stays a circle: his choice, Google's standard one is a rounded square.
    - Drawings: scratch `gen_spec.py`; comparison design/cards-google-comparison.jpg.
 
