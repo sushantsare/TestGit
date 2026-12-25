@@ -94,3 +94,13 @@ Optional ideas from the same screenshot (only if he picks them):
      notification stop. A playback error still shows its message, never closes silently.
    - Check: e2e — two short videos: the first ends → second plays; the second ends → library is on screen, no player
      activity left, no sound, watched mark set; the same with auto-next off, Cancel, sleep at end, and in PiP.
+
+11. **Home count line: add the total size, and make the row tighter** (25 Dec 2026)
+   - Now: "7 folders · 125 videos" without a size; the row is as tall as its two 48 dp icon buttons plus 8 dp above,
+     so there is a loose band between the Folders/All videos/Recent buttons and the first folder.
+   - Wanted: "7 folders · 125 videos · 48.6 GB" (All videos: "125 videos · 48.6 GB", the sort order moves out of the
+     line, it is in the Sort sheet). Size = the visible folders only, so it matches what is on screen.
+   - Tighter: no extra gap above the row, row about 40 dp tall with the text centred on the Sort and List/Grid icons,
+     and only ~4 dp to the first folder. Touch areas of the two icons stay 48 dp (they may overlap the gap).
+   - Long text shrinks to fit one line at large fonts, never cut: the size is the last part and must stay readable.
+   - Same on All videos, list and grid, phone and tablet. Check: first folder starts at least 12 dp higher than in 1.2.1.
