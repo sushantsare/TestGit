@@ -55,9 +55,17 @@ Optional ideas from the same screenshot (only if he picks them):
      background (the symbol was cream on the cookie, so it takes the cookie's emerald to stay visible).
    - Make the symbol clearly larger: about 48-52 of the 108 units (was 27), still inside the 66 dp safe zone.
    - Apply to every place the icon appears: launcher, themed (mono) icon, splash, About, setup intro, design SVGs.
-     The notification icon already has no cookie. The in-app resume button keeps its cookie (not part of this).
+     The notification icon already has no cookie. (The in-app resume button also loses its cookie: item 8.)
 
 7. **App name at the top left of the home screen** (25 Dec 2026)
    - The home top bar shows "VidOne" at the top left, on the same line as the lens and gear icons on the right.
      Only the name: no icon, no subtitle, no "Library" title. (Settles the open "app name / page title" in item 3.)
    - Small single-row app bar, so the name and the icons share one centre line; same on tablets.
+
+8. **Floating play (resume) button: circular, and can be turned off** (25 Dec 2026)
+   - Shape: a plain circle instead of the 9-sided cookie. Same size, colour, soft FabMotion and long-press tip.
+     The separate shadow circle under the cookie is no longer needed (a circle can cast its own shadow).
+   - Settings: a switch "Floating play button" ("Resume your last video from the home screen"), on by default.
+     Off = hidden everywhere it appears (home and folder pages); the bottom padding it needs goes too.
+   - With it off, the last video is still first in Recent, so resuming stays possible.
+   - Check: walkthrough turns the switch off, sees no button on home and in a folder, turns it back on.
