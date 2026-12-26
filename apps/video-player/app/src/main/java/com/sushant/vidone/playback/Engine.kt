@@ -237,9 +237,11 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         if (recalled("engine") != null || missingChecked == item.key || item.uri.startsWith("http") || item.uri.startsWith("rtsp")) return
         missingChecked = item.key
         scope.launch {
-            val info = withContext(Dispatchers.IO) { VlcLib.probe(context, item.uri) } ?: return@launch
+            val info = withContext(Dispatchers.IO) { VlcLib.probe(context, item.uri) }
             if (current?.key != item.key || _player.value is VlcPlayer) return@launch
             val hasV = exo?.currentTracks?.containsType(C.TRACK_TYPE_VIDEO) == true; val hasA = exo?.currentTracks?.containsType(C.TRACK_TYPE_AUDIO) == true
+            // MPEG-1 and DVD files don't say what is inside until they play: sound without a picture goes to the backup engine
+            if (info == null) { if (!hasV) switchToBackup(); return@launch }
             if ((info.video != null && !hasV) || (info.audio != null && !hasA)) switchToBackup() else remember("engine", "exo")
         }
     }

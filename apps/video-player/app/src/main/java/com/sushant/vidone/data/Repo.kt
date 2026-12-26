@@ -100,7 +100,7 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
     val library: StateFlow<Library> = combine(dao.videosFlow(), dao.statesFlow(), dao.foldersFlow(), settings, nomedia) { vids, states, folders, s, nm ->
         val st = states.associateBy { it.key }
         val hidden = folders.filter { it.hidden }.map { it.path }.toSet()
-        val all = vids.filter { File(it.path).exists() || !it.path.startsWith("/") }
+        val all = vids.filter { File(it.path).exists() || !it.path.startsWith("/") || (keepSeeded && it.path.startsWith(SEED_ROOT)) }
             .filter { !s.respectNomedia || !Nomedia.inside(it.folder, nm) }
             .map { Video(it, st[it.path], s.newTagDays) }
         val groups = all.groupBy { it.e.folder }.map { (p, v) ->

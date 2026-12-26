@@ -12,6 +12,7 @@ import android.media.AudioManager
 import android.media.ImageReader
 import android.net.Uri
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
 import android.os.PowerManager
 import android.view.TextureView
@@ -35,6 +36,8 @@ import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.Media
 import org.videolan.libvlc.MediaPlayer
@@ -132,21 +135,39 @@ object VlcLib {
      * picture and takes the first frame. Blocking (at most [timeoutMs]); call it on IO.
      */
     fun frame(context: Context, path: String, durationMs: Long, w: Int = 384, h: Int = 216, timeoutMs: Long = 5_000): Bitmap? {
-        val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 3)
+        // VLC draws with or without an alpha channel, depending on the phone: the off-screen picture must match exactly
+        for (format in intArrayOf(frameFormat, PixelFormat.RGBA_8888 + PixelFormat.RGBX_8888 - frameFormat)) {
+            val mismatch = AtomicBoolean(false)
+            val b = frame(context, path, durationMs, w, h, timeoutMs, format, mismatch)
+            if (b != null) { frameFormat = format; return b }
+            if (!mismatch.get()) return null
+        }
+        return null
+    }
+
+    @Volatile private var frameFormat = PixelFormat.RGBA_8888
+
+    private fun frame(context: Context, path: String, durationMs: Long, w: Int, h: Int, timeoutMs: Long, format: Int, mismatch: AtomicBoolean): Bitmap? {
+        val reader = ImageReader.newInstance(w, h, format, 3)
         val got = CountDownLatch(1)
-        var out: Bitmap? = null
-        val main = Handler(Looper.getMainLooper())
+        val out = AtomicReference<Bitmap?>()
+        val thread = HandlerThread("frame").apply { start() }
         reader.setOnImageAvailableListener({ r ->
-            r.acquireLatestImage()?.use { img ->
-                if (out == null) {
+            if (out.get() != null || mismatch.get()) return@setOnImageAvailableListener
+            try {
+                r.acquireLatestImage()?.use { img ->
                     val p = img.planes[0]
                     val full = Bitmap.createBitmap(p.rowStride / p.pixelStride, h, Bitmap.Config.ARGB_8888).apply { copyPixelsFromBuffer(p.buffer) }
-                    out = Bitmap.createBitmap(full, 0, 0, w, h)
+                    out.set(Bitmap.createBitmap(full, 0, 0, w, h))
                     got.countDown()
                 }
+            } catch (_: UnsupportedOperationException) {
+                mismatch.set(true); got.countDown()
+            } catch (_: IllegalStateException) {
+                got.countDown() // the reader was closed meanwhile
             }
-        }, main)
-        val src = runCatching { open(context, path) }.getOrNull() ?: run { reader.close(); return null }
+        }, Handler(thread.looper))
+        val src = runCatching { open(context, path) }.getOrNull() ?: run { reader.close(); thread.quitSafely(); return null }
         val mp = MediaPlayer(get(context))
         return try {
             src.media.addOption(":no-audio")
@@ -158,7 +179,7 @@ object VlcLib {
             mp.vlcVout.attachViews()
             mp.play()
             got.await(timeoutMs, TimeUnit.MILLISECONDS)
-            out
+            out.get()
         } catch (_: Exception) {
             null
         } finally {
@@ -166,6 +187,7 @@ object VlcLib {
             runCatching { mp.vlcVout.detachViews() }
             runCatching { mp.release() }
             src.close()
+            thread.quitSafely()
             reader.close()
         }
     }

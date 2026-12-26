@@ -48,8 +48,15 @@ class WalkthroughTest {
     private fun log(m: String) = Log.i("Walk", m)
     private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun problem(what: String) { problems += what; log("PROBLEM $what"); shot("PROBLEM_" + what.replace(Regex("[^A-Za-z0-9_]"), "_").take(40)) }
-    private fun waitTag(tag: String, ms: Long = 8_000): Boolean =
-        runCatching { compose.waitUntil(ms) { has(tag) } }.isSuccess.also { if (!it) problem("missing $tag") }
+    private fun waitTag(tag: String, ms: Long = 8_000): Boolean {
+        if (runCatching { compose.waitUntil(ms) { has(tag) } }.isSuccess) return true
+        // "Pixel Launcher isn't responding" on a slow emulator covers the app: close that box and look again
+        if (dismissSystemBox() && runCatching { compose.waitUntil(ms) { has(tag) } }.isSuccess) return true
+        problem("missing $tag"); return false
+    }
+    private fun dismissSystemBox(): Boolean = inst.uiAutomation.rootInActiveWindow?.findAccessibilityNodeInfosByText("Wait").orEmpty().any { n ->
+        generateSequence(n) { it.parent }.firstOrNull { it.isClickable }?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK) == true
+    }.also { if (it) Thread.sleep(800) }
     private fun click(tag: String) {
         if (!waitTag(tag)) return
         runCatching { compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().also { n -> runCatching { n.performScrollTo() } }.performClick() }
@@ -220,6 +227,7 @@ class WalkthroughTest {
             compose.onNodeWithTag("seekbar", useUnmergedTree = true).performTouchInput { down(centerLeft + androidx.compose.ui.geometry.Offset(40f, 0f)); moveBy(androidx.compose.ui.geometry.Offset(120f, 0f)) }
             compose.waitForIdle(); val during = box("seek_dot"); shot("player_seek_drag")
             if (kotlin.math.abs(during.width - before.width) > 1f || kotlin.math.abs(during.height - before.height) > 1f) problem("seek dot grew on touch: $before → $during")
+            if (kotlin.math.abs(during.top - before.top) > 1f) problem("seek line moved up or down on touch: $before → $during")
             compose.onNodeWithTag("seekbar", useUnmergedTree = true).performTouchInput { up() }
             settle(); if (!has("playPause")) click("playerSurface")
         }.onFailure { problem("player corner check: ${it.message?.take(60)}") }
@@ -251,7 +259,8 @@ class WalkthroughTest {
         click("p:lock"); settle(); shot("player_locked")
         tap(0.5f, 0.5f); settle(); if (has("p:tools")) problem("controls show while locked")
         if (!has("unlock")) tap(0.5f, 0.5f)
-        click("unlock"); settle(); if (!has("playPause")) click("playerSurface")
+        runCatching { compose.onNodeWithTag("unlock", useUnmergedTree = true).performTouchInput { longClick() } }.onFailure { problem("no padlock while locked") }
+        settle(); if (!has("playPause")) click("playerSurface")
         // the phone's Back: first press shows the pill and stays in the player, the second press leaves
         click("playPause"); settle() // playing again: Back while playing must not freeze
         back()

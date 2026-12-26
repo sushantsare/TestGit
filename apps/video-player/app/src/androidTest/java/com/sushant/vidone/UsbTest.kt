@@ -68,6 +68,7 @@ class UsbTest {
     /** Taps the first node on screen (any app) whose text matches. */
     private fun tapText(vararg texts: String, ms: Long = 6_000): Boolean = until(ms) {
         val root = inst.uiAutomation.rootInActiveWindow ?: return@until false
+        root.findAccessibilityNodeInfosByText("Wait").firstOrNull { it.text?.toString() == "Wait" }?.let { w -> generateSequence(w) { it.parent }.firstOrNull { it.isClickable }?.performAction(AccessibilityNodeInfo.ACTION_CLICK); Thread.sleep(800) }
         val n = texts.firstNotNullOfOrNull { t -> root.findAccessibilityNodeInfosByText(t).firstOrNull { it.text?.toString().equals(t, ignoreCase = true) } } ?: return@until false
         var c: AccessibilityNodeInfo? = n
         while (c != null && !c.isClickable) c = c.parent
@@ -132,7 +133,7 @@ class UsbTest {
                 shot("drive_allow")
                 click("empty_action"); Thread.sleep(2_500); shot("drive_android_picker")
                 var ok = tapText("USE THIS FOLDER", "Use this folder", ms = 4_000)
-                if (!ok) { ok = tapText("Lectures"); Thread.sleep(1_000); ok = ok && tapText("USE THIS FOLDER", "Use this folder") }
+                if (!ok) { ok = tapText("Lectures", ms = 12_000); Thread.sleep(1_500); ok = ok && tapText("USE THIS FOLDER", "Use this folder", ms = 12_000) }
                 val allowed = ok && tapText("ALLOW", "Allow")
                 log("folder access picker: use=$ok allow=$allowed grants=${app.contentResolver.persistedUriPermissions.map { p -> p.uri }}")
                 if (allowed) {

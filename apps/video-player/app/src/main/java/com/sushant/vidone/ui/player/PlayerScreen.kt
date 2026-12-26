@@ -655,7 +655,8 @@ private fun SeekBar(ui: PlayerUi, marks: List<BookmarkEntity>, frameFor: suspend
     val sp = LocalSpacing.current
     val dotHit = with(density) { Dimens.touchTarget.toPx() / 2 }
     val markDesc = marks.map { b -> stringResource(R.string.cd_bookmark_at, Fmt.duration(b.positionMs), b.note.ifBlank { b.videoTitle }) }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // fixed height: the preview and the note float above it without moving the line
+    BoxWithConstraints(Modifier.fillMaxWidth().height(Dimens.seekTouch)) {
         val wPx = with(density) { maxWidth.toPx() }
         Box(Modifier.fillMaxWidth().height(Dimens.seekTouch)
             .pointerInputSeek(dur, onStart = { dragging = it; onDrag() }, onMove = { dragging = it; onDrag() }, onEnd = { dragging?.let { f -> onSeek((f * dur).toLong()) }; dragging = null },
@@ -689,7 +690,7 @@ private fun SeekBar(ui: PlayerUi, marks: List<BookmarkEntity>, frameFor: suspend
         // while dragging: the frame at that spot (local files) and its time, above the thumb
         dragging?.let { f ->
             val x = with(density) { (wPx * f).toDp() }
-            Column(Modifier.offset(x = (x - Dimens.previewW / 2).coerceIn(Dimens.zero, maxWidth - Dimens.previewW), y = -(Dimens.previewW * 9 / 16 + Dimens.seekTouch / 2))
+            Column(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).offset(x = (x - Dimens.previewW / 2).coerceIn(Dimens.zero, maxWidth - Dimens.previewW), y = -(Dimens.previewW * 9 / 16 + Dimens.seekTouch / 2))
                 .width(Dimens.previewW), horizontalAlignment = Alignment.CenterHorizontally) {
                 FramePreview((f * dur).toLong(), frameFor)
                 Text(Fmt.duration((f * dur).toLong()), color = PC.white, style = MaterialTheme.typography.labelLarge,
@@ -698,7 +699,7 @@ private fun SeekBar(ui: PlayerUi, marks: List<BookmarkEntity>, frameFor: suspend
         }
         tip?.let { b ->
             val x = with(density) { (wPx * b.positionMs / dur).toDp() }
-            Column(Modifier.offset(x = (x - Dimens.bookmarkTipW / 2).coerceIn(Dimens.zero, maxWidth - Dimens.bookmarkTipW), y = -(Dimens.illustrationCleared))
+            Column(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).offset(x = (x - Dimens.bookmarkTipW / 2).coerceIn(Dimens.zero, maxWidth - Dimens.bookmarkTipW), y = -(Dimens.illustrationCleared))
                 .width(Dimens.bookmarkTipW).clip(VpShapes.tile).background(PC.sheet).padding(sp.m).testTag("bookmark_tip")) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Sym.BookmarkFilled, null, tint = PC.lilac, modifier = Modifier.size(Dimens.iconSmall))
