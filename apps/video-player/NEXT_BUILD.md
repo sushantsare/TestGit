@@ -1,3 +1,14 @@
 # VidOne · next build list
 
-Empty. The 1.3.0 list (20 items, built 26 Dec 2026) is in `blueprint/build-list-1.3.0.md`.
+Not started: build only when Sushant says "build". The 1.3.0 list (built 26 Dec 2026) is in `blueprint/build-list-1.3.0.md`.
+
+1. **Buttons on both sides of play in the Clean layout** (26 Dec 2026). Plain icons, no background, same as the rest.
+   WAITING FOR HIS PICK: A previous / next video (recommended) · B 10 s back / forward · C both.
+2. **Sort: A to Z everywhere by default, and a separate sort per folder** (26 Dec 2026)
+   - Default on home and inside every folder: Name, A at the top and Z at the bottom, 1 before 2 before 10 (natural order).
+     No exception for Camera / WhatsApp folders.
+   - Sort button inside every folder (Name, Date, Size, Length, Last played, both directions). Each folder remembers its
+     own sort; it changes neither the home screen nor other folders.
+   - Next, Previous and autoplay follow the list on screen (episode 1 → 2 → 3).
+   - Phones that already have VidOne: the saved "newest first" is the old default, so move it to A to Z once on update.
+   - Test: 16 episodes open with 1 at the top, 16 at the bottom, and play 1 → 2; an update from 1.3.0 also ends up A to Z.
