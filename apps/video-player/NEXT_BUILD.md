@@ -12,3 +12,11 @@ Not started: build only when Sushant says "build". The 1.3.0 list (built 26 Dec 
    - Next, Previous and autoplay follow the list on screen (episode 1 → 2 → 3).
    - Phones that already have VidOne: the saved "newest first" is the old default, so move it to A to Z once on update.
    - Test: 16 episodes open with 1 at the top, 16 at the bottom, and play 1 → 2; an update from 1.3.0 also ends up A to Z.
+3. **Zoom shows its percentage in the middle of the screen, no side slider** (26 Dec 2026)
+   - Bug in 1.3.0: PlayerScreen `onPinch` sets `hud` (the right-hand bar) and nothing clears it; Gestures.kt has no pinch-end call.
+   - Pinch: big "135%" in the centre while zooming, fades about 1 s after the fingers lift. No bar. 100% = Fit; light tick at 100%.
+   - Picking a size: the same centre text, with its name ("Fit · 100%", "Crop · 133%"); Stretch shows only its name (no single %).
+     Replaces today's message, so nothing shows twice.
+   - Brightness and volume keep their side bars. Their hide timer must restart on each swipe (a second quick swipe is
+     cut short by the first one's timer today).
+   - Tests: pinch in and out, text in the centre, gone after 2 s; brightness and volume bars also gone after 2 s.
