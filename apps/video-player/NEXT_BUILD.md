@@ -20,10 +20,11 @@ Not started: build only when Sushant says "build". The 1.3.0 list (built 26 Dec 
    - Brightness and volume keep their side bars. Their hide timer must restart on each swipe (a second quick swipe is
      cut short by the first one's timer today).
    - Tests: pinch in and out, text in the centre, gone after 2 s; brightness and volume bars also gone after 2 s.
-4. **Volume and brightness sliders: coolest at the bottom, warmest at the top** (26 Dec 2026)
-   - The bar is one fixed gradient, like a thermometer: every height has its own colour and the fill reveals it as the level
-     rises. Not one flat colour that changes. The percentage number takes the colour at the current level.
-   - Position 0 #4C8DFF, 0.25 #7CC4FA, 0.5 #AEE6F0 (volume 100 % / brightness 50 %), 0.64 #FFE08A, 0.76 #FFB054, 0.88 #FF7A3D,
-     1 #FF3B30, blended in Oklab. With a lower boost limit 100 % keeps the light blue and the limit is the red top; with
-     boost off (100 %) use the brightness scale.
-   - Preview: `design/gen_slider_colours.py`. Shown to him; waiting for his yes.
+4. **Volume and brightness sliders get warmer, smoothly** (26 Dec 2026). HIS CHOICE: the first picture. The whole fill is
+   one colour that changes with the level. The gradient "thermometer" bar was rejected: don't offer it again.
+   - Volume: today's light blue up to 100 %, then yellow, amber, orange, fully red at 200 % (or at the volume boost limit
+     chosen in Settings). Brightness: light blue up to 50 %, then the same, red at 100 %.
+   - Colour = one function of the level, blended in Oklab between #AEE6F0 (0), #FFE08A (0.28), #FFB054 (0.52), #FF7A3D (0.76),
+     #FF3B30 (1). No jump at the threshold. The percentage text goes from white to the same warm colours, also without a jump.
+   - He will judge it on his phone: keep the colour stops in one place so they are easy to tune.
+   - Preview: `design/gen_slider_colours.py`. Unit test: neighbouring 1 % steps never differ visibly; ends exact.
