@@ -1,0 +1,7 @@
+W1 app/src/main/java/com/sushant/vidone/playback/Engine.kt:581  review wording: "This audio (${Fmt.audioCodec(firstAudioMime)}) can't be played on this"
+W1 app/src/main/java/com/sushant/vidone/playback/Engine.kt:704  review wording: "This link can't be played. Check your internet and the link."
+W1 app/src/main/java/com/sushant/vidone/playback/Engine.kt:710  review wording: "No connection. Check your internet and try again."
+W1 app/src/main/res/values/strings.xml:0  review wording in "not_playable": "Can\'t be played on this phone"
+W1 app/src/main/res/values/strings.xml:0  review wording in "username_hint": "Your Windows account (leave empty for guest)"
+
+check_design_tokens: 0 error(s), 5 warning(s) to review

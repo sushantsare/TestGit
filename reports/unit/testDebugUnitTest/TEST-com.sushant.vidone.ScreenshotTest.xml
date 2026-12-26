@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.vidone.ScreenshotTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-26T07:45:39.797Z" hostname="runnervmee2he" time="6.646">
+  <properties/>
+  <testcase name="settingsTablet" classname="com.sushant.vidone.ScreenshotTest" time="4.947"/>
+  <testcase name="emptyState" classname="com.sushant.vidone.ScreenshotTest" time="0.159"/>
+  <testcase name="groupSelectedFont14" classname="com.sushant.vidone.ScreenshotTest" time="0.124"/>
+  <testcase name="groupSelectedFont20" classname="com.sushant.vidone.ScreenshotTest" time="0.178"/>
+  <testcase name="settingsLight" classname="com.sushant.vidone.ScreenshotTest" time="0.184"/>
+  <testcase name="settingsDark" classname="com.sushant.vidone.ScreenshotTest" time="0.146"/>
+  <testcase name="settingsPureBlack" classname="com.sushant.vidone.ScreenshotTest" time="0.14"/>
+  <testcase name="groupUnselectedFont14" classname="com.sushant.vidone.ScreenshotTest" time="0.099"/>
+  <testcase name="groupUnselectedFont20" classname="com.sushant.vidone.ScreenshotTest" time="0.122"/>
+  <testcase name="settingsFont2x" classname="com.sushant.vidone.ScreenshotTest" time="0.158"/>
+  <system-out><![CDATA[Roborazzi: settings_tablet.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1884160, width=2560, height=736) changed:false
+Roborazzi: empty_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1062720, width=1080, height=984) changed:false
+Roborazzi: group_sel_f140.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=362880, width=1080, height=336) changed:false
+Roborazzi: group_sel_f200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=362880, width=1080, height=336) changed:false
+Roborazzi: settings_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1244160, width=1080, height=1152) changed:false
+Roborazzi: settings_dark.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1244160, width=1080, height=1152) changed:false
+Roborazzi: settings_black.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1244160, width=1080, height=1152) changed:false
+Roborazzi: group_unsel_f140.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=362880, width=1080, height=336) changed:false
+Roborazzi: group_unsel_f200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=362880, width=1080, height=336) changed:false
+Roborazzi: settings_font200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1968840, width=1080, height=1823) changed:false
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

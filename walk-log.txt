@@ -1,0 +1,146 @@
+12-26 07:51:03.458   507   507 I adbd    : adbd service requested 'shell,v2,raw:am instrument -w -r com.sushant.vidone.test/androidx.test.runner.AndroidJUnitRunner'
+12-26 07:51:18.105  3260  3260 I AndroidJUnitRunner: newApplication com.sushant.vidone.VpApp
+12-26 07:51:19.224  3260  3260 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-26 07:51:19.226  3260  3260 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-26 07:51:19.934  3260  3940 D AndroidJUnitRunner: onStart is called.
+12-26 07:51:21.114  3260  3940 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-26 07:51:21.114  3260  3940 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-26 07:51:21.114  3260  3940 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-26 07:51:21.114  3260  3940 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-26 07:51:21.114  3260  3940 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-26 07:51:21.114  3260  3940 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-26 07:51:21.114  3260  3940 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~NCDJvzgY-7stO0GtNk7RKA==/com.sushant.vidone.test-Pvg5Wi2L1iTljQJcuCP8cQ==/base.apk", zip file "/data/app/~~DcbgT9reK8MdNMjWXlVIQQ==/com.sushant.vidone--SCAaKVFHz_VInaDu-OHPA==/base.apk"],nativeLibraryDirectories=[/data/app/~~NCDJvzgY-7stO0GtNk7RKA==/com.sushant.vidone.test-Pvg5Wi2L1iTljQJcuCP8cQ==/lib/x86_64, /data/app/~~DcbgT9reK8MdNMjWXlVIQQ==/com.sushant.vidone--SCAaKVFHz_VInaDu-OHPA==/lib/x86_64, /data/app/~~NCDJvzgY-7stO0GtNk7RKA==/com.sushant.vidone.test-Pvg5Wi2L1iTljQJcuCP8cQ==/base.apk!/lib/x86_64, /data/app/~~DcbgT9reK8MdNMjWXlVIQQ==/com.sushant.vidone--SCAaKVFHz_VInaDu-OHPA==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-26 07:51:21.118  3260  3940 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-26 07:51:21.118  3260  3940 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-26 07:51:21.788  3260  3940 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-26 07:51:21.788  3260  3940 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-26 07:51:22.298  3260  3940 I TestRunner: run started: 7 tests
+12-26 07:51:22.307  3260  3940 I TestRunner: started: everyScreenPassesAtf(com.sushant.vidone.AccessibilityTest)
+12-26 07:51:49.289  3260  3940 I TestRunner: finished: everyScreenPassesAtf(com.sushant.vidone.AccessibilityTest)
+12-26 07:51:50.117  3260  3940 I TestRunner: started: everyFormatPlays(com.sushant.vidone.FormatTest)
+12-26 07:51:59.277  3260  3940 I Walk    : FORMAT PASS av1-opus.mkv engine=main picture=true clock=true sound=true size=176x144 length=4008 playing=true buffering=false at=1419 error=null
+12-26 07:52:27.722  3260  3940 I Walk    : FORMAT PASS cinepak-pcm.avi engine=backup picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=350 error=null
+12-26 07:52:35.042  3260  3940 I Walk    : FORMAT PASS flv1-mp3.flv engine=backup picture=true clock=true sound=true size=176x144 length=4025 playing=true buffering=false at=486 error=null
+12-26 07:52:42.771  3260  3940 I Walk    : FORMAT PASS h263-aac.3gp engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=2856 error=null
+12-26 07:52:50.112  3260  3940 I Walk    : FORMAT PASS h264-aac.f4v engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=3150 error=null
+12-26 07:52:58.281  3260  3940 I Walk    : FORMAT PASS h264-aac.mp4 engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=3459 error=null
+12-26 07:53:06.684  3260  3940 I Walk    : FORMAT PASS h264-ac3.mts engine=main picture=true clock=true sound=true size=176x144 length=3920 playing=true buffering=false at=3900 error=null
+12-26 07:53:14.299  3260  3940 I Walk    : FORMAT PASS h264-ac3.ts engine=main picture=true clock=true sound=true size=176x144 length=3920 playing=true buffering=false at=3446 error=null
+12-26 07:53:20.599  3260  3940 I Walk    : FORMAT PASS h264-alac.mov engine=backup picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=892 error=null
+12-26 07:53:27.708  3260  3940 I Walk    : FORMAT PASS h264-dts.mkv engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=3093 error=null
+12-26 07:53:35.810  3260  3940 I Walk    : FORMAT PASS h264-hi10p-flac.mkv engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=2555 error=null
+12-26 07:53:45.193  3260  3940 I Walk    : FORMAT PASS h264-only.mp4 engine=main picture=true clock=true sound=false size=176x144 length=4000 playing=true buffering=false at=1051 error=null
+12-26 07:53:52.632  3260  3940 I Walk    : FORMAT PASS h264-truehd.mkv engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=2985 error=null
+12-26 07:53:59.401  3260  3940 I Walk    : FORMAT PASS h264-wma2.mkv engine=backup picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=799 error=null
+12-26 07:54:07.732  3260  3940 I Walk    : FORMAT PASS h265-eac3.mkv engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=526 error=null
+12-26 07:54:14.903  3260  3940 I Walk    : FORMAT PASS mjpeg-pcm.avi engine=backup picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=1511 error=null
+12-26 07:54:21.744  3260  3940 I Walk    : FORMAT PASS mpeg1-mp2.mpg engine=backup picture=true clock=true sound=true size=0x0 length=3920 playing=true buffering=false at=484 error=null
+12-26 07:54:28.052  3260  3940 I Walk    : FORMAT PASS mpeg2-mp2.vob engine=backup picture=true clock=true sound=true size=0x0 length=3920 playing=true buffering=false at=1640 error=null
+12-26 07:54:33.939  3260  3940 I Walk    : FORMAT PASS mpeg2-pcm.mxf engine=backup picture=true clock=true sound=true size=352x288 length=4000 playing=true buffering=false at=527 error=null
+12-26 07:54:41.109  3260  3940 I Walk    : FORMAT PASS mpeg4-aac.3g2 engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=1555 error=null
+12-26 07:54:47.799  3260  3940 I Walk    : FORMAT PASS mpeg4-mp3.avi engine=main picture=true clock=true sound=true size=176x144 length=4048 playing=true buffering=false at=2376 error=null
+12-26 07:54:54.068  3260  3940 I Walk    : FORMAT PASS msmpeg4-mp3.divx engine=backup picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=527 error=null
+12-26 07:55:02.950  3260  3940 I Walk    : FORMAT PASS prores-pcm.mov engine=backup picture=true clock=true sound=true size=117x96 length=4000 playing=true buffering=false at=1178 error=null
+12-26 07:55:09.389  3260  3940 I Walk    : FORMAT PASS rv10-ac3.rm engine=backup picture=true clock=true sound=true size=176x144 length=4005 playing=true buffering=false at=527 error=null
+12-26 07:55:16.097  3260  3940 I Walk    : FORMAT PASS rv20-ac3.rmvb engine=backup picture=true clock=true sound=true size=176x144 length=4005 playing=true buffering=false at=505 error=null
+12-26 07:55:23.407  3260  3940 I Walk    : FORMAT PASS theora-vorbis.ogm engine=backup picture=true clock=true sound=true size=0x0 length=4000 playing=true buffering=false at=360 error=null
+12-26 07:55:28.443  3260  3940 I Walk    : FORMAT PASS theora-vorbis.ogv engine=backup picture=true clock=true sound=true size=0x0 length=4000 playing=true buffering=false at=363 error=null
+12-26 07:55:36.117  3260  3940 I Walk    : FORMAT PASS vp9-opus.webm engine=main picture=true clock=true sound=true size=176x144 length=4008 playing=true buffering=false at=3362 error=null
+12-26 07:55:42.879  3260  3940 I Walk    : FORMAT PASS wmv1-wma1.asf engine=backup picture=true clock=true sound=true size=176x144 length=4046 playing=true buffering=false at=340 error=null
+12-26 07:55:50.176  3260  3940 I Walk    : FORMAT PASS wmv2-wma2.wmv engine=backup picture=true clock=true sound=true size=176x144 length=4046 playing=true buffering=false at=340 error=null
+12-26 07:55:57.228  3260  3940 I Walk    : FORMAT backup plays PASS
+12-26 07:55:57.256  3260  3940 I Walk    : FORMAT backup pause PASS
+12-26 07:55:58.091  3260  3940 I Walk    : FORMAT backup seek while paused PASS
+12-26 07:55:58.101  3260  3940 I Walk    : FORMAT backup resume PASS
+12-26 07:55:58.130  3260  3940 I Walk    : FORMAT backup speed PASS
+12-26 07:55:58.137  3260  3940 I Walk    : FORMAT backup repeat one kept on the backup engine PASS
+12-26 07:55:58.137  3260  3940 I Walk    : FORMAT backup length PASS
+12-26 07:56:06.401  3260  3940 I Walk    : FORMAT library found=30/30 missing=[] noLength=[mpeg1-mp2.mpg, mpeg2-mp2.vob]
+12-26 07:56:06.692  3260  3940 I Walk    : FORMAT thumbnail wmv2-wma2.wmv true
+12-26 07:56:06.967  3260  3940 I Walk    : FORMAT thumbnail rv20-ac3.rmvb true
+12-26 07:56:07.149  3260  3940 I TestRunner: finished: everyFormatPlays(com.sushant.vidone.FormatTest)
+12-26 07:56:07.154  3260  3940 I TestRunner: started: nothingStaysOnTheVideo(com.sushant.vidone.HideInRealTimeTest)
+12-26 07:56:24.173  3260  3940 I Walk    : REALTIME zoom left the screen: 3492 pixels changed, then 0
+12-26 07:56:29.812  3260  3940 I Walk    : REALTIME brightness left the screen: 13397 pixels changed, then 0
+12-26 07:56:35.653  3260  3940 I Walk    : REALTIME volume left the screen: 11352 pixels changed, then 0
+12-26 07:56:41.211  3260  3940 I Walk    : REALTIME zoom late finger left the screen: 3404 pixels changed, then 0
+12-26 07:56:47.106  3260  3940 I Walk    : REALTIME zoom after resting left the screen: 3762 pixels changed, then 0
+12-26 07:56:48.393  3260  3940 I TestRunner: finished: nothingStaysOnTheVideo(com.sushant.vidone.HideInRealTimeTest)
+12-26 07:56:48.464  3260  3940 I TestRunner: started: currentSchemaOpens(com.sushant.vidone.MigrationTest)
+12-26 07:56:49.199  3260  3940 I TestRunner: finished: currentSchemaOpens(com.sushant.vidone.MigrationTest)
+12-26 07:56:49.226  3260  3940 I TestRunner: started: episodesAndPlayer(com.sushant.vidone.SortAndPlayerTest)
+12-26 07:57:59.080  3260  3940 I TestRunner: finished: episodesAndPlayer(com.sushant.vidone.SortAndPlayerTest)
+12-26 07:57:59.649  3260  3940 I TestRunner: started: penDrive(com.sushant.vidone.UsbTest)
+12-26 07:58:01.634  3260  3940 I Walk    : USB disk=disk:7,56
+12-26 07:58:04.383  3260  3940 I Walk    : USB drive id=5BF1-0F24 name=Virtual SD card dir=/storage/5BF1-0F24 free=535298048 total=535625728
+12-26 07:58:44.381  3260  3940 I Walk    : USB folder access picker: use=true allow=true grants=[content://com.android.externalstorage.documents/tree/5BF1-0F24%3ALectures]
+12-26 07:58:51.185  3260  3940 I TestRunner: finished: penDrive(com.sushant.vidone.UsbTest)
+12-26 07:58:51.441  3260  3940 I TestRunner: started: walkEveryScreen(com.sushant.vidone.WalkthroughTest)
+12-26 07:58:51.645  3260  3940 W .sushant.vidone: Verification of void com.sushant.vidone.WalkthroughTest.walkEveryScreen() took 145.422ms (24693.59 bytecodes/s) (0B arena alloc)
+12-26 07:58:54.357  3260  3940 I Walk    : shot setup_1_welcome
+12-26 07:58:56.015  3260  3940 I Walk    : shot setup_2_files
+12-26 07:58:57.741  3260  3940 I Walk    : shot setup_3_layout
+12-26 07:58:59.435  3260  3940 I Walk    : shot setup_3_layout_mx
+12-26 07:59:02.301  3260  3940 I Walk    : shot setup_4_look
+12-26 07:59:03.984  3260  3940 I Walk    : shot setup_4_look_dark
+12-26 07:59:05.730  3260  3940 I Walk    : shot setup_4_look_black
+12-26 07:59:08.806  3260  3940 I Walk    : shot setup_5_done
+12-26 07:59:10.452  3260  3940 I Walk    : shot library_no_access
+12-26 07:59:12.897  3260  3940 I Walk    : shot library_folders
+12-26 07:59:17.003  3260  3940 I Walk    : shot search_open
+12-26 07:59:21.447  3260  3940 I Walk    : shot library_all_videos
+12-26 07:59:23.100  3260  3940 I Walk    : shot library_recent_empty
+12-26 07:59:26.304  3260  3940 I Walk    : shot sort_sheet
+12-26 07:59:29.147  3260  3940 I Walk    : shot home_folder_menu
+12-26 07:59:31.927  3260  3940 I Walk    : shot folder
+12-26 07:59:33.947  3260  3940 I Walk    : shot folder_menu
+12-26 07:59:36.553  3260  3940 I Walk    : shot selection_mode
+12-26 07:59:39.538  3260  3940 I Walk    : shot video_menu
+12-26 07:59:43.046  3260  3940 I Walk    : shot video_details
+12-26 07:59:52.580  3260  3940 I Walk    : shot player_clean_paused
+12-26 07:59:53.639  3260  3940 I Walk    : shot player_seek_drag
+12-26 07:59:56.871  3260  3940 I Walk    : shot player_tools
+12-26 07:59:58.646  3260  3940 I Walk    : shot player_subs_panel
+12-26 08:00:02.705  3260  3940 I Walk    : shot player_speed_panel
+12-26 08:00:06.823  3260  3940 I Walk    : shot player_bookmarks
+12-26 08:00:13.101  3260  3940 I Walk    : shot player_bookmark_dot
+12-26 08:00:14.930  3260  3940 I Walk    : shot player_locked
+12-26 08:00:26.592  3260  3940 I Walk    : shot player_exit_pill
+12-26 08:00:44.157  3260  3940 I Walk    : shot player_mx_ac3
+12-26 08:00:48.426  3260  3940 I Walk    : shot player_mx_tools
+12-26 08:00:54.990  3260  3940 I Walk    : shot home_play_button
+12-26 08:00:56.760  3260  3940 I Walk    : shot home_all_videos_after_play
+12-26 08:00:58.428  3260  3940 I Walk    : shot home_recent
+12-26 08:01:01.242  3260  3940 I Walk    : shot folder_after_play
+12-26 08:01:07.655  3260  3940 I Walk    : shot scrolled_down
+12-26 08:01:09.896  3260  3940 I Walk    : shot scrolled_up_a_little
+12-26 08:01:31.696  3260  3940 I Walk    : shot after_last_video_ended
+12-26 08:01:34.249  3260  3940 I Walk    : shot page_network
+12-26 08:01:37.880  3260  3940 I Walk    : shot page_search
+12-26 08:01:41.446  3260  3940 I Walk    : shot page_private
+12-26 08:01:49.392  3260  3940 I Walk    : shot page_add_computer
+12-26 08:01:53.012  3260  3940 I Walk    : shot settings_light
+12-26 08:01:54.653  3260  3940 I Walk    : shot settings_open_gestures
+12-26 08:01:57.496  3260  3940 I Walk    : shot settings_open_subs
+12-26 08:02:00.262  3260  3940 I Walk    : shot settings_open_sound
+12-26 08:02:02.993  3260  3940 I Walk    : shot settings_open_hidden
+12-26 08:02:06.016  3260  3940 I Walk    : shot settings_layout_dialog
+12-26 08:02:09.104  3260  3940 I Walk    : shot settings_dark
+12-26 08:02:10.899  3260  3940 I Walk    : shot settings_black
+12-26 08:02:12.447  3260  3940 I Walk    : shot library_black
+12-26 08:02:16.915  3260  3940 I Walk    : shot about
+12-26 08:02:19.347  3260  3940 I Walk    : shot diagnostics
+12-26 08:02:25.167  3260  3940 I Walk    : shot font1.4_home
+12-26 08:02:26.743  3260  3940 I Walk    : shot font1.4_settings
+12-26 08:02:28.282  3260  3940 I Walk    : shot font1.4_about
+12-26 08:02:29.842  3260  3940 I Walk    : shot font1.4_network
+12-26 08:02:32.613  3260  3940 I Walk    : shot font1.4_segment_longest_selected
+12-26 08:02:34.262  3260  3940 I Walk    : shot font1.4_segment_longest_unselected
+12-26 08:02:37.934  3260  3940 I Walk    : shot font2.0_home
+12-26 08:02:39.525  3260  3940 I Walk    : shot font2.0_settings
+12-26 08:02:41.062  3260  3940 I Walk    : shot font2.0_about
+12-26 08:02:42.602  3260  3940 I Walk    : shot font2.0_network
+12-26 08:02:45.326  3260  3940 I Walk    : shot font2.0_segment_longest_selected
+12-26 08:02:47.003  3260  3940 I Walk    : shot font2.0_segment_longest_unselected
+12-26 08:02:48.222  3260  3940 I TestRunner: finished: walkEveryScreen(com.sushant.vidone.WalkthroughTest)
+12-26 08:02:48.650  3260  3940 I TestRunner: run finished: 7 tests, 0 failed, 0 ignored

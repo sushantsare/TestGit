@@ -1,0 +1,66 @@
+12-26 07:51:44.460  5653  5653 I VidOneStart: app_onCreate +177ms
+12-26 07:51:44.466  5653  5653 I VidOneStart: app_ready +183ms
+12-26 07:51:44.489  5653  5680 I VidOneStart: prefs_loaded +206ms
+12-26 07:51:44.588  5653  5653 I VidOneStart: activity_onCreate +306ms
+12-26 07:51:45.161  5653  5653 I VidOneStart: compose_start +879ms
+12-26 07:51:45.424   579   673 I ActivityTaskManager: Displayed com.sushant.vidone/.MainActivity for user 0: +1s837ms
+12-26 07:51:45.457  5653  5653 I VidOneStart: first_frame +1174ms
+12-26 07:51:47.652  5819  5819 I VidOneStart: app_onCreate +102ms
+12-26 07:51:47.656  5819  5819 I VidOneStart: app_ready +106ms
+12-26 07:51:47.705  5819  5819 I VidOneStart: activity_onCreate +155ms
+12-26 07:51:47.711  5819  5838 I VidOneStart: prefs_loaded +162ms
+12-26 07:51:48.303  5819  5819 I VidOneStart: compose_start +753ms
+12-26 07:51:48.413   579   673 I ActivityTaskManager: Displayed com.sushant.vidone/.MainActivity for user 0: +1s318ms
+12-26 07:51:50.300  5883  5883 I VidOneStart: app_onCreate +268ms
+12-26 07:51:50.321  5883  5883 I VidOneStart: app_ready +289ms
+12-26 07:51:50.323  5883  5899 I VidOneStart: prefs_loaded +292ms
+12-26 07:51:50.388  5883  5883 I VidOneStart: activity_onCreate +356ms
+12-26 07:51:50.819  5883  5883 I VidOneStart: compose_start +788ms
+12-26 07:51:50.892   579   673 I ActivityTaskManager: Displayed com.sushant.vidone/.MainActivity for user 0: +1s155ms
+12-26 07:51:53.123  5962  5962 I VidOneStart: app_onCreate +100ms
+12-26 07:51:53.128  5962  5962 I VidOneStart: app_ready +106ms
+12-26 07:51:53.134  5962  5994 I VidOneStart: prefs_loaded +111ms
+12-26 07:51:53.187  5962  5962 I VidOneStart: activity_onCreate +164ms
+12-26 07:51:53.767  5962  5962 I VidOneStart: compose_start +745ms
+12-26 07:51:53.772   579   673 I ActivityTaskManager: Displayed com.sushant.vidone/.MainActivity for user 0: +1s665ms
+12-26 07:51:53.973  5962  5962 I VidOneStart: first_frame +950ms
+12-26 07:51:56.050  6078  6078 I VidOneStart: app_onCreate +156ms
+12-26 07:51:56.061  6078  6078 I VidOneStart: app_ready +168ms
+12-26 07:51:56.073  6078  6108 I VidOneStart: prefs_loaded +179ms
+12-26 07:51:56.177  6078  6078 I VidOneStart: activity_onCreate +284ms
+12-26 07:51:56.692  6078  6078 I VidOneStart: compose_start +798ms
+12-26 07:51:56.870   579   673 I ActivityTaskManager: Displayed com.sushant.vidone/.MainActivity for user 0: +1s508ms
+12-26 07:51:56.933  6078  6078 I VidOneStart: first_frame +1040ms
+12-26 07:51:59.105  6201  6201 I VidOneStart: app_onCreate +315ms
+12-26 07:51:59.113  6201  6201 I VidOneStart: app_ready +322ms
+12-26 07:51:59.128  6201  6225 I VidOneStart: prefs_loaded +338ms
+12-26 07:51:59.178  6201  6201 I VidOneStart: activity_onCreate +387ms
+12-26 07:51:59.816  6201  6201 I VidOneStart: compose_start +1025ms
+12-26 07:51:59.933  6201  6201 I VidOneStart: first_frame +1142ms
+12-26 07:51:59.994   579   673 I ActivityTaskManager: Displayed com.sushant.vidone/.MainActivity for user 0: +1s538ms
+12-26 07:52:02.147  6299  6299 I VidOneStart: app_onCreate +312ms
+12-26 07:52:02.161  6299  6299 I VidOneStart: app_ready +326ms
+12-26 07:52:02.183  6299  6315 I VidOneStart: prefs_loaded +348ms
+12-26 07:52:02.292  6299  6299 I VidOneStart: activity_onCreate +458ms
+12-26 07:52:02.857  6299  6299 I VidOneStart: compose_start +1022ms
+12-26 07:52:02.896   579   673 I ActivityTaskManager: Displayed com.sushant.vidone/.MainActivity for user 0: +1s653ms
+12-26 07:52:05.045  6381  6381 I VidOneStart: app_onCreate +54ms
+12-26 07:52:05.050  6381  6381 I VidOneStart: app_ready +59ms
+12-26 07:52:05.061  6381  6400 I VidOneStart: prefs_loaded +70ms
+12-26 07:52:05.125  6381  6381 I VidOneStart: activity_onCreate +134ms
+12-26 07:52:05.609  6381  6381 I VidOneStart: compose_start +618ms
+12-26 07:52:05.786   579   673 I ActivityTaskManager: Displayed com.sushant.vidone/.MainActivity for user 0: +1s220ms
+12-26 07:52:05.866  6381  6381 I VidOneStart: first_frame +875ms
+12-26 07:52:07.834  6489  6489 I VidOneStart: app_onCreate +265ms
+12-26 07:52:07.837  6489  6489 I VidOneStart: app_ready +268ms
+12-26 07:52:07.840  6489  6508 I VidOneStart: prefs_loaded +271ms
+12-26 07:52:07.922  6489  6489 I VidOneStart: activity_onCreate +353ms
+12-26 07:52:08.570  6489  6489 I VidOneStart: compose_start +1002ms
+12-26 07:52:08.774   579   673 I ActivityTaskManager: Displayed com.sushant.vidone/.MainActivity for user 0: +1s242ms
+12-26 07:52:08.798  6489  6489 I VidOneStart: first_frame +1229ms
+12-26 07:52:11.010  6618  6618 I VidOneStart: app_onCreate +493ms
+12-26 07:52:11.035  6618  6618 I VidOneStart: app_ready +517ms
+12-26 07:52:11.047  6618  6643 I VidOneStart: prefs_loaded +529ms
+12-26 07:52:11.116  6618  6618 I VidOneStart: activity_onCreate +598ms
+12-26 07:52:11.698  6618  6618 I VidOneStart: compose_start +1180ms
+12-26 07:52:11.906  6618  6618 I VidOneStart: first_frame +1389ms

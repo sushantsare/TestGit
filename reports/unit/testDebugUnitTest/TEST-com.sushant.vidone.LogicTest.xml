@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.vidone.LogicTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-26T07:45:39.557Z" hostname="runnervmee2he" time="0.114">
+  <properties/>
+  <testcase name="subtitlesSrt" classname="com.sushant.vidone.LogicTest" time="0.007"/>
+  <testcase name="durations" classname="com.sushant.vidone.LogicTest" time="0.002"/>
+  <testcase name="bugReportHasEverythingClaudeNeeds" classname="com.sushant.vidone.LogicTest" time="0.013"/>
+  <testcase name="abLoop" classname="com.sushant.vidone.LogicTest" time="0.001"/>
+  <testcase name="floatingButtonHidesGoingDownAndReturnsGoingUp" classname="com.sushant.vidone.LogicTest" time="0.008"/>
+  <testcase name="newTagOnlyForUnplayedRecentVideos" classname="com.sushant.vidone.LogicTest" time="0.0"/>
+  <testcase name="zoomPercentIsMeasuredAgainstFit" classname="com.sushant.vidone.LogicTest" time="0.011"/>
+  <testcase name="barsWarmUpWithoutAVisibleStep" classname="com.sushant.vidone.LogicTest" time="0.025"/>
+  <testcase name="fadeRisesGentlyToFull" classname="com.sushant.vidone.LogicTest" time="0.0"/>
+  <testcase name="aFolderKeepsItsOwnSort" classname="com.sushant.vidone.LogicTest" time="0.021"/>
+  <testcase name="formatNamesAreShort" classname="com.sushant.vidone.LogicTest" time="0.001"/>
+  <testcase name="rareVideoTypesAreFound" classname="com.sushant.vidone.LogicTest" time="0.001"/>
+  <testcase name="naturalOrderPutsLecture2BeforeLecture10" classname="com.sushant.vidone.LogicTest" time="0.001"/>
+  <testcase name="sortStartsAtoZAndOldPhonesMoveOnce" classname="com.sushant.vidone.LogicTest" time="0.022"/>
+  <testcase name="nomediaHidesTheFolderAndEverythingBelowIt" classname="com.sushant.vidone.LogicTest" time="0.0"/>
+  <testcase name="resumeAndWatched" classname="com.sushant.vidone.LogicTest" time="0.001"/>
+  <testcase name="usbKeysSurviveReplugging" classname="com.sushant.vidone.LogicTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

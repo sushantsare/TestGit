@@ -1,0 +1,5 @@
+Starting filesystem walk for root: /
+Scanned /home/runner/work/TestGit/TestGit/apps/video-player/app/gradle.lockfile file and found 185 packages
+End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 201.838µs elapsed, 201.917µs wall time
+
+No issues found

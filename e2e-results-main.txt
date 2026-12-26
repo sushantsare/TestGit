@@ -1,0 +1,22 @@
+== video-player e2e on Android 16 (main) ==
+Performing Streamed Install
+Success
+install_release=PASSED
+launch=PASSED
+Performing Streamed Install
+Success
+T3 crashes=0 anrs=0
+T4 app_violations=0
+T5 app_leaks=0
+T6 cold_median_ms=1508
+T7r release: Total frames rendered: 168 Janky frames: 155 (92.26%) 50th percentile: 65ms 90th percentile: 133ms 
+T7r yardstick (Android Settings): Total frames rendered: 151 Janky frames: 141 (93.38%) 50th percentile: 129ms 90th percentile: 150ms 
+T7 Janky frames: 60 (93.75%)
+T13 crashes_after_5000=0 anrs=0
+T9 crashes=0
+T10 crashes=0
+T11 crashes=0
+T12 upgrade=N/A (first version)
+PLAYER crashes=0 anrs=0
+BACK fails=0 crashes=0 anrs=0
+T14 crashes=0 anrs=0

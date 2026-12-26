@@ -1,0 +1,219 @@
+12-26 07:50:41.287   507   507 I adbd    : adbd service requested 'shell,v2,raw:am instrument -w -r com.sushant.vidone.test/androidx.test.runner.AndroidJUnitRunner'
+12-26 07:50:58.554  3257  3257 I AndroidJUnitRunner: newApplication com.sushant.vidone.VpApp
+12-26 07:51:00.836  3257  3257 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-26 07:51:00.837  3257  3257 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-26 07:51:01.417  3257  4047 D AndroidJUnitRunner: onStart is called.
+12-26 07:51:02.785  3257  4047 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-26 07:51:02.785  3257  4047 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-26 07:51:02.785  3257  4047 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-26 07:51:02.785  3257  4047 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-26 07:51:02.785  3257  4047 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-26 07:51:02.785  3257  4047 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-26 07:51:02.785  3257  4047 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~SUifivZ1hnvmcbcbKGREOg==/com.sushant.vidone.test-XGmV7Sv_tXu2MVuhvtBHAw==/base.apk", zip file "/data/app/~~7IaG7hBwNu3VxcEroLlSuA==/com.sushant.vidone-A3Df-gU0nqLIFmOlcRe1Fw==/base.apk"],nativeLibraryDirectories=[/data/app/~~SUifivZ1hnvmcbcbKGREOg==/com.sushant.vidone.test-XGmV7Sv_tXu2MVuhvtBHAw==/lib/x86_64, /data/app/~~7IaG7hBwNu3VxcEroLlSuA==/com.sushant.vidone-A3Df-gU0nqLIFmOlcRe1Fw==/lib/x86_64, /data/app/~~SUifivZ1hnvmcbcbKGREOg==/com.sushant.vidone.test-XGmV7Sv_tXu2MVuhvtBHAw==/base.apk!/lib/x86_64, /data/app/~~7IaG7hBwNu3VxcEroLlSuA==/com.sushant.vidone-A3Df-gU0nqLIFmOlcRe1Fw==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-26 07:51:02.786  3257  4047 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-26 07:51:02.786  3257  4047 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-26 07:51:03.916  3257  4047 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-26 07:51:03.916  3257  4047 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-26 07:51:04.523  3257  4047 I TestRunner: run started: 7 tests
+12-26 07:51:04.531  3257  4047 I TestRunner: started: everyScreenPassesAtf(com.sushant.vidone.AccessibilityTest)
+12-26 07:51:38.156  3257  4047 I TestRunner: finished: everyScreenPassesAtf(com.sushant.vidone.AccessibilityTest)
+12-26 07:51:39.635  3257  4047 I TestRunner: started: everyFormatPlays(com.sushant.vidone.FormatTest)
+12-26 07:51:51.187  3257  4047 I Walk    : FORMAT PASS av1-opus.mkv engine=main picture=true clock=true sound=true size=176x144 length=4008 playing=true buffering=false at=2908 error=null
+12-26 07:52:23.060  3257  4047 I Walk    : FORMAT FAIL cinepak-pcm.avi engine=backup picture=false clock=false sound=true size=176x144 length=4000 playing=true buffering=false at=0 error=null
+12-26 07:52:35.785  3257  4047 I Walk    : FORMAT PASS cinepak-pcm.avi engine=backup picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=552 error=null
+12-26 07:52:42.724  3257  4047 I Walk    : FORMAT PASS flv1-mp3.flv engine=backup picture=true clock=true sound=true size=176x144 length=4025 playing=true buffering=false at=1223 error=null
+12-26 07:52:52.117  3257  4047 I Walk    : FORMAT PASS h263-aac.3gp engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=3773 error=null
+12-26 07:53:02.744  3257  4047 I Walk    : FORMAT PASS h264-aac.f4v engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=4141 error=null
+12-26 07:53:11.327  3257  4047 I Walk    : FORMAT PASS h264-aac.mp4 engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=2580 error=null
+12-26 07:53:19.936  3257  4047 I Walk    : FORMAT PASS h264-ac3.mts engine=main picture=true clock=true sound=true size=176x144 length=3920 playing=true buffering=false at=3153 error=null
+12-26 07:53:31.032  3257  4047 I Walk    : FORMAT PASS h264-ac3.ts engine=main picture=true clock=true sound=true size=176x144 length=3920 playing=true buffering=false at=558 error=null
+12-26 07:53:38.575  3257  4047 I Walk    : FORMAT PASS h264-alac.mov engine=backup picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=921 error=null
+12-26 07:53:46.453  3257  4047 I Walk    : FORMAT PASS h264-dts.mkv engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=3137 error=null
+12-26 07:53:56.723  3257  4047 I Walk    : FORMAT PASS h264-hi10p-flac.mkv engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=3370 error=null
+12-26 07:54:07.075  3257  4047 I Walk    : FORMAT PASS h264-only.mp4 engine=main picture=true clock=true sound=false size=176x144 length=4000 playing=true buffering=false at=871 error=null
+12-26 07:54:16.659  3257  4047 I Walk    : FORMAT PASS h264-truehd.mkv engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=2224 error=null
+12-26 07:54:25.819  3257  4047 I Walk    : FORMAT PASS h264-wma2.mkv engine=backup picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=913 error=null
+12-26 07:54:38.087  3257  4047 I Walk    : FORMAT PASS h265-eac3.mkv engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=3536 error=null
+12-26 07:54:46.284  3257  4047 I Walk    : FORMAT PASS mjpeg-pcm.avi engine=backup picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=1877 error=null
+12-26 07:54:54.283  3257  4047 I Walk    : FORMAT PASS mpeg1-mp2.mpg engine=backup picture=true clock=true sound=true size=0x0 length=3920 playing=true buffering=false at=1424 error=null
+12-26 07:55:04.570  3257  4047 I Walk    : FORMAT PASS mpeg2-mp2.vob engine=backup picture=true clock=true sound=true size=0x0 length=3920 playing=true buffering=false at=1640 error=null
+12-26 07:55:12.769  3257  4047 I Walk    : FORMAT PASS mpeg2-pcm.mxf engine=backup picture=true clock=true sound=true size=352x288 length=4000 playing=true buffering=false at=1361 error=null
+12-26 07:55:20.321  3257  4047 I Walk    : FORMAT PASS mpeg4-aac.3g2 engine=main picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=1699 error=null
+12-26 07:55:26.462  3257  4047 I Walk    : FORMAT PASS mpeg4-mp3.avi engine=main picture=true clock=true sound=true size=176x144 length=4048 playing=true buffering=false at=2239 error=null
+12-26 07:55:33.907  3257  4047 I Walk    : FORMAT PASS msmpeg4-mp3.divx engine=backup picture=true clock=true sound=true size=176x144 length=4000 playing=true buffering=false at=574 error=null
+12-26 07:55:41.088  3257  4047 I Walk    : FORMAT PASS prores-pcm.mov engine=backup picture=true clock=true sound=true size=117x96 length=4000 playing=true buffering=false at=1401 error=null
+12-26 07:55:48.744  3257  4047 I Walk    : FORMAT PASS rv10-ac3.rm engine=backup picture=true clock=true sound=true size=176x144 length=4005 playing=true buffering=false at=520 error=null
+12-26 07:55:58.212  3257  4047 I Walk    : FORMAT PASS rv20-ac3.rmvb engine=backup picture=true clock=true sound=true size=176x144 length=4005 playing=true buffering=false at=910 error=null
+12-26 07:56:10.496  3257  4047 I Walk    : FORMAT PASS theora-vorbis.ogm engine=backup picture=true clock=true sound=true size=0x0 length=4000 playing=true buffering=false at=360 error=null
+12-26 07:56:17.862  3257  4047 I Walk    : FORMAT PASS theora-vorbis.ogv engine=backup picture=true clock=true sound=true size=0x0 length=4000 playing=true buffering=false at=361 error=null
+12-26 07:56:25.598  3257  4047 I Walk    : FORMAT PASS vp9-opus.webm engine=main picture=true clock=true sound=true size=176x144 length=4008 playing=true buffering=false at=1442 error=null
+12-26 07:56:32.860  3257  4047 I Walk    : FORMAT PASS wmv1-wma1.asf engine=backup picture=true clock=true sound=true size=176x144 length=4046 playing=true buffering=false at=501 error=null
+12-26 07:56:41.692  3257  4047 I Walk    : FORMAT PASS wmv2-wma2.wmv engine=backup picture=true clock=true sound=true size=176x144 length=4046 playing=true buffering=false at=600 error=null
+12-26 07:56:48.293  3257  4047 I Walk    : FORMAT backup plays PASS
+12-26 07:56:48.315  3257  4047 I Walk    : FORMAT backup pause PASS
+12-26 07:56:49.177  3257  4047 I Walk    : FORMAT backup seek while paused PASS
+12-26 07:56:49.192  3257  4047 I Walk    : FORMAT backup resume PASS
+12-26 07:56:49.222  3257  4047 I Walk    : FORMAT backup speed PASS
+12-26 07:56:49.226  3257  4047 I Walk    : FORMAT backup repeat one kept on the backup engine PASS
+12-26 07:56:49.227  3257  4047 I Walk    : FORMAT backup length PASS
+12-26 07:56:53.999  3257  4047 I Walk    : FORMAT library found=30/30 missing=[] noLength=[mpeg1-mp2.mpg, mpeg2-mp2.vob]
+12-26 07:56:54.344  3257  4047 I Walk    : FORMAT thumbnail wmv2-wma2.wmv true
+12-26 07:56:54.610  3257  4047 I Walk    : FORMAT thumbnail rv20-ac3.rmvb true
+12-26 07:56:54.785  3257  4047 I TestRunner: finished: everyFormatPlays(com.sushant.vidone.FormatTest)
+12-26 07:56:54.786  3257  4047 I TestRunner: started: nothingStaysOnTheVideo(com.sushant.vidone.HideInRealTimeTest)
+12-26 07:57:12.325  3257  4047 I Walk    : REALTIME zoom left the screen: 2204 pixels changed, then 0
+12-26 07:57:18.145  3257  4047 I Walk    : REALTIME brightness left the screen: 10026 pixels changed, then 0
+12-26 07:57:24.468  3257  4047 I Walk    : REALTIME volume left the screen: 10021 pixels changed, then 0
+12-26 07:57:30.476  3257  4047 I Walk    : REALTIME zoom late finger left the screen: 2118 pixels changed, then 0
+12-26 07:57:36.621  3257  4047 I Walk    : REALTIME zoom after resting left the screen: 2351 pixels changed, then 0
+12-26 07:57:38.522  3257  4047 I TestRunner: finished: nothingStaysOnTheVideo(com.sushant.vidone.HideInRealTimeTest)
+12-26 07:57:38.569  3257  4047 I TestRunner: started: currentSchemaOpens(com.sushant.vidone.MigrationTest)
+12-26 07:57:38.868  3257  4047 I TestRunner: finished: currentSchemaOpens(com.sushant.vidone.MigrationTest)
+12-26 07:57:38.873  3257  4047 I TestRunner: started: episodesAndPlayer(com.sushant.vidone.SortAndPlayerTest)
+12-26 07:58:23.315  3257  4047 I Walk    : PROBLEM sort/player: Previous went to Episode 2
+12-26 07:58:54.965  3257  4047 E TestRunner: failed: episodesAndPlayer(com.sushant.vidone.SortAndPlayerTest)
+12-26 07:58:54.966  3257  4047 E TestRunner: ----- begin exception -----
+12-26 07:58:54.966  3257  4047 E TestRunner: java.lang.AssertionError: Sort and player problems:
+12-26 07:58:54.966  3257  4047 E TestRunner: Previous went to Episode 2
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at com.sushant.vidone.SortAndPlayerTest.episodesAndPlayer(SortAndPlayerTest.kt:134)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:430)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:454)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:8)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:4)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:774)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:8)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:2)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:69)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invokeSuspend(ComposeUiTest.android.kt:770)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:8)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:4)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.BuildersKt.runBlocking(dex-id-495ff4b09e670b70b74e3c13782c16fc5ac13c38:1)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.BuildersKt.runBlocking$default(dex-id-495ff4b09e670b70b74e3c13782c16fc5ac13c38:1)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(dex-id-7083e94b7a0358fd9843e754eeeba5d2356a8b29:1)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(dex-id-7083e94b7a0358fd9843e754eeeba5d2356a8b29:1)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:751)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:453)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-26 07:58:54.966  3257  4047 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2637)
+12-26 07:58:54.966  3257  4047 E TestRunner: ----- end exception -----
+12-26 07:58:54.970  3257  4047 I TestRunner: finished: episodesAndPlayer(com.sushant.vidone.SortAndPlayerTest)
+12-26 07:58:55.645  3257  4047 I TestRunner: started: penDrive(com.sushant.vidone.UsbTest)
+12-26 07:58:56.898  3257  4047 I Walk    : USB disk=disk:7,56
+12-26 07:58:59.764  3257  4047 I Walk    : USB drive id=8791-0F24 name=Virtual SD card dir=/storage/8791-0F24 free=535298048 total=535625728
+12-26 07:59:44.792  3257  4047 I Walk    : USB folder access picker: use=true allow=true grants=[content://com.android.externalstorage.documents/tree/8791-0F24%3ALectures]
+12-26 07:59:52.373  3257  4047 I TestRunner: finished: penDrive(com.sushant.vidone.UsbTest)
+12-26 07:59:52.427  3257  4047 I TestRunner: started: walkEveryScreen(com.sushant.vidone.WalkthroughTest)
+12-26 07:59:55.027  3257  4047 I Walk    : shot setup_1_welcome
+12-26 07:59:56.865  3257  4047 I Walk    : shot setup_2_files
+12-26 07:59:58.683  3257  4047 I Walk    : shot setup_3_layout
+12-26 08:00:00.542  3257  4047 I Walk    : shot setup_3_layout_mx
+12-26 08:00:03.547  3257  4047 I Walk    : shot setup_4_look
+12-26 08:00:05.440  3257  4047 I Walk    : shot setup_4_look_dark
+12-26 08:00:07.273  3257  4047 I Walk    : shot setup_4_look_black
+12-26 08:00:10.764  3257  4047 I Walk    : shot setup_5_done
+12-26 08:00:12.500  3257  4047 I Walk    : shot library_no_access
+12-26 08:00:15.045  3257  4047 I Walk    : shot library_folders
+12-26 08:00:19.306  3257  4047 I Walk    : shot search_open
+12-26 08:00:23.789  3257  4047 I Walk    : shot library_all_videos
+12-26 08:00:25.632  3257  4047 I Walk    : shot library_recent_empty
+12-26 08:00:29.095  3257  4047 I Walk    : shot sort_sheet
+12-26 08:00:32.132  3257  4047 I Walk    : shot home_folder_menu
+12-26 08:00:35.013  3257  4047 I Walk    : shot folder
+12-26 08:00:40.109  3257  4047 I Walk    : shot selection_mode
+12-26 08:00:43.485  3257  4047 I Walk    : shot video_menu
+12-26 08:00:47.364  3257  4047 I Walk    : shot video_details
+12-26 08:01:00.700  3257  4047 I Walk    : shot player_clean_paused
+12-26 08:01:01.848  3257  4047 I Walk    : shot player_seek_drag
+12-26 08:01:05.220  3257  4047 I Walk    : shot player_tools
+12-26 08:01:07.123  3257  4047 I Walk    : shot player_subs_panel
+12-26 08:01:11.366  3257  4047 I Walk    : shot player_speed_panel
+12-26 08:01:15.590  3257  4047 I Walk    : shot player_bookmarks
+12-26 08:01:22.148  3257  4047 I Walk    : shot player_bookmark_dot
+12-26 08:01:24.131  3257  4047 I Walk    : shot player_locked
+12-26 08:01:37.690  3257  4047 I Walk    : shot player_exit_pill
+12-26 08:01:53.473  3257  4047 I Walk    : shot player_mx_ac3
+12-26 08:02:01.429  3257  4047 I Walk    : shot player_mx_tools
+12-26 08:02:08.293  3257  4047 I Walk    : shot home_play_button
+12-26 08:02:10.224  3257  4047 I Walk    : shot home_all_videos_after_play
+12-26 08:02:12.114  3257  4047 I Walk    : shot home_recent
+12-26 08:02:15.237  3257  4047 I Walk    : shot folder_after_play
+12-26 08:02:21.938  3257  4047 I Walk    : shot scrolled_down
+12-26 08:02:24.187  3257  4047 I Walk    : shot scrolled_up_a_little
+12-26 08:02:43.437  3257  4047 I Walk    : shot after_last_video_ended
+12-26 08:02:46.072  3257  4047 I Walk    : shot page_network
+12-26 08:02:49.834  3257  4047 I Walk    : shot page_search
+12-26 08:02:53.461  3257  4047 I Walk    : shot page_private
+12-26 08:03:01.560  3257  4047 I Walk    : shot page_add_computer
+12-26 08:03:05.307  3257  4047 I Walk    : shot settings_light
+12-26 08:03:07.039  3257  4047 I Walk    : shot settings_open_gestures
+12-26 08:03:10.044  3257  4047 I Walk    : shot settings_open_subs
+12-26 08:03:12.909  3257  4047 I Walk    : shot settings_open_sound
+12-26 08:03:15.731  3257  4047 I Walk    : shot settings_open_hidden
+12-26 08:03:19.046  3257  4047 I Walk    : shot settings_layout_dialog
+12-26 08:03:22.277  3257  4047 I Walk    : shot settings_dark
+12-26 08:03:24.151  3257  4047 I Walk    : shot settings_black
+12-26 08:03:25.812  3257  4047 I Walk    : shot library_black
+12-26 08:03:30.433  3257  4047 I Walk    : shot about
+12-26 08:03:33.113  3257  4047 I Walk    : shot diagnostics
+12-26 08:03:38.857  3257  4047 I Walk    : shot font1.4_home
+12-26 08:03:40.522  3257  4047 I Walk    : shot font1.4_settings
+12-26 08:03:42.147  3257  4047 I Walk    : shot font1.4_about
+12-26 08:03:43.837  3257  4047 I Walk    : shot font1.4_network
+12-26 08:03:46.760  3257  4047 I Walk    : shot font1.4_segment_longest_selected
+12-26 08:03:48.616  3257  4047 I Walk    : shot font1.4_segment_longest_unselected
+12-26 08:03:52.529  3257  4047 I Walk    : shot font2.0_home
+12-26 08:03:54.292  3257  4047 I Walk    : shot font2.0_settings
+12-26 08:03:56.014  3257  4047 I Walk    : shot font2.0_about
+12-26 08:03:57.674  3257  4047 I Walk    : shot font2.0_network
+12-26 08:04:00.606  3257  4047 I Walk    : shot font2.0_segment_longest_selected
+12-26 08:04:02.517  3257  4047 I Walk    : shot font2.0_segment_longest_unselected
+12-26 08:04:03.744  3257  4047 I TestRunner: finished: walkEveryScreen(com.sushant.vidone.WalkthroughTest)
+12-26 08:04:04.628  3257  4047 I TestRunner: run finished: 7 tests, 1 failed, 0 ignored

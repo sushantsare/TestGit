@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.vidone.LargeLibraryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T07:45:39.460Z" hostname="runnervmee2he" time="0.093">
+  <properties/>
+  <testcase name="stateKeepsWatchedFlag" classname="com.sushant.vidone.LargeLibraryTest" time="0.002"/>
+  <testcase name="naturalOrderStillCorrect" classname="com.sushant.vidone.LargeLibraryTest" time="0.022"/>
+  <testcase name="tenThousandVideosStayFast" classname="com.sushant.vidone.LargeLibraryTest" time="0.065"/>
+  <system-out><![CDATA[10k library: name sort 2ms, date sort 2ms, folder sort 1ms, 20k lookups 5ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

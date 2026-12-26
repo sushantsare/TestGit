@@ -1,0 +1,5 @@
+== video-player e2e on Android 17 (37.0) ==
+Performing Streamed Install
+Success
+install_release=PASSED
+launch=PASSED
