@@ -107,7 +107,8 @@ class SortAndPlayerTest {
                 showControls(); shot("player_buttons")
                 transportLayout("wide")
                 click("p:next"); if (!until(6_000) { title() == "Episode 2" }) problem("Next went to ${title()}")
-                showControls(); click("p:prev"); if (!until(6_000) { title() == "Episode 1" }) problem("Previous went to ${title()}")
+                showControls(); main { app.engine.seekTo(0) } // after 5 s Previous restarts the video instead
+                click("p:prev"); if (!until(6_000) { title() == "Episode 1" }) problem("Previous went to ${title()}")
                 // it ends: episode 2 follows by itself
                 until(8_000) { app.engine.ui.value.let { u -> u.isPlaying && u.durationMs > 0 } }
                 main { app.engine.seekTo(app.engine.ui.value.durationMs - 1_500) }
