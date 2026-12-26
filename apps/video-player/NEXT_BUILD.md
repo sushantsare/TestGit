@@ -20,3 +20,9 @@ Not started: build only when Sushant says "build". The 1.3.0 list (built 26 Dec 
    - Brightness and volume keep their side bars. Their hide timer must restart on each swipe (a second quick swipe is
      cut short by the first one's timer today).
    - Tests: pinch in and out, text in the centre, gone after 2 s; brightness and volume bars also gone after 2 s.
+4. **Volume and brightness sliders get warmer, smoothly** (26 Dec 2026)
+   - Volume: today's light blue up to 100 %, then warmer with every step above it: yellow, amber, orange, fully red at 200 %
+     (or at the volume boost limit chosen in Settings). Brightness: the same, starting at 50 % and red at 100 %.
+   - Colour = one function of the level, blended in Oklab between #AEE6F0, #FFE08A (0.28), #FFB054 (0.52), #FF7A3D (0.76),
+     #FF3B30 (1). No threshold jump (today the volume switches colour at once above 100 %). Fill, percentage text follow it.
+   - Preview: `design/gen_slider_colours.py`. Unit test: neighbouring 1 % steps never differ visibly; ends exact.
