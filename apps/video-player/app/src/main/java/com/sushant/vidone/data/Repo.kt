@@ -131,7 +131,7 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
                     .map { v -> if (v.durationMs > 0) v else old[v.path]?.takeIf { it.size == v.size && it.durationMs > 0 }?.let { v.copy(durationMs = it.durationMs, width = it.width, height = it.height) } ?: v }
                 publish(listed, before.map { it.path }.toSet(), partial = true)
                 // then the types Android doesn't list (this can take a moment: the usual videos are on screen already)
-                val found = Scanner.fillLengths(context, listed, old) + Scanner.scanRare(context, listed.map { it.path }.toSet(), old, settings.value.respectNomedia)
+                val found = Scanner.fillLengths(context, listed, old) + Scanner.scanRare(context, listed.map { it.path }.toSet(), old, settings.value.respectNomedia, drives)
                 publish(found, before.map { it.path }.toSet(), partial = false)
             } finally { _scanning.value = false }
         }

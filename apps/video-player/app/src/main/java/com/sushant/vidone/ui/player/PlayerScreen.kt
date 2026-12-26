@@ -691,7 +691,9 @@ private fun SeekBar(ui: PlayerUi, marks: List<BookmarkEntity>, frameFor: suspend
         dragging?.let { f ->
             val x = with(density) { (wPx * f).toDp() }
             Column(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).offset(x = (x - Dimens.previewW / 2).coerceIn(Dimens.zero, maxWidth - Dimens.previewW), y = -(Dimens.previewW * 9 / 16 + Dimens.seekTouch / 2))
-                .width(Dimens.previewW), horizontalAlignment = Alignment.CenterHorizontally) {
+                .width(Dimens.previewW).height(Dimens.previewW * 9 / 16 + Dimens.seekTouch / 2 + sp.xs),
+                // the time sits just above the line even while the picture loads, or when there is none (links)
+                verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.CenterHorizontally) {
                 FramePreview((f * dur).toLong(), frameFor)
                 Text(Fmt.duration((f * dur).toLong()), color = PC.white, style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.background(PC.chipBg, VpShapes.badge).padding(horizontal = sp.xs + sp.xxs, vertical = sp.xxs).testTag("seek_time"))

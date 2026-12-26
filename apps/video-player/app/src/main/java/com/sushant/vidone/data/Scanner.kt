@@ -84,13 +84,14 @@ object Scanner {
      * phone's storage for them. [known] holds the paths already found; [old] the entries from the last scan, so a file is
      * only opened (length, picture size) when it is new or changed.
      */
-    fun scanRare(context: Context, known: Set<String>, old: Map<String, VideoEntity>, skipNomedia: Boolean): List<VideoEntity> {
+    fun scanRare(context: Context, known: Set<String>, old: Map<String, VideoEntity>, skipNomedia: Boolean, skipRoots: List<String> = emptyList()): List<VideoEntity> {
         if (android.os.Build.VERSION.SDK_INT >= 30 && !android.os.Environment.isExternalStorageManager()) return emptyList()
         // files that turned out not to be videos are remembered, so they aren't opened again on every start
         val notes = File(context.cacheDir, "not_videos.txt")
         val skip = runCatching { notes.readLines().toHashSet() }.getOrDefault(hashSetOf())
         val out = ArrayList<VideoEntity>()
         val roots = context.getExternalFilesDirs(null).filterNotNull().mapNotNull { d -> d.path.substringBefore("/Android/", "").ifEmpty { null } }.map(::File)
+            .filter { r -> skipRoots.none { "${r.path}/".startsWith(it) } } // USB drives have their own page
         for (root in roots) {
             root.walkTopDown().onEnter { d -> d == root || !(d.name.startsWith(".") || (d.name == "Android" && d.parentFile == root) || (skipNomedia && File(d, ".nomedia").exists())) }.forEach { f ->
                 val name = f.name

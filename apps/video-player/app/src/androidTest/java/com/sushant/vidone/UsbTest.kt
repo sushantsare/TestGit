@@ -99,6 +99,7 @@ class UsbTest {
 
             ActivityScenario.launch<MainActivity>(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)).use {
                 if (!until(10_000) { has("usb_card") }) problem("no USB card on the home screen")
+                if (!until(15_000) { !app.repo.scanning.value && app.repo.library.value.videos.none { v -> v.key.startsWith("/storage/${d.id}/") } }) problem("the drive's videos are in the normal library as well")
                 shot("home_card")
                 click("usb_card")
                 if (!until(8_000) { has("video:Old clip.wmv") }) problem("video on the drive not listed")
