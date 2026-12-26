@@ -68,7 +68,7 @@ class SortAndPlayerTest {
         }
     }
     private fun title() = app.engine.ui.value.item?.title
-    private fun showControls() { if (!has("playPause")) { nodes("playerSurface").onFirst().performClick(); until(2_000) { has("playPause") }; Thread.sleep(300) } }
+    private fun showControls() { if (!has("playPause")) { nodes("playerSurface").onFirst().performClick(); compose.mainClock.advanceTimeBy(600); until(2_000) { has("playPause") }; Thread.sleep(300) } }
     private fun <T> main(f: () -> T): T { var r: Result<T>? = null; inst.runOnMainSync { r = runCatching(f) }; return r!!.getOrThrow() }
 
     @Test fun episodesAndPlayer() {

@@ -1,19 +1,23 @@
 package com.sushant.vidone
 
+import android.content.ContentValues
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.Uri
 import android.os.Environment
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
-import android.view.accessibility.AccessibilityNodeInfo
 import androidx.media3.common.util.UnstableApi
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
+import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,12 +33,27 @@ class HideInRealTimeTest {
     private val app get() = ApplicationProvider.getApplicationContext<VpApp>()
     private val inst get() = InstrumentationRegistry.getInstrumentation()
 
-    /** Every "135%" on screen right now. */
-    private fun percents(): List<String> {
-        val out = ArrayList<String>()
-        fun walk(n: AccessibilityNodeInfo?) { n ?: return; n.text?.toString()?.let { if (Regex("\\d+%").containsMatchIn(it)) out += it }; for (i in 0 until n.childCount) walk(n.getChild(i)) }
-        walk(inst.uiAutomation.rootInActiveWindow)
-        return out
+    private var shots = 0
+    private fun screen(name: String): Bitmap {
+        val b = inst.uiAutomation.takeScreenshot()!!
+        val v = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "rt_%02d_%s.png".format(++shots, name)); put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+            put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/AppShots")
+        }
+        app.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v)?.let { u -> app.contentResolver.openOutputStream(u)?.use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        return b.copy(Bitmap.Config.ARGB_8888, false)
+    }
+
+    /** Pixels that differ between two screenshots in an area given in fractions of the screen. */
+    private fun changed(a: Bitmap, b: Bitmap, x0: Float, x1: Float): Int {
+        var n = 0
+        for (x in (a.width * x0).toInt() until (a.width * x1).toInt() step 2) {
+            for (y in (a.height * 0.25f).toInt() until (a.height * 0.6f).toInt() step 2) {
+                val p = a.getPixel(x, y); val q = b.getPixel(x, y)
+                if (abs(Color.red(p) - Color.red(q)) + abs(Color.green(p) - Color.green(q)) + abs(Color.blue(p) - Color.blue(q)) > 60) n++
+            }
+        }
+        return n
     }
 
     private fun send(action: Int, down: Long, pts: List<Pair<Float, Float>>) {
@@ -44,22 +63,22 @@ class HideInRealTimeTest {
         inst.uiAutomation.injectInputEvent(e, true); e.recycle()
     }
 
-    private fun swipeUp(x: Float, h: Int): List<String> {
-        val t = SystemClock.uptimeMillis(); var seen = emptyList<String>()
+    private fun swipeUp(x: Float, h: Int, name: String): Bitmap {
+        val t = SystemClock.uptimeMillis()
         send(MotionEvent.ACTION_DOWN, t, listOf(x to h * 0.7f))
         for (i in 1..12) { send(MotionEvent.ACTION_MOVE, t, listOf(x to h * (0.7f - i * 0.02f))); Thread.sleep(20) }
-        Thread.sleep(300); seen = percents()
+        Thread.sleep(500); val seen = screen("$name during")
         send(MotionEvent.ACTION_UP, t, listOf(x to h * 0.46f))
         return seen
     }
 
-    private fun pinch(w: Int, h: Int): List<String> {
+    private fun pinch(w: Int, h: Int, name: String): Bitmap {
         val t = SystemClock.uptimeMillis(); val y = h / 2f; val c = w / 2f
         fun p(d: Float) = listOf(c - d to y, c + d to y)
         send(MotionEvent.ACTION_DOWN, t, p(120f).take(1))
         send(MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), t, p(120f))
         for (i in 1..12) { send(MotionEvent.ACTION_MOVE, t, p(120f + i * 8)); Thread.sleep(20) }
-        Thread.sleep(300); val seen = percents()
+        Thread.sleep(500); val seen = screen("$name during")
         send(MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), t, p(216f))
         send(MotionEvent.ACTION_UP, t, p(216f).take(1))
         return seen
@@ -77,11 +96,21 @@ class HideInRealTimeTest {
             Thread.sleep(5_000)
             var w = 0; var h = 0
             sc.onActivity { a -> w = a.window.decorView.width; h = a.window.decorView.height }
-            listOf<Pair<String, () -> List<String>>>("zoom" to { pinch(w, h) }, "brightness" to { swipeUp(w * 0.25f, h) }, "volume" to { swipeUp(w * 0.75f, h) }, "zoom again" to { pinch(w, h) }).forEach { (name, act) ->
-                val during = act(); Thread.sleep(2_200); val after = percents()
-                Log.i("Walk", "REALTIME $name during=$during after=$after")
-                if (during.size != 1) problems += "$name shows $during"
-                if (after.isNotEmpty()) problems += "$name stays: $after"
+            inst.runOnMainSync { app.engine.pause() } // a still picture: only the number or the bar can change it
+            Thread.sleep(1_500)
+            data class Step(val name: String, val x0: Float, val x1: Float, val act: () -> Bitmap)
+            listOf(
+                Step("zoom", 0.4f, 0.6f) { pinch(w, h, "zoom") },
+                Step("brightness", 0f, 0.2f) { swipeUp(w * 0.25f, h, "brightness") },
+                Step("volume", 0.8f, 1f) { swipeUp(w * 0.75f, h, "volume") },
+                Step("zoom again", 0.4f, 0.6f) { pinch(w, h, "zoom_again") },
+            ).forEach { s ->
+                val during = s.act(); Thread.sleep(2_200)
+                val after = screen("${s.name} after"); Thread.sleep(1_500); val later = screen("${s.name} later")
+                val gone = changed(during, after, s.x0, s.x1); val calm = changed(after, later, s.x0, s.x1)
+                Log.i("Walk", "REALTIME ${s.name} left the screen: $gone pixels changed, then $calm")
+                if (gone < 150) problems += "${s.name} is still on the screen 2 s after the fingers lifted ($gone)"
+                if (calm > 50) problems += "${s.name}: the screen still changes later ($calm)"
             }
         }
         inst.runOnMainSync { app.engine.setRepeatOne(false); app.engine.setBoost(100) }
