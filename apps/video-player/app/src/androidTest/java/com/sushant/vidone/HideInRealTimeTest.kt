@@ -85,7 +85,8 @@ class HideInRealTimeTest {
     }
 
     @Test fun nothingStaysOnTheVideo() {
-        inst.uiAutomation.executeShellCommand("appops set ${app.packageName} MANAGE_EXTERNAL_STORAGE allow").close(); Thread.sleep(800)
+        inst.uiAutomation.executeShellCommand("appops set ${app.packageName} MANAGE_EXTERNAL_STORAGE allow").close()
+        inst.uiAutomation.executeShellCommand("settings put secure immersive_mode_confirmations confirmed").close(); Thread.sleep(800) // the system's own hint would cover the middle
         runBlocking { app.prefs.set { it.copy(setupDone = true) } }
         val f = File(Environment.getExternalStorageDirectory(), "Movies/pinch.mp4")
         inst.context.assets.open("Lecture 1 - Intro.mp4").use { i -> f.outputStream().use { i.copyTo(it) } }

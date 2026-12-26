@@ -127,8 +127,11 @@ class MainVm(application: Application) : AndroidViewModel(application) {
 
     fun share(context: Context, videos: List<Video>) {
         if (videos.isEmpty()) return
-        val i = ShareIntents.send("video/*", videos.map { ShareIntents.shareable(context, it.e.uri.toUri()) }, context.contentResolver)
-        context.startActivity(Intent.createChooser(i, null))
+        viewModelScope.launch {
+            // the file provider reads its paths from the disk the first time
+            val i = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ShareIntents.send("video/*", videos.map { ShareIntents.shareable(app, it.e.uri.toUri()) }, app.contentResolver) }
+            runCatching { context.startActivity(Intent.createChooser(i, null)) }
+        }
     }
 
     // ------------------------------------------------------------------ bookmarks

@@ -80,10 +80,11 @@ fun UsbScreen(vm: MainVm, id: String, path: String) {
         val items = (l as? UsbStore.Listing.Ok)?.items ?: return@LaunchedEffect
         items.filter { !it.isDir && Scanner.isVideo(it.name) }.forEach { v -> metas = metas + (v.path to usb.meta(v)) }
     }
+    val wrongPlace = stringResource(R.string.usb_wrong_place)
     val allow = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val tree = r.data?.data
         if (tree != null && drive != null) {
-            if (!usb.keepAccess(drive, tree)) vm.say(ctx.getString(R.string.usb_wrong_place))
+            if (!usb.keepAccess(drive, tree)) vm.say(wrongPlace)
             tries++
         }
     }
