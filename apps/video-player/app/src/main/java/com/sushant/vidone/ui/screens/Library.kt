@@ -22,7 +22,9 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,26 +53,26 @@ import com.sushant.vidone.ui.theme.VpShapes
 enum class LibTab { FOLDERS, ALL, RECENT }
 enum class VFilter { ALL, UNWATCHED, PROGRESS, HD }
 
-fun sortVideos(list: List<Video>, s: Settings): List<Video> {
-    val c: Comparator<Video> = when (s.sortBy) {
+fun sortVideos(list: List<Video>, s: SortPick): List<Video> {
+    val c: Comparator<Video> = when (s.by) {
         SortBy.NAME -> NaturalOrder.by { it.e.title }
         SortBy.DATE -> compareBy { it.e.dateAdded }
         SortBy.SIZE -> compareBy { it.e.size }
         SortBy.LENGTH -> compareBy { it.e.durationMs }
         SortBy.LAST_PLAYED -> compareBy { it.state?.lastPlayedAt ?: 0 }
     }
-    return if (s.sortAsc) list.sortedWith(c) else list.sortedWith(c.reversed())
+    return if (s.asc) list.sortedWith(c) else list.sortedWith(c.reversed())
 }
 
-fun sortFolders(list: List<Folder>, s: Settings): List<Folder> {
-    val c: Comparator<Folder> = when (s.sortBy) {
+fun sortFolders(list: List<Folder>, s: SortPick): List<Folder> {
+    val c: Comparator<Folder> = when (s.by) {
         SortBy.NAME -> NaturalOrder.by { it.name }
         SortBy.DATE -> compareBy { it.latest }
         SortBy.SIZE -> compareBy { it.size }
         SortBy.LENGTH -> compareBy { it.videos.sumOf { v -> v.e.durationMs } }
         SortBy.LAST_PLAYED -> compareBy { it.videos.maxOfOrNull { v -> v.state?.lastPlayedAt ?: 0 } ?: 0 }
     }
-    return if (s.sortAsc) list.sortedWith(c) else list.sortedWith(c.reversed())
+    return if (s.asc) list.sortedWith(c) else list.sortedWith(c.reversed())
 }
 
 /** Tablets: the folder list takes a little less than half (mockup 17). */
@@ -105,7 +107,7 @@ fun LibraryScreen(vm: MainVm) {
         if (vm.hasAccess.value) vm.rescan()
     }
 
-    val visibleFolders = remember(lib, s) { sortFolders(lib.folders.filter { s.showHiddenFolders || it.path !in lib.hiddenFolders }, s) }
+    val visibleFolders = remember(lib, s) { sortFolders(lib.folders.filter { s.showHiddenFolders || it.path !in lib.hiddenFolders }, s.homeSort) }
     val visibleVideos = remember(lib, s) { lib.videos.filter { s.showHiddenFolders || it.e.folder !in lib.hiddenFolders } }
 
     LaunchedEffect(lib.loaded) { if (lib.loaded) com.sushant.vidone.StartTrace.mark("library_loaded") }
@@ -162,7 +164,13 @@ fun LibraryScreen(vm: MainVm) {
             }
         }
     }
-    if (sortSheet) SortSheet(vm, s) { sortSheet = false }
+    if (sortSheet) {
+        SortSheet(s.homeSort, onPick = { p -> vm.updateSettings { it.copy(sortBy = p.by, sortAsc = p.asc) } }, onDismiss = { sortSheet = false }) {
+            Spacer(Modifier.height(sp.s))
+            SettingRow(Sym.VisibilityOff, stringResource(R.string.show_hidden_folders), checked = s.showHiddenFolders, tag = "show_hidden") { vm.updateSettings { it.copy(showHiddenFolders = !it.showHiddenFolders) } }
+            SettingRow(Sym.Refresh, stringResource(R.string.rescan), tag = "rescan") { vm.rescan(); sortSheet = false }
+        }
+    }
     menuFor?.let { v -> VideoMenu(vm, v, menuQueue) { menuFor = null } }
     folderMenu?.let { f -> FolderMenu(vm, f.path) { folderMenu = null } }
 }
@@ -274,7 +282,7 @@ private fun AllVideos(vm: MainVm, videos: List<Video>, s: Settings, fabScroll: F
                 VFilter.ALL -> true; VFilter.UNWATCHED -> !it.watched && !it.inProgress; VFilter.PROGRESS -> it.inProgress
                 VFilter.HD -> minOf(it.e.width, it.e.height) >= 1000
             }
-        }, s)
+        }, s.homeSort)
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = sp.l), horizontalArrangement = Arrangement.spacedBy(sp.s)) {
@@ -376,26 +384,37 @@ fun RecentList(vm: MainVm, onMenu: (Video, List<Video>) -> Unit) {
     }
 }
 
-@UnstableApi
+/** What each sort is called in its two directions: the usual one first ("A to Z", "Newest first"). */
+private fun directions(by: SortBy): List<Pair<Boolean, Int>> = when (by) {
+    SortBy.NAME -> listOf(true to R.string.dir_az, false to R.string.dir_za)
+    SortBy.DATE -> listOf(false to R.string.dir_newest, true to R.string.dir_oldest)
+    SortBy.SIZE -> listOf(false to R.string.dir_largest, true to R.string.dir_smallest)
+    SortBy.LENGTH -> listOf(false to R.string.dir_longest, true to R.string.dir_shortest)
+    SortBy.LAST_PLAYED -> listOf(false to R.string.dir_recent, true to R.string.dir_earliest)
+}
+
+/** Sort sheet for the home screen (with [extra] rows) or for one folder ([folder] = its name: only that folder changes). */
 @Composable
-fun SortSheet(vm: MainVm, s: Settings, library: Boolean = true, onDismiss: () -> Unit) {
+fun SortSheet(pick: SortPick, onPick: (SortPick) -> Unit, onDismiss: () -> Unit, folder: String? = null, extra: @Composable () -> Unit = {}) {
     val sp = LocalSpacing.current
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.padding(bottom = sp.xl)) {
-            Text(stringResource(R.string.sort_view), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = sp.xl, bottom = sp.s))
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = sp.xl)) {
+            Text(stringResource(if (folder == null) R.string.sort_view else R.string.sort_folder), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = sp.xl).padding(bottom = sp.xs))
+            if (folder != null) {
+                Text(stringResource(R.string.sort_folder_b, folder), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = sp.xl).padding(bottom = sp.s))
+            }
             listOf(SortBy.NAME to R.string.sort_name, SortBy.DATE to R.string.sort_date, SortBy.SIZE to R.string.sort_size, SortBy.LENGTH to R.string.sort_length, SortBy.LAST_PLAYED to R.string.sort_last).forEach { (k, l) ->
-                Row(Modifier.fillMaxWidth().heightIn(min = Dimens.touchTarget).clickable { vm.updateSettings { it.copy(sortBy = k) } }.padding(horizontal = sp.xl).testTag("sort_${k.name}"), verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = s.sortBy == k, onClick = null); Spacer(Modifier.width(sp.m + sp.xxs)); Text(stringResource(l), style = MaterialTheme.typography.bodyLarge)
+                // a new kind of sort starts in its usual direction
+                Row(Modifier.fillMaxWidth().heightIn(min = Dimens.touchTarget)
+                    .selectable(selected = pick.by == k, role = androidx.compose.ui.semantics.Role.RadioButton) { if (pick.by != k) onPick(SortPick(k, directions(k).first().first)) }
+                    .padding(horizontal = sp.xl).testTag("sort_${k.name}"), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = pick.by == k, onClick = null); Spacer(Modifier.width(sp.m + sp.xxs)); Text(stringResource(l), style = MaterialTheme.typography.bodyLarge)
                 }
             }
             Spacer(Modifier.height(sp.s))
-            ConnectedChoice(listOf(stringResource(R.string.desc_first), stringResource(R.string.asc_first)), if (s.sortAsc) 1 else 0, "sortdir") { i ->
-                vm.updateSettings { it.copy(sortAsc = i == 1) }
-            }
-            if (!library) return@Column
-            Spacer(Modifier.height(sp.s))
-            SettingRow(Sym.VisibilityOff, stringResource(R.string.show_hidden_folders), checked = s.showHiddenFolders, tag = "show_hidden") { vm.updateSettings { it.copy(showHiddenFolders = !it.showHiddenFolders) } }
-            SettingRow(Sym.Refresh, stringResource(R.string.rescan), tag = "rescan") { vm.rescan(); onDismiss() }
+            val dirs = directions(pick.by)
+            ConnectedChoice(dirs.map { stringResource(it.second) }, dirs.indexOfFirst { it.first == pick.asc }, "sortdir") { i -> onPick(pick.copy(asc = dirs[i].first)) }
+            extra()
         }
     }
 }

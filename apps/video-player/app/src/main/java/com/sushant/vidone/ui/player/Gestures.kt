@@ -16,6 +16,7 @@ interface PlayerGestures {
     fun onHoldStart()
     fun onHoldEnd()
     fun onPinch(zoom: Float, pan: Offset)
+    fun onPinchEnd()
     fun onVerticalStart(leftSide: Boolean)
     fun onVertical(deltaFraction: Float)
     fun onVerticalEnd()
@@ -67,14 +68,14 @@ fun Modifier.playerGestures(key: Any, g: PlayerGestures): Modifier = this
 
                 up -> g.onTap(start, size.width)
 
-                multi -> {
+                multi -> try {
                     while (true) {
                         val ev = awaitPointerEvent()
                         if (ev.changes.count { it.pressed } < 2) { if (ev.changes.none { it.pressed }) break else continue }
                         g.onPinch(ev.calculateZoom(), ev.calculatePan())
                         ev.changes.forEach { it.consume() }
                     }
-                }
+                } finally { g.onPinchEnd() } // also when the system takes the touch away
 
                 moved -> {
                     var last = start

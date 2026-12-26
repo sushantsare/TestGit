@@ -2,6 +2,13 @@
 
 Play release notes come from here (≤ 500 characters per language). The app itself shows no "What's new" screen.
 
+## 1.4.0 · 26 Dec 2026
+- Previous and Next beside Play in the Clean layout. Held upright, the phone shows them on their own row above Lock, Zoom, Rotate and PiP.
+- Everything is sorted by name from the start: A at the top, Z at the bottom, 1 before 2 before 10. Phones with the old "newest first" move over once.
+- Sort button inside every folder, USB folders too. Each folder keeps its own sort, and videos play in that order.
+- Zooming shows its percentage in the middle of the screen. The side bar that never went away is gone; pinching settles on exactly 100 % with a light tick.
+- Volume (above 100 %) and brightness (above 50 %) bars warm up smoothly to red.
+
 ## 1.3.0 · 26 Dec 2026
 - Simpler home: no tabs. VidOne on the left, a search lens and Settings on the right, then Folders / All videos / Recent. Playlists and Courses are gone; Network moved into Settings.
 - Folder and video cards follow Google's Material 3 Expressive list sizes and stand out more in dark and pure black. The count line shows the total size.

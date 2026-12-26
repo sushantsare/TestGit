@@ -6,6 +6,7 @@ import com.sushant.vidone.data.NaturalOrder
 import com.sushant.vidone.data.PlayStateEntity
 import com.sushant.vidone.data.Settings
 import com.sushant.vidone.data.SortBy
+import com.sushant.vidone.data.SortPick
 import com.sushant.vidone.data.Video
 import com.sushant.vidone.data.VideoEntity
 import com.sushant.vidone.ui.screens.sortFolders
@@ -31,10 +32,10 @@ class LargeLibraryTest {
         val lib = library()
         val s = Settings()
         // warm-up (JIT), then measure
-        sortVideos(lib.videos, s.copy(sortBy = SortBy.NAME)); sortFolders(lib.folders, s)
-        val nameSort = ms { sortVideos(lib.videos, s.copy(sortBy = SortBy.NAME)) }
-        val dateSort = ms { sortVideos(lib.videos, s.copy(sortBy = SortBy.DATE)) }
-        val folderSort = ms { sortFolders(lib.folders, s) }
+        sortVideos(lib.videos, SortPick()); sortFolders(lib.folders, SortPick())
+        val nameSort = ms { sortVideos(lib.videos, SortPick()) }
+        val dateSort = ms { sortVideos(lib.videos, SortPick(SortBy.DATE, false)) }
+        val folderSort = ms { sortFolders(lib.folders, SortPick()) }
         val lookups = ms { repeat(10_000) { i -> lib.video(lib.videos[i].key); lib.folder(lib.videos[i].e.folder) } }
         println("10k library: name sort ${nameSort}ms, date sort ${dateSort}ms, folder sort ${folderSort}ms, 20k lookups ${lookups}ms")
         assertTrue("name sort $nameSort ms", nameSort < 1_500)

@@ -70,6 +70,10 @@ object Dimens {
     val upNextW: Dp = 300.dp
     val upNextBottom: Dp = 120.dp
     val playerControl: Dp = 56.dp
+
+    /** Player windows narrower than this put the transport buttons and the edge buttons on two rows. */
+    val controlsOneRow: Dp = 480.dp
+    val none: Dp = 0.dp
     val panelWidth: Dp = 340.dp
 
     /** Slim straight seek line with a round dot; the line and dot never change size, only the touch area is tall. */

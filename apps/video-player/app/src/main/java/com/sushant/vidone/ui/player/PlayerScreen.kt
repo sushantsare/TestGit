@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -75,6 +76,7 @@ import com.sushant.vidone.data.*
 import com.sushant.vidone.playback.PlayerUi
 import com.sushant.vidone.ui.components.AppSlider
 import com.sushant.vidone.ui.components.SubtitleText
+import com.sushant.vidone.ui.components.rememberHaptics
 import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalSpacing
 import com.sushant.vidone.ui.theme.PlayerColors
@@ -85,6 +87,8 @@ import com.sushant.vidone.ui.theme.Space
 import com.sushant.vidone.ui.theme.Sym
 import com.sushant.vidone.ui.theme.UpNextMotion
 import com.sushant.vidone.ui.theme.VpShapes
+import com.sushant.vidone.ui.theme.Warmth
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -92,6 +96,16 @@ import kotlinx.coroutines.launch
 
 enum class RotationMode { AUTO, LANDSCAPE, PORTRAIT }
 enum class Aspect(val label: Int) { FIT(R.string.a_fit), CROP(R.string.a_crop), STRETCH(R.string.a_stretch), R16_9(R.string.a_169), R4_3(R.string.a_43), ORIGINAL(R.string.a_original) }
+
+/** A side bar or the zoom number never stays longer than this without a change. */
+private const val HUD_LIMIT_MS = 3_000L
+
+/** The zoom number stays this long after the fingers lift. */
+private const val ZOOM_TEXT_MS = 900L
+
+/** Pinching settles on 100 % when it is this close. */
+private const val ZOOM_SNAP = 0.03f
+
 enum class Panel { NONE, TOOLS, SPEED, SUBS, BOOKMARKS, ASPECT, SOUND, SLEEP }
 
 private val PC = PlayerColors
@@ -117,6 +131,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
     val res = LocalResources.current
     val (winW, winH) = com.sushant.vidone.ui.windowDp()
     val side = winW > winH || winW >= 600
+    val twoRows = winW < Dimens.controlsOneRow.value && s.playerLayout != PlayerLayout.EVERYTHING // see Controls
 
     var controls by remember { mutableStateOf(true) }
     var panel by remember { mutableStateOf(Panel.NONE) }
@@ -126,6 +141,15 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
     var pan by remember { mutableStateOf(Offset.Zero) }
     var toast by remember { mutableStateOf<String?>(null) }
     var hud by remember { mutableStateOf<Hud?>(null) }
+    var hudJob by remember { mutableStateOf<Job?>(null) }
+    // zoom percentage in the middle of the screen
+    var zoomText by remember { mutableStateOf("") }
+    var zoomShown by remember { mutableStateOf(false) }
+    var zoomJob by remember { mutableStateOf<Job?>(null) }
+    var pinchZoom by remember { mutableFloatStateOf(1f) } // the fingers' own zoom, before it settles on 100 %
+    var pinching by remember { mutableStateOf(false) }
+    var box by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    val haptics = rememberHaptics()
     var seekPreview by remember { mutableStateOf<Long?>(null) }
     var holding by remember { mutableStateOf(false) }
     var tapSide by remember { mutableStateOf<Pair<Boolean, Int>?>(null) } // left?, seconds
@@ -147,6 +171,18 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
     LaunchedEffect(toast) { if (toast != null) { delay(2200); toast = null } }
     LaunchedEffect(controls, ui.isPlaying, panel, interaction, locked) {
         if (controls && ui.isPlaying && panel == Panel.NONE) { delay(3500); controls = false }
+    }
+    // nothing on the screen may stay for good: a bar or number left behind by a broken-off gesture goes by itself
+    LaunchedEffect(hud) { if (hud != null) { delay(HUD_LIMIT_MS); hud = null } }
+    fun scaleOf(a: Aspect) = engine.ui.value.let { u -> aspectScale(a, u.videoW, u.videoH, box.width, box.height) }
+    fun showZoom(text: String, hide: Boolean) {
+        zoomJob?.cancel(); zoomText = text; zoomShown = true
+        zoomJob = scope.launch { delay(if (hide) ZOOM_TEXT_MS else HUD_LIMIT_MS); zoomShown = false }
+    }
+    fun pickAspect(a: Aspect) {
+        aspect = a; zoom = 1f; pan = Offset.Zero
+        val name = res.getString(if (a == Aspect.CROP) R.string.a_crop_short else a.label)
+        showZoom(scaleOf(a)?.let { "$name · ${(it * 100).roundToInt()}%" } ?: name, hide = true)
     }
     LaunchedEffect(ui.item?.key) { zoom = 1f; pan = Offset.Zero; panel = Panel.NONE }
     LaunchedEffect(Unit) {
@@ -225,12 +261,21 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
             override fun onHoldEnd() { if (holding) { holding = false; engine.holdFast(false, holdBack) } }
             override fun onPinch(zoom2: Float, pan2: Offset) {
                 if (locked || !app.prefs.now.gesturePinch) return
-                zoom = (zoom * zoom2).coerceIn(0.5f, 4f)
+                if (!pinching) { pinching = true; pinchZoom = zoom; hud = null }
+                pinchZoom = (pinchZoom * zoom2).coerceIn(0.5f, 4f)
+                val base = scaleOf(aspect) ?: 1f
+                // settles on exactly 100 % (Fit) when close to it, with a light tick
+                val fit = abs(pinchZoom * base - 1f) < ZOOM_SNAP
+                val z = if (fit) 1f / base else pinchZoom
+                if (fit && z != zoom) haptics.tick()
+                zoom = z
                 pan = if (zoom <= 1f) Offset.Zero else pan + pan2
-                hud = Hud(Sym.ZoomIn, "${(zoom * 100).roundToInt()}%", (zoom - 0.5f) / 3.5f)
+                showZoom("${(zoom * base * 100).roundToInt()}%", hide = false)
             }
+            override fun onPinchEnd() { if (pinching) { pinching = false; showZoom(zoomText, hide = true) } }
             override fun onVerticalStart(leftSide: Boolean) {
                 if (locked) return
+                hudJob?.cancel() // a second swipe right after the first keeps its bar
                 vLeft = leftSide
                 vStartLevel = if (leftSide) activity.brightness() else activity.volumeLevel()
             }
@@ -240,7 +285,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
                 if (vLeft && cur.gestureBrightness) {
                     vStartLevel = (vStartLevel + deltaFraction * 1.4f).coerceIn(0.01f, 1f)
                     activity.setBrightness(vStartLevel)
-                    hud = Hud(Sym.LightModeFilled, "${(vStartLevel * 100).roundToInt()}%", vStartLevel)
+                    hud = Hud(Sym.LightModeFilled, "${(vStartLevel * 100).roundToInt()}%", vStartLevel, Warmth.ofBrightness(vStartLevel))
                 } else if (!vLeft && cur.gestureVolume) {
                     val max = cur.boostMax / 100f
                     vStartLevel = (vStartLevel + deltaFraction * 1.4f).coerceIn(0f, max)
@@ -252,10 +297,10 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
                     } else {
                         Sym.VolumeUpFilled
                     },
-                        "${(l * 100).roundToInt()}%", l / max, boost = l > 1f)
+                        "${(l * 100).roundToInt()}%", l / max, Warmth.ofVolume(l, max))
                 }
             }
-            override fun onVerticalEnd() { scope.launch { delay(600); hud = null } }
+            override fun onVerticalEnd() { hudJob?.cancel(); hudJob = scope.launch { delay(600); hud = null } }
             override fun onSeekStart() { if (!locked && app.prefs.now.gestureSeek) { seekStart = engine.ui.value.positionMs; seekPreview = seekStart } }
             override fun onSeek(totalFraction: Float) {
                 if (seekPreview == null) return
@@ -270,7 +315,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(PC.black).semantics {
+    Box(Modifier.fillMaxSize().background(PC.black).onSizeChanged { box = it }.semantics {
         customActions = listOf(
             CustomAccessibilityAction(res.getString(R.string.back_10)) { engine.seekBy(-10_000); true },
             CustomAccessibilityAction(res.getString(R.string.forward_10)) { engine.seekBy(10_000); true },
@@ -283,7 +328,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         // ---------------- subtitles
         if (ui.subtitle.isNotBlank()) {
             SubtitleText(ui.subtitle, s, Modifier.align(Alignment.BottomCenter).padding(start = Space.xl, end = if (side && panel != Panel.NONE) (Dimens.panelWidth + Space.l + Space.s) else Space.xl,
-                bottom = (if (controls && !activity.inPip) 148 else s.subBottomPad).dp).testTag("subtitle"), scale = if (activity.inPip) 0.6f else 1f)
+                bottom = (if (controls && !activity.inPip) 148 + (if (twoRows) Dimens.touchTarget.value.toInt() else 0) else s.subBottomPad).dp).testTag("subtitle"), scale = if (activity.inPip) 0.6f else 1f)
         }
         if (activity.inPip) return@Box
 
@@ -304,9 +349,13 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         }
         hud?.let { h -> HudBar(h, Modifier.align(if (h.icon == Sym.LightModeFilled) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = Dimens.chipHeight)) }
 
+        androidx.compose.animation.AnimatedVisibility(zoomShown, Modifier.align(Alignment.Center), enter = fadeIn(PlayerMotion.show()), exit = fadeOut(PlayerMotion.hide())) {
+            Text(zoomText, color = PC.white, style = PlayerNumber.copy(shadow = TextShadow), textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space.xl).testTag("zoom_text"))
+        }
+
         // ---------------- controls
         AnimatedVisibility(controls && !locked, enter = fadeIn(PlayerMotion.show()), exit = fadeOut(PlayerMotion.hide()), modifier = Modifier.fillMaxSize()) {
-            Controls(engine, ui, s, activity, side, aspect,
+            Controls(engine, ui, s, activity, side, twoRows,
                 onBack = onBack,
                 onPanel = { panel = it; interaction++ },
                 onLock = { locked = true; panel = Panel.NONE; say(res.getString(R.string.locked_hint)) },
@@ -318,7 +367,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         // ---------------- up next: the last 10 seconds, with Cancel (auto-next must be on and a next video queued)
         val upNext = if (!ui.ended && ui.error == null && ui.durationMs > 20_000 && ui.durationMs - ui.positionMs in 1..10_000) engine.upNext() else null
         androidx.compose.animation.AnimatedVisibility(upNext != null && !locked && panel == Panel.NONE,
-            Modifier.align(Alignment.BottomEnd).windowInsetsPadding(playerInsets()).padding(end = Space.l, bottom = Dimens.upNextBottom),
+            Modifier.align(Alignment.BottomEnd).windowInsetsPadding(playerInsets()).padding(end = Space.l, bottom = Dimens.upNextBottom + if (twoRows) Dimens.touchTarget else Dimens.none),
             enter = fadeIn(UpNextMotion.show()) + scaleIn(UpNextMotion.show(), initialScale = 0.9f), exit = fadeOut(UpNextMotion.hide())) {
             val n = upNext ?: return@AnimatedVisibility
             UpNextCard(n.title, ((ui.durationMs - ui.positionMs) / 1000).toInt().coerceAtLeast(0), onCancel = { engine.cancelAutoNext() }, onPlay = { engine.next() })
@@ -346,7 +395,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
                 // the top bar already has "Add bookmark" except in MX style on a portrait phone
                 Panel.BOOKMARKS -> BookmarksPanel(app, ui, showAdd = s.playerLayout == PlayerLayout.EVERYTHING && !side, onAdd = { bookmarkDialog = true })
 
-                Panel.ASPECT -> AspectPanel(aspect, zoom) { a -> if (a == null) { zoom = 1f; pan = Offset.Zero } else { aspect = a; zoom = 1f; pan = Offset.Zero }; say(res.getString(a?.label ?: R.string.zoom_reset)) }
+                Panel.ASPECT -> AspectPanel(aspect, zoom, scaleOf(aspect) ?: 1f) { a -> panel = Panel.NONE; pickAspect(a ?: aspect) }
 
                 Panel.SOUND -> SoundPanel(app, ui)
 
@@ -403,7 +452,23 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
     }
 }
 
-data class Hud(val icon: ImageVector, val label: String, val fraction: Float, val boost: Boolean = false)
+/** The side bar while swiping brightness or volume; [warm] 0..1 colours it (see [Warmth]). */
+data class Hud(val icon: ImageVector, val label: String, val fraction: Float, val warm: Float)
+
+/**
+ * How big a screen size makes the picture compared with Fit (1 = 100 %). Null when it can't be one number: Stretch and
+ * the forced 16:9 and 4:3 shapes change width and height differently. Pure, unit-tested.
+ */
+fun aspectScale(a: Aspect, videoW: Int, videoH: Int, boxW: Int, boxH: Int): Float? {
+    if (videoW <= 0 || videoH <= 0 || boxW <= 0 || boxH <= 0) return if (a == Aspect.FIT) 1f else null
+    val fit = minOf(boxW / videoW.toFloat(), boxH / videoH.toFloat())
+    return when (a) {
+        Aspect.FIT -> 1f
+        Aspect.CROP -> maxOf(boxW / videoW.toFloat(), boxH / videoH.toFloat()) / fit
+        Aspect.ORIGINAL -> minOf(videoW, boxW) / (videoW * fit)
+        else -> null
+    }
+}
 
 @UnstableApi
 @Composable
@@ -445,11 +510,11 @@ private fun VideoSurface(
 
 @Composable
 private fun HudBar(h: Hud, modifier: Modifier) {
-    Column(modifier.width(Dimens.searchBarHeight).clip(RoundedCornerShape(Dimens.iconMedium)).background(PC.chipBg).padding(vertical = Space.m), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(h.label, color = if (h.boost) PC.accent else PC.white, style = MaterialTheme.typography.labelLarge)
+    Column(modifier.testTag("side_bar").width(Dimens.searchBarHeight).clip(RoundedCornerShape(Dimens.iconMedium)).background(PC.chipBg).padding(vertical = Space.m), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(h.label, color = Warmth.text(h.warm), style = MaterialTheme.typography.labelLarge)
         Spacer(Modifier.height(Space.s))
         Box(Modifier.width(Space.s).height((Dimens.heroIcon + Space.s + Space.xxs)).clip(RoundedCornerShape(Space.xs)).background(PC.track), contentAlignment = Alignment.BottomCenter) {
-            Box(Modifier.fillMaxWidth().fillMaxHeight(h.fraction.coerceIn(0f, 1f)).background(if (h.boost) PC.accent else PC.lilac))
+            Box(Modifier.fillMaxWidth().fillMaxHeight(h.fraction.coerceIn(0f, 1f)).background(Warmth.bar(h.warm)))
         }
         Spacer(Modifier.height(Space.s))
         Icon(h.icon, null, tint = PC.white, modifier = Modifier.size(Dimens.iconSmall))
@@ -469,14 +534,14 @@ private fun Pill(modifier: Modifier, icon: ImageVector, text: String) {
 /**
  * Player controls (mockups-1.3): plain icons straight on the video, no circles or bars behind them. Clean + Tools
  * panel (default): back and title at the top left, Add bookmark and Tools at the top right, the slim seek line, then
- * Lock on the left, Play/Pause in the centre, Zoom · Rotate · PiP on the right. MX style: Subtitles & audio, Add
+ * Lock on the left, Previous · Play/Pause · Next in the centre, Zoom · Rotate · PiP on the right. MX style: Subtitles & audio, Add
  * bookmark (landscape) and ⋮ on top, a scrolling row of quick tools, and Lock · Previous · Play/Pause · Next ·
  * Rotate · Zoom along the bottom. Each action appears once.
  */
 @UnstableApi
 @Composable
 private fun Controls(
-    engine: com.sushant.vidone.playback.Engine, ui: PlayerUi, s: Settings, activity: PlayerActivity, side: Boolean, aspect: Aspect,
+    engine: com.sushant.vidone.playback.Engine, ui: PlayerUi, s: Settings, activity: PlayerActivity, side: Boolean, twoRows: Boolean,
     onBack: () -> Unit, onPanel: (Panel) -> Unit, onLock: () -> Unit, onBackground: () -> Unit, onBookmark: () -> Unit, onInteract: () -> Unit,
     onShot: () -> Unit, onPopup: () -> Unit, onSay: (String) -> Unit, frameFor: suspend (Long) -> android.graphics.Bitmap?,
 ) {
@@ -534,16 +599,32 @@ private fun Controls(
                     if (side) { Spacer(Modifier.width(sp.s)); PIcon(Sym.AspectRatio, stringResource(R.string.zoom_fit), "aspect") { onPanel(Panel.ASPECT) } }
                 }
             } else {
-                // Lock · Play/Pause (exactly in the middle of the screen) · Zoom, Rotate, PiP
-                Box(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth().align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
+                // Previous · Play/Pause · Next, exactly in the middle of the screen; Lock at the left edge, Zoom, Rotate and
+                // PiP at the right. A narrow window (phone held upright) gives the edges their own row below.
+                val transport: @Composable (Modifier) -> Unit = { m ->
+                    Row(m, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.m)) {
+                        PIcon(Sym.SkipPreviousFilled, stringResource(R.string.previous), "prev") { engine.previous(); onInteract() }
+                        PlayPause(ui) { engine.playPause(); onInteract() }
+                        PIcon(Sym.SkipNextFilled, stringResource(R.string.next), "next", enabled = engine.hasNext()) { engine.next(); onInteract() }
+                    }
+                }
+                val edges: @Composable (Modifier) -> Unit = { m ->
+                    Row(m.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         PIcon(Sym.LockOpen, stringResource(R.string.lock_screen), "lock") { onLock() }
                         Spacer(Modifier.weight(1f))
                         PIcon(Sym.AspectRatio, stringResource(R.string.zoom_fit), "aspect") { onPanel(Panel.ASPECT) }
                         PIcon(Sym.ScreenRotation, stringResource(R.string.rotate), "rotate") { activity.toggleRotation() }
                         PIcon(Sym.PictureInPictureAlt, stringResource(R.string.pip), "pip") { activity.enterPip() }
                     }
-                    PlayPause(ui, Modifier.align(Alignment.Center)) { engine.playPause(); onInteract() }
+                }
+                if (twoRows) {
+                    transport(Modifier.align(Alignment.CenterHorizontally))
+                    edges(Modifier)
+                } else {
+                    Box(Modifier.fillMaxWidth()) {
+                        edges(Modifier.align(Alignment.Center))
+                        transport(Modifier.align(Alignment.Center))
+                    }
                 }
             }
         }
@@ -963,11 +1044,11 @@ private fun BookmarksPanel(app: VpApp, ui: PlayerUi, showAdd: Boolean, onAdd: ()
 }
 
 @Composable
-private fun AspectPanel(current: Aspect, zoom: Float, onPick: (Aspect?) -> Unit) {
+private fun AspectPanel(current: Aspect, zoom: Float, scale: Float, onPick: (Aspect?) -> Unit) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
         PanelTitle(Sym.AspectRatio, stringResource(R.string.zoom_fit))
         Aspect.entries.forEach { a -> Opt(stringResource(a.label), a == current && zoom == 1f, "aspect:${a.name}") { onPick(a) } }
-        if (zoom != 1f) TextButton(onClick = { onPick(null) }) { Text(stringResource(R.string.zoom_reset_x, (zoom * 100).roundToInt()), color = PC.accent) }
+        if (zoom != 1f) TextButton(onClick = { onPick(null) }) { Text(stringResource(R.string.zoom_reset_x, (zoom * scale * 100).roundToInt()), color = PC.accent) }
         Text(stringResource(R.string.pinch_hint), color = PC.sub, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Space.s))
     }
 }

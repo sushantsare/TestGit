@@ -101,7 +101,7 @@ class MainVm(application: Application) : AndroidViewModel(application) {
     }
 
     /** The queue is the list on screen: Next is the video below, Previous the one above. */
-    fun folderQueue(folder: Folder, s: Settings = settings.value): List<Video> = com.sushant.vidone.ui.screens.sortVideos(folder.videos, s)
+    fun folderQueue(folder: Folder, s: Settings = settings.value): List<Video> = com.sushant.vidone.ui.screens.sortVideos(folder.videos, s.sortOf(folder.path))
 
     // ------------------------------------------------------------------ library actions
     fun hideFolder(path: String) = viewModelScope.launch {

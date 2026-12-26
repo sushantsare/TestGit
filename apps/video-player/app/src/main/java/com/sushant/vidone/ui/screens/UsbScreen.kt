@@ -104,7 +104,7 @@ fun UsbScreen(vm: MainVm, id: String, path: String) {
                     val dirs = remember(l, inside) { l.items.filter { it.isDir && inside[it.path]?.empty != true }.sortedWith(NaturalOrder.by { it.name }) }
                     val videos = remember(l, metas, states, s) {
                         val st = states.associateBy { it.key }
-                        sortVideos(l.items.filter { !it.isDir && Scanner.isVideo(it.name) }.map { e -> e.toVideo(d, metas[e.path] ?: usb.knownMeta(e), st[UsbKey.of(d.id, e.path)]) }, s)
+                        sortVideos(l.items.filter { !it.isDir && Scanner.isVideo(it.name) }.map { e -> e.toVideo(d, metas[e.path] ?: usb.knownMeta(e), st[UsbKey.of(d.id, e.path)]) }, s.sortOf(UsbKey.of(id, path)))
                     }
                     if (dirs.isEmpty() && videos.isEmpty()) {
                         EmptyState(Sym.VideoLibrary, stringResource(R.string.no_videos_here_t), stringResource(R.string.no_videos_here_b), Modifier.padding(top = sp.xl))
@@ -132,7 +132,10 @@ fun UsbScreen(vm: MainVm, id: String, path: String) {
             }
         }
     }
-    if (sortSheet) SortSheet(vm, s, library = false) { sortSheet = false }
+    if (sortSheet) {
+        val key = UsbKey.of(id, path)
+        SortSheet(s.sortOf(key), onPick = { p -> vm.updateSettings { it.withFolderSort(key, p) } }, onDismiss = { sortSheet = false }, folder = title)
+    }
 }
 
 private const val COUNT_LIMIT_MS = 1_500L

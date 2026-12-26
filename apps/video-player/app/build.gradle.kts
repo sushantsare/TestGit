@@ -15,8 +15,8 @@ android {
         applicationId = "com.sushant.vidone"
         minSdk = 26
         targetSdk = 36   // Google Play requirement since 31 Aug 2026
-        versionCode = 6
-        versionName = "1.3.0"
+        versionCode = 7
+        versionName = "1.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

@@ -24,6 +24,10 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 enum class PlayerLayout { CLEAN, EVERYTHING }
 enum class Decoder { AUTO, HW, SW }
 enum class SortBy { NAME, DATE, SIZE, LENGTH, LAST_PLAYED }
+
+/** How one list is sorted. The default everywhere is by name, A at the top and Z at the bottom, 1 before 2 before 10. */
+@Serializable
+data class SortPick(val by: SortBy = SortBy.NAME, val asc: Boolean = true)
 enum class SubSize { SMALL, MEDIUM, LARGE, XLARGE }
 
 @Serializable
@@ -57,8 +61,12 @@ data class Settings(
     val bassBoost: Int = 0, // 0..1000
     val boostMax: Int = 200, // 100..200 %
     // library
-    val sortBy: SortBy = SortBy.DATE,
-    val sortAsc: Boolean = false,
+    val sortBy: SortBy = SortBy.NAME, // the home screen: folders and All videos
+    val sortAsc: Boolean = true,
+    /** Folders (by path, USB folders too) sorted another way than A to Z; each keeps its own. */
+    val folderSorts: Map<String, SortPick> = emptyMap(),
+    /** False in settings saved before 1.4.0, when "newest first" was the default for everything. */
+    val sortByNameDefault: Boolean = false,
     val libraryGrid: Boolean = false,
     val folderGrid: Boolean = false,
     val showHiddenFolders: Boolean = false,
@@ -71,6 +79,24 @@ data class Settings(
     /** The floating play button on the home screen and in folders. */
     val floatingPlay: Boolean = true,
 )
+
+/** The home screen's own sort. */
+val Settings.homeSort: SortPick get() = SortPick(sortBy, sortAsc)
+
+/** The sort of one folder: its own pick, else A to Z. The home screen's sort never reaches into folders. */
+fun Settings.sortOf(folder: String): SortPick = folderSorts[folder] ?: SortPick()
+
+fun Settings.withFolderSort(folder: String, pick: SortPick): Settings =
+    copy(folderSorts = if (pick == SortPick()) folderSorts - folder else folderSorts + (folder to pick))
+
+/** Settings from before 1.4.0: the old default (newest first) becomes A to Z once; any other choice stays. */
+fun Settings.upgraded(): Settings = if (sortByNameDefault) {
+    this
+} else if (sortBy == SortBy.DATE && !sortAsc) {
+    copy(sortBy = SortBy.NAME, sortAsc = true, sortByNameDefault = true)
+} else {
+    copy(sortByNameDefault = true)
+}
 
 /** One DataStore per file, created once (two instances for the same file throw). */
 val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -98,7 +124,7 @@ class Prefs(private val context: Context, private val scope: CoroutineScope) {
     init {
         scope.launch(Dispatchers.IO) {
             val p = context.settingsStore.data.catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }.first()
-            p[key]?.let { raw -> runCatching { json.decodeFromString(Settings.serializer(), raw) }.getOrNull() }?.let { _settings.value = it }
+            p[key]?.let { raw -> runCatching { json.decodeFromString(Settings.serializer(), raw) }.getOrNull() }.let { _settings.value = (it ?: _settings.value).upgraded() }
             com.sushant.vidone.StartTrace.mark("prefs_loaded")
             _loaded.value = true
         }

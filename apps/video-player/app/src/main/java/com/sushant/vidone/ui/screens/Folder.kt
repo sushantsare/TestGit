@@ -43,6 +43,7 @@ fun FolderScreen(vm: MainVm, path: String) {
     var folderMenu by remember { mutableStateOf(false) }
     var selection by rememberSaveable { mutableStateOf(setOf<String>()) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var sortSheet by remember { mutableStateOf(false) }
     val fabScroll = rememberFabScroll()
     val ctx = LocalContext.current
     val nav = LocalNav.current
@@ -70,6 +71,7 @@ fun FolderScreen(vm: MainVm, path: String) {
         // searches this folder only (the Library search covers everything)
         IconButton(onClick = { nav.navigate("search?folder=" + enc(path)) }, modifier = Modifier.testTag("folder_search")) { Icon(Sym.Search, stringResource(R.string.search_folder)) }
         if (folder != null && folder.videos.size > 1) {
+            SortButton { sortSheet = true }
             IconButton(onClick = { val q = vm.folderQueue(folder).shuffled(); vm.play(ctx, q, 0) }, modifier = Modifier.testTag("shuffle")) {
                 Icon(Sym.Shuffle, stringResource(R.string.shuffle_play))
             }
@@ -86,9 +88,22 @@ fun FolderScreen(vm: MainVm, path: String) {
         }
     }
     menuFor?.let { VideoMenu(vm, it, menuQueue) { menuFor = null } }
+    if (sortSheet) FolderSortSheet(vm, s, path) { sortSheet = false }
     if (folderMenu) {
         FolderMenu(vm, path, showGridToggle = true, onSelect = folder?.videos?.firstOrNull()?.let { v -> { selection = setOf(v.key) } }) { folderMenu = false }
     }
+}
+
+@Composable
+private fun SortButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.testTag("folder_sort")) { Icon(Sym.Sort, stringResource(R.string.sort_folder)) }
+}
+
+/** Sorts this folder only; what plays next follows the new order from the next video you open here. */
+@UnstableApi
+@Composable
+private fun FolderSortSheet(vm: MainVm, s: Settings, path: String, onDismiss: () -> Unit) {
+    SortSheet(s.sortOf(path), onPick = { p -> vm.updateSettings { it.withFolderSort(path, p) } }, onDismiss = onDismiss, folder = Fmt.folderName(path))
 }
 
 /** Videos of one folder. In the tablet's side pane ([title] = true) the folder's name and size sit above the list. */
@@ -99,6 +114,8 @@ fun FolderContent(vm: MainVm, folder: Folder, modifier: Modifier, onMenu: (Video
     val ctx = LocalContext.current
     val sp = LocalSpacing.current
     val s by vm.settings.collectAsStateWithLifecycle()
+    var sortSheet by remember(folder.path) { mutableStateOf(false) }
+    if (sortSheet) FolderSortSheet(vm, s, folder.path) { sortSheet = false }
     // what you see is what plays: one list for the screen and the queue
     val list = remember(folder, s) { vm.folderQueue(folder, s) }
     val header: (@Composable () -> Unit)? = if (!title) {
@@ -106,10 +123,13 @@ fun FolderContent(vm: MainVm, folder: Folder, modifier: Modifier, onMenu: (Video
     } else {
         {
             // name and count on one line; the count drops below when the name or the font is long
-            FlowRow(Modifier.padding(start = sp.xl, end = sp.l, top = sp.xs, bottom = sp.s), horizontalArrangement = Arrangement.spacedBy(sp.m)) {
-                Text(folder.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
-                Text(pluralStringResourceSafe(R.plurals.videos_count, folder.count) + " · " + Fmt.size(folder.size), style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.alignByBaseline())
+            Row(Modifier.fillMaxWidth().padding(start = sp.xl, end = sp.l), verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(Modifier.weight(1f).padding(vertical = sp.xs), horizontalArrangement = Arrangement.spacedBy(sp.m)) {
+                    Text(folder.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
+                    Text(pluralStringResourceSafe(R.plurals.videos_count, folder.count) + " · " + Fmt.size(folder.size), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.alignByBaseline())
+                }
+                if (folder.videos.size > 1) SortButton { sortSheet = true }
             }
         }
     }

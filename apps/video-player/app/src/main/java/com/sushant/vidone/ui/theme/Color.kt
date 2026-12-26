@@ -219,3 +219,30 @@ object IconInk {
     val onLight = Color(0xFF000000)
     val onDark = Color(0xFFFFFFFF)
 }
+
+/**
+ * Volume and brightness bars: today's light blue, then warmer with every step until red (his pick, Dec 2026). [w] is how
+ * far the level is into the warm part: 0 = not yet (volume 100 %, brightness 50 %), 1 = the top. Blended in Oklab by
+ * [androidx.compose.ui.graphics.lerp], so no step shows. Tune the look here only.
+ */
+object Warmth {
+    private val stops = listOf(0f to PlayerColors.lilac, 0.28f to Color(0xFFFFE08A), 0.52f to Color(0xFFFFB054), 0.76f to Color(0xFFFF7A3D), 1f to Color(0xFFFF3B30))
+
+    fun bar(w: Float): Color = at(w, stops)
+
+    /** The percentage: white first, then the same warm colours. */
+    fun text(w: Float): Color = at(w, listOf(0f to PlayerColors.white) + stops.drop(1))
+
+    fun ofBrightness(level: Float): Float = ((level - 0.5f) / 0.5f).coerceIn(0f, 1f)
+
+    /** [max] is the volume boost limit (1 = no boost: the bar never turns warm). */
+    fun ofVolume(level: Float, max: Float): Float = if (max <= 1f) 0f else ((level - 1f) / (max - 1f)).coerceIn(0f, 1f)
+
+    private fun at(w: Float, s: List<Pair<Float, Color>>): Color {
+        if (w <= 0f) return s.first().second
+        if (w >= 1f) return s.last().second
+        val i = s.indexOfLast { it.first <= w }.coerceAtMost(s.size - 2)
+        val (a, from) = s[i]; val (b, to) = s[i + 1]
+        return androidx.compose.ui.graphics.lerp(from, to, (w - a) / (b - a))
+    }
+}

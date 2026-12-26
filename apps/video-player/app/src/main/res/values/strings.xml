@@ -20,7 +20,6 @@
     <string name="allow_access">Allow access</string>
     <string name="app_name">VidOne</string>
     <string name="appearance">Appearance</string>
-    <string name="asc_first">Oldest / A first</string>
     <string name="audio_delay">Audio delay</string>
     <string name="audio_track">Audio track</string>
     <string name="auto_next">Play the next video automatically</string>
@@ -79,7 +78,6 @@
     <string name="delete_forever">Delete forever</string>
     <string name="delete_private_b">This private video will be deleted from your phone for good.</string>
     <string name="delete_q">Delete?</string>
-    <string name="desc_first">Newest / Z first</string>
     <string name="details">Details</string>
     <string name="developed_by">Developed by</string>
     <string name="double_tap_skips">Double-tap skips</string>
@@ -324,7 +322,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="widget_empty">Nothing to continue yet. Tap to open VidOne.</string>
     <string name="yesterday">Yesterday</string>
     <string name="zoom_fit">Zoom and fit</string>
-    <string name="zoom_reset">Zoom reset</string>
     <string name="zoom_reset_x">Reset zoom (%1$d%%)</string>
     <plurals name="bookmarks_count"><item quantity="one">%d bookmark</item><item quantity="other">%d bookmarks</item></plurals>
     <plurals name="delete_n_body"><item quantity="one">%d video will be deleted from your phone. This can\'t be undone.</item><item quantity="other">%d videos will be deleted from your phone. This can\'t be undone.</item></plurals>
@@ -444,4 +441,17 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
         <item>Blue</item>
         <item>Orange</item>
     </string-array>
+    <string name="a_crop_short">Crop</string>
+    <string name="dir_az">A to Z</string>
+    <string name="dir_za">Z to A</string>
+    <string name="dir_newest">Newest first</string>
+    <string name="dir_oldest">Oldest first</string>
+    <string name="dir_largest">Largest first</string>
+    <string name="dir_smallest">Smallest first</string>
+    <string name="dir_longest">Longest first</string>
+    <string name="dir_shortest">Shortest first</string>
+    <string name="dir_recent">Latest first</string>
+    <string name="dir_earliest">Earliest first</string>
+    <string name="sort_folder">Sort this folder</string>
+    <string name="sort_folder_b">Only %1$s changes. Videos play in this order.</string>
 </resources>

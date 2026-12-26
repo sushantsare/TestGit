@@ -213,7 +213,7 @@ class WalkthroughTest {
         click("video:Lecture 1 - Intro.mp4"); Thread.sleep(2_500); compose.waitForIdle()
         if (!has("playPause")) click("playerSurface")
         click("playPause"); settle(); shot("player_clean_paused") // paused, so the short clip doesn't end mid-test
-        listOf("p:tools", "p:bookmarkAdd", "p:lock", "p:aspect", "p:rotate", "p:pip").forEach { if (!has(it)) problem("player misses $it") }
+        listOf("p:tools", "p:bookmarkAdd", "p:prev", "p:next", "p:lock", "p:aspect", "p:rotate", "p:pip").forEach { if (!has(it)) problem("player misses $it") }
         // corners: Tools far right of the bookmark; the lock bottom left; screen size, rotation, PiP bottom right
         runCatching {
             fun box(t: String) = compose.onAllNodesWithTag(t, useUnmergedTree = true).onFirst().fetchSemanticsNode().boundsInRoot

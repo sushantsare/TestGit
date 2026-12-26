@@ -1,5 +1,6 @@
 package com.sushant.vidone
 
+import androidx.compose.ui.graphics.Color
 import com.sushant.vidone.data.AbLoop
 import com.sushant.vidone.data.BugReport
 import com.sushant.vidone.data.Fade
@@ -9,9 +10,21 @@ import com.sushant.vidone.data.NaturalOrder
 import com.sushant.vidone.data.NewTag
 import com.sushant.vidone.data.Nomedia
 import com.sushant.vidone.data.Scanner
+import com.sushant.vidone.data.Settings
+import com.sushant.vidone.data.SortBy
+import com.sushant.vidone.data.SortPick
 import com.sushant.vidone.data.SubtitleParser
 import com.sushant.vidone.data.UsbKey
+import com.sushant.vidone.data.homeSort
+import com.sushant.vidone.data.sortOf
+import com.sushant.vidone.data.upgraded
+import com.sushant.vidone.data.withFolderSort
 import com.sushant.vidone.ui.FabScroll
+import com.sushant.vidone.ui.player.Aspect
+import com.sushant.vidone.ui.player.aspectScale
+import com.sushant.vidone.ui.theme.PlayerColors
+import com.sushant.vidone.ui.theme.Warmth
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -116,6 +129,49 @@ class LogicTest {
 
     @Test fun formatNamesAreShort() {
         assertEquals("H.265", Formats.name("video/hevc")); assertEquals("AC3", Formats.name("audio/ac3")); assertEquals("FOO", Formats.name("video/x-foo"))
+    }
+
+    @Test fun sortStartsAtoZAndOldPhonesMoveOnce() {
+        assertEquals(SortPick(SortBy.NAME, true), Settings().homeSort)
+        assertEquals(SortPick(SortBy.NAME, true), Settings().sortOf("/any"))
+        // saved by 1.3.0 with its default, newest first
+        val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        val old = json.decodeFromString(Settings.serializer(), """{"sortBy":"DATE","sortAsc":false,"theme":"DARK"}""").upgraded()
+        assertEquals(SortPick(SortBy.NAME, true), old.homeSort)
+        // from then on "newest first" is his own choice and survives a restart
+        val again = json.decodeFromString(Settings.serializer(), json.encodeToString(Settings.serializer(), old.copy(sortBy = SortBy.DATE, sortAsc = false))).upgraded()
+        assertEquals(SortPick(SortBy.DATE, false), again.homeSort)
+        // another choice made in 1.3.0 stays
+        assertEquals(SortPick(SortBy.SIZE, false), Settings(sortBy = SortBy.SIZE, sortAsc = false).upgraded().homeSort)
+    }
+
+    @Test fun aFolderKeepsItsOwnSort() {
+        val s = Settings().withFolderSort("/a", SortPick(SortBy.DATE, false))
+        assertEquals(SortPick(SortBy.DATE, false), s.sortOf("/a"))
+        assertEquals(SortPick(), s.sortOf("/b")); assertEquals(SortPick(), s.homeSort)
+        assertTrue("A to Z needs no entry", s.withFolderSort("/a", SortPick()).folderSorts.isEmpty())
+        assertEquals("the home sort never reaches into folders", SortPick(), s.copy(sortBy = SortBy.SIZE).sortOf("/b"))
+    }
+
+    @Test fun zoomPercentIsMeasuredAgainstFit() {
+        assertEquals(1f, aspectScale(Aspect.FIT, 1920, 1080, 2400, 1080)!!, 0.001f)
+        assertEquals(1.25f, aspectScale(Aspect.CROP, 1920, 1080, 2400, 1080)!!, 0.001f)
+        assertEquals(640f / 1920f, aspectScale(Aspect.ORIGINAL, 640, 360, 2400, 1080)!!, 0.001f)
+        assertEquals(null, aspectScale(Aspect.STRETCH, 1920, 1080, 2400, 1080))
+        assertEquals(null, aspectScale(Aspect.CROP, 0, 0, 2400, 1080))
+    }
+
+    @Test fun barsWarmUpWithoutAVisibleStep() {
+        assertEquals(0f, Warmth.ofBrightness(0.5f), 0f); assertEquals(1f, Warmth.ofBrightness(1f), 0f)
+        assertEquals(0f, Warmth.ofVolume(1f, 2f), 0f); assertEquals(1f, Warmth.ofVolume(1.5f, 1.5f), 0f); assertEquals(0f, Warmth.ofVolume(1f, 1f), 0f)
+        assertEquals(PlayerColors.lilac, Warmth.bar(0f)); assertEquals(Color(0xFFFF3B30), Warmth.bar(1f)); assertEquals(PlayerColors.white, Warmth.text(0f))
+        for (i in 1..100) {
+            for (f in listOf(Warmth::bar, Warmth::text)) {
+                val a = f((i - 1) / 100f); val b = f(i / 100f)
+                val step = maxOf(kotlin.math.abs(a.red - b.red), kotlin.math.abs(a.green - b.green), kotlin.math.abs(a.blue - b.blue))
+                assertTrue("step at $i: $step", step < 0.03f)
+            }
+        }
     }
 
     @Test fun bugReportHasEverythingClaudeNeeds() {
