@@ -2,6 +2,16 @@
 
 Play release notes come from here (≤ 500 characters per language). The app itself shows no "What's new" screen.
 
+## 1.3.0 · 26 Dec 2026
+- Simpler home: no tabs. VidOne on the left, a search lens and Settings on the right, then Folders / All videos / Recent. Playlists and Courses are gone; Network moved into Settings.
+- Folder and video cards follow Google's Material 3 Expressive list sizes and stand out more in dark and pure black. The count line shows the total size.
+- Round floating play button in the colour of the selected pill: hides as you scroll down, comes back as you scroll up. Settings can switch it off.
+- New player controls: plain icons without circles, play under a slim straight seek line that never grows, Tools and bookmark at the top right, lock at the bottom left. Status and navigation bars show with the controls.
+- When a video ends, the next one plays; after the last one the player closes. No Replay page.
+- USB drives: a plugged-in pen drive shows up on the home screen, plays directly and remembers where you stopped.
+- Plays far more formats (WMV, RMVB, VOB, DivX, MPEG-2, WMA sound...): a second engine takes over by itself when needed.
+- New black and white app icon. Kids lock removed. "Follow phone" is now "System".
+
 ## 1.2.1 · 24 Dec 2026
 - Pull down to refresh now stays on screen while the library is checked, instead of springing back at once.
 

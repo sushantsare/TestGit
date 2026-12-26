@@ -149,7 +149,7 @@ fun VideoRow(
     val sp = LocalSpacing.current
     val seg = shapes ?: LocalSegment.current ?: ListItemDefaults.segmentedShapes(0, 1)
     SegmentedListItem(
-        onClick = onClick, shapes = seg, onLongClick = onLongClick,
+        onClick = onClick, shapes = seg, onLongClick = onLongClick, verticalAlignment = Alignment.CenterVertically,
         colors = if (selected == true) segSelectedColors() else segColors(),
         modifier = modifier.testTag("video:${v.e.fileName}"),
         leadingContent = {
@@ -176,7 +176,7 @@ fun VideoRow(
         } else {
             null
         },
-    ) { Text(highlighted(v.e.title, highlight), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    ) { Text(highlighted(v.e.title, highlight), maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 
 /** Videos as a segmented group (short lists inside a scrolling column). */

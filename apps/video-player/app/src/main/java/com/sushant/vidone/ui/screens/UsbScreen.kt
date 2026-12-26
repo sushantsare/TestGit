@@ -28,6 +28,7 @@ import com.sushant.vidone.ui.theme.Dimens
 import com.sushant.vidone.ui.theme.LocalSpacing
 import com.sushant.vidone.ui.theme.Sym
 import com.sushant.vidone.ui.theme.VpShapes
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** "SanDisk USB · 21.4 GB free of 64 GB" on top of the folder list while a drive is plugged in. */
 @Composable
@@ -62,17 +63,21 @@ fun UsbScreen(vm: MainVm, id: String, path: String) {
     var tries by remember { mutableIntStateOf(0) }
     var listing by remember { mutableStateOf<UsbStore.Listing?>(null) }
     var metas by remember { mutableStateOf(mapOf<String, UsbStore.Meta>()) }
-    var inside by remember { mutableStateOf(mapOf<String, Pair<Int, Long>>()) }
+    var inside by remember { mutableStateOf(mapOf<String, Inside>()) }
     var sortSheet by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<Video?>(null) }
     LaunchedEffect(id, path, tries, drive != null) {
         val l = usb.list(id, path)
+        // what each folder holds, before the list shows: folders with nothing to play are left out (at most 1.5 s)
+        val counts = HashMap<String, Inside>()
+        withTimeoutOrNull(COUNT_LIMIT_MS) {
+            (l as? UsbStore.Listing.Ok)?.items?.filter { it.isDir }?.forEach { d ->
+                (usb.list(id, d.path) as? UsbStore.Listing.Ok)?.items?.let { all -> val v = all.filter { !it.isDir && Scanner.isVideo(it.name) }; counts[d.path] = Inside(v.size, v.sumOf { it.size }, all.count { it.isDir }) }
+            }
+        }
+        inside = counts
         listing = l
         val items = (l as? UsbStore.Listing.Ok)?.items ?: return@LaunchedEffect
-        // folder counts and video lengths fill in while the list is already on screen
-        items.filter { it.isDir }.take(MAX_COUNTED).forEach { d ->
-            (usb.list(id, d.path) as? UsbStore.Listing.Ok)?.items?.filter { !it.isDir && Scanner.isVideo(it.name) }?.let { v -> inside = inside + (d.path to (v.size to v.sumOf { it.size })) }
-        }
         items.filter { !it.isDir && Scanner.isVideo(it.name) }.forEach { v -> metas = metas + (v.path to usb.meta(v)) }
     }
     val allow = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -96,7 +101,7 @@ fun UsbScreen(vm: MainVm, id: String, path: String) {
 
                 is UsbStore.Listing.Ok -> {
                     val d = drive ?: return@Column
-                    val dirs = remember(l) { l.items.filter { it.isDir }.sortedWith(NaturalOrder.by { it.name }) }
+                    val dirs = remember(l, inside) { l.items.filter { it.isDir && inside[it.path]?.empty != true }.sortedWith(NaturalOrder.by { it.name }) }
                     val videos = remember(l, metas, states, s) {
                         val st = states.associateBy { it.key }
                         sortVideos(l.items.filter { !it.isDir && Scanner.isVideo(it.name) }.map { e -> e.toVideo(d, metas[e.path] ?: usb.knownMeta(e), st[UsbKey.of(d.id, e.path)]) }, s)
@@ -130,10 +135,12 @@ fun UsbScreen(vm: MainVm, id: String, path: String) {
     if (sortSheet) SortSheet(vm, s, library = false) { sortSheet = false }
 }
 
-private const val MAX_COUNTED = 60
+private const val COUNT_LIMIT_MS = 1_500L
+
+private data class Inside(val videos: Int, val size: Long, val folders: Int) { val empty get() = videos == 0 && folders == 0 }
 
 @Composable
-private fun DirGroup(dirs: List<UsbEntry>, inside: Map<String, Pair<Int, Long>>, onOpen: (UsbEntry) -> Unit) {
+private fun DirGroup(dirs: List<UsbEntry>, inside: Map<String, Inside>, onOpen: (UsbEntry) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
         dirs.forEachIndexed { i, d ->
             SegmentedListItem(
@@ -143,7 +150,12 @@ private fun DirGroup(dirs: List<UsbEntry>, inside: Map<String, Pair<Int, Long>>,
                         Icon(Sym.Folder, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
                 },
-                supportingContent = inside[d.path]?.let { (n, size) -> { Text(pluralStringResourceSafe(R.plurals.videos_count, n) + if (n > 0) " · " + Fmt.size(size) else "", maxLines = 1) } },
+                supportingContent = inside[d.path]?.let { x ->
+                    {
+                        Text(listOfNotNull(if (x.folders > 0) pluralStringResourceSafe(R.plurals.folders_count, x.folders) else null,
+                            if (x.videos > 0) pluralStringResourceSafe(R.plurals.videos_count, x.videos) + " · " + Fmt.size(x.size) else null).joinToString(" · "), maxLines = 1)
+                    }
+                },
             ) { Text(d.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }

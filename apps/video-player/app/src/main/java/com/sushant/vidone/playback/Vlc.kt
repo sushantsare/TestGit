@@ -259,8 +259,8 @@ class VlcPlayer(
 
             MediaPlayer.Event.EncounteredError -> fail()
 
-            // the position moves on its own; nothing to announce
-            MediaPlayer.Event.TimeChanged, MediaPlayer.Event.PositionChanged -> return
+            // the position moves on its own; only a late picture size (DVD files, OGV) needs announcing
+            MediaPlayer.Event.TimeChanged, MediaPlayer.Event.PositionChanged -> { if (size != VideoSize.UNKNOWN) return; readSize(); if (size == VideoSize.UNKNOWN) return }
         }
         invalidateState()
     }

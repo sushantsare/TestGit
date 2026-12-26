@@ -427,7 +427,7 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="usb_gone_t">USB drive removed</string>
     <string name="usb_gone_b">Connect it again to see its videos.</string>
     <string name="usb_allow_t">Allow this USB drive</string>
-    <string name="usb_allow_b">Android asks once per drive. On the next page, tap Use this folder, then Allow. VidOne only reads the drive.</string>
+    <string name="usb_allow_b">Android asks once per drive. On the next page, tap Use this folder, then Allow. If that is greyed out, open the folder with your videos first. VidOne only reads the drive.</string>
     <string name="usb_allow">Allow access</string>
     <string name="usb_wrong_place">That was another place. Pick the USB drive itself.</string>
     <string name="usb_removed">USB drive removed</string>
@@ -437,4 +437,11 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="d_engine">Plays with</string>
     <string name="engine_main">Main engine</string>
     <string name="engine_backup">Backup engine (VLC)</string>
+    <string-array name="subtitle_colours">
+        <item>White</item>
+        <item>Yellow</item>
+        <item>Green</item>
+        <item>Blue</item>
+        <item>Orange</item>
+    </string-array>
 </resources>

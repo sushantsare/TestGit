@@ -65,6 +65,8 @@ class MainVm(application: Application) : AndroidViewModel(application) {
     init {
         app.repo.rescan()
         app.usb.start()
+        // plugged in or pulled out: its videos must not stay in the normal lists
+        viewModelScope.launch { app.usb.drives.map { d -> d.map { it.id } }.distinctUntilChanged().drop(1).collect { app.repo.rescan() } }
         viewModelScope.launch { app.usb.removed.collect { say(app.getString(R.string.usb_removed)) } }
     }
 

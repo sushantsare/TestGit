@@ -21,7 +21,7 @@ class VpApp : Application() {
     lateinit var pin: PinStore
         private set
     val repo by lazy { Repo(this, db, appScope, prefs.settings) }
-    val usb by lazy { UsbStore(this, appScope) }
+    val usb by lazy { UsbStore(this, appScope).also { u -> repo.usbRoots = { u.drives.value.map { "/storage/${it.id}/" } } } }
     val engine by lazy { Engine(this, repo, prefs, usb, appScope) }
     val thumbs by lazy { Thumbs(this) }
 

@@ -53,13 +53,31 @@ object Scanner {
     }.getOrDefault(0L)
 
     /** A .dat file is only a video when it starts like one (Video CD or plain MPEG); most .dat files are something else. */
-    private fun isVcd(f: File): Boolean = f.length() > 1_000_000 && runCatching {
+    private fun isVcd(f: File): Boolean = f.length() > 1_000_000 && isMpegStream(f)
+
+    private fun isMpegStream(f: File): Boolean = runCatching {
         f.inputStream().use { s -> val b = ByteArray(12); s.read(b) == 12 && isVcdHeader(b) }
     }.getOrDefault(false)
 
     /** "RIFF....CDXA" or an MPEG program stream. Pure, unit-tested. */
     fun isVcdHeader(b: ByteArray): Boolean =
         (String(b, 0, 4, Charsets.ISO_8859_1) == "RIFF" && String(b, 8, 4, Charsets.ISO_8859_1) == "CDXA") || (b[0] == 0.toByte() && b[1] == 0.toByte() && b[2] == 1.toByte() && b[3] == 0xBA.toByte())
+
+    /** Videos Android lists without a length (WMV, FLV, some AVI): asks the backup engine, once per file. */
+    fun fillLengths(context: Context, listed: List<VideoEntity>, old: Map<String, VideoEntity>): List<VideoEntity> {
+        val notes = File(context.cacheDir, "no_length.txt")
+        val skip = runCatching { notes.readLines().toHashSet() }.getOrDefault(hashSetOf())
+        return listed.map { v ->
+            if (v.durationMs > 0) return@map v
+            val prev = old[v.path]
+            if (prev != null && prev.size == v.size && prev.durationMs > 0) return@map v.copy(durationMs = prev.durationMs, width = prev.width, height = prev.height)
+            val id = "${v.path}|${v.size}"
+            if (id in skip || !File(v.path).exists()) return@map v
+            val info = com.sushant.vidone.playback.VlcLib.probe(context, v.path)
+            if (info == null || info.durationMs <= 0) { runCatching { notes.appendText(id + "\n") }; return@map v }
+            v.copy(durationMs = info.durationMs, width = if (v.width > 0) v.width else info.width, height = if (v.height > 0) v.height else info.height)
+        }
+    }
 
     /**
      * Video files Android leaves out of its own list because it doesn't know their type (RMVB, OGM, DIVX...): walks the
@@ -78,13 +96,14 @@ object Scanner {
                 val name = f.name
                 if ((!isVideo(name) && !(name.endsWith(".dat", ignoreCase = true) && isVcd(f))) || f.path in known || !f.isFile || f.length() == 0L) return@forEach
                 val prev = old[f.path]
-                if (prev != null && prev.size == f.length() && prev.durationMs > 0) { out += prev; return@forEach }
+                if (prev != null && prev.size == f.length() && prev.mediaId == 0L) { out += prev; return@forEach }
                 val id = "${f.path}|${f.length()}"
                 if (id in skip) return@forEach
                 val info = com.sushant.vidone.playback.VlcLib.probe(context, f.path)?.takeIf { it.video != null }
-                if (info == null) { runCatching { notes.appendText(id + "\n") }; return@forEach }
+                // DVD files don't say what is inside until they play: a real one is listed without its length
+                if (info == null && !isMpegStream(f)) { runCatching { notes.appendText(id + "\n") }; return@forEach }
                 out += VideoEntity(path = f.path, uri = android.net.Uri.fromFile(f).toString(), folder = f.parent ?: return@forEach, title = Fmt.titleOf(f.name), fileName = f.name,
-                    durationMs = info.durationMs, size = f.length(), width = info.width, height = info.height, dateAdded = f.lastModified(), mediaId = 0)
+                    durationMs = info?.durationMs ?: 0, size = f.length(), width = info?.width ?: 0, height = info?.height ?: 0, dateAdded = f.lastModified(), mediaId = 0)
             }
         }
         return out
@@ -106,5 +125,5 @@ object Scanner {
 
     val videoExt = setOf("mp4", "mkv", "webm", "avi", "mov", "3gp", "m4v", "ts", "flv", "wmv", "mpg", "mpeg", "m2ts", "vob", "ogv",
         "mts", "rm", "rmvb", "asf", "divx", "f4v", "3g2", "mxf", "ogm", "m2v", "mpv", "m1v", "mp2v", "tp", "trp", "nsv", "amv", "wtv", "dv", "mjpeg", "mjpg")
-    fun isVideo(name: String) = name.substringAfterLast('.').lowercase() in videoExt
+    fun isVideo(name: String) = name.substringAfterLast('.', "").lowercase() in videoExt
 }

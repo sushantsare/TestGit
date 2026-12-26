@@ -18,7 +18,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -207,13 +209,13 @@ fun SubtitleStyleScreen(vm: MainVm) {
             }
             GroupTitle(stringResource(R.string.colour))
             Row(Modifier.padding(horizontal = sp.xl), horizontalArrangement = Arrangement.spacedBy(sp.m + sp.xxs)) {
-                val selectedLabel = stringResource(R.string.selected)
+                val colourNames = androidx.compose.ui.res.stringArrayResource(R.array.subtitle_colours)
                 SubtitlePalette.forEachIndexed { i, c ->
                     val on = s.subColor == argb(c)
                     Box(Modifier.size(Dimens.colorDot).clip(CircleShape).background(c)
                         .border(if (on) Dimens.border * 3 else Dimens.border, if (on) MaterialTheme.colorScheme.primary else LocalVp.current.cardBorder, CircleShape)
                         .clickable { vm.updateSettings { it.copy(subColor = argb(c)) } }.testTag("subcolor_$i")
-                        .semantics { if (on) contentDescription = selectedLabel }, contentAlignment = Alignment.Center) {
+                        .semantics { contentDescription = colourNames[i]; selected = on; role = Role.RadioButton }, contentAlignment = Alignment.Center) {
                         if (on) Icon(Sym.Check, null, tint = PlayerColors.onLight)
                     }
                 }

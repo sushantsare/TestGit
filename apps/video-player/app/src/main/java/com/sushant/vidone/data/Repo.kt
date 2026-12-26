@@ -114,16 +114,22 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
     /** Debug builds only: seeded test videos (MainActivity --ei seed) survive rescans. */
     @Volatile var keepSeeded = false
 
+    /** Folders of the plugged-in USB drives ("/storage/ABCD-1234/"). */
+    @Volatile var usbRoots: () -> List<String> = { emptyList() }
+
     fun rescan() {
         // set at once (not inside the coroutine), so pull-to-refresh sees "refreshing" the moment it is released
         if (!_scanning.compareAndSet(false, true)) return
         scope.launch(Dispatchers.IO) {
             try {
-                val before = dao.allVideos()
-                val listed = Scanner.scan(context)
+                val before = dao.allVideos(); val old = before.associateBy { it.path }
+                // a USB drive has its own card: phones that index drives would show its videos twice
+                val drives = usbRoots()
+                val listed = Scanner.scan(context).filter { v -> drives.none { v.path.startsWith(it) } }
+                    .map { v -> if (v.durationMs > 0) v else old[v.path]?.takeIf { it.size == v.size && it.durationMs > 0 }?.let { v.copy(durationMs = it.durationMs, width = it.width, height = it.height) } ?: v }
                 publish(listed, before.map { it.path }.toSet(), partial = true)
                 // then the types Android doesn't list (this can take a moment: the usual videos are on screen already)
-                val found = listed + Scanner.scanRare(context, listed.map { it.path }.toSet(), before.associateBy { it.path }, settings.value.respectNomedia)
+                val found = Scanner.fillLengths(context, listed, old) + Scanner.scanRare(context, listed.map { it.path }.toSet(), old, settings.value.respectNomedia)
                 publish(found, before.map { it.path }.toSet(), partial = false)
             } finally { _scanning.value = false }
         }

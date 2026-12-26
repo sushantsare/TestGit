@@ -144,7 +144,8 @@ class WalkthroughTest {
         if (has("intro")) shot("intro") // CI disables animations, so the intro is skipped there
         waitTag("step_count", 10_000); shot("setup_1_welcome")
         click("setup_next"); settle(); shot("setup_2_files")
-        click("setup_skip_files"); settle(); shot("setup_3_layout")
+        // the format and USB tests before this one already gave file access: then the step only has Next
+        click(if (has("setup_skip_files")) "setup_skip_files" else "setup_next"); settle(); shot("setup_3_layout")
         click("setup_layout_EVERYTHING"); settle(); shot("setup_3_layout_mx")
         click("setup_layout_CLEAN"); settle()
         click("setup_next"); settle(); shot("setup_4_look")

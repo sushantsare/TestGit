@@ -244,6 +244,20 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         }
     }
 
+    /**
+     * The phone's decoder accepted the video but never draws a frame (MPEG-1 on many phones): after 2.5 s of playing
+     * with a visible screen and no picture, the backup engine takes over.
+     */
+    private var blindMs = 0L
+    private fun checkPicture(dt: Long) {
+        val p = exo ?: return
+        val onScreen = screens > 0 && p.surfaceSize.width > 0 && p.surfaceSize.height > 0
+        val drawn = (p.videoDecoderCounters?.renderedOutputBufferCount ?: 0) > 0
+        if (!onScreen || drawn || !p.currentTracks.isTypeSelected(C.TRACK_TYPE_VIDEO)) { blindMs = 0; return }
+        blindMs += dt.coerceAtMost(1000)
+        if (blindMs >= NO_PICTURE_MS) { blindMs = 0; set { it.copy(positionMs = (it.positionMs - NO_PICTURE_MS).coerceAtLeast(0)) }; switchToBackup() }
+    }
+
     private fun loadSidecars(item: PlayItem) {
         if (!item.key.startsWith("/") && !UsbKey.isUsb(item.key)) return
         scope.launch {
@@ -611,6 +625,7 @@ class Engine(private val context: Context, private val repo: Repo, private val p
                 if (p.isPlaying) {
                     watchMs += dt.coerceAtMost(1000); if (watchMs >= 60_000) { Diagnostics.count(context, "watch_minutes"); watchMs -= 60_000 }
                     if (now - lastSave > 5000) saveNow()
+                    checkPicture(dt)
                 }
                 if (u.sleepEndsAt in 1..System.currentTimeMillis()) { p.pause(); set { it.copy(sleepEndsAt = 0) } }
             }
@@ -637,6 +652,9 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     /** The current video's frame size, for automatic rotation. */
     val isLandscapeVideo get() = _ui.value.videoW >= _ui.value.videoH
 }
+
+/** Playing on screen this long without a single picture means the phone's decoder can't do it. */
+private const val NO_PICTURE_MS = 2_500L
 
 /** ExoPlayer errors that mean "this format is not for me" (never network, missing files, permission or DRM). */
 private val FORMAT_ERRORS = setOf(

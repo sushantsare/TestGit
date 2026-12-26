@@ -101,6 +101,7 @@ class UsbTest {
                 shot("home_card")
                 click("usb_card")
                 if (!until(8_000) { has("video:Old clip.wmv") }) problem("video on the drive not listed")
+                if (has("usbdir:Alarms")) problem("empty folders of the drive are listed")
                 Thread.sleep(2_500); shot("drive_root")
                 click("usbdir:Lectures"); until(8_000) { has("video:Lecture 2 - AC3 audio.mkv") }; Thread.sleep(2_000); shot("drive_folder")
                 click("videoMenu:Lecture 1 - Intro.mp4"); shot("drive_video_menu")
