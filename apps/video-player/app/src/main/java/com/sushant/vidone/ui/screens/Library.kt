@@ -196,14 +196,17 @@ fun CountRow(count: String, grid: Boolean, onSort: () -> Unit, onGrid: () -> Uni
 private fun FolderList(modifier: Modifier, folders: List<Folder>, drives: List<UsbDrive>, s: Settings, selected: String?, onOpen: (Folder) -> Unit, onMenu: (Folder) -> Unit) {
     val sp = LocalSpacing.current
     val nav = LocalNav.current
+    val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
+    TopOnNewSort(s.homeSort) { listState.scrollToItem(0); gridState.scrollToItem(0) }
     if (s.libraryGrid) {
-        LazyVerticalGrid(GridCells.Adaptive(Dimens.illustrationFirst - sp.l), modifier,
+        LazyVerticalGrid(GridCells.Adaptive(Dimens.illustrationFirst - sp.l), modifier, gridState,
             contentPadding = PaddingValues(start = sp.m, end = sp.m, top = sp.xs, bottom = Dimens.resumeFab + sp.xl), horizontalArrangement = Arrangement.spacedBy(sp.s), verticalArrangement = Arrangement.spacedBy(sp.s)) {
             drives.forEach { d -> item(key = "usb${d.id}", span = { GridItemSpan(maxLineSpan) }) { UsbCard(d) { nav.navigate("usb/${enc(d.id)}") } } }
             items(folders, key = { it.path }) { f -> FolderCell(f, selected == f.path, { onOpen(f) }, { onMenu(f) }) }
         }
     } else {
-        LazyColumn(modifier, contentPadding = PaddingValues(top = sp.xs, bottom = Dimens.resumeFab + sp.xl)) {
+        LazyColumn(modifier, listState, contentPadding = PaddingValues(top = sp.xs, bottom = Dimens.resumeFab + sp.xl)) {
             drives.forEach { d ->
                 item(key = "usb${d.id}") { UsbCard(d, Modifier.padding(horizontal = sp.l).padding(bottom = sp.s)) { nav.navigate("usb/${enc(d.id)}") } }
             }
@@ -295,24 +298,34 @@ private fun AllVideos(vm: MainVm, videos: List<Video>, s: Settings, fabScroll: F
             EmptyState(Sym.SearchOff, stringResource(R.string.no_match_t), stringResource(R.string.no_match_b),
                 action = stringResource(R.string.clear_filters), onAction = { filter = VFilter.ALL })
         } else {
-            VideoListOrGrid(list, s.folderGrid, onPlay = { v -> vm.play(ctx, list, list.indexOf(v)) }, onMenu = { v -> onMenu(v, list) })
+            VideoListOrGrid(list, s.folderGrid, onPlay = { v -> vm.play(ctx, list, list.indexOf(v)) }, onMenu = { v -> onMenu(v, list) }, sort = s.homeSort)
         }
     }
+}
+
+/** A new sort starts at the top; without this the list stays with the video that was at the top before. */
+@Composable
+fun TopOnNewSort(sort: SortPick?, toTop: suspend () -> Unit) {
+    var last by rememberSaveable { mutableStateOf(sort?.toString()) }
+    LaunchedEffect(sort) { if (sort?.toString() != last) { last = sort?.toString(); toTop() } }
 }
 
 /** Videos as an Expressive grouped list of cards, or a grid of cards. */
 @Composable
 fun VideoListOrGrid(list: List<Video>, grid: Boolean, onPlay: (Video) -> Unit, onMenu: (Video) -> Unit, header: (@Composable () -> Unit)? = null,
-    selection: Set<String>? = null, onLongPress: ((Video) -> Unit)? = null, bottomSpace: Dp = Dimens.resumeFab + LocalSpacing.current.xl) {
+    selection: Set<String>? = null, onLongPress: ((Video) -> Unit)? = null, bottomSpace: Dp = Dimens.resumeFab + LocalSpacing.current.xl, sort: SortPick? = null) {
     val sp = LocalSpacing.current
+    val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
+    TopOnNewSort(sort) { listState.scrollToItem(0); gridState.scrollToItem(0) }
     if (grid) {
-        LazyVerticalGrid(GridCells.Adaptive(Dimens.illustrationFirst - sp.s), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = sp.m, end = sp.m, bottom = bottomSpace),
+        LazyVerticalGrid(GridCells.Adaptive(Dimens.illustrationFirst - sp.s), Modifier.fillMaxSize(), gridState, contentPadding = PaddingValues(start = sp.m, end = sp.m, bottom = bottomSpace),
             horizontalArrangement = Arrangement.spacedBy(sp.s), verticalArrangement = Arrangement.spacedBy(sp.s)) {
             if (header != null) item(span = { GridItemSpan(maxLineSpan) }) { header() }
             items(list, key = { it.key }) { v -> VideoCell(v, { onPlay(v) }, { onMenu(v) }, onLongClick = onLongPress?.let { f -> { f(v) } }, selected = selection?.contains(v.key)) }
         }
     } else {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomSpace)) {
+        LazyColumn(Modifier.fillMaxSize(), listState, contentPadding = PaddingValues(bottom = bottomSpace)) {
             if (header != null) item { header() }
             itemsGrouped(list, onPlay, onMenu, selection, onLongPress)
         }
@@ -397,7 +410,8 @@ private fun directions(by: SortBy): List<Pair<Boolean, Int>> = when (by) {
 @Composable
 fun SortSheet(pick: SortPick, onPick: (SortPick) -> Unit, onDismiss: () -> Unit, folder: String? = null, extra: @Composable () -> Unit = {}) {
     val sp = LocalSpacing.current
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // opens in full: half open, the direction buttons would sit under the navigation bar on tablets
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = sp.xl)) {
             Text(stringResource(if (folder == null) R.string.sort_view else R.string.sort_folder), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = sp.xl).padding(bottom = sp.xs))
             if (folder != null) {

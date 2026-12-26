@@ -141,7 +141,7 @@ fun FolderContent(vm: MainVm, folder: Folder, modifier: Modifier, onMenu: (Video
                 onPlay = { v -> if (selection != null) onSelect?.invoke(v.key) else vm.play(ctx, list, list.indexOf(v).coerceAtLeast(0)) },
                 onMenu = { v -> onMenu(v, list) }, header = header, selection = selection,
                 // long-press selects (folder page); in the tablet side pane, where there is no selection mode, it opens the menu
-                onLongPress = onSelect?.let { f -> { v: Video -> f(v.key) } } ?: { v: Video -> onMenu(v, list) })
+                onLongPress = onSelect?.let { f -> { v: Video -> f(v.key) } } ?: { v: Video -> onMenu(v, list) }, sort = s.sortOf(folder.path))
         }
     }
 }

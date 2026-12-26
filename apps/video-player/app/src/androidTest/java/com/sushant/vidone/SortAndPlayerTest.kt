@@ -95,8 +95,10 @@ class SortAndPlayerTest {
                 val s = app.prefs.now
                 if (s.sortOf(dir.path) != SortPick(SortBy.DATE, false)) problem("folder sort not saved: ${s.folderSorts}")
                 if (s.sortBy != SortBy.NAME || s.sortOf("/other") != SortPick()) problem("one folder's sort changed other lists")
-                if (!until(4_000) { box("video:Episode 16.mp4").top < box("video:Episode 15.mp4").top }) problem("newest first did not reorder the folder")
                 click("sort_NAME"); Thread.sleep(400)
+                click("sortdir_1")
+                if (!until(4_000) { box("video:Episode 16.mp4").top < box("video:Episode 15.mp4").top && !has("video:Episode 1.mp4") }) problem("Z to A does not start at the top with episode 16")
+                shot("folder_z_to_a"); click("sortdir_0"); if (!until(4_000) { has("video:Episode 1.mp4") }) problem("back to A to Z does not start at the top")
                 if (app.prefs.now.folderSorts.isNotEmpty()) problem("back to A to Z should clear the folder's own pick")
                 inst.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK); Thread.sleep(900)
 
@@ -114,9 +116,10 @@ class SortAndPlayerTest {
                 main { app.engine.setRepeatOne(true) }
                 pinchAndBars()
 
+                main { app.engine.pause() } // paused: the controls stay
                 showControls(); click("p:aspect"); click("aspect:CROP"); shot("zoom_crop")
                 if (!has("zoom_text")) problem("no number after picking Crop")
-                Thread.sleep(2_000); if (has("zoom_text")) problem("Crop number stays")
+                compose.mainClock.advanceTimeBy(2_500); if (has("zoom_text")) problem("Crop number stays")
 
                 // phone held upright: two rows, nothing on top of anything
                 showControls(); click("p:rotate"); Thread.sleep(2_500); showControls(); shot("player_upright"); transportLayout("rotated")
@@ -151,7 +154,7 @@ class SortAndPlayerTest {
         if (!has("zoom_text")) problem("no zoom number while pinching")
         if (has("side_bar")) problem("side bar shows while pinching")
         surface.performTouchInput { up(0); up(1) }
-        Thread.sleep(2_000)
+        compose.mainClock.advanceTimeBy(2_500) // under a compose test, delays run on the test's clock; HideInRealTimeTest uses the real one
         if (has("zoom_text")) problem("zoom number stays after the fingers lift")
         if (has("side_bar")) problem("side bar stays after a pinch")
         for ((name, x) in listOf("brightness" to 0.25f, "volume" to 0.75f)) {
@@ -164,7 +167,7 @@ class SortAndPlayerTest {
                 shot("bar_${name}_$i")
                 surface.performTouchInput { up() }
             }
-            Thread.sleep(2_000)
+            compose.mainClock.advanceTimeBy(2_500)
             if (has("side_bar")) problem("$name bar stays")
         }
         main { app.engine.setBoost(100) }

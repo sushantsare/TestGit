@@ -115,14 +115,17 @@ fun UsbScreen(vm: MainVm, id: String, path: String) {
                     CountRow(count, s.folderGrid, onSort = { sortSheet = true }) { vm.updateSettings { it.copy(folderGrid = !it.folderGrid) } }
                     val play: (Video) -> Unit = { v -> vm.play(ctx, videos, videos.indexOf(v).coerceAtLeast(0)) }
                     val open: (UsbEntry) -> Unit = { e -> nav.navigate("usb/${enc(id)}?path=${enc(e.path)}") }
+                    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+                    val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+                    TopOnNewSort(s.sortOf(UsbKey.of(id, path))) { listState.scrollToItem(0); gridState.scrollToItem(0) }
                     if (s.folderGrid) {
-                        LazyVerticalGrid(GridCells.Adaptive(Dimens.illustrationFirst - sp.s), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = sp.l, end = sp.l, bottom = sp.xl),
+                        LazyVerticalGrid(GridCells.Adaptive(Dimens.illustrationFirst - sp.s), Modifier.fillMaxSize(), gridState, contentPadding = PaddingValues(start = sp.l, end = sp.l, bottom = sp.xl),
                             horizontalArrangement = Arrangement.spacedBy(sp.s), verticalArrangement = Arrangement.spacedBy(sp.s)) {
                             item(span = { GridItemSpan(maxLineSpan) }) { DirGroup(dirs, inside, open) }
                             items(videos, key = { it.key }) { v -> VideoCell(v, { play(v) }, { menuFor = v }) }
                         }
                     } else {
-                        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = sp.xl)) {
+                        LazyColumn(Modifier.fillMaxSize(), listState, contentPadding = PaddingValues(bottom = sp.xl)) {
                             if (dirs.isNotEmpty()) item { Box(Modifier.padding(horizontal = sp.l).padding(bottom = sp.m)) { DirGroup(dirs, inside, open) } }
                             itemsGrouped(videos, onPlay = play, onMenu = { menuFor = it })
                         }

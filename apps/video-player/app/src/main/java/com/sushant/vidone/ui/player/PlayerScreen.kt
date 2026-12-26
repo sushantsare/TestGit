@@ -347,7 +347,11 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
                 Text("${Fmt.duration(p)} / ${Fmt.duration(ui.durationMs)}", color = PC.dim2, style = MaterialTheme.typography.titleSmall)
             }
         }
-        hud?.let { h -> HudBar(h, Modifier.align(if (h.icon == Sym.LightModeFilled) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = Dimens.chipHeight)) }
+        hud?.let { h ->
+            HudBar(h, Modifier.align(if (h.icon == Sym.LightModeFilled) Alignment.CenterStart else Alignment.CenterEnd)
+                // clear of the seek line and its times while the controls show
+                .padding(horizontal = Dimens.chipHeight).padding(bottom = if (controls && side) Dimens.touchTarget else Dimens.none))
+        }
 
         androidx.compose.animation.AnimatedVisibility(zoomShown, Modifier.align(Alignment.Center), enter = fadeIn(PlayerMotion.show()), exit = fadeOut(PlayerMotion.hide())) {
             Text(zoomText, color = PC.white, style = PlayerNumber.copy(shadow = TextShadow), textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = Space.xl).testTag("zoom_text"))
