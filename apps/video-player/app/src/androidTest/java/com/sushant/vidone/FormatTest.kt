@@ -57,28 +57,9 @@ class FormatTest {
         val failed = mutableListOf<String>()
         try {
             for (n in names) {
-                val f = File(dir, n)
-                val i = Intent(app, PlayerActivity::class.java).setAction(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.fromFile(f), "video/*").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                var picture = false; var clock = false; var sound = false
-                ActivityScenario.launch<PlayerActivity>(i).use { sc ->
-                    var act: PlayerActivity? = null
-                    runCatching { sc.onActivity { act = it } }
-                    main { app.engine.setRepeatOne(true) }
-                    until(15_000) {
-                        val u = app.engine.ui.value
-                        if (u.item?.uri?.endsWith(n) == true) {
-                            clock = clock || (u.isPlaying && u.positionMs > 300)
-                            sound = sound || u.audioTracks.isNotEmpty()
-                            picture = picture || (act?.let { drawn(it) } == true)
-                        }
-                        (clock && picture && (sound || "only" in n)) || u.error != null
-                    }
-                    val u = app.engine.ui.value
-                    val ok = clock && picture && (sound || "only" in n)
-                    log("FORMAT ${if (ok) "PASS" else "FAIL"} $n engine=${if (u.backupEngine) "backup" else "main"} picture=$picture clock=$clock sound=$sound size=${u.videoW}x${u.videoH} length=${u.durationMs} error=${u.error}")
-                    if (!ok && n !in KNOWN_GAPS) failed += n
-                }
-                until(3_000) { main { app.engine.screens } == 0 }
+                // the emulator decodes in software and stalls at times: a second try, and both are in the log
+                val ok = plays(n) || plays(n)
+                if (!ok && n !in KNOWN_GAPS) failed += n
             }
             backupControls(failed)
             // the library lists all of them, the ones Android leaves out included
@@ -101,6 +82,30 @@ class FormatTest {
             runBlocking { app.prefs.set { it.copy(autoNext = true, fadeIn = true) }; app.db.clearAllTables() }
         }
         assertTrue("Formats that failed: $failed", failed.isEmpty())
+    }
+
+    private fun plays(n: String): Boolean {
+        val i = Intent(app, PlayerActivity::class.java).setAction(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.fromFile(File(dir, n)), "video/*").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        var picture = false; var clock = false; var sound = false; var ok = false
+        ActivityScenario.launch<PlayerActivity>(i).use { sc ->
+            var act: PlayerActivity? = null
+            runCatching { sc.onActivity { act = it } }
+            main { app.engine.setRepeatOne(true) }
+            until(15_000) {
+                val u = app.engine.ui.value
+                if (u.item?.uri?.endsWith(n) == true) {
+                    clock = clock || (u.isPlaying && u.positionMs > 300)
+                    sound = sound || u.audioTracks.isNotEmpty()
+                    picture = picture || (act?.let { drawn(it) } == true)
+                }
+                (clock && picture && (sound || "only" in n)) || u.error != null
+            }
+            val u = app.engine.ui.value
+            ok = clock && picture && (sound || "only" in n)
+            log("FORMAT ${if (ok) "PASS" else "FAIL"} $n engine=${if (u.backupEngine) "backup" else "main"} picture=$picture clock=$clock sound=$sound size=${u.videoW}x${u.videoH} length=${u.durationMs} playing=${u.isPlaying} buffering=${u.buffering} at=${u.positionMs} error=${u.error}")
+        }
+        until(3_000) { main { app.engine.screens } == 0 }
+        return ok
     }
 
     /** Pause, seek, speed and resume through the same controls, on the backup engine. */

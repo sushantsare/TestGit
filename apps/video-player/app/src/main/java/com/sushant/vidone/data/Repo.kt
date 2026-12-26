@@ -36,9 +36,11 @@ data class Folder(
     val path: String, val name: String, val videos: List<Video>,
 ) {
     val count get() = videos.size
-    val size get() = videos.sumOf { it.e.size }
-    val newCount get() = videos.count { it.isNew }
-    val latest get() = videos.maxOfOrNull { it.e.dateAdded } ?: 0
+
+    // worked out once per folder, not on every frame of a scroll
+    val size by lazy { videos.sumOf { it.e.size } }
+    val newCount by lazy { videos.count { it.isNew } }
+    val latest by lazy { videos.maxOfOrNull { it.e.dateAdded } ?: 0 }
 }
 
 data class Library(

@@ -73,6 +73,9 @@ fun sortFolders(list: List<Folder>, s: Settings): List<Folder> {
     return if (s.sortAsc) list.sortedWith(c) else list.sortedWith(c.reversed())
 }
 
+/** Tablets: the folder list takes a little less than half (mockup 17). */
+private const val LIST_PANE = 0.45f
+
 /**
  * Home (mockups-1.3): VidOne · lens · gear, the connected Folders / All videos / Recent group, one count line with
  * Sort and List/Grid on the same centre line, a USB card while a drive is plugged in, then the segmented list.
@@ -142,9 +145,9 @@ fun LibraryScreen(vm: MainVm) {
                         } else if (expanded) {
                             val sel = selectedFolder?.let { p -> visibleFolders.firstOrNull { it.path == p } } ?: visibleFolders.firstOrNull()
                             Row(Modifier.fillMaxSize()) {
-                                FolderList(Modifier.widthIn(max = Dimens.contentMaxWidth / 2).fillMaxHeight(), visibleFolders, drives, s, selected = sel?.path,
+                                FolderList(Modifier.weight(LIST_PANE).fillMaxHeight(), visibleFolders, drives, s, selected = sel?.path,
                                     onOpen = { selectedFolder = it.path }, onMenu = { folderMenu = it })
-                                if (sel != null) FolderContent(vm, sel, Modifier.weight(1f), title = true, onMenu = { v, q -> menuFor = v; menuQueue = q })
+                                if (sel != null) FolderContent(vm, sel, Modifier.weight(1f - LIST_PANE), title = true, onMenu = { v, q -> menuFor = v; menuQueue = q })
                             }
                         } else {
                             FolderList(Modifier.fillMaxSize(), visibleFolders, drives, s, selected = null,

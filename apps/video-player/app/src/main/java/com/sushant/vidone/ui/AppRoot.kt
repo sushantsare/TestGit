@@ -203,16 +203,16 @@ fun HomeScaffold(scroll: FabScroll, fab: @Composable () -> Unit, content: @Compo
         floatingActionButton = fab,
         snackbarHost = { SwipeSnackbarHost(LocalSnack.current.host) },
         containerColor = MaterialTheme.colorScheme.background,
-        content = { pad -> PageBox(pad, scroll, content) },
+        content = { pad -> PageBox(pad, scroll, wide = true, content = content) },
     )
 }
 
-/** Page content, capped at the max width and centred on wide windows, reporting its scrolling to [scroll]. */
+/** Page content, capped at the max width and centred on wide windows (not [wide]: home uses the whole tablet), reporting its scrolling to [scroll]. */
 @Composable
-private fun PageBox(pad: PaddingValues, scroll: FabScroll?, content: @Composable (PaddingValues) -> Unit) {
+private fun PageBox(pad: PaddingValues, scroll: FabScroll?, wide: Boolean = false, content: @Composable (PaddingValues) -> Unit) {
     val watched = if (scroll != null) Modifier.nestedScroll(scroll) else Modifier
     Box(Modifier.fillMaxSize().then(watched), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.fillMaxHeight().widthIn(max = Dimens.contentMaxWidth)) { content(pad) }
+        Box(if (wide) Modifier.fillMaxSize() else Modifier.fillMaxHeight().widthIn(max = Dimens.contentMaxWidth)) { content(pad) }
     }
 }
 
@@ -281,7 +281,7 @@ fun InnerScaffold(
         floatingActionButton = fab,
         snackbarHost = { SwipeSnackbarHost(LocalSnack.current.host) },
         containerColor = MaterialTheme.colorScheme.background,
-        content = { pad -> PageBox(pad, fabScroll, content) },
+        content = { pad -> PageBox(pad, fabScroll, content = content) },
     )
 }
 

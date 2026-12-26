@@ -281,8 +281,17 @@ class VlcPlayer(
 
             MediaPlayer.Event.EncounteredError -> fail()
 
-            // the position moves on its own; only a late picture size (DVD files, OGV) needs announcing
-            MediaPlayer.Event.TimeChanged, MediaPlayer.Event.PositionChanged -> { if (size != VideoSize.UNKNOWN) return; readSize(); if (size == VideoSize.UNKNOWN) return }
+            // the position moves on its own; only a late start or picture size (DVD files, OGV) needs announcing
+            MediaPlayer.Event.TimeChanged, MediaPlayer.Event.PositionChanged -> {
+                // time moves, so it plays: some files never report "buffered 100 %" and would keep the spinner forever
+                val stuck = state == Player.STATE_BUFFERING && started
+                if (stuck) state = Player.STATE_READY
+                if (size == VideoSize.UNKNOWN) {
+                    readSize()
+                } else if (!stuck) {
+                    return
+                }
+            }
         }
         invalidateState()
     }

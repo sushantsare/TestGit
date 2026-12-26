@@ -18,6 +18,7 @@ echo "== $NAME e2e on Android $(adb shell getprop ro.build.version.release) ($TA
 adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1
 crashes() { adb logcat -d | grep -A3 "FATAL EXCEPTION" | grep -c "Process: $PKG"; }
 anrs() { adb logcat -d | grep "ANR in $PKG" | grep -vc "leakcanary"; }
+tap_text() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; local b=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -m1 "text=\"$1\"" | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' '); set -- $b; [ -n "$4" ] && adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep 2; }
 start_debug() { adb shell am start -W -n $ACT --ez skipSetup true "$@" > /tmp/start.txt 2>&1; sleep 3; }
 
 # ---------- smoke on every API level: the release APK, what he installs
@@ -55,6 +56,18 @@ for i in $(seq 1 10); do adb shell am force-stop $PKG; sleep 1; adb shell am sta
 adb logcat -d -s VidOneStart:I ActivityTaskManager:I | grep -E "VidOneStart|Displayed com.sushant" > $A/T6-trace.txt
 echo "T6 cold_median_ms=$(sort -n $A/T6-cold.txt | sed -n '5p')" >> $LOG
 for i in $(seq 1 5); do adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell am start -W -n $ACT | grep TotalTime | awk '{print $2}'; done > $A/T6-warm.txt
+# T7r scrolling in the release APK (what ships) on 150 real files; the emulator draws in software, so Android's own
+# Settings app is measured the same way as the yardstick
+adb shell appops set $PKG MANAGE_EXTERNAL_STORAGE allow
+adb shell 'mkdir -p /sdcard/Movies/Rows; for i in $(seq 100 249); do cp /sdcard/Movies/E2E/clip.mp4 /sdcard/Movies/Rows/Clip$i.mp4; done'
+adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; sleep 4
+adb shell am force-stop $PKG; adb shell am start -W -n $ACT >/dev/null; sleep 4; tap_text "Skip setup"; sleep 2; tap_text "All videos"; sleep 5
+scroll_stats() { adb shell dumpsys gfxinfo $1 reset >/dev/null; for i in $(seq 1 8); do adb shell input swipe 540 1700 540 500 120; sleep 0.4; done; for i in $(seq 1 8); do adb shell input swipe 540 700 540 1900 120; sleep 0.4; done; adb shell dumpsys gfxinfo $1 | grep -E "Total frames|Janky frames:|50th percentile|90th percentile" | tr -s ' \n' ' '; }
+adb exec-out screencap -p > $OUT/screens/T7r_list.png
+echo "T7r release: $(scroll_stats $PKG)" >> $LOG
+adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 4; echo "T7r yardstick (Android Settings): $(scroll_stats com.android.settings)" >> $LOG
+adb shell am force-stop com.android.settings; adb shell rm -r /sdcard/Movies/Rows
+adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; sleep 2
 # back to debug for the rest
 adb uninstall $PKG >/dev/null 2>&1; adb install -r -t "$DBG" >/dev/null 2>&1
 # T13 large data + T7 jank on the longest list
@@ -104,7 +117,6 @@ adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural >/dev
 W=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f1); H=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f2)
 back_swipe() { adb shell input swipe 2 $((H/2)) $((W/2)) $((H/2)) 450; sleep 1.5; }
 top_pkg() { adb shell dumpsys activity activities | grep -m1 "topResumedActivity\|mResumedActivity" | grep -o "$PKG/[A-Za-z.]*" | head -1; }
-tap_text() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; local b=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -m1 "text=\"$1\"" | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' '); set -- $b; [ -n "$4" ] && adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep 2; }
 playing() { adb shell dumpsys media_session | grep -m1 -o "state=PlaybackState {state=[A-Z_]*" | grep -c PLAYING; }
 BACK_FAILS=0
 for r in home network settings about; do

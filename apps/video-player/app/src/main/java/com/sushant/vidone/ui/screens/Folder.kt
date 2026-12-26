@@ -105,10 +105,11 @@ fun FolderContent(vm: MainVm, folder: Folder, modifier: Modifier, onMenu: (Video
         null
     } else {
         {
-            Column(Modifier.padding(start = sp.xl, end = sp.l, bottom = sp.s)) {
-                Text(folder.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // name and count on one line; the count drops below when the name or the font is long
+            FlowRow(Modifier.padding(start = sp.xl, end = sp.l, top = sp.xs, bottom = sp.s), horizontalArrangement = Arrangement.spacedBy(sp.m)) {
+                Text(folder.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
                 Text(pluralStringResourceSafe(R.plurals.videos_count, folder.count) + " · " + Fmt.size(folder.size), style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.alignByBaseline())
             }
         }
     }
