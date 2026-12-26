@@ -119,6 +119,7 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     /** Called by the UI when the user picks something to play. */
     fun open(items: List<PlayItem>, start: Int, startPositionMs: Long? = null) {
         if (items.isEmpty()) return
+        releaseJob?.cancel() // the last video was closed a moment ago: its clean-up must not close this one
         saveNow()
         if (needsRebuild) { needsRebuild = false; if (_player.value != null) { useVlc = _player.value is VlcPlayer; rebuild() } }
         queue = items; index = start.coerceIn(0, items.lastIndex)
@@ -484,6 +485,8 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         old?.release()
     }
 
+    private var releaseJob: Job? = null
+
     /** Player screens currently open; the player is only freed when none is. */
     var screens = 0
 
@@ -495,7 +498,8 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     fun releaseLater(keepPlaying: () -> Boolean) {
         _player.value?.let { it.playWhenReady = false }
         saveNow()
-        scope.launch {
+        releaseJob?.cancel()
+        releaseJob = scope.launch {
             delay(com.sushant.vidone.ui.theme.PlayerMotion.RELEASE_DELAY_MS)
             if (screens == 0 && !popupActive.value && !keepPlaying()) release()
         }
