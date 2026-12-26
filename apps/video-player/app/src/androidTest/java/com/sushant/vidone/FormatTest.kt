@@ -125,6 +125,7 @@ class FormatTest {
             main { app.engine.setSpeed(1.5f); app.engine.playPause() }
             need("resume", until(3_000) { app.engine.ui.value.isPlaying })
             need("speed", main { app.engine.player.playbackParameters.speed } == 1.5f)
+            need("repeat one kept on the backup engine", main { app.engine.player.repeatMode } == androidx.media3.common.Player.REPEAT_MODE_ONE)
             need("length", app.engine.ui.value.durationMs in 3_000..5_500)
         }
         until(3_000) { main { app.engine.screens } == 0 }

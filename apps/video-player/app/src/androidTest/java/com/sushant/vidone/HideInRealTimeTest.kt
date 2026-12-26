@@ -72,10 +72,13 @@ class HideInRealTimeTest {
         return seen
     }
 
-    private fun pinch(w: Int, h: Int, name: String): Bitmap {
+    /** [drift]: the first finger already slides sideways before the second lands; [wait]: it rests that long first. */
+    private fun pinch(w: Int, h: Int, name: String, drift: Boolean = false, wait: Long = 0): Bitmap {
         val t = SystemClock.uptimeMillis(); val y = h / 2f; val c = w / 2f
         fun p(d: Float) = listOf(c - d to y, c + d to y)
-        send(MotionEvent.ACTION_DOWN, t, p(120f).take(1))
+        send(MotionEvent.ACTION_DOWN, t, p(if (drift) 60f else 120f).take(1))
+        if (drift) for (i in 1..6) { send(MotionEvent.ACTION_MOVE, t, p(60f + i * 10).take(1)); Thread.sleep(20) }
+        Thread.sleep(wait)
         send(MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), t, p(120f))
         for (i in 1..12) { send(MotionEvent.ACTION_MOVE, t, p(120f + i * 8)); Thread.sleep(20) }
         Thread.sleep(500); val seen = screen("$name during")
@@ -99,12 +102,14 @@ class HideInRealTimeTest {
             sc.onActivity { a -> w = a.window.decorView.width; h = a.window.decorView.height }
             inst.runOnMainSync { app.engine.pause() } // a still picture: only the number or the bar can change it
             Thread.sleep(1_500)
+            val at = app.engine.ui.value.positionMs
             data class Step(val name: String, val x0: Float, val x1: Float, val act: () -> Bitmap)
             listOf(
                 Step("zoom", 0.4f, 0.6f) { pinch(w, h, "zoom") },
                 Step("brightness", 0f, 0.2f) { swipeUp(w * 0.25f, h, "brightness") },
                 Step("volume", 0.8f, 1f) { swipeUp(w * 0.75f, h, "volume") },
-                Step("zoom again", 0.4f, 0.6f) { pinch(w, h, "zoom_again") },
+                Step("zoom late finger", 0.4f, 0.6f) { pinch(w, h, "zoom_late", drift = true) },
+                Step("zoom after resting", 0.4f, 0.6f) { pinch(w, h, "zoom_rest", wait = 700) },
             ).forEach { s ->
                 val during = s.act(); Thread.sleep(2_200)
                 val after = screen("${s.name} after"); Thread.sleep(1_500); val later = screen("${s.name} later")
@@ -113,6 +118,7 @@ class HideInRealTimeTest {
                 if (gone < 150) problems += "${s.name} is still on the screen 2 s after the fingers lifted ($gone)"
                 if (calm > 50) problems += "${s.name}: the screen still changes later ($calm)"
             }
+            if (abs(app.engine.ui.value.positionMs - at) > 500) problems += "pinching moved the video from $at to ${app.engine.ui.value.positionMs}"
         }
         inst.runOnMainSync { app.engine.setRepeatOne(false); app.engine.setBoost(100) }
         f.delete(); runBlocking { app.db.clearAllTables() }

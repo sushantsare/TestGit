@@ -441,7 +441,9 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     }
 
     // ------------------------------------------------------------------ player
-    private fun build(): Player = if (useVlc) buildVlc() else buildExo()
+
+    /** A new player keeps "Repeat one": the engine can change in the middle of a video. */
+    private fun build(): Player = (if (useVlc) buildVlc() else buildExo()).also { if (_ui.value.repeatOne) it.repeatMode = Player.REPEAT_MODE_ONE }
 
     private fun buildVlc(): Player {
         val s = prefs.now

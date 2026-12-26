@@ -308,6 +308,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
                 val range = minOf(dur, 180_000L).coerceAtLeast(60_000L) // full swipe = up to 3 minutes
                 seekPreview = (seekStart + (totalFraction * range).toLong()).coerceIn(0, dur)
             }
+            override fun onSeekCancel() { seekPreview = null }
             override fun onSeekEnd() { seekPreview?.let { engine.seekTo(it) }; seekPreview = null }
             override fun onScroll(delta: Float) {
                 vLeft = false; vStartLevel = activity.volumeLevel(); onVertical(delta * 0.03f); onVerticalEnd()

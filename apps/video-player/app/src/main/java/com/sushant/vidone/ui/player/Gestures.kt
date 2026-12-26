@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.abs
@@ -23,6 +24,9 @@ interface PlayerGestures {
     fun onSeekStart()
     fun onSeek(totalFraction: Float)
     fun onSeekEnd()
+
+    /** A second finger landed: it was the start of a pinch, not a swipe. */
+    fun onSeekCancel()
     fun onScroll(delta: Float)
 }
 
@@ -62,28 +66,28 @@ fun Modifier.playerGestures(key: Any, g: PlayerGestures): Modifier = this
             when {
                 first == null -> { // held still: 2× while held
                     g.onHoldStart()
-                    while (true) { val ev = awaitPointerEvent(); ev.changes.forEach { it.consume() }; if (ev.changes.none { it.pressed }) break }
+                    var second = false
+                    while (true) {
+                        val ev = awaitPointerEvent(); ev.changes.forEach { it.consume() }
+                        if (ev.changes.count { it.pressed } > 1) { second = true; break }
+                        if (ev.changes.none { it.pressed }) break
+                    }
                     g.onHoldEnd()
+                    if (second) pinch(g)
                 }
 
                 up -> g.onTap(start, size.width)
 
-                multi -> try {
-                    while (true) {
-                        val ev = awaitPointerEvent()
-                        if (ev.changes.count { it.pressed } < 2) { if (ev.changes.none { it.pressed }) break else continue }
-                        g.onPinch(ev.calculateZoom(), ev.calculatePan())
-                        ev.changes.forEach { it.consume() }
-                    }
-                } finally { g.onPinchEnd() } // also when the system takes the touch away
+                multi -> pinch(g)
 
                 moved -> {
                     var last = start
                     var horizontal: Boolean? = null
+                    var second = false
                     while (true) {
                         val ev = awaitPointerEvent()
                         val c = ev.changes.firstOrNull { it.id == down.id } ?: break
-                        if (ev.changes.count { it.pressed } > 1) break
+                        if (ev.changes.count { it.pressed } > 1) { second = true; break }
                         if (horizontal == null) {
                             val d = c.position - start
                             horizontal = abs(d.x) > abs(d.y)
@@ -98,8 +102,21 @@ fun Modifier.playerGestures(key: Any, g: PlayerGestures): Modifier = this
                         c.consume()
                         if (!c.pressed) break
                     }
-                    when (horizontal) { true -> g.onSeekEnd(); false -> g.onVerticalEnd(); null -> {} }
+                    when (horizontal) { true -> if (second) g.onSeekCancel() else g.onSeekEnd(); false -> g.onVerticalEnd(); null -> {} }
+                    if (second) pinch(g) // two fingers rarely land at the same moment
                 }
             }
         }
     }
+
+/** Two fingers down: zoom and pan until both are up. */
+private suspend fun AwaitPointerEventScope.pinch(g: PlayerGestures) {
+    try {
+        while (true) {
+            val ev = awaitPointerEvent()
+            if (ev.changes.count { it.pressed } < 2) { if (ev.changes.none { it.pressed }) break else continue }
+            g.onPinch(ev.calculateZoom(), ev.calculatePan())
+            ev.changes.forEach { it.consume() }
+        }
+    } finally { g.onPinchEnd() } // also when the system takes the touch away
+}

@@ -113,7 +113,8 @@ class SortAndPlayerTest {
                 main { app.engine.seekTo(app.engine.ui.value.durationMs - 1_500) }
                 if (!until(12_000) { title() == "Episode 2" }) problem("after Episode 1 came ${title()}")
 
-                main { app.engine.setRepeatOne(true) }
+                until(8_000) { app.engine.ui.value.let { u -> u.isPlaying && u.positionMs > 500 } }
+                main { app.engine.setRepeatOne(true) }; compose.waitForIdle()
                 pinchAndBars()
 
                 main { app.engine.pause() } // paused: the controls stay
