@@ -311,6 +311,8 @@ class WalkthroughTest {
 
         // a video that ends with nothing after it closes the player: home again, no Replay / Go back page
         click("folder:STET English Lectures"); settle(); click("video:Lecture 2 - AC3 audio.mkv"); Thread.sleep(2_000)
+        inst.runOnMainSync { if (app.engine.hasNext()) app.engine.next() } // the two were added in the same second: either can be last
+        runCatching { compose.waitUntil(10_000) { app.engine.ui.value.let { it.isPlaying && it.durationMs > 0 } } }
         inst.runOnMainSync { app.engine.seekTo((app.engine.ui.value.durationMs - 1_500).coerceAtLeast(0)); if (!app.engine.ui.value.isPlaying) app.engine.playPause() }
         runCatching { compose.waitUntil(12_000) { !has("playerSurface") } }.onFailure { problem("player did not close at the end of the last video") }
         settle(); shot("after_last_video_ended")

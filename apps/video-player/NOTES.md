@@ -31,3 +31,12 @@ USB drives need no permission of their own: the drive's folder is read directly 
 - A real USB pen drive / card reader through OTG (the emulator uses Android's virtual disk)
 - Heavy files on the backup engine (1080p/4K WMV, VC-1, 10-bit): smoothness and battery
 - 5.1 sound tracks through real speakers and headphones on the backup engine
+
+## Formats checked on the emulator (1.3.0, Android 17 and 16, phone and tablet)
+Main engine: MP4, MKV, WebM, 3GP, 3G2, TS, MTS, F4V, AVI (Xvid) with H.264, 10-bit H.264, H.265, VP9, AV1, H.263, MPEG-4; sound AAC, MP3, AC3, E-AC3, DTS, TrueHD, FLAC, Opus.
+Backup engine: WMV, ASF, RM, RMVB, DivX 3, FLV (old), VOB, MPG, MXF, OGV, OGM, MOV (ProRes, ALAC), AVI (MJPEG), MKV with WMA sound.
+Slow to draw: Cinepak AVI (1990s). MPG and VOB files are listed without their length.
+Samples: `app/src/androidTest/assets/formats` (made with FFmpeg); test: `FormatTest`.
+
+Size: 1.2.1 was 16 MB for all phones; 1.3.0 is about 66 MB for arm64-v8a because of the backup engine.
+Scrolling (release APK, software-drawn emulator): median 57–65 ms per frame; Android's own Settings app 117 ms on the same emulator.

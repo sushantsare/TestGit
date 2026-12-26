@@ -85,13 +85,15 @@ class FormatTest {
     }
 
     private fun plays(n: String): Boolean {
-        val i = Intent(app, PlayerActivity::class.java).setAction(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.fromFile(File(dir, n)), "video/*").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // looped from the very start: these clips last 4 seconds, and a finished video closes the player
+        val f = File(dir, n)
+        main { app.engine.open(listOf(com.sushant.vidone.playback.PlayItem(f.path, android.net.Uri.fromFile(f).toString(), n, dir.path)), 0); app.engine.setRepeatOne(true) }
+        val i = Intent(app, PlayerActivity::class.java).putExtra(PlayerActivity.EXTRA_RESUME, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         var picture = false; var clock = false; var sound = false; var ok = false
         ActivityScenario.launch<PlayerActivity>(i).use { sc ->
             var act: PlayerActivity? = null
             runCatching { sc.onActivity { act = it } }
-            main { app.engine.setRepeatOne(true) }
-            until(15_000) {
+            until(20_000) {
                 val u = app.engine.ui.value
                 if (u.item?.uri?.endsWith(n) == true) {
                     clock = clock || (u.isPlaying && u.positionMs > 300)
