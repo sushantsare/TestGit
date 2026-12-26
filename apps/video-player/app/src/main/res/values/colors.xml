@@ -1,4 +1,5 @@
 <resources>
-    <!-- Mirrors LightColors.background / surfaceContainer (Calm, seed #0F6B50) for the window and splash. -->
-    <color name="window_bg">#FFF6FAF6</color>
+    <!-- Mirrors LightColors.background for the window and splash; icon_ink is the plain app symbol (black on light). -->
+    <color name="window_bg">#FFE2EAE4</color>
+    <color name="icon_ink">#FF000000</color>
 </resources>

@@ -4,13 +4,14 @@ import com.sushant.vidone.data.AbLoop
 import com.sushant.vidone.data.BugReport
 import com.sushant.vidone.data.Fade
 import com.sushant.vidone.data.Fmt
-import com.sushant.vidone.data.KidsUnlock
-import com.sushant.vidone.data.KidsUnlock.Corner
+import com.sushant.vidone.data.Formats
 import com.sushant.vidone.data.NaturalOrder
 import com.sushant.vidone.data.NewTag
 import com.sushant.vidone.data.Nomedia
+import com.sushant.vidone.data.Scanner
 import com.sushant.vidone.data.SubtitleParser
-import com.sushant.vidone.data.cornerOf
+import com.sushant.vidone.data.UsbKey
+import com.sushant.vidone.ui.FabScroll
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -84,32 +85,43 @@ class LogicTest {
         assertFalse(Nomedia.inside("/storage/emulated/0/Movies", emptySet()))
     }
 
-    @Test fun kidsLockNeedsAllFourCornersClockwise() {
-        val k = KidsUnlock()
-        assertFalse(k.tap(Corner.TOP_LEFT)); assertFalse(k.tap(Corner.TOP_RIGHT)); assertFalse(k.tap(Corner.BOTTOM_RIGHT))
-        assertTrue(k.tap(Corner.BOTTOM_LEFT))
-        // wrong order starts again
-        val w = KidsUnlock()
-        w.tap(Corner.TOP_LEFT); w.tap(Corner.BOTTOM_RIGHT)
-        assertEquals(0, w.progress)
-        assertFalse(w.tap(Corner.TOP_RIGHT))
-        // a fresh top-left after a mistake counts as the first tap
-        w.tap(Corner.TOP_LEFT); w.tap(Corner.TOP_RIGHT); w.tap(Corner.BOTTOM_RIGHT)
-        assertTrue(w.tap(Corner.BOTTOM_LEFT))
+    @Test fun floatingButtonHidesGoingDownAndReturnsGoingUp() {
+        val f = FabScroll(slopPx = 30f)
+        assertTrue(f.visible)
+        f.moved(-10f); assertTrue("a finger wobble doesn't hide it", f.visible)
+        f.moved(-25f); assertFalse("down the list hides it", f.visible)
+        f.moved(10f); assertFalse("a small move up isn't enough", f.visible)
+        f.moved(25f); assertTrue("up brings it back at once, not only at the top", f.visible)
+        f.moved(0f); assertTrue("a list that can't scroll never hides it", f.visible)
+        f.moved(-100f); f.reset(); assertTrue("a new list starts with the button", f.visible)
     }
 
-    @Test fun cornersOfTheScreen() {
-        assertEquals(Corner.TOP_LEFT, cornerOf(10f, 10f, 1000f, 500f))
-        assertEquals(Corner.TOP_RIGHT, cornerOf(990f, 10f, 1000f, 500f))
-        assertEquals(Corner.BOTTOM_RIGHT, cornerOf(990f, 490f, 1000f, 500f))
-        assertEquals(Corner.BOTTOM_LEFT, cornerOf(10f, 490f, 1000f, 500f))
-        assertNull(cornerOf(500f, 250f, 1000f, 500f))
+    @Test fun usbKeysSurviveReplugging() {
+        val k = UsbKey.of("ABCD-1234", "Movies/Hindi/a b.mkv")
+        assertTrue(UsbKey.isUsb(k)); assertFalse(UsbKey.isUsb("/storage/emulated/0/a.mkv"))
+        assertEquals("ABCD-1234", UsbKey.drive(k))
+        assertEquals("Movies/Hindi/a b.mkv", UsbKey.path(k))
+        assertEquals("Movies/Hindi", UsbKey.parent(UsbKey.path(k)))
+        assertEquals("", UsbKey.parent("a.mkv"))
+        assertEquals("", UsbKey.path(UsbKey.of("ABCD-1234", "")))
+        assertEquals("ABCD-1234:Movies/Hindi/a b.mkv", UsbKey.docId(UsbKey.drive(k), UsbKey.path(k)))
+    }
+
+    @Test fun rareVideoTypesAreFound() {
+        listOf("a.rmvb", "a.RM", "a.wmv", "a.asf", "a.divx", "a.f4v", "a.mts", "a.3g2", "a.mxf", "a.ogm", "a.vob", "a.mkv").forEach { assertTrue(it, Scanner.isVideo(it)) }
+        listOf("a.dat", "a.txt", "a.jpg", "mkv").forEach { assertFalse(it, Scanner.isVideo(it)) }
+        assertTrue(Scanner.isVcdHeader("RIFF1234CDXA".toByteArray()))
+        assertFalse(Scanner.isVcdHeader("RIFF1234WAVE".toByteArray()))
+    }
+
+    @Test fun formatNamesAreShort() {
+        assertEquals("H.265", Formats.name("video/hevc")); assertEquals("AC3", Formats.name("audio/ac3")); assertEquals("FOO", Formats.name("video/x-foo"))
     }
 
     @Test fun bugReportHasEverythingClaudeNeeds() {
         val text = BugReport.build(
             BugReport.Facts(
-                app = "Video Player", versionName = "1.0.0", versionCode = 1, android = "17", api = 37, device = "Google Pixel 8",
+                app = "VidOne", versionName = "1.0.0", versionCode = 1, android = "17", api = 37, device = "Google Pixel 8",
                 fontScale = 1.4f, widthDp = 411, heightDp = 914, theme = "DARK", pureBlack = true,
                 counters = mapOf("videos_played" to 3L), crashLog = "=== old\nA\n=== 04 Dec 2026 · v1.0.0\njava.lang.IllegalStateException: boom",
                 recentLog = "I/VideoPlayer: hello", time = "04 Dec 2026 10:00:00",

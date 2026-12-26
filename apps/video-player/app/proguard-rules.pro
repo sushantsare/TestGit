@@ -22,3 +22,8 @@
 -dontwarn java.beans.**
 -dontwarn javax.annotation.**
 -dontwarn com.google.errorprone.annotations.**
+
+# libVLC (backup engine): its native code calls these classes by name
+-keep class org.videolan.libvlc.** { *; }
+-dontwarn org.videolan.libvlc.**
+-dontwarn androidx.legacy.**

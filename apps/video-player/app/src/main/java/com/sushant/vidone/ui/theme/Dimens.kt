@@ -20,13 +20,7 @@ object Dimens {
     val zero: Dp = 0.dp
     val hairline: Dp = 1.dp
     val border: Dp = 1.dp
-    val groupGap: Dp = 3.dp
-    val bottomBarLift: Dp = 152.dp
-    val morphButton: Dp = 48.dp
     val morphButtonHeight: Dp = 60.dp
-    val introShape: Dp = 88.dp
-    val introShapeSmall: Dp = 70.dp
-    val introStage: Dp = 150.dp
     val iconTiny: Dp = 16.dp
     val iconSmall: Dp = 20.dp
     val icon: Dp = 24.dp
@@ -34,59 +28,36 @@ object Dimens {
     val iconLarge: Dp = 48.dp
     val avatar: Dp = 40.dp
     val touchTarget: Dp = 48.dp
-    val appIcon: Dp = 96.dp
     val heroIcon: Dp = 120.dp
     val illustrationFirst: Dp = 180.dp
     val illustrationCleared: Dp = 96.dp
     val bodyMaxWidth: Dp = 280.dp
     val contentMaxWidth: Dp = 840.dp
     val formMaxWidth: Dp = 640.dp
-    val railMinWidth: Int = 600
-    val railMinHeight: Int = 480
     val expandedWidth: Int = 840
 
     // library
     val searchBarHeight: Dp = 56.dp
-    val buttonGroupHeight: Dp = 44.dp
+    val buttonGroupHeight: Dp = 40.dp
+
+    /** The home count line; its two 48 dp icon buttons reach into the space around it. */
+    val countRow: Dp = 40.dp
     val folderShape: Dp = 48.dp
 
     /** Folder rows show the newest frame at this size (mockup 1). */
     val folderThumb: Dp = 56.dp
 
-    /** Rail labels are capped so large fonts shrink them instead of running past the rail. */
-    val railLabelMax: Dp = 80.dp
-
-    /** Playlists grid (mockup 2): column width and the gap between the four frames of a mosaic. */
-    val playlistCell: Dp = 160.dp
-    val mosaicGap: Dp = 2.dp
-
-    /** Courses hero: the progress ring and the up-next frame (mockup 2). */
-    val heroRing: Dp = 84.dp
-    val upNextThumbW: Dp = 96.dp
     val listRowMin: Dp = 76.dp
-    val thumbW: Dp = 136.dp
-    val thumbH: Dp = 76.dp
-    val thumbCardW: Dp = 120.dp
-    val thumbCardH: Dp = 68.dp
-    val gridThumbH: Dp = 104.dp
-    val heroThumbW: Dp = 120.dp
-    val heroThumbH: Dp = 68.dp
-    val heroPlay: Dp = 64.dp
-    val resumeFab: Dp = 76.dp
-    val progressH: Dp = 12.dp
-    val progressSmallH: Dp = 8.dp
+
+    /** Material 3 list spec: large leading video 114 × 64, leading image 56 × 56. */
+    val thumbCardW: Dp = 114.dp
+    val thumbCardH: Dp = 64.dp
+    val resumeFab: Dp = 64.dp
+    val resumeIcon: Dp = 32.dp
+    val watchedLine: Dp = 4.dp
     val ring: Dp = 72.dp
-    val ringStroke: Dp = 5.dp
     val chipHeight: Dp = 36.dp
-    val badgeTiny: Dp = 6.dp
-    val tabIconPick: Dp = 52.dp
     val colorDot: Dp = 40.dp
-    val pinDot: Dp = 14.dp
-    val pinKey: Dp = 72.dp
-    val qaTile: Dp = 76.dp
-    val sheetHandleW: Dp = 32.dp
-    val sheetHandleH: Dp = 4.dp
-    val widgetThumb: Dp = 56.dp
 
     // player
     val playerBigPlay: Dp = 84.dp
@@ -97,28 +68,20 @@ object Dimens {
     /** Timeline preview frame width, and the Up next card's width and distance from the bottom. */
     val previewW: Dp = 160.dp
     val upNextW: Dp = 300.dp
-    val upNextBottom: Dp = 132.dp
-    val playerBigPlayPortrait: Dp = 96.dp
-    val playerMxPlay: Dp = 72.dp
+    val upNextBottom: Dp = 120.dp
     val playerControl: Dp = 56.dp
-    val playerControlSmall: Dp = 52.dp
-    val quickChip: Dp = 40.dp
-    val toolbarItem: Dp = 48.dp
     val panelWidth: Dp = 340.dp
-    val seekTouch: Dp = 32.dp
-    val seekLine: Dp = 16.dp
-    val bookmarkDot: Dp = 12.dp
-    val bookmarkDotActive: Dp = 16.dp
-    val abMark: Dp = 24.dp
-    val knobW: Dp = 6.dp
-    val knobH: Dp = 32.dp
-    val gestureBarW: Dp = 64.dp
+
+    /** Slim straight seek line with a round dot; the line and dot never change size, only the touch area is tall. */
+    val seekTouch: Dp = 48.dp
+    val seekLine: Dp = 4.dp
+    val seekDot: Dp = 12.dp
+    val bookmarkDot: Dp = 8.dp
+    val abMark: Dp = 16.dp
+    val abMarkW: Dp = 4.dp
+    val playGlyph: Dp = 40.dp
+    val iconShadow: Dp = 2.dp
     val gestureBarH: Dp = 220.dp
-    val gestureTrackW: Dp = 12.dp
     val tileH: Dp = 60.dp
-    val speedCell: Dp = 48.dp
     val bookmarkTipW: Dp = 260.dp
-    val kidsCorner: Dp = 120.dp
-    val popupW: Dp = 300.dp
-    val popupH: Dp = 169.dp
 }

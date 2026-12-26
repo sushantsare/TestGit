@@ -199,36 +199,6 @@ interface VideoDao {
     suspend fun moveBookmarks(oldKey: String, newKey: String, title: String, folder: String)
 
     // ---------- playlists
-    @Query("SELECT * FROM playlists ORDER BY createdAt DESC")
-    fun playlistsFlow(): Flow<List<PlaylistEntity>>
-
-    @Query("SELECT * FROM playlist_items ORDER BY position")
-    fun playlistItemsFlow(): Flow<List<PlaylistItemEntity>>
-
-    @Query("SELECT * FROM playlist_items WHERE playlistId = :id ORDER BY position")
-    suspend fun playlistItems(id: Long): List<PlaylistItemEntity>
-
-    @Insert suspend fun addPlaylist(p: PlaylistEntity): Long
-
-    @Query("UPDATE playlists SET name = :name WHERE id = :id")
-    suspend fun renamePlaylist(id: Long, name: String)
-
-    @Query("DELETE FROM playlists WHERE id = :id")
-    suspend fun deletePlaylist(id: Long)
-
-    @Query("DELETE FROM playlist_items WHERE playlistId = :id")
-    suspend fun clearPlaylist(id: Long)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun putPlaylistItems(items: List<PlaylistItemEntity>)
-
-    @Query("DELETE FROM playlist_items WHERE playlistId = :id AND videoKey = :key")
-    suspend fun removeFromPlaylist(id: Long, key: String)
-
-    @Query("SELECT COALESCE(MAX(position), -1) FROM playlist_items WHERE playlistId = :id")
-    suspend fun maxPos(id: Long): Int
-
-    // ---------- url history
     @Query("SELECT * FROM url_history ORDER BY lastPlayedAt DESC LIMIT 20")
     fun urlsFlow(): Flow<List<UrlHistoryEntity>>
 
@@ -252,31 +222,6 @@ interface VideoDao {
     suspend fun deleteServer(id: Long)
 
     // ---------- tabs
-    @Query("SELECT * FROM custom_tabs")
-    fun tabsFlow(): Flow<List<CustomTabEntity>>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun putTab(t: CustomTabEntity): Long
-
-    @Query("DELETE FROM custom_tabs WHERE id = :id")
-    suspend fun deleteTab(id: Long)
-
-    @Query("SELECT * FROM tab_items ORDER BY addedAt DESC")
-    fun tabItemsFlow(): Flow<List<TabItemEntity>>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun putTabItem(t: TabItemEntity)
-
-    @Query("DELETE FROM tab_items WHERE tabId = :tabId AND kind = :kind AND ref = :ref")
-    suspend fun removeTabItem(tabId: Long, kind: String, ref: String)
-
-    @Query("DELETE FROM tab_items WHERE tabId = :tabId")
-    suspend fun clearTabItems(tabId: Long)
-
-    @Query("UPDATE tab_items SET ref = :newRef, title = :title WHERE kind = 'VIDEO' AND ref = :oldRef")
-    suspend fun moveTabRefs(oldRef: String, newRef: String, title: String)
-
-    // ---------- private
     @Query("SELECT * FROM private_items ORDER BY addedAt DESC")
     fun privateFlow(): Flow<List<PrivateItemEntity>>
 

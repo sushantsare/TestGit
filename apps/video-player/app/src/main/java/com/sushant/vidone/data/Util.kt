@@ -212,23 +212,18 @@ class KidsUnlock {
     fun reset() { next = 0 }
 }
 
-/** Which corner a tap at (x, y) hits, or null for the middle. Corners are [frac] of each side. */
-fun cornerOf(x: Float, y: Float, w: Float, h: Float, frac: Float = 0.25f): KidsUnlock.Corner? {
-    val left = x < w * frac; val right = x > w * (1 - frac); val top = y < h * frac; val bottom = y > h * (1 - frac)
-    return when {
-        top && left -> KidsUnlock.Corner.TOP_LEFT
-        top && right -> KidsUnlock.Corner.TOP_RIGHT
-        bottom && right -> KidsUnlock.Corner.BOTTOM_RIGHT
-        bottom && left -> KidsUnlock.Corner.BOTTOM_LEFT
-        else -> null
-    }
-}
-
 /**
  * Share intents carry every URI in ClipData as well as EXTRA_STREAM: the read grant travels with ClipData,
  * which newer Android requires (implicit EXTRA_STREAM grants are going away). Audit CQ12.
  */
 object ShareIntents {
+    /** Other apps can't open file:// links: hand those out through the app's file provider. */
+    fun shareable(context: android.content.Context, uri: android.net.Uri): android.net.Uri = if (uri.scheme != "file") {
+        uri
+    } else {
+        runCatching { androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", java.io.File(uri.path.orEmpty())) }.getOrDefault(uri)
+    }
+
     fun send(mime: String, uris: List<android.net.Uri>, resolver: android.content.ContentResolver): android.content.Intent {
         require(uris.isNotEmpty())
         val i = if (uris.size == 1) {

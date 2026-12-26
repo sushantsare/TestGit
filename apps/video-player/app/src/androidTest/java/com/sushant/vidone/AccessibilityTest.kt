@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 class AccessibilityTest {
     @get:Rule val compose = createEmptyComposeRule()
     private val app get() = ApplicationProvider.getApplicationContext<VpApp>()
-    private val routes = listOf("home", "network", "playlists", "settings", "gestures", "subtitles", "sound", "about", "diagnostics")
+    private val routes = listOf("home", "search", "network", "settings", "gestures", "subtitles", "sound", "about", "diagnostics")
 
     @Test fun everyScreenPassesAtf() {
         assumeTrue("ATF in Compose needs API 34+", Build.VERSION.SDK_INT >= 34)

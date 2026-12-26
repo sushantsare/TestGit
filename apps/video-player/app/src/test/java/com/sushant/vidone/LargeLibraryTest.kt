@@ -21,7 +21,7 @@ class LargeLibraryTest {
             val f = "/storage/emulated/0/Folder ${i % folders}"
             Video(VideoEntity("$f/Lecture ${i / folders + 1}.mp4", "file://$f/$i", f, "Lecture ${i / folders + 1}", "Lecture ${i / folders + 1}.mp4", 60_000L * (i % 90 + 1), 1_000_000L * (i % 700), 1920, 1080, 1_700_000_000_000L + i, i.toLong()), null)
         }
-        val groups = vids.groupBy { it.e.folder }.map { (p, v) -> Folder(p, p.substringAfterLast('/'), v, isCourse = p.endsWith("7"), speed = 0f) }
+        val groups = vids.groupBy { it.e.folder }.map { (p, v) -> Folder(p, p.substringAfterLast('/'), v) }
         return Library(true, vids, groups)
     }
 
@@ -36,13 +36,11 @@ class LargeLibraryTest {
         val dateSort = ms { sortVideos(lib.videos, s.copy(sortBy = SortBy.DATE)) }
         val folderSort = ms { sortFolders(lib.folders, s) }
         val lookups = ms { repeat(10_000) { i -> lib.video(lib.videos[i].key); lib.folder(lib.videos[i].e.folder) } }
-        val courses = ms { lib.folders.forEach { it.next; it.next } }
-        println("10k library: name sort ${nameSort}ms, date sort ${dateSort}ms, folder sort ${folderSort}ms, 20k lookups ${lookups}ms, course next ${courses}ms")
+        println("10k library: name sort ${nameSort}ms, date sort ${dateSort}ms, folder sort ${folderSort}ms, 20k lookups ${lookups}ms")
         assertTrue("name sort $nameSort ms", nameSort < 1_500)
         assertTrue("date sort $dateSort ms", dateSort < 500)
         assertTrue("folder sort $folderSort ms", folderSort < 500)
         assertTrue("lookups $lookups ms", lookups < 200)
-        assertTrue("course next $courses ms", courses < 500)
     }
 
     @Test fun naturalOrderStillCorrect() {

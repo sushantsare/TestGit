@@ -31,6 +31,8 @@ import com.sushant.vidone.PlayerActivity
 import com.sushant.vidone.R
 import com.sushant.vidone.VpApp
 import kotlin.math.abs
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /** The pop-up window: the video keeps playing in a small window over other apps. Drag to move, pinch-free resize by double tap. */
 @UnstableApi
@@ -42,9 +44,14 @@ class FloatingService : Service() {
     private lateinit var wm: WindowManager
     private lateinit var lp: WindowManager.LayoutParams
     private val listener = object : Player.Listener {
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            // the last video ended: the pop-up closes by itself (a next one is already loading otherwise)
+            if (playbackState == Player.STATE_ENDED && app.engine.ui.value.ended) stopSelf()
+        }
         override fun onIsPlayingChanged(isPlaying: Boolean) { playBtn?.setImageResource(if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play) }
     }
     private var playBtn: ImageButton? = null
+    private val scope = kotlinx.coroutines.MainScope()
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -136,14 +143,25 @@ class FloatingService : Service() {
         }
         wm.addView(frame, lp)
         root = frame; texture = tv
-        app.engine.player.setVideoTextureView(tv)
-        app.engine.player.addListener(listener)
+        // the engine can change under the window (backup engine for the next video): follow it
+        scope.launch {
+            var shown: Player? = null
+            app.engine.playerFlow.collect { p ->
+                if (p === shown) return@collect
+                shown?.removeListener(listener)
+                shown = p
+                p?.setVideoTextureView(tv); p?.addListener(listener)
+            }
+        }
         app.engine.popupActive.value = true
     }
 
     override fun onDestroy() {
-        runCatching { app.engine.player.removeListener(listener) }
-        texture?.let { runCatching { app.engine.player.clearVideoTextureView(it) } }
+        scope.cancel()
+        app.engine.playerFlow.value?.let { p ->
+            runCatching { p.removeListener(listener) }
+            texture?.let { runCatching { p.clearVideoTextureView(it) } }
+        }
         root?.let { runCatching { wm.removeView(it) } }
         root = null
         app.engine.popupActive.value = false

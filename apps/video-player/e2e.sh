@@ -7,7 +7,10 @@ APP_DIR=$(pwd)
 NAME=$(basename "$APP_DIR")
 PKG=$(grep -m1 'applicationId' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
 ACT=$PKG/.MainActivity
-DBG=$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)
+# one APK per phone type since 1.3.0: the emulator is x86_64, phones get arm64-v8a
+DBG=$(ls app/build/outputs/apk/debug/*x86_64*.apk app/build/outputs/apk/debug/*.apk 2>/dev/null | grep -m1 x86_64 || ls app/build/outputs/apk/debug/*.apk | head -1)
+REL=$(ls $OUT/apks/*x86_64*.apk 2>/dev/null | head -1)
+[ -n "$REL" ] && cp "$REL" "$OUT/$NAME.apk" # T19 (shared script) installs this copy; the emulator job never uploads it
 REL=$OUT/$NAME.apk
 LOG=$OUT/e2e-results-$TAG.txt
 A=$OUT/audit
@@ -64,7 +67,7 @@ echo "T7 $(grep -m1 'Janky frames' $A/T7-gfxinfo.txt)" >> $LOG
 echo "T13 crashes_after_5000=$(crashes) anrs=$(anrs)" >> $LOG
 # T8 memory after repeated navigation
 adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|TOTAL:" | head -2 > $A/T8-meminfo.txt
-for r in home network playlists settings about home recent settings; do adb shell am start -n $ACT --es route $r >/dev/null; sleep 1; done
+for r in home network settings about home search settings; do adb shell am start -n $ACT --es route $r >/dev/null; sleep 1; done
 adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|TOTAL:" | head -2 >> $A/T8-meminfo.txt
 # T9 process death: background, kill, relaunch from Recents
 adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell am kill $PKG; sleep 1
@@ -104,7 +107,7 @@ top_pkg() { adb shell dumpsys activity activities | grep -m1 "topResumedActivity
 tap_text() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; local b=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -m1 "text=\"$1\"" | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' '); set -- $b; [ -n "$4" ] && adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep 2; }
 playing() { adb shell dumpsys media_session | grep -m1 -o "state=PlaybackState {state=[A-Z_]*" | grep -c PLAYING; }
 BACK_FAILS=0
-for r in home courses network playlists; do
+for r in home network settings about; do
   start_debug --es route $r; sleep 2
   [ "$r" = home ] && tap_text "E2E"
   adb exec-out screencap -p > $OUT/screens/BACK_${r}_page.png

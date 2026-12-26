@@ -12,17 +12,12 @@
     <string name="ab_step1">Tap Set A at the start of the part to repeat.</string>
     <string name="ab_step2">A is at %1$s. Now tap Set B at the end.</string>
     <string name="about">About</string>
-    <string name="add_all_to_playlist">Add all to playlist</string>
     <string name="add_bookmark">Add bookmark</string>
     <string name="add_bookmark_at">Bookmark %1$s</string>
     <string name="add_computer">Add a computer</string>
     <string name="add_computer_hint">Share a folder on your Windows laptop (right-click the folder → Properties → Sharing), then enter its details here. Both devices must be on the same Wi-Fi.</string>
-    <string name="add_to_bar">Add %1$s to the bar</string>
-    <string name="add_to_playlist">Add to playlist</string>
-    <string name="add_to_tab">Add to tab</string>
     <string name="add_videos">Add videos</string>
     <string name="allow_access">Allow access</string>
-    <string name="always_first">Always first</string>
     <string name="app_name">VidOne</string>
     <string name="appearance">Appearance</string>
     <string name="asc_first">Oldest / A first</string>
@@ -35,7 +30,6 @@
     <string name="background_play">Keep playing in background</string>
     <string name="background_play_b">Sound continues with the screen off or in other apps</string>
     <string name="bands">Bands</string>
-    <string name="bar_full_note">The bottom bar is full, so this tab will be listed under Not in the bar. Swap it in from Customize tabs.</string>
     <string name="bass_boost">Bass boost</string>
     <string name="bg_off">Background play off</string>
     <string name="bg_on">Keeps playing with the screen off</string>
@@ -45,7 +39,6 @@
     <string name="boost_limit">Volume boost limit</string>
     <string name="boost_limit_b">Swipe up on the right side above 100%% to boost, up to %1$d%%.</string>
     <string name="boost_warn">High boost can distort sound and strain small speakers.</string>
-    <string name="built_in">Built-in</string>
     <string name="cancel">Cancel</string>
     <string name="cant_reach_t">Can\'t open this folder</string>
     <string name="channel_playback">Playback</string>
@@ -54,7 +47,7 @@
     <string name="clear_filters">Clear filters</string>
     <string name="clear_history">Clear watch history</string>
     <string name="clear_history_b">Resume points, watched ticks and recent list</string>
-    <string name="clear_history_b2">All resume points, watched ticks and the Recent list will be removed. Bookmarks and playlists stay.</string>
+    <string name="clear_history_b2">All resume points, watched ticks and the Recent list will be removed. Bookmarks stay.</string>
     <string name="clear_history_q">Clear watch history?</string>
     <string name="close">Close</string>
     <string name="colour">Colour</string>
@@ -62,20 +55,9 @@
     <string name="computers_wifi">Computers on Wi-Fi (shared folders)</string>
     <string name="confirm_pin">Enter the PIN again</string>
     <string name="continue_watching">Continue watching</string>
-    <string name="continue_word">Continue</string>
-    <string name="course_badge">COURSE</string>
-    <string name="course_done_of">Course · %1$d of %2$d done</string>
-    <string name="course_finished">Course finished</string>
-    <string name="course_view">Course view</string>
-    <string name="course_view_b" formatted="false">Show % done and Continue next lecture</string>
-    <string name="courses">Courses</string>
-    <string name="create">Create</string>
     <string name="create_pin">Create a 4-digit PIN</string>
     <string name="create_pin_b">It locks your Private folder. Hidden videos don\'t show in Gallery or other apps.</string>
-    <string name="create_playlist">Create playlist</string>
-    <string name="create_tab">Create tab</string>
     <string name="custom">Custom</string>
-    <string name="customize_tabs">Customize tabs</string>
     <string name="d_added">Added</string>
     <string name="d_folder">Folder</string>
     <string name="d_length">Length</string>
@@ -83,7 +65,7 @@
     <string name="d_resolution">Resolution</string>
     <string name="d_size">Size</string>
     <string name="dec_auto">Auto</string>
-    <string name="dec_auto_long">Auto: phone decoder, extra decoders when needed</string>
+    <string name="dec_auto_long">Auto: phone decoder, backup engine when needed</string>
     <string name="dec_hw">Phone only</string>
     <string name="dec_hw_long">Phone decoder only (saves battery)</string>
     <string name="dec_sw">Software</string>
@@ -97,20 +79,15 @@
     <string name="delete_forever">Delete forever</string>
     <string name="delete_private_b">This private video will be deleted from your phone for good.</string>
     <string name="delete_q">Delete?</string>
-    <string name="delete_tab_b">The tab is removed. Your videos, folders and playlists stay as they are.</string>
-    <string name="delete_tab_hint">Tap to delete this tab</string>
-    <string name="delete_tab_q">Delete the tab \"%1$s\"?</string>
     <string name="desc_first">Newest / Z first</string>
     <string name="details">Details</string>
     <string name="developed_by">Developed by</string>
-    <string name="done">Done</string>
     <string name="double_tap_skips">Double-tap skips</string>
     <string name="earlier">Earlier</string>
     <string name="earlier_btn">Earlier</string>
     <string name="edit_computer">Edit computer</string>
     <string name="edit_link">Edit link</string>
     <string name="edit_note">Edit note</string>
-    <string name="edit_tab">Edit tab</string>
     <string name="edit_x">Edit %1$s</string>
     <string name="end_of_video">End of this video</string>
     <string name="enter_pin">Enter your PIN</string>
@@ -131,10 +108,8 @@
     <string name="faster">Faster</string>
     <string name="ffmpeg_off">Not included in this build</string>
     <string name="ffmpeg_on">Included: Dolby and DTS sound plays without codec packs</string>
-    <string name="file_missing">File missing</string>
     <string name="perm_files_b">VidOne needs access to your files to show every video and load subtitle files sitting next to them. Nothing leaves your phone.</string>
     <string name="perm_files_t">Find all your videos</string>
-    <string name="fixed">Fixed</string>
     <string name="folder_empty_b">Videos added to this folder will show here.</string>
     <string name="folder_empty_t">No videos here</string>
     <string name="forgot_pin">Forgot PIN?</string>
@@ -166,20 +141,16 @@
     <string name="hide_q">Move to the Private folder?</string>
     <string name="hint_hold">Tip: hold the screen to play at 2× speed</string>
     <string name="hold_2x">2× speed · let go to stop</string>
-    <string name="icon">Icon</string>
-    <string name="in_bar_n">Bottom bar · %1$d of 4 used</string>
     <string name="in_progress">In progress</string>
     <string name="inside_video">Inside the video</string>
     <string name="ip_hint">Like 192.168.1.4. On Windows: Settings → Network → Properties</string>
     <string name="later_btn">Later</string>
-    <string name="latest_bookmarks">Latest bookmarks</string>
     <string name="layout_clean">Clean + Tools panel</string>
-    <string name="layout_clean_b">Less on the video; one Tools button opens everything</string>
+    <string name="layout_clean_b">Plain icons in the corners; one Tools button opens the rest</string>
     <string name="layout_clean_short">Clean + Tools</string>
     <string name="layout_every">MX style</string>
     <string name="layout_every_b">Play, previous and next in the bottom row; subtitles, audio and speed always on screen</string>
-    <string name="layout_every_short">Everything</string>
-    <string name="lectures">Lectures</string>
+    <string name="layout_every_short">MX style</string>
     <string name="library_privacy">Library and privacy</string>
     <string name="licences">Open-source licences</string>
     <string name="link_bad">Enter a full link starting with http:// or https://</string>
@@ -187,16 +158,13 @@
     <string name="lock_now">Lock now</string>
     <string name="lock_screen">Lock the screen</string>
     <string name="locked_hint">Screen locked. Long-press the lock to unlock.</string>
-    <string name="mark_course">Mark as a course</string>
     <string name="mark_unwatched">Mark as unwatched</string>
     <string name="mark_watched">Mark as watched</string>
     <string name="more">More</string>
     <string name="more_options">More options</string>
     <string name="more_options_for">More options for %1$s</string>
     <string name="move_back">Move back to its folder</string>
-    <string name="move_down">Move down</string>
     <string name="move_to_folder">Move to folder</string>
-    <string name="move_up">Move up</string>
     <string name="n_new">%1$d new</string>
     <string name="name">Name</string>
     <string name="name_optional">Name (optional)</string>
@@ -207,49 +175,35 @@
 
 Computers: share a folder on your Windows laptop, then add it here with the laptop\'s IP address, the folder name and your Windows username and password.</string>
     <string name="network_help_t">Playing over the network</string>
-    <string name="new_playlist">New playlist</string>
-    <string name="new_tab">New tab</string>
     <string name="new_word">New</string>
     <string name="next">Next</string>
     <string name="next_video">Next video</string>
-    <string name="next_x">Next: %1$s</string>
     <string name="no_access_b">File access is turned off. You can still play links, shared folders, and videos opened from other apps.</string>
     <string name="no_access_t">Can\'t see your videos</string>
     <string name="no_audio">This video has no sound track.</string>
-    <string name="no_bookmarks_b">While watching, open Tools → Bookmark to mark important moments with a note.</string>
+    <string name="no_bookmarks_b">While watching, tap Add bookmark at the top right to mark a moment with a note.</string>
     <string name="no_bookmarks_player">No bookmarks in this video yet.</string>
     <string name="no_bookmarks_t">No bookmarks yet</string>
-    <string name="no_courses_b" formatted="false">Open a folder of lectures, tap ⋮ and choose Mark as a course. You\'ll see % done and the next lecture here.</string>
-    <string name="no_courses_t">No courses yet</string>
     <string name="no_hidden_b">Folders you hide from the library show here.</string>
     <string name="no_hidden_t">No hidden folders</string>
     <string name="no_match_b">Try another filter.</string>
     <string name="no_match_t">No videos match</string>
     <string name="no_note">(no note)</string>
-    <string name="no_playlists_b">Group videos to watch in order, like revision lectures before an exam.</string>
-    <string name="no_playlists_t">No playlists yet</string>
     <string name="no_recent_b">Videos you play will show here, newest first.</string>
     <string name="no_recent_t">Nothing watched yet</string>
     <string name="no_results_b">Check the spelling or try fewer words.</string>
     <string name="no_results_for">No results for \"%1$s\"</string>
-    <string name="no_tabs_yet">You haven\'t made any tabs yet.</string>
     <string name="no_videos_b">Pull down to scan again, or add videos to your phone.</string>
     <string name="no_videos_here_b">This folder has no videos or sub-folders.</string>
     <string name="no_videos_here_t">No videos here</string>
     <string name="no_videos_t">No videos found</string>
-    <string name="not_a_course">Not a course</string>
-    <string name="not_in_bar">Not in the bar</string>
     <string name="not_playable">Can\'t be played on this phone</string>
     <string name="note">Note</string>
     <string name="note_optional">Note (optional)</string>
     <string name="off">Off</string>
     <string name="ok">OK</string>
-    <string name="open_courses">Open Courses</string>
     <string name="open_full">Open full screen</string>
-    <string name="open_network">Open Network</string>
-    <string name="open_playlists">Open Playlists</string>
     <string name="password">Password</string>
-    <string name="pct_done">%1$d%% done</string>
     <string name="pin_mismatch">The PINs didn\'t match. Try again.</string>
     <string name="pin_wrong_many">Wrong PIN. Take your time.</string>
     <string name="pinch_hint">Tip: pinch with two fingers to zoom any amount.</string>
@@ -262,13 +216,9 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="playback_speed">Playback speed</string>
     <string name="player">Player</string>
     <string name="player_layout">Player layout</string>
-    <string name="playlist_empty_b">Add videos from their ⋮ menu → Add to playlist.</string>
-    <string name="playlist_empty_t">This playlist is empty</string>
-    <string name="playlists">Playlists</string>
     <string name="popup">Pop-up</string>
     <string name="popup_playing">Playing in a pop-up window</string>
     <string name="preset">Preset</string>
-    <string name="preview">Preview</string>
     <string name="previous">Previous</string>
     <string name="private_empty_b">Add videos here, or use Hide in Private folder from any video\'s ⋮ menu.</string>
     <string name="private_empty_t">No private videos</string>
@@ -281,26 +231,14 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="remove">Remove</string>
     <string name="remove_computer_b">The saved details and password are removed from this phone.</string>
     <string name="remove_computer_q">Remove this computer?</string>
-    <string name="remove_from_bar">Remove %1$s from the bar</string>
-    <string name="remove_from_playlist">Remove from playlist</string>
     <string name="rename">Rename</string>
-    <string name="repeat_one">Repeat</string>
-    <string name="replay">Replay</string>
+    <string name="repeat_one">Repeat one</string>
     <string name="rescan">Scan again</string>
     <string name="reset">Reset</string>
     <string name="resume">Resume where you stopped</string>
     <string name="resume_b">Each video starts from where you left it</string>
     <string name="retry">Try again</string>
     <string name="rotate">Rotate</string>
-    <string name="s_largest">largest first</string>
-    <string name="s_last_played">last played first</string>
-    <string name="s_longest">longest first</string>
-    <string name="s_name_az">name A–Z</string>
-    <string name="s_name_za">name Z–A</string>
-    <string name="s_newest">newest first</string>
-    <string name="s_oldest">oldest first</string>
-    <string name="s_shortest">shortest first</string>
-    <string name="s_smallest">smallest first</string>
     <string name="save">Save</string>
     <string name="save_password">Save password</string>
     <string name="save_password_b">Saved encrypted</string>
@@ -330,7 +268,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="show">Show</string>
     <string name="show_hidden_folders">Show hidden folders</string>
     <string name="show_password">Show password</string>
-    <string name="shuffle">Shuffle</string>
     <string name="size">Size</string>
     <string name="size_l">Large</string>
     <string name="size_m">Medium</string>
@@ -350,7 +287,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="sort_size">Size</string>
     <string name="sort_view">Sort and view</string>
     <string name="sound">Sound</string>
-    <string name="speed_course_note">In a course folder this speed is remembered for every lecture.</string>
     <string name="speed_x">Speed %1$s</string>
     <string name="stopped_at">Stopped at %1$s</string>
     <string name="sub_background">Background box</string>
@@ -362,16 +298,12 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="subtitle_style_b">Size, colour, background, position</string>
     <string name="subtitles_audio">Subtitles and audio</string>
     <string name="tab_all">All videos</string>
-    <string name="tab_empty_b">Open any video, folder or playlist, tap ⋮ → Add to tab.</string>
-    <string name="tab_empty_t">This tab is empty</string>
     <string name="tab_folders">Folders</string>
-    <string name="tab_name">Tab name</string>
     <string name="tab_recent">Recent</string>
-    <string name="tabs_hint">Library always stays. Up to 3 more tabs fit the bar; Settings is the gear at the top right.</string>
     <string name="test_connection">Test connection</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
-    <string name="theme_system">Follow phone</string>
+    <string name="theme_system">System</string>
     <string name="this_week">This week</string>
     <string name="time_left">%1$s left</string>
     <string name="today">Today</string>
@@ -386,22 +318,17 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="username">Username</string>
     <string name="username_hint">Your Windows account (leave empty for guest)</string>
     <string name="version_x">Version %1$s</string>
-    <string name="videos">Videos</string>
     <string name="volume_boost">Volume boost</string>
     <string name="watched">Watched</string>
     <string name="widget_desc">Your unfinished videos, one tap to resume</string>
     <string name="widget_empty">Nothing to continue yet. Tap to open VidOne.</string>
     <string name="yesterday">Yesterday</string>
-    <string name="your_tab">Your tab</string>
-    <string name="your_tab_course">Your tab · Course view</string>
-    <string name="your_tabs">Your tabs</string>
     <string name="zoom_fit">Zoom and fit</string>
     <string name="zoom_reset">Zoom reset</string>
     <string name="zoom_reset_x">Reset zoom (%1$d%%)</string>
     <plurals name="bookmarks_count"><item quantity="one">%d bookmark</item><item quantity="other">%d bookmarks</item></plurals>
     <plurals name="delete_n_body"><item quantity="one">%d video will be deleted from your phone. This can\'t be undone.</item><item quantity="other">%d videos will be deleted from your phone. This can\'t be undone.</item></plurals>
     <plurals name="folders_count"><item quantity="one">%d folder</item><item quantity="other">%d folders</item></plurals>
-    <plurals name="lectures_count"><item quantity="one">%d lecture</item><item quantity="other">%d lectures</item></plurals>
     <plurals name="results_count"><item quantity="one">%d result</item><item quantity="other">%d results</item></plurals>
     <plurals name="selected_count"><item quantity="one">%d selected</item><item quantity="other">%d selected</item></plurals>
     <plurals name="videos_count"><item quantity="one">%d video</item><item quantity="other">%d videos</item></plurals>
@@ -415,8 +342,8 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="setup_welcome_title">Welcome to VidOne</string>
     <string name="setup_welcome_body">A quick setup, then your videos are ready to play.</string>
     <string name="setup_feature_1">Every video and lecture on your phone, by folder</string>
-    <string name="setup_feature_2">Bookmarks, A-B repeat and course progress for study</string>
-    <string name="setup_feature_3">Plays MKV, AC3, DTS and links from your computer</string>
+    <string name="setup_feature_2">Bookmarks with notes and A-B repeat for study</string>
+    <string name="setup_feature_3">Plays almost any video or sound type, also from USB and your computer</string>
     <string name="setup_look_title">Your look</string>
     <string name="setup_look_body">Light, dark, or the same as your phone. Dark can go pure black on OLED screens.</string>
     <string name="setup_done_title">You are all set</string>
@@ -427,7 +354,7 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="developer_name" translatable="false">Sushant Kumar</string>
     <string name="developer_email" translatable="false">sushant.sare@gmail.com</string>
     <string name="no_mail_app">No email app found</string>
-    <string name="licences_body">Built with Jetpack Compose, Material 3, AndroidX (Room, DataStore, Navigation, Lifecycle) and Kotlin coroutines, all under the Apache License 2.0. Material Symbols icons under the Apache License 2.0. Google Sans and Google Sans Flex fonts under the SIL Open Font License 1.1.</string>
+    <string name="licences_body">Built with Jetpack Compose, Material 3, AndroidX (Room, DataStore, Navigation, Lifecycle) and Kotlin coroutines, all under the Apache License 2.0. Material Symbols icons under the Apache License 2.0. Google Sans and Google Sans Flex fonts under the SIL Open Font License 1.1.\n\nBackup engine: libVLC 3.7.8 by VideoLAN, under the GNU LGPL 2.1 (source: code.videolan.org/videolan/vlc and code.videolan.org/videolan/libvlcjni). Sound decoders: FFmpeg, under the GNU LGPL 2.1 (source: ffmpeg.org). Media3 and smbj under the Apache License 2.0, Bouncy Castle under the MIT License. The full licence texts are at gnu.org/licenses and apache.org/licenses.</string>
     <string name="diag_title">Diagnostics</string>
     <string name="diag_device">This phone</string>
     <string name="diag_counters">Usage counters</string>
@@ -455,14 +382,10 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="new_tag">NEW tag</string>
     <string name="new_tag_b">On videos you have not played yet</string>
     <string name="seconds_short">%1$d s</string>
-    <string name="kids_lock">Kids lock</string>
-    <string name="kids_locked">Kids lock on · tap the 4 corners clockwise to unlock</string>
-    <string name="kids_unlocked">Unlocked</string>
     <string name="cd_bookmark_at">Bookmark at %1$s, %2$s</string>
     <string name="bookmark_jumped">Jumped</string>
     <string name="link">Link</string>
     <string name="pause">Pause</string>
-    <string name="playlist_short">Playlist</string>
     <string name="show_as_grid">Show as grid</string>
     <string name="show_as_list">Show as list</string>
     <string name="widget_label">Continue watching</string>
@@ -473,8 +396,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <plurals name="connected_n"><item quantity="one">Connected · %1$d item found</item><item quantity="other">Connected · %1$d items found</item></plurals>
     <string name="smb_removed">This computer was removed</string>
     <string name="smb_bad_link">Bad shared folder link</string>
-    <string name="msg_course_on">Marked as a course</string>
-    <string name="msg_course_off">No longer a course</string>
     <string name="msg_folder_hidden">Folder hidden from the library</string>
     <string name="msg_renamed">Renamed</string>
     <string name="msg_rename_failed">Couldn\'t rename</string>
@@ -483,8 +404,6 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="msg_deleted_some">Deleted %1$d of %2$d. Some files couldn\'t be deleted.</string>
     <string name="msg_hidden">Moved to the Private folder</string>
     <string name="msg_hide_failed">Couldn\'t hide this video</string>
-    <string name="msg_playlist_created">Playlist created</string>
-    <string name="msg_playlist_deleted">Playlist deleted</string>
     <string name="msg_bookmark_deleted">Bookmark deleted</string>
     <string name="msg_moved_back">Moved back to %1$s</string>
     <string name="msg_its_folder">its folder</string>
@@ -492,17 +411,30 @@ Computers: share a folder on your Windows laptop, then add it here with the lapt
     <string name="msg_private_added_some">Added %1$d of %2$d</string>
     <string name="msg_history_cleared">Watch history cleared</string>
     <plurals name="msg_deleted_n"><item quantity="one">Deleted</item><item quantity="other">Deleted %1$d videos</item></plurals>
-    <plurals name="msg_added_to_playlist"><item quantity="one">Added to playlist</item><item quantity="other">Added %1$d videos</item></plurals>
     <plurals name="msg_private_added"><item quantity="one">Added %1$d to the Private folder</item><item quantity="other">Added %1$d to the Private folder</item></plurals>
     <string name="search_folder">Search this folder</string>
     <string name="shuffle_play">Shuffle play</string>
     <string name="search_in_x">Search in %1$s</string>
-    <string name="keep_going">Keep going</string>
-    <string name="up_next">Up next</string>
-    <string name="play_next_lecture">Play next lecture</string>
-    <string name="all_courses">All courses</string>
     <string name="type_link">Type a video link</string>
     <string name="up_next_in">Up next in %1$d s</string>
     <string name="play_now">Play now</string>
-    <plurals name="lectures_of"><item quantity="one">%1$d of %2$d lecture</item><item quantity="other">%1$d of %2$d lectures</item></plurals>
+    <string name="home_screen">Home screen</string>
+    <string name="floating_play">Floating play button</string>
+    <string name="floating_play_b">Resume your last video from the home screen</string>
+    <string name="network_b">Play a link, computers on Wi-Fi</string>
+    <string name="usb_drive">USB drive</string>
+    <string name="usb_free">USB drive · %1$s free of %2$s</string>
+    <string name="usb_gone_t">USB drive removed</string>
+    <string name="usb_gone_b">Connect it again to see its videos.</string>
+    <string name="usb_allow_t">Allow this USB drive</string>
+    <string name="usb_allow_b">Android asks once per drive. On the next page, tap Use this folder, then Allow. VidOne only reads the drive.</string>
+    <string name="usb_allow">Allow access</string>
+    <string name="usb_wrong_place">That was another place. Pick the USB drive itself.</string>
+    <string name="usb_removed">USB drive removed</string>
+    <string name="usb_connect">Connect the USB drive to play this video</string>
+    <string name="d_video">Picture format</string>
+    <string name="d_audio">Sound format</string>
+    <string name="d_engine">Plays with</string>
+    <string name="engine_main">Main engine</string>
+    <string name="engine_backup">Backup engine (VLC)</string>
 </resources>

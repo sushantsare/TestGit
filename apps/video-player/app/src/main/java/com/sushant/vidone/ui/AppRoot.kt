@@ -21,10 +21,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -75,7 +79,7 @@ val LocalSnack = staticCompositionLocalOf<Snack> { error("no snack") }
 fun enc(s: String): String = Uri.encode(s)
 
 /** Routes another app or a shortcut may open (the launcher activity is exported). */
-val SAFE_ROUTE = Regex("^(home|courses|network|playlists|recent|settings|about|private|search)$")
+val SAFE_ROUTE = Regex("^(home|network|settings|about|private|search)$")
 
 fun NavHostController.go(route: String) = navigate(route) { launchSingleTop = true }
 
@@ -104,7 +108,7 @@ fun AppRoot(vm: MainVm, startRoute: String?, onRouteConsumed: () -> Unit) {
         val r = startRoute ?: return@LaunchedEffect
         if (back == null || !s.setupDone) return@LaunchedEffect
         onRouteConsumed()
-        if (SAFE_ROUTE.matches(r)) runCatching { nav.navigate(r) { launchSingleTop = true } }
+        if (SAFE_ROUTE.matches(r) || com.sushant.vidone.BuildConfig.DEBUG) runCatching { nav.navigate(r) { launchSingleTop = true } }
     }
     val reduced = rememberReducedMotion()
     val enter = if (reduced) AppNavTransitions.enterNone else AppNavTransitions.enter
@@ -127,26 +131,21 @@ fun AppRoot(vm: MainVm, startRoute: String?, onRouteConsumed: () -> Unit) {
         ) {
             composable("setup") { SetupScreen(vm) }
             composable("home") { LibraryScreen(vm) }
-            composable("courses") { CoursesScreen(vm) }
             composable("network") { NetworkScreen(vm) }
-            composable("playlists") { PlaylistsScreen(vm) }
-            composable("recent") { RecentTabScreen(vm) }
             composable("settings") { SettingsScreen(vm) }
-            composable("custom/{id}", listOf(navArgument("id") { type = NavType.LongType })) { CustomTabScreen(vm, it.arguments?.getLong("id") ?: 0) }
             composable("folder/{path}") { FolderScreen(vm, Uri.decode(it.arguments?.getString("path").orEmpty())) }
+            composable("usb/{id}?path={path}", listOf(navArgument("path") { type = NavType.StringType; defaultValue = "" })) {
+                UsbScreen(vm, Uri.decode(it.arguments?.getString("id").orEmpty()), Uri.decode(it.arguments?.getString("path").orEmpty()))
+            }
             composable("search?folder={folder}", listOf(navArgument("folder") { type = NavType.StringType; defaultValue = "" })) {
                 SearchScreen(vm, Uri.decode(it.arguments?.getString("folder").orEmpty()))
             }
-            composable("playlist/{id}", listOf(navArgument("id") { type = NavType.LongType })) { PlaylistScreen(vm, it.arguments?.getLong("id") ?: 0) }
+            composable("bookmarks/{path}") { FolderBookmarksScreen(vm, Uri.decode(it.arguments?.getString("path").orEmpty())) }
             composable("addserver?id={id}", listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L })) { AddServerScreen(vm, it.arguments?.getLong("id") ?: 0) }
             composable("smb/{id}?path={path}", listOf(navArgument("id") { type = NavType.LongType }, navArgument("path") { type = NavType.StringType; defaultValue = "" })) {
                 SmbBrowseScreen(vm, it.arguments?.getLong("id") ?: 0, Uri.decode(it.arguments?.getString("path").orEmpty()))
             }
-            composable("private") { PrivateGate(vm, asTab = false) }
-            composable("tabs") { CustomizeTabsScreen(vm) }
-            composable("tabedit?id={id}&add={add}", listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L }, navArgument("add") { type = NavType.StringType; defaultValue = "" })) {
-                EditTabScreen(vm, it.arguments?.getLong("id") ?: 0, Uri.decode(it.arguments?.getString("add").orEmpty()))
-            }
+            composable("private") { PrivateGate(vm) }
             composable("diagnostics") { DiagnosticsScreen(vm) }
             composable("about") { AboutScreen() }
             composable("subtitles") { SubtitleStyleScreen(vm) }
@@ -156,10 +155,6 @@ fun AppRoot(vm: MainVm, startRoute: String?, onRouteConsumed: () -> Unit) {
         }
     }
 }
-
-/** Width classes: compact phones use a bottom bar; ≥ 600 dp wide and ≥ 480 dp tall use a navigation rail. */
-@Composable
-fun isWide(): Boolean = windowDp().let { (w, h) -> w >= Dimens.railMinWidth && h >= Dimens.railMinHeight }
 
 @Composable
 fun isExpanded(): Boolean = windowDp().first >= Dimens.expandedWidth
@@ -175,15 +170,6 @@ fun windowDp(): Pair<Int, Int> {
     return with(d) { size.width.toDp().value.toInt() to size.height.toDp().value.toInt() }
 }
 
-/** The one Settings entry on phones: a gear at the top right of each tab page (designer §43.5 #13). On wide windows
- *  Settings is the last rail item instead, so the gear is not drawn (never the same action twice). */
-@Composable
-fun GearButton() {
-    if (isWide()) return
-    val nav = LocalNav.current
-    IconButton(onClick = { nav.go("settings") }, modifier = Modifier.testTag("open_settings")) { Icon(Sym.Settings, stringResource(R.string.settings)) }
-}
-
 /** Snackbars can be swiped away sideways (both directions) without running their action (house rule, Dec 2026). */
 @Composable
 fun SwipeSnackbarHost(host: SnackbarHostState, modifier: Modifier = Modifier) {
@@ -195,106 +181,75 @@ fun SwipeSnackbarHost(host: SnackbarHostState, modifier: Modifier = Modifier) {
     }
 }
 
-/** Content insets next to a rail: the rail already takes the start edge, so the page must not add it again. */
-@Composable
-private fun pageInsets(wide: Boolean): WindowInsets =
-    if (wide) ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Vertical + WindowInsetsSides.End) else ScaffoldDefaults.contentWindowInsets
-
 /**
- * Scaffold for top-level pages. Phones: Material 3 Expressive short navigation bar (Library, Courses, Network,
- * Playlists or his own tabs). Wide windows: a wide navigation rail with Settings pinned at the bottom.
- * Each page draws its own bar so nothing jumps during back.
+ * The home page's scaffold: "VidOne" at the top left, the lens and the gear at the top right, on every window size.
+ * No tabs, no rail (Sushant, Dec 2026). The content hides and shows the floating play button as it scrolls.
  */
 @UnstableApi
 @Composable
-fun TabScaffold(
-    vm: MainVm, route: String,
-    topBar: @Composable () -> Unit = {},
-    fab: @Composable () -> Unit = {},
-    content: @Composable (PaddingValues) -> Unit,
-) {
+fun HomeScaffold(scroll: FabScroll, fab: @Composable () -> Unit, content: @Composable (PaddingValues) -> Unit) {
     val nav = LocalNav.current
-    val tabs by vm.navTabs.collectAsStateWithLifecycle()
-    val vp = LocalVp.current
-    val sp = LocalSpacing.current
-    val wide = isWide()
-    val haptics = rememberHaptics()
-    fun go(r: String) {
-        if (r == route) return
-        haptics.tick()
-        if (r == "home") { if (!nav.popBackStack("home", inclusive = false)) nav.navigate("home") { launchSingleTop = true }; return }
-        nav.navigate(r) { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true }
-    }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name), modifier = Modifier.testTag("app_title")) },
+                actions = {
+                    IconButton(onClick = { nav.go("search") }, modifier = Modifier.testTag("open_search")) { Icon(Sym.Search, stringResource(R.string.search)) }
+                    IconButton(onClick = { nav.go("settings") }, modifier = Modifier.testTag("open_settings")) { Icon(Sym.Settings, stringResource(R.string.settings)) }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+            )
+        },
+        floatingActionButton = fab,
+        snackbarHost = { SwipeSnackbarHost(LocalSnack.current.host) },
+        containerColor = MaterialTheme.colorScheme.background,
+        content = { pad -> PageBox(pad, scroll, content) },
+    )
+}
 
-    @Composable fun itemColors(t: NavTab): NavigationItemColors {
-        val base = ShortNavigationBarItemDefaults.colors()
-        return if (t.color >= 0) {
-            val (bg, fg) = vp.cat[t.color % vp.cat.size]
-            base.copy(selectedIndicatorColor = bg, selectedIconColor = fg)
-        } else {
-            base
+/** Page content, capped at the max width and centred on wide windows, reporting its scrolling to [scroll]. */
+@Composable
+private fun PageBox(pad: PaddingValues, scroll: FabScroll?, content: @Composable (PaddingValues) -> Unit) {
+    val watched = if (scroll != null) Modifier.nestedScroll(scroll) else Modifier
+    Box(Modifier.fillMaxSize().then(watched), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.fillMaxHeight().widthIn(max = Dimens.contentMaxWidth)) { content(pad) }
+    }
+}
+
+/**
+ * Tells the floating play button about scrolling: down through the list hides it, up brings it back at once, and a
+ * list too short to scroll never hides it. Moves under [slopPx] in one direction are ignored (finger wobble).
+ */
+class FabScroll(private val slopPx: Float) : NestedScrollConnection {
+    var visible by mutableStateOf(true)
+        private set
+    private var run = 0f
+
+    /** A new list (another tab, filter or folder) starts with the button shown. */
+    fun reset() { visible = true; run = 0f }
+
+    /** [dy] is what the list really moved: negative = further down the list. Pure, unit-tested. */
+    fun moved(dy: Float) {
+        if (dy == 0f) return
+        run = if (run != 0f && (run > 0f) != (dy > 0f)) dy else run + dy
+        if (run <= -slopPx) {
+            visible = false
+        } else if (run >= slopPx) {
+            visible = true
         }
     }
 
-    Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        if (wide) {
-            WideNavigationRail(
-                colors = WideNavigationRailDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-                arrangement = Arrangement.SpaceBetween,
-                contentPadding = PaddingValues(vertical = sp.xl),
-                modifier = Modifier.fillMaxHeight().testTag("rail"),
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(sp.xs)) {
-                    tabs.forEach { t ->
-                        val on = t.route == route
-                        WideNavigationRailItem(
-                            selected = on, onClick = { go(t.route) }, railExpanded = false,
-                            icon = { Icon(if (on) t.selectedIcon else t.icon, null) }, label = { FitText(t.label, Modifier.widthIn(max = Dimens.railLabelMax)) },
-                            colors = itemColors(t), modifier = Modifier.testTag("nav:${t.key}"),
-                        )
-                    }
-                }
-                val s = BuiltIn.settings
-                WideNavigationRailItem(
-                    selected = route == s.route, onClick = { go(s.route) }, railExpanded = false,
-                    icon = { Icon(if (route == s.route) s.selectedIcon else s.icon, null) }, label = { FitText(stringResource(R.string.settings), Modifier.widthIn(max = Dimens.railLabelMax)) },
-                    modifier = Modifier.testTag("nav:settings"),
-                )
-            }
-        }
-        Scaffold(
-            modifier = Modifier.weight(1f),
-            topBar = topBar,
-            floatingActionButton = fab,
-            snackbarHost = { SwipeSnackbarHost(LocalSnack.current.host) },
-            bottomBar = {
-                if (!wide) {
-                    // the bar gives labels unbounded width, so each label is capped at its share of the window
-                    // (otherwise large fonts run the labels into each other instead of shrinking them)
-                    val labelMax = (windowDp().first.dp / tabs.size.coerceAtLeast(1)) - sp.s
-                    ShortNavigationBar(modifier = Modifier.testTag("navbar")) {
-                        tabs.forEach { t ->
-                            val on = t.route == route
-                            ShortNavigationBarItem(
-                                selected = on, onClick = { go(t.route) },
-                                icon = { Icon(if (on) t.selectedIcon else t.icon, null) },
-                                label = { FitText(t.label, Modifier.widthIn(max = labelMax), style = MaterialTheme.typography.labelMedium) },
-                                colors = itemColors(t), modifier = Modifier.testTag("nav:${t.key}"),
-                            )
-                        }
-                    }
-                }
-            },
-            containerColor = MaterialTheme.colorScheme.background,
-            contentWindowInsets = pageInsets(wide),
-            content = { pad ->
-                // on wide windows the content is capped at the max width and centred
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.fillMaxHeight().widthIn(max = Dimens.contentMaxWidth)) { content(pad) }
-                }
-            },
-        )
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        moved(consumed.y)
+        if (consumed.y == 0f && available.y > 0f) reset() // pulled at the very top
+        return Offset.Zero
     }
+}
+
+@Composable
+fun rememberFabScroll(): FabScroll {
+    val slop = with(LocalDensity.current) { LocalSpacing.current.m.toPx() }
+    return remember(slop) { FabScroll(slop) }
 }
 
 /** Scaffold for inner screens: back arrow, title (+ subtitle), actions; no bottom bar. Medium flexible app bar. */
@@ -302,7 +257,7 @@ fun TabScaffold(
 @Composable
 fun InnerScaffold(
     title: String, actions: @Composable RowScope.() -> Unit = {}, fab: @Composable () -> Unit = {},
-    onBack: (() -> Unit)? = null, bottomBar: @Composable () -> Unit = {}, subtitle: String? = null, large: Boolean = false,
+    onBack: (() -> Unit)? = null, subtitle: String? = null, large: Boolean = false, fabScroll: FabScroll? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val nav = LocalNav.current
@@ -316,7 +271,7 @@ fun InnerScaffold(
             val navIcon: @Composable () -> Unit = {
                 IconButton(onClick = { onBack?.invoke() ?: nav.popBackStack() }, modifier = Modifier.testTag("back")) { Icon(Sym.ArrowBack, stringResource(R.string.back)) }
             }
-            val colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background, scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer)
+            val colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background, scrolledContainerColor = MaterialTheme.colorScheme.background)
             if (large) {
                 LargeFlexibleTopAppBar(title = t, subtitle = sub, navigationIcon = navIcon, actions = actions, colors = colors, scrollBehavior = scroll)
             } else {
@@ -324,54 +279,33 @@ fun InnerScaffold(
             }
         },
         floatingActionButton = fab,
-        bottomBar = bottomBar,
         snackbarHost = { SwipeSnackbarHost(LocalSnack.current.host) },
         containerColor = MaterialTheme.colorScheme.background,
-        content = { pad ->
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                Box(Modifier.fillMaxHeight().widthIn(max = Dimens.contentMaxWidth)) { content(pad) }
-            }
-        },
-    )
-}
-
-/** Big title bar for tab pages (Large flexible app bar); the gear sits last on phones. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun TabTopBar(title: String, subtitle: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
-    LargeFlexibleTopAppBar(
-        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        subtitle = subtitle?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("page_total")) } },
-        actions = { actions(); GearButton() },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+        content = { pad -> PageBox(pad, fabScroll, content) },
     )
 }
 
 /**
- * MX-style "play last video" button, bottom right: the one decorative shape in the app (a 9-sided cookie).
+ * MX-style "play last video" button, bottom right: a plain circle in the selected pill's colours (Sushant, Dec 2026).
  * One tap resumes the last video where it stopped; a long press says which one. Hidden until something has been
- * played, and on course folders (their Continue button does the same job). It grows in softly (FabMotion).
+ * played, when switched off in Settings, and while the list scrolls down. It grows in and out softly (FabMotion);
+ * a change of direction halfway carries on from the current size.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @UnstableApi
 @Composable
-fun ResumeFab(vm: MainVm, visible: Boolean = true) {
+fun ResumeFab(vm: MainVm, scroll: FabScroll) {
     val last by vm.lastPlayed.collectAsStateWithLifecycle()
+    val s by vm.settings.collectAsStateWithLifecycle()
+    if (!s.floatingPlay) return
     val ctx = LocalContext.current
     val sp = LocalSpacing.current
     val haptics = rememberHaptics()
     var tip by remember { mutableStateOf(false) }
     val item = last
     val label = item?.let { stringResource(R.string.resume_x, it.title) }.orEmpty()
-    val want = item != null && visible
-    // hysteresis: a condition that flips back within FabMotion.SETTLE_MS never starts an animation
-    var shown by remember { mutableStateOf(want) }
-    LaunchedEffect(want) { if (want != shown) { kotlinx.coroutines.delay(if (shown) FabMotion.SETTLE_MS else 0L); shown = want } }
-    val cookie = MaterialShapes.Cookie9Sided.toShape()
-    val bg = MaterialTheme.colorScheme.primaryContainer
-    val fg = MaterialTheme.colorScheme.onPrimaryContainer
     AnimatedVisibility(
-        shown,
+        item != null && scroll.visible,
         enter = scaleIn(FabMotion.enter(), initialScale = FabMotion.FROM_SCALE) + fadeIn(FabMotion.enter()),
         exit = scaleOut(FabMotion.exit(), targetScale = FabMotion.FROM_SCALE) + fadeOut(FabMotion.exit()),
     ) {
@@ -382,18 +316,13 @@ fun ResumeFab(vm: MainVm, visible: Boolean = true) {
                 Spacer(Modifier.width(sp.m))
                 LaunchedEffect(tip) { kotlinx.coroutines.delay(2500); tip = false }
             }
-            // The shadow is cast by a plain circle under the cookie (inside the same animated layer, so it scales and
-            // fades with it), never by the cookie itself: a shadow on a concave shape is re-tessellated every frame,
-            // and while the window scales (back swipe) that froze the app.
-            Box(Modifier.size(Dimens.resumeFab), contentAlignment = Alignment.Center) {
-                Box(Modifier.matchParentSize().padding(sp.xs).graphicsLayer { shadowElevation = sp.s.toPx(); shape = CircleShape }.background(bg, CircleShape))
-                Box(
-                    Modifier.matchParentSize().clip(cookie).background(bg)
-                        .combinedClickable(onClick = { if (item != null) vm.resumeLast(ctx) }, onLongClick = { haptics.longPress(); tip = true })
-                        .semantics { contentDescription = label }.testTag("resume_fab"),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Sym.PlayArrowFilled, null, tint = fg, modifier = Modifier.size(Dimens.iconLarge)) }
-            }
+            Box(
+                Modifier.size(Dimens.resumeFab).graphicsLayer { shadowElevation = sp.s.toPx(); shape = CircleShape; clip = true }
+                    .background(MaterialTheme.colorScheme.primary)
+                    .combinedClickable(onClick = { if (item != null) vm.resumeLast(ctx) }, onLongClick = { haptics.longPress(); tip = true })
+                    .semantics { contentDescription = label }.testTag("resume_fab"),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Sym.PlayArrowFilled, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(Dimens.resumeIcon)) }
         }
     }
 }

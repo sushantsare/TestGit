@@ -70,15 +70,12 @@ fun sortFolders(list: List<Folder>, s: Settings): List<Folder> {
         SortBy.LENGTH -> compareBy { it.videos.sumOf { v -> v.e.durationMs } }
         SortBy.LAST_PLAYED -> compareBy { it.videos.maxOfOrNull { v -> v.state?.lastPlayedAt ?: 0 } ?: 0 }
     }
-    // Courses first, then by the chosen sort
-    val sorted = if (s.sortAsc) list.sortedWith(c) else list.sortedWith(c.reversed())
-    return sorted.sortedByDescending { it.isCourse }
+    return if (s.sortAsc) list.sortedWith(c) else list.sortedWith(c.reversed())
 }
 
 /**
- * Library (1.2.0 mockup 1): the Material 3 Expressive search app bar (gear last on phones), connected
- * Folders / All videos / Recent group, a count line with Sort and List/Grid, then the segmented list.
- * No Continue-watching row: the resume button (bottom right) is the one way to resume (Sushant, Dec 2026).
+ * Home (mockups-1.3): VidOne · lens · gear, the connected Folders / All videos / Recent group, one count line with
+ * Sort and List/Grid on the same centre line, a USB card while a drive is plugged in, then the segmented list.
  */
 @UnstableApi
 @Composable
@@ -90,6 +87,7 @@ fun LibraryScreen(vm: MainVm) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val scanning by vm.scanning.collectAsStateWithLifecycle()
     val hasAccess by vm.hasAccess.collectAsStateWithLifecycle()
+    val drives by vm.app.usb.drives.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(LibTab.FOLDERS) }
     var sortSheet by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<Video?>(null) }
@@ -97,6 +95,7 @@ fun LibraryScreen(vm: MainVm) {
     var folderMenu by remember { mutableStateOf<Folder?>(null) }
     var selectedFolder by rememberSaveable { mutableStateOf<String?>(null) }
     val expanded = isExpanded()
+    val fabScroll = rememberFabScroll()
     val legacy = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         vm.hasAccess.value = Access.has(ctx)
         if (!vm.hasAccess.value && ctx is Activity && !ctx.shouldShowRequestPermissionRationale(android.Manifest.permission.READ_EXTERNAL_STORAGE)) Access.openAppSettings(ctx)
@@ -107,13 +106,12 @@ fun LibraryScreen(vm: MainVm) {
     val visibleVideos = remember(lib, s) { lib.videos.filter { s.showHiddenFolders || it.e.folder !in lib.hiddenFolders } }
 
     LaunchedEffect(lib.loaded) { if (lib.loaded) com.sushant.vidone.StartTrace.mark("library_loaded") }
-    TabScaffold(vm, "home", topBar = { LibrarySearchBar() }, fab = { if (hasAccess) ResumeFab(vm) }) { pad ->
+    HomeScaffold(fabScroll, fab = { if (hasAccess) ResumeFab(vm, fabScroll) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
-            Spacer(Modifier.height(sp.s))
             ConnectedChoice(
                 listOf(stringResource(R.string.tab_folders), stringResource(R.string.tab_all), stringResource(R.string.tab_recent)),
                 tab.ordinal, "libtab",
-            ) { tab = LibTab.entries[it] }
+            ) { tab = LibTab.entries[it]; fabScroll.reset() }
             if (!hasAccess) {
                 EmptyState(Sym.FolderOff, stringResource(R.string.no_access_t), stringResource(R.string.no_access_b),
                     modifier = Modifier.padding(top = sp.xl), action = stringResource(R.string.allow_access),
@@ -123,21 +121,14 @@ fun LibraryScreen(vm: MainVm) {
             // one count line with the two view actions (Recent has neither: it is always newest first, as a list)
             if (tab != LibTab.RECENT && lib.loaded) {
                 val count = if (tab == LibTab.FOLDERS) {
-                    pluralStringResourceSafe(R.plurals.folders_count, visibleFolders.size) + " · " + pluralStringResourceSafe(R.plurals.videos_count, visibleFolders.sumOf { it.count })
+                    pluralStringResourceSafe(R.plurals.folders_count, visibleFolders.size) + " · " + pluralStringResourceSafe(R.plurals.videos_count, visibleFolders.sumOf { it.count }) +
+                        " · " + Fmt.size(visibleFolders.sumOf { it.size })
                 } else {
-                    pluralStringResourceSafe(R.plurals.videos_count, visibleVideos.size) + " · " + sortLabel(s)
+                    pluralStringResourceSafe(R.plurals.videos_count, visibleVideos.size) + " · " + Fmt.size(visibleVideos.sumOf { it.e.size })
                 }
-                Row(Modifier.fillMaxWidth().padding(start = sp.l + sp.xs, end = sp.s, top = sp.s), verticalAlignment = Alignment.CenterVertically) {
-                    Text(count, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).testTag("page_total"))
-                    IconButton(onClick = { sortSheet = true }, modifier = Modifier.testTag("sort")) { Icon(Sym.Sort, stringResource(R.string.sort_view)) }
-                    // one list/grid switch: Folders uses the folder view, All videos the video view
-                    val grid = if (tab == LibTab.FOLDERS) s.libraryGrid else s.folderGrid
-                    IconButton(onClick = {
-                        vm.updateSettings { x -> if (tab == LibTab.FOLDERS) x.copy(libraryGrid = !x.libraryGrid) else x.copy(folderGrid = !x.folderGrid) }
-                    }, modifier = Modifier.testTag("toggleView")) {
-                        Icon(if (grid) Sym.ViewList else Sym.GridView, stringResource(if (grid) R.string.show_as_list else R.string.show_as_grid))
-                    }
+                // one list/grid switch: Folders uses the folder view, All videos the video view
+                CountRow(count, if (tab == LibTab.FOLDERS) s.libraryGrid else s.folderGrid, onSort = { sortSheet = true }) {
+                    vm.updateSettings { x -> if (tab == LibTab.FOLDERS) x.copy(libraryGrid = !x.libraryGrid) else x.copy(folderGrid = !x.folderGrid) }
                 }
             } else {
                 Spacer(Modifier.height(sp.s))
@@ -145,23 +136,23 @@ fun LibraryScreen(vm: MainVm) {
             RefreshBox(refreshing = scanning, onRefresh = { vm.rescan() }, modifier = Modifier.fillMaxSize()) {
                 when (tab) {
                     LibTab.FOLDERS -> {
-                        if (lib.loaded && visibleFolders.isEmpty() && !scanning) {
+                        if (lib.loaded && visibleFolders.isEmpty() && drives.isEmpty() && !scanning) {
                             EmptyState(Sym.VideoLibrary, stringResource(R.string.no_videos_t), stringResource(R.string.no_videos_b),
                                 modifier = Modifier.padding(top = sp.xl), action = stringResource(R.string.rescan), onAction = { vm.rescan() })
                         } else if (expanded) {
                             val sel = selectedFolder?.let { p -> visibleFolders.firstOrNull { it.path == p } } ?: visibleFolders.firstOrNull()
                             Row(Modifier.fillMaxSize()) {
-                                FolderList(Modifier.widthIn(max = Dimens.contentMaxWidth / 2).fillMaxHeight(), visibleFolders, s, selected = sel?.path,
+                                FolderList(Modifier.widthIn(max = Dimens.contentMaxWidth / 2).fillMaxHeight(), visibleFolders, drives, s, selected = sel?.path,
                                     onOpen = { selectedFolder = it.path }, onMenu = { folderMenu = it })
-                                if (sel != null) FolderContent(vm, sel, Modifier.weight(1f), onMenu = { v, q -> menuFor = v; menuQueue = q })
+                                if (sel != null) FolderContent(vm, sel, Modifier.weight(1f), title = true, onMenu = { v, q -> menuFor = v; menuQueue = q })
                             }
                         } else {
-                            FolderList(Modifier.fillMaxSize(), visibleFolders, s, selected = null,
+                            FolderList(Modifier.fillMaxSize(), visibleFolders, drives, s, selected = null,
                                 onOpen = { nav.navigate("folder/" + enc(it.path)) }, onMenu = { folderMenu = it })
                         }
                     }
 
-                    LibTab.ALL -> AllVideos(vm, visibleVideos, s, onMenu = { v, q -> menuFor = v; menuQueue = q })
+                    LibTab.ALL -> AllVideos(vm, visibleVideos, s, fabScroll, onMenu = { v, q -> menuFor = v; menuQueue = q })
 
                     LibTab.RECENT -> RecentList(vm, onMenu = { v, q -> menuFor = v; menuQueue = q })
                 }
@@ -170,52 +161,41 @@ fun LibraryScreen(vm: MainVm) {
     }
     if (sortSheet) SortSheet(vm, s) { sortSheet = false }
     menuFor?.let { v -> VideoMenu(vm, v, menuQueue) { menuFor = null } }
-    folderMenu?.let { f -> FolderMenu(vm, f.path, f.isCourse) { folderMenu = null } }
+    folderMenu?.let { f -> FolderMenu(vm, f.path) { folderMenu = null } }
 }
 
-/**
- * Material 3 Expressive search app bar (AppBarWithSearch): a search icon at the start and one trailing slot, the
- * gear (phones only). Tapping the field opens the Search page, which owns typing and results.
- */
+/** "7 folders · 125 videos · 48.6 GB" with Sort and List/Grid, all on one centre line (40 dp tall, 48 dp touch). */
 @Composable
-private fun LibrarySearchBar() {
-    val nav = LocalNav.current
-    val focus = LocalFocusManager.current
-    val state = rememberSearchBarState()
-    val text = rememberTextFieldState()
-    LaunchedEffect(state.targetValue) {
-        if (state.targetValue == SearchBarValue.Expanded) {
-            focus.clearFocus()
-            state.snapTo(0f)
-            nav.navigate("search") { launchSingleTop = true }
+fun CountRow(count: String, grid: Boolean, onSort: () -> Unit, onGrid: () -> Unit) {
+    val sp = LocalSpacing.current
+    Row(Modifier.fillMaxWidth().padding(start = sp.l + sp.xs, end = sp.s, top = sp.xs).height(Dimens.countRow), verticalAlignment = Alignment.CenterVertically) {
+        // shrinks to one line at large fonts: the size is the last part and must stay readable
+        Box(Modifier.weight(1f)) {
+            FitText(count, Modifier.testTag("page_total"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        IconButton(onClick = onSort, modifier = Modifier.requiredSize(Dimens.touchTarget).testTag("sort")) { Icon(Sym.Sort, stringResource(R.string.sort_view)) }
+        IconButton(onClick = onGrid, modifier = Modifier.requiredSize(Dimens.touchTarget).testTag("toggleView")) {
+            Icon(if (grid) Sym.ViewList else Sym.GridView, stringResource(if (grid) R.string.show_as_list else R.string.show_as_grid))
         }
     }
-    AppBarWithSearch(
-        state = state,
-        inputField = {
-            SearchBarDefaults.InputField(
-                textFieldState = text, searchBarState = state, onSearch = {},
-                placeholder = { Text(stringResource(R.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                leadingIcon = { Icon(Sym.Search, null) },
-                modifier = Modifier.testTag("open_search"),
-            )
-        },
-        actions = { GearButton() },
-        colors = SearchBarDefaults.appBarWithSearchColors(appBarContainerColor = MaterialTheme.colorScheme.background),
-    )
 }
 
 @UnstableApi
 @Composable
-private fun FolderList(modifier: Modifier, folders: List<Folder>, s: Settings, selected: String?, onOpen: (Folder) -> Unit, onMenu: (Folder) -> Unit) {
+private fun FolderList(modifier: Modifier, folders: List<Folder>, drives: List<UsbDrive>, s: Settings, selected: String?, onOpen: (Folder) -> Unit, onMenu: (Folder) -> Unit) {
     val sp = LocalSpacing.current
+    val nav = LocalNav.current
     if (s.libraryGrid) {
         LazyVerticalGrid(GridCells.Adaptive(Dimens.illustrationFirst - sp.l), modifier,
             contentPadding = PaddingValues(start = sp.m, end = sp.m, top = sp.xs, bottom = Dimens.resumeFab + sp.xl), horizontalArrangement = Arrangement.spacedBy(sp.s), verticalArrangement = Arrangement.spacedBy(sp.s)) {
+            drives.forEach { d -> item(key = "usb${d.id}", span = { GridItemSpan(maxLineSpan) }) { UsbCard(d) { nav.navigate("usb/${enc(d.id)}") } } }
             items(folders, key = { it.path }) { f -> FolderCell(f, selected == f.path, { onOpen(f) }, { onMenu(f) }) }
         }
     } else {
         LazyColumn(modifier, contentPadding = PaddingValues(top = sp.xs, bottom = Dimens.resumeFab + sp.xl)) {
+            drives.forEach { d ->
+                item(key = "usb${d.id}") { UsbCard(d, Modifier.padding(horizontal = sp.l).padding(bottom = sp.s)) { nav.navigate("usb/${enc(d.id)}") } }
+            }
             items(folders.size, key = { folders[it].path }) { i ->
                 Box(Modifier.padding(horizontal = sp.l, vertical = ListItemDefaults.SegmentedGap / 2)) {
                     FolderRow(folders[i], ListItemDefaults.segmentedShapes(i, folders.size), selected == folders[i].path, { onOpen(folders[i]) }, { onMenu(folders[i]) })
@@ -238,15 +218,9 @@ private fun FolderRow(f: Folder, shapes: ListItemShapes, selected: Boolean, onCl
         modifier = Modifier.testTag("folder:${f.name}"),
         leadingContent = { FolderIcon(f) },
         supportingContent = {
-            val sub = pluralStringResourceSafe(if (f.isCourse) R.plurals.lectures_count else R.plurals.videos_count, f.count) +
-                if (f.isCourse) " · " + stringResource(R.string.pct_done, f.percent) else " · " + Fmt.size(f.size)
-            Text(sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(pluralStringResourceSafe(R.plurals.videos_count, f.count) + " · " + Fmt.size(f.size), maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
-        trailingContent = when {
-            f.isCourse -> { { Badge(stringResource(R.string.course_badge), MaterialTheme.colorScheme.tertiary) } }
-            f.newCount > 0 -> { { Badge(stringResource(R.string.n_new, f.newCount)) } }
-            else -> null
-        },
+        trailingContent = if (f.newCount > 0) { { Badge(stringResource(R.string.n_new, f.newCount)) } } else null,
     ) { Text(f.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
@@ -278,7 +252,7 @@ private fun FolderCell(f: Folder, selected: Boolean, onClick: () -> Unit, onMenu
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(top = sp.s, start = sp.xxs, bottom = sp.xs)) {
                 Text(f.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(pluralStringResourceSafe(R.plurals.videos_count, f.count) + if (f.isCourse) " · ${f.percent}%" else "",
+                Text(pluralStringResourceSafe(R.plurals.videos_count, f.count) + " · " + Fmt.size(f.size),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
@@ -287,7 +261,7 @@ private fun FolderCell(f: Folder, selected: Boolean, onClick: () -> Unit, onMenu
 
 @UnstableApi
 @Composable
-private fun AllVideos(vm: MainVm, videos: List<Video>, s: Settings, onMenu: (Video, List<Video>) -> Unit) {
+private fun AllVideos(vm: MainVm, videos: List<Video>, s: Settings, fabScroll: FabScroll, onMenu: (Video, List<Video>) -> Unit) {
     val ctx = LocalContext.current
     val sp = LocalSpacing.current
     var filter by rememberSaveable { mutableStateOf(VFilter.ALL) }
@@ -302,7 +276,7 @@ private fun AllVideos(vm: MainVm, videos: List<Video>, s: Settings, onMenu: (Vid
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = sp.l), horizontalArrangement = Arrangement.spacedBy(sp.s)) {
             listOf(VFilter.ALL to R.string.f_all, VFilter.UNWATCHED to R.string.f_unwatched, VFilter.PROGRESS to R.string.f_progress, VFilter.HD to R.string.f_hd).forEach { (f, label) ->
-                FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text(stringResource(label)) }, modifier = Modifier.testTag("filter_${f.name}"))
+                FilterChip(selected = filter == f, onClick = { filter = f; fabScroll.reset() }, label = { Text(stringResource(label)) }, modifier = Modifier.testTag("filter_${f.name}"))
             }
         }
         Spacer(Modifier.height(sp.s))
@@ -314,15 +288,6 @@ private fun AllVideos(vm: MainVm, videos: List<Video>, s: Settings, onMenu: (Vid
         }
     }
 }
-
-@Composable
-fun sortLabel(s: Settings): String = stringResource(when (s.sortBy) {
-    SortBy.NAME -> if (s.sortAsc) R.string.s_name_az else R.string.s_name_za
-    SortBy.DATE -> if (s.sortAsc) R.string.s_oldest else R.string.s_newest
-    SortBy.SIZE -> if (s.sortAsc) R.string.s_smallest else R.string.s_largest
-    SortBy.LENGTH -> if (s.sortAsc) R.string.s_shortest else R.string.s_longest
-    SortBy.LAST_PLAYED -> R.string.s_last_played
-})
 
 /** Videos as an Expressive grouped list of cards, or a grid of cards. */
 @Composable
@@ -379,6 +344,7 @@ fun RecentList(vm: MainVm, onMenu: (Video, List<Video>) -> Unit) {
     val groups = vids.indices.groupBy { Fmt.relativeDay(recent[it].lastPlayedAt) }
     val shared = stringResource(R.string.shared_folder)
     val link = stringResource(R.string.link)
+    val usbName = stringResource(R.string.usb_drive)
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Dimens.resumeFab + sp.xl)) {
         groups.forEach { (g, idx) ->
             val label = when (g) { "Today" -> R.string.today; "Yesterday" -> R.string.yesterday; "This week" -> R.string.this_week; else -> R.string.earlier }
@@ -389,11 +355,13 @@ fun RecentList(vm: MainVm, onMenu: (Video, List<Video>) -> Unit) {
                     val local = vids.filter { lib.video(it.key) != null }
                     vm.play(ctx, local, local.indexOf(v).coerceAtLeast(0))
                 } else {
-                    vm.playItems(ctx, listOf(com.sushant.vidone.playback.PlayItem(st.key, st.uri, st.title, isStream = !st.key.startsWith("/"))), 0)
+                    vm.playItems(ctx, listOf(st.toItem()), 0)
                 }
             }, onMenu = { v -> if (lib.video(v.key) != null) onMenu(v, listOf(v)) },
                 sub = { v ->
-                    if (v.e.folder.isNotEmpty()) {
+                    if (UsbKey.isUsb(v.key)) {
+                        usbName
+                    } else if (v.e.folder.isNotEmpty()) {
                         Fmt.folderName(v.e.folder)
                     } else if (v.key.startsWith("smb")) {
                         shared
@@ -407,20 +375,8 @@ fun RecentList(vm: MainVm, onMenu: (Video, List<Video>) -> Unit) {
 
 @UnstableApi
 @Composable
-fun RecentTabScreen(vm: MainVm) {
-    var menuFor by remember { mutableStateOf<Video?>(null) }
-    TabScaffold(vm, "recent", topBar = { TabTopBar(stringResource(R.string.tab_recent)) }, fab = { ResumeFab(vm) }) { pad ->
-        Box(Modifier.padding(pad)) { RecentList(vm) { v, _ -> menuFor = v } }
-    }
-    menuFor?.let { VideoMenu(vm, it, listOf(it)) { menuFor = null } }
-}
-
-@UnstableApi
-@Composable
-private fun SortSheet(vm: MainVm, s: Settings, onDismiss: () -> Unit) {
-    val nav = LocalNav.current
+fun SortSheet(vm: MainVm, s: Settings, library: Boolean = true, onDismiss: () -> Unit) {
     val sp = LocalSpacing.current
-    val tabs by vm.navTabs.collectAsStateWithLifecycle()
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(bottom = sp.xl)) {
             Text(stringResource(R.string.sort_view), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = sp.xl, bottom = sp.s))
@@ -433,12 +389,10 @@ private fun SortSheet(vm: MainVm, s: Settings, onDismiss: () -> Unit) {
             ConnectedChoice(listOf(stringResource(R.string.desc_first), stringResource(R.string.asc_first)), if (s.sortAsc) 1 else 0, "sortdir") { i ->
                 vm.updateSettings { it.copy(sortAsc = i == 1) }
             }
+            if (!library) return@Column
             Spacer(Modifier.height(sp.s))
             SettingRow(Sym.VisibilityOff, stringResource(R.string.show_hidden_folders), checked = s.showHiddenFolders, tag = "show_hidden") { vm.updateSettings { it.copy(showHiddenFolders = !it.showHiddenFolders) } }
             SettingRow(Sym.Refresh, stringResource(R.string.rescan), tag = "rescan") { vm.rescan(); onDismiss() }
-            if (tabs.none { it.route == "network" }) SettingRow(Sym.Lan, stringResource(R.string.open_network), chevron = true) { onDismiss(); nav.navigate("network") }
-            if (tabs.none { it.route == "playlists" }) SettingRow(Sym.PlaylistPlay, stringResource(R.string.open_playlists), chevron = true) { onDismiss(); nav.navigate("playlists") }
-            if (tabs.none { it.route == "courses" }) SettingRow(Sym.School, stringResource(R.string.open_courses), chevron = true) { onDismiss(); nav.navigate("courses") }
         }
     }
 }

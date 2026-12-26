@@ -33,20 +33,12 @@ data class Video(val e: VideoEntity, val state: PlayStateEntity?, val newDays: I
 }
 
 data class Folder(
-    val path: String, val name: String, val videos: List<Video>, val isCourse: Boolean, val speed: Float,
+    val path: String, val name: String, val videos: List<Video>,
 ) {
     val count get() = videos.size
     val size get() = videos.sumOf { it.e.size }
     val newCount get() = videos.count { it.isNew }
-    val done get() = videos.count { it.watched }
-    val percent get() = Fmt.percent(done, count)
     val latest get() = videos.maxOfOrNull { it.e.dateAdded } ?: 0
-
-    /** The lecture to continue: the one in progress, else the first not yet watched (in name order). Worked out once. */
-    val next: Video? by lazy {
-        val ordered = videos.sortedWith(NaturalOrder.by { it.e.fileName })
-        ordered.filter { it.inProgress }.maxByOrNull { it.state?.lastPlayedAt ?: 0 } ?: ordered.firstOrNull { !it.watched }
-    }
 }
 
 data class Library(
@@ -107,13 +99,12 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
 
     val library: StateFlow<Library> = combine(dao.videosFlow(), dao.statesFlow(), dao.foldersFlow(), settings, nomedia) { vids, states, folders, s, nm ->
         val st = states.associateBy { it.key }
-        val fo = folders.associateBy { it.path }
         val hidden = folders.filter { it.hidden }.map { it.path }.toSet()
         val all = vids.filter { File(it.path).exists() || !it.path.startsWith("/") }
             .filter { !s.respectNomedia || !Nomedia.inside(it.folder, nm) }
             .map { Video(it, st[it.path], s.newTagDays) }
         val groups = all.groupBy { it.e.folder }.map { (p, v) ->
-            Folder(p, Fmt.folderName(p), v, fo[p]?.isCourse == true, fo[p]?.speed ?: 0f)
+            Folder(p, Fmt.folderName(p), v)
         }
         Library(true, all, groups, hidden)
     }.flowOn(Dispatchers.IO).stateIn(scope, SharingStarted.Eagerly, Library())
@@ -128,30 +119,27 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
         if (!_scanning.compareAndSet(false, true)) return
         scope.launch(Dispatchers.IO) {
             try {
-                val found = Scanner.scan(context)
-                nomedia.value = Nomedia.find(found.map { it.folder }.toSet())
-                val known = dao.allVideos().map { it.path }.toSet()
-                val now = found.map { it.path }.toSet()
-                dao.putVideos(found)
-                val gone = (known - now).filterNot { keepSeeded && it.startsWith(SEED_ROOT) }
-                if (gone.isNotEmpty()) dao.deleteVideos(gone.toList())
+                val before = dao.allVideos()
+                val listed = Scanner.scan(context)
+                publish(listed, before.map { it.path }.toSet(), partial = true)
+                // then the types Android doesn't list (this can take a moment: the usual videos are on screen already)
+                val found = listed + Scanner.scanRare(context, listed.map { it.path }.toSet(), before.associateBy { it.path }, settings.value.respectNomedia)
+                publish(found, before.map { it.path }.toSet(), partial = false)
             } finally { _scanning.value = false }
         }
     }
 
-    suspend fun setCourse(path: String, on: Boolean) = withContext(Dispatchers.IO) {
-        val f = dao.folder(path) ?: FolderEntity(path)
-        dao.putFolder(f.copy(isCourse = on))
+    private suspend fun publish(found: List<VideoEntity>, known: Set<String>, partial: Boolean) {
+        nomedia.value = Nomedia.find(found.map { it.folder }.toSet())
+        dao.putVideos(found)
+        if (partial) return
+        val gone = (known - found.map { it.path }.toSet()).filterNot { keepSeeded && it.startsWith(SEED_ROOT) }
+        if (gone.isNotEmpty()) dao.deleteVideos(gone)
     }
 
     suspend fun setFolderHidden(path: String, hidden: Boolean) = withContext(Dispatchers.IO) {
         val f = dao.folder(path) ?: FolderEntity(path)
         dao.putFolder(f.copy(hidden = hidden))
-    }
-
-    suspend fun setFolderSpeed(path: String, speed: Float) = withContext(Dispatchers.IO) {
-        val f = dao.folder(path) ?: FolderEntity(path)
-        dao.putFolder(f.copy(speed = speed))
     }
 
     suspend fun setWatched(v: Video, watched: Boolean) = withContext(Dispatchers.IO) {
@@ -190,7 +178,6 @@ class Repo(private val context: Context, val db: VpDb, private val scope: Corout
         dao.putVideos(listOf(v.e.copy(path = target.path, folder = target.parent ?: v.e.folder, title = newTitle, fileName = target.name, uri = Uri.fromFile(target).toString())))
         dao.moveState(v.key, target.path, Uri.fromFile(target).toString(), newTitle)
         dao.moveBookmarks(v.key, target.path, newTitle, target.parent ?: "")
-        dao.moveTabRefs(v.key, target.path, newTitle)
         scan(listOf(v.e.path, target.path))
     }
 

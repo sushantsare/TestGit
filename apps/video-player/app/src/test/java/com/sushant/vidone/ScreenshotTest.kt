@@ -16,15 +16,12 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.sushant.vidone.data.Folder
 import com.sushant.vidone.data.ThemeMode
 import com.sushant.vidone.ui.components.ConnectedChoice
 import com.sushant.vidone.ui.components.EmptyState
 import com.sushant.vidone.ui.components.GroupTitle
-import com.sushant.vidone.ui.components.ProgressRing
 import com.sushant.vidone.ui.components.SettingRow
 import com.sushant.vidone.ui.components.SettingsGroup
-import com.sushant.vidone.ui.screens.CourseHeader
 import com.sushant.vidone.ui.theme.LocalSpacing
 import com.sushant.vidone.ui.theme.Sym
 import com.sushant.vidone.ui.theme.VpTheme
@@ -35,7 +32,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Audit T16 (Roborazzi, JVM, no emulator): the Expressive building blocks of Video Player in light / dark /
+ * Audit T16 (Roborazzi, JVM, no emulator): the Expressive building blocks of VidOne in light / dark /
  * pure black and at font 1.0 / 1.4 / 2.0, plus the VIS8 selected-state symmetry shots.
  */
 @RunWith(AndroidJUnit4::class)
@@ -59,7 +56,7 @@ class ScreenshotTest {
         Column {
             Text("Settings", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(LocalSpacing.current.l))
             GroupTitle("Appearance")
-            ConnectedChoice(listOf("Follow phone", "Light", "Dark"), 1, "t") {}
+            ConnectedChoice(listOf("System", "Light", "Dark"), 1, "t") {}
             SettingsGroup(rows = listOf(
                 { SettingRow(Sym.Contrast, "Pure black", "Darker dark mode for OLED screens", checked = true) {} },
                 { SettingRow(Sym.Swipe, "Gestures", "Brightness, volume, seek, zoom", chevron = true) {} },
@@ -76,12 +73,6 @@ class ScreenshotTest {
 
     @Test fun settingsFont2x() = shot("settings_font200", ThemeMode.LIGHT, fontScale = 2f) { SettingsSample() }
 
-    @Test fun courseHeader() = shot("course_header", ThemeMode.LIGHT) {
-        CourseHeader(Folder("/sdcard/STET English Lectures", "STET English Lectures", emptyList(), isCourse = true, speed = 1.5f)) {}
-    }
-
-    @Test fun progressRingDark() = shot("ring_dark", ThemeMode.DARK) { ProgressRing(63) }
-
     @Test fun emptyState() = shot("empty_light", ThemeMode.LIGHT) {
         EmptyState(Sym.FolderOff, "No hidden folders", "Folders you hide from the Library show up here.", action = "Rescan", onAction = {})
     }
@@ -97,9 +88,9 @@ class ScreenshotTest {
 
     private fun group(name: String, scale: Float, selected: Int) = shot(name, ThemeMode.LIGHT, fontScale = scale) {
         Column {
-            ConnectedChoice(listOf("All videos", "Folders", "Recent"), selected, "g") {}
+            ConnectedChoice(listOf("Folders", "All videos", "Recent"), selected, "g") {}
             Spacer(Modifier.height(LocalSpacing.current.l))
-            ConnectedChoice(listOf("Follow phone", "Light", "Dark"), selected, "t") {}
+            ConnectedChoice(listOf("System", "Light", "Dark"), selected, "t") {}
         }
     }
 

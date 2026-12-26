@@ -31,8 +31,7 @@ import com.sushant.vidone.ui.theme.LocalVp
 import com.sushant.vidone.ui.theme.Sym
 import com.sushant.vidone.ui.theme.VpShapes
 
-/** Inside a folder (1.2.0 mockup 2): medium flexible bar (name + "12 videos · 1.8 GB"), folder search, shuffle,
- *  ⋮; segmented video rows; the resume button bottom right (not on course folders: Continue does that there). */
+/** Inside a folder: medium flexible bar (name + "12 videos · 1.8 GB"), folder search, shuffle, ⋮; segmented rows. */
 @UnstableApi
 @Composable
 fun FolderScreen(vm: MainVm, path: String) {
@@ -44,7 +43,7 @@ fun FolderScreen(vm: MainVm, path: String) {
     var folderMenu by remember { mutableStateOf(false) }
     var selection by rememberSaveable { mutableStateOf(setOf<String>()) }
     var confirmDelete by remember { mutableStateOf(false) }
-    var addPl by remember { mutableStateOf(false) }
+    val fabScroll = rememberFabScroll()
     val ctx = LocalContext.current
     val nav = LocalNav.current
     val selecting = selection.isNotEmpty()
@@ -55,7 +54,6 @@ fun FolderScreen(vm: MainVm, path: String) {
         InnerScaffold(pluralStringResourceSafe(R.plurals.selected_count, selection.size), onBack = { selection = emptySet() }, actions = {
             IconButton(onClick = { selection = folder?.videos?.map { it.key }?.toSet().orEmpty() }, modifier = Modifier.testTag("select_all")) { Icon(Sym.SelectAll, stringResource(R.string.select_all)) }
             IconButton(onClick = { vm.share(ctx, chosen) }, modifier = Modifier.testTag("share_sel")) { Icon(Sym.Share, stringResource(R.string.share)) }
-            IconButton(onClick = { addPl = true }, modifier = Modifier.testTag("pl_sel")) { Icon(Sym.PlaylistAdd, stringResource(R.string.add_to_playlist)) }
             IconButton(onClick = { confirmDelete = true }, modifier = Modifier.testTag("delete_sel")) { Icon(Sym.Delete, stringResource(R.string.delete)) }
         }) { pad ->
             Box(Modifier.padding(pad)) { if (folder != null) FolderContent(vm, folder, Modifier.fillMaxSize(), selection = selection, onSelect = { k -> selection = if (k in selection) selection - k else selection + k }, onMenu = { _, _ -> }) }
@@ -64,7 +62,6 @@ fun FolderScreen(vm: MainVm, path: String) {
             ConfirmDialog(stringResource(R.string.delete_q), pluralStringResourceSafe(R.plurals.delete_n_body, chosen.size), stringResource(R.string.delete),
                 onDismiss = { confirmDelete = false }) { confirmDelete = false; vm.delete(chosen) { selection = emptySet() } }
         }
-        if (addPl) AddToPlaylistSheet(vm, chosen) { addPl = false; selection = emptySet() }
         return
     }
 
@@ -78,7 +75,7 @@ fun FolderScreen(vm: MainVm, path: String) {
             }
         }
         IconButton(onClick = { folderMenu = true }, modifier = Modifier.testTag("folderMenu")) { Icon(Sym.MoreVert, stringResource(R.string.more_options)) }
-    }, fab = { ResumeFab(vm, visible = folder?.isCourse != true) }) { pad ->
+    }, fab = { ResumeFab(vm, fabScroll) }, fabScroll = fabScroll) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
             if (folder == null) {
                 EmptyState(Sym.FolderOff, stringResource(R.string.folder_empty_t), stringResource(R.string.folder_empty_b), Modifier.padding(top = LocalSpacing.current.xxl))
@@ -89,86 +86,58 @@ fun FolderScreen(vm: MainVm, path: String) {
         }
     }
     menuFor?.let { VideoMenu(vm, it, menuQueue) { menuFor = null } }
-    if (folderMenu) FolderMenu(vm, path, folder?.isCourse == true, showGridToggle = true) { folderMenu = false }
+    if (folderMenu) {
+        FolderMenu(vm, path, showGridToggle = true, onSelect = folder?.videos?.firstOrNull()?.let { v -> { selection = setOf(v.key) } }) { folderMenu = false }
+    }
 }
 
-/** Videos of one folder. Course folders get the progress header, Continue button and a Bookmarks view. */
+/** Videos of one folder. In the tablet's side pane ([title] = true) the folder's name and size sit above the list. */
 @UnstableApi
 @Composable
 fun FolderContent(vm: MainVm, folder: Folder, modifier: Modifier, onMenu: (Video, List<Video>) -> Unit,
-    selection: Set<String>? = null, onSelect: ((String) -> Unit)? = null) {
+    selection: Set<String>? = null, onSelect: ((String) -> Unit)? = null, title: Boolean = false) {
     val ctx = LocalContext.current
     val sp = LocalSpacing.current
     val s by vm.settings.collectAsStateWithLifecycle()
-    var view by rememberSaveable(folder.path) { mutableIntStateOf(0) } // 0 lectures, 1 bookmarks
     // what you see is what plays: one list for the screen and the queue
     val list = remember(folder, s) { vm.folderQueue(folder, s) }
-    val playOrder = list
-    Column(modifier) {
-        if (folder.isCourse) {
-            CourseHeader(folder) { folder.next?.let { n -> vm.play(ctx, playOrder, playOrder.indexOf(n).coerceAtLeast(0)) } }
-            ConnectedChoice(listOf(stringResource(R.string.lectures), stringResource(R.string.bookmarks)), view, "courseview") { view = it }
-            Spacer(Modifier.height(sp.s))
-        }
-        if (folder.isCourse && view == 1) { CourseBookmarks(vm, folder.path, folder.name); return@Column }
-        val header: @Composable () -> Unit = {
-            SectionLabel(pluralStringResourceSafe(if (folder.isCourse) R.plurals.lectures_count else R.plurals.videos_count, folder.count) + " · " + Fmt.size(folder.size) +
-                if (folder.isCourse) "" else " · " + sortLabel(s)) {
-                if (selection == null && onSelect != null && list.isNotEmpty()) {
-                    TextButton(onClick = { onSelect(list.first().key) }, modifier = Modifier.testTag("select")) {
-                        Icon(Sym.Checklist, null, Modifier.size(Dimens.iconSmall)); Spacer(Modifier.width(sp.xs)); Text(stringResource(R.string.select))
-                    }
-                }
+    val header: (@Composable () -> Unit)? = if (!title) {
+        null
+    } else {
+        {
+            Column(Modifier.padding(start = sp.xl, end = sp.l, bottom = sp.s)) {
+                Text(folder.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(pluralStringResourceSafe(R.plurals.videos_count, folder.count) + " · " + Fmt.size(folder.size), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+    }
+    Column(modifier) {
         if (list.isEmpty()) {
             EmptyState(Sym.VideoLibrary, stringResource(R.string.folder_empty_t), stringResource(R.string.folder_empty_b))
         } else {
             VideoListOrGrid(list, s.folderGrid,
-                onPlay = { v -> if (selection != null) onSelect?.invoke(v.key) else vm.play(ctx, playOrder, playOrder.indexOf(v).coerceAtLeast(0)) },
-                onMenu = { v -> onMenu(v, playOrder) }, header = header, selection = selection,
+                onPlay = { v -> if (selection != null) onSelect?.invoke(v.key) else vm.play(ctx, list, list.indexOf(v).coerceAtLeast(0)) },
+                onMenu = { v -> onMenu(v, list) }, header = header, selection = selection,
                 // long-press selects (folder page); in the tablet side pane, where there is no selection mode, it opens the menu
-                onLongPress = onSelect?.let { f -> { v: Video -> f(v.key) } } ?: { v: Video -> onMenu(v, playOrder) })
+                onLongPress = onSelect?.let { f -> { v: Video -> f(v.key) } } ?: { v: Video -> onMenu(v, list) })
         }
     }
 }
 
-/** Course header (Expressive): wavy progress ring, "15 of 24 done", next lecture, Continue + Bookmarks buttons. */
-@Composable
-fun CourseHeader(folder: Folder, onContinue: () -> Unit) {
-    val next = folder.next
-    val sp = LocalSpacing.current
-    val ink = MaterialTheme.colorScheme.onPrimaryContainer
-    Column(Modifier.padding(horizontal = sp.l, vertical = sp.xs).fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(MaterialTheme.colorScheme.primaryContainer).padding(sp.l + sp.xs)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ProgressRing(folder.percent)
-            Spacer(Modifier.width(sp.l))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.course_done_of, folder.done, folder.count).uppercase(), style = MaterialTheme.typography.labelMedium, color = ink)
-                Text(if (next != null) {
-                    stringResource(R.string.next_x, next.e.title)
-                } else if (folder.count == 0) {
-                    ""
-                } else {
-                    stringResource(R.string.course_finished)
-                },
-                    style = MaterialTheme.typography.titleMedium, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        if (next != null) {
-            Spacer(Modifier.height(sp.m))
-            Button(onClick = onContinue,
-                modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.searchBarHeight).testTag("continueCourse")) {
-                Icon(Sym.PlayArrow, null); Spacer(Modifier.width(sp.s)); Text(stringResource(R.string.continue_word), style = MaterialTheme.typography.titleMedium)
-            }
-        }
-    }
-}
-
-/** All bookmarks of a course folder, with export to text or PDF. Tap one to jump to it. */
+/** A folder's bookmarks as a page (folder ⋮ → Bookmarks). */
 @UnstableApi
 @Composable
-fun CourseBookmarks(vm: MainVm, folderPath: String, title: String) {
+fun FolderBookmarksScreen(vm: MainVm, path: String) {
+    InnerScaffold(stringResource(R.string.bookmarks), subtitle = Fmt.folderName(path)) { pad ->
+        Box(Modifier.padding(pad).fillMaxSize()) { FolderBookmarks(vm, path, Fmt.folderName(path)) }
+    }
+}
+
+/** All bookmarks of a folder, with export to text or PDF. Tap one to jump to it. */
+@UnstableApi
+@Composable
+private fun FolderBookmarks(vm: MainVm, folderPath: String, title: String) {
     val ctx = LocalContext.current
     val sp = LocalSpacing.current
     val all by vm.bookmarks.collectAsStateWithLifecycle()

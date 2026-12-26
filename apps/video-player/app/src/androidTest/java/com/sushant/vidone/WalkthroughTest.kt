@@ -32,9 +32,9 @@ import org.junit.runner.RunWith
 
 /**
  * Clicks through EVERY page like a user (standing rule: every page is tested) and saves screenshots to
- * Pictures/AppShots: fresh install (intro + 5-step guide), every Library tab, a course folder, the video menu,
- * the player in both layouts (tools, bookmarks with the seek-bar dot, kids lock unlocked by the four corners),
- * Network, Playlists, Private, every Settings page in light / dark / pure black, About → 5 taps → Diagnostics,
+ * Pictures/AppShots: fresh install (intro + 5-step guide), the three home views, a folder, every menu, the round play button
+ * (size, hiding with the scroll, its switch), the player in both layouts (tools, bookmarks, lock, seek line that
+ * never grows, closing by itself at the end), Network, Private, every Settings page in light / dark / pure black, About → 5 taps → Diagnostics,
  * and font scale 1.4 / 2.0 with the VIS8 selected-state shots. Soft checks: one run shows every problem.
  */
 @RunWith(AndroidJUnit4::class)
@@ -107,6 +107,28 @@ class WalkthroughTest {
         done.await(20, java.util.concurrent.TimeUnit.SECONDS)
     }
 
+    private fun fabShown() = runCatching {
+        val n = compose.onAllNodesWithTag("resume_fab", useUnmergedTree = true).fetchSemanticsNodes()
+        n.isNotEmpty() && n.first().boundsInRoot.let { it.width > 10f && it.height > 10f && it.top < app.resources.displayMetrics.heightPixels }
+    }.getOrDefault(false)
+
+    /** Extra rows for the scroll check (database entries only, no files). */
+    private fun seedRows(n: Int) {
+        runBlocking {
+            app.repo.keepSeeded = true
+            app.db.dao().putVideos(List(n) { i ->
+                val f = "${com.sushant.vidone.data.SEED_ROOT}Rows"; val name = "Clip %02d.mp4".format(i + 1)
+                com.sushant.vidone.data.VideoEntity(path = "$f/$name", uri = "file://$f/$name", folder = f, title = name.removeSuffix(".mp4"), fileName = name,
+                    durationMs = 60_000L, size = 5_000_000L, width = 1280, height = 720, dateAdded = 1_700_000_000_000L - i, mediaId = -10L - i)
+            })
+        }
+        Thread.sleep(800)
+    }
+    private fun clearRows() = runBlocking {
+        app.repo.keepSeeded = false
+        app.db.dao().deleteVideos(app.db.dao().allVideos().map { it.path }.filter { it.startsWith(com.sushant.vidone.data.SEED_ROOT) })
+    }
+
     @After fun restoreFont() { shell("settings put system font_scale 1.0") }
 
     @Test fun walkEveryScreen() {
@@ -143,23 +165,13 @@ class WalkthroughTest {
         app.repo.rescan()
         runCatching { compose.waitUntil(20_000) { has("folder:STET English Lectures") } }.onFailure { problem("course folder not found by the scan") }
         shot("library_folders")
-        // the count line under the tab buttons, and a real gap between the search box and the tab buttons
-        if (!has("page_total")) problem("no count line on Library")
-        // Settings: the gear on phones, the last rail item on wide windows (never both, never in the bottom bar)
-        if (has("rail")) {
-            if (!has("nav:settings")) problem("no Settings at the bottom of the rail")
-            if (has("open_settings")) problem("gear shown as well as the rail's Settings")
-        } else {
-            if (!has("open_settings")) problem("no gear on Library")
-            if (has("nav:settings")) problem("Settings in the bottom bar")
-            click("open_settings"); settle(); if (!has("pure_black") && !has("theme_0")) problem("gear did not open Settings"); back()
-        }
-        runCatching {
-            val search = compose.onNodeWithTag("open_search", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-            val tabs = compose.onNodeWithTag("libtab_0", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-            val gapDp = (tabs.top - search.bottom) / app.resources.displayMetrics.density
-            if (gapDp < 8f) problem("search box and tab buttons only ${gapDp.toInt()} dp apart")
-        }
+        if (!has("page_total")) problem("no count line on the home screen")
+        // no tabs any more: no bottom bar, no rail; the name on the left, Search and Settings on the right
+        if (has("rail") || has("nav:home") || has("nav:settings")) problem("a tab bar is back")
+        listOf("app_title", "open_search", "open_settings").forEach { if (!has(it)) problem("home top bar misses $it") }
+        click("open_settings"); settle(); if (!has("theme_0")) problem("gear did not open Settings"); back()
+        click("open_search"); settle(); shot("search_open"); inst.uiAutomation.executeShellCommand("input keyevent KEYCODE_ESCAPE").close(); Thread.sleep(600); back()
+        if (!has("libtab_0")) { open("home") }
         if (has("folder:Hidden Clips")) problem(".nomedia folder is listed")
 
         // library tabs and sort sheet
@@ -168,7 +180,14 @@ class WalkthroughTest {
         click("libtab_0"); settle()
         click("sort"); settle(); shot("sort_sheet"); back()
 
-        // folder (course) → video menu
+        // folder menu from the home screen (hold a folder)
+        runCatching { compose.onNodeWithTag("folder:STET English Lectures", useUnmergedTree = true).performTouchInput { longClick() } }
+        settle(); shot("home_folder_menu")
+        listOf("menu:playall", "menu:hidefolder").forEach { if (!has(it)) problem("folder menu misses $it") }
+        listOf("menu:course", "menu:grid").forEach { if (has(it)) problem("folder menu still has $it") }
+        back()
+
+        // folder → video menu
         click("folder:STET English Lectures"); settle(); shot("folder")
         if (!has("page_total")) problem("no count and size under the folder name")
         // tablets open the folder in the right-hand pane of Library (no separate folder screen, no folder menu)
@@ -176,15 +195,42 @@ class WalkthroughTest {
         if (!twoPane) { click("folderMenu"); settle(); shot("folder_menu"); back() }
         waitTag("video:Lecture 1 - Intro.mp4")
         runCatching { compose.onNodeWithTag("video:Lecture 1 - Intro.mp4", useUnmergedTree = true).performTouchInput { longClick() } }
-        settle(); shot(if (twoPane) "video_menu_pane" else "selection_mode"); back()
+        settle(); shot("selection_mode"); back()
+        click("videoMenu:Lecture 1 - Intro.mp4"); settle(); shot("video_menu")
+        listOf("menu:play", "menu:share", "menu:watched", "menu:rename", "menu:move", "menu:hide", "menu:details", "menu:delete").forEach { if (!has(it)) problem("video menu misses $it") }
+        if (has("menu:playlist")) problem("video menu still offers playlists")
+        click("menu:details"); settle(); Thread.sleep(1_500); shot("video_details"); back()
 
-        // player, clean layout: tools, bookmark (dot on the seek bar), kids lock
+        // player, clean layout: tools, bookmark (dot on the seek line), lock
         click("video:Lecture 1 - Intro.mp4"); Thread.sleep(2_500); compose.waitForIdle()
         if (!has("playPause")) click("playerSurface")
         click("playPause"); settle(); shot("player_clean_paused") // paused, so the short clip doesn't end mid-test
+        listOf("p:tools", "p:bookmarkAdd", "p:lock", "p:aspect", "p:rotate", "p:pip").forEach { if (!has(it)) problem("player misses $it") }
+        // corners: Tools far right of the bookmark; the lock bottom left; screen size, rotation, PiP bottom right
+        runCatching {
+            fun box(t: String) = compose.onAllNodesWithTag(t, useUnmergedTree = true).onFirst().fetchSemanticsNode().boundsInRoot
+            val w = app.resources.displayMetrics.widthPixels
+            if (box("p:tools").left < box("p:bookmarkAdd").right - 1) problem("Tools is not right of the bookmark")
+            if (box("p:lock").left > w / 4f) problem("lock is not bottom left")
+            if (box("p:pip").right < w * 0.75f) problem("PiP is not bottom right")
+            if (box("playPause").top < box("seekbar").top) problem("play is not under the seek line")
+            // the seek line's dot stays the same size while it is dragged
+            val before = box("seek_dot")
+            compose.onNodeWithTag("seekbar", useUnmergedTree = true).performTouchInput { down(centerLeft + androidx.compose.ui.geometry.Offset(40f, 0f)); moveBy(androidx.compose.ui.geometry.Offset(120f, 0f)) }
+            compose.waitForIdle(); val during = box("seek_dot"); shot("player_seek_drag")
+            if (kotlin.math.abs(during.width - before.width) > 1f || kotlin.math.abs(during.height - before.height) > 1f) problem("seek dot grew on touch: $before → $during")
+            compose.onNodeWithTag("seekbar", useUnmergedTree = true).performTouchInput { up() }
+            settle(); if (!has("playPause")) click("playerSurface")
+        }.onFailure { problem("player corner check: ${it.message?.take(60)}") }
         if (has("p:more")) problem("Clean layout shows the ⋮ as well as Tools (same panel twice)")
         click("p:tools"); settle(); shot("player_tools")
-        click("tool:bookmark"); settle(); shot("player_bookmarks")
+        listOf("tool:subs", "tool:speed").forEach { if (!has(it)) problem("Tools misses $it") }
+        if (has("tool:kidsLock")) problem("Kids lock is back in Tools")
+        click("tool:subs"); settle(); shot("player_subs_panel"); back()
+        if (!has("p:tools")) click("playerSurface")
+        click("p:tools"); settle(); click("tool:speed"); settle(); shot("player_speed_panel"); back()
+        if (!has("p:tools")) click("playerSurface")
+        click("p:tools"); settle(); click("tool:bookmark"); settle(); shot("player_bookmarks")
         // Clean layout: "Add bookmark" lives in the top bar only (never twice), so the panel has no Add button
         if (has("addBookmark")) problem("Bookmarks panel repeats the top bar's Add bookmark")
         back(); if (!has("p:bookmarkAdd")) click("playerSurface")
@@ -199,11 +245,12 @@ class WalkthroughTest {
         } else if (compose.onAllNodesWithTag("seekbar", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) {
             problem("no seek bar")
         }
-        // kids lock: locks every touch; four corners clockwise unlock it
-        click("p:tools"); settle(); click("tool:kidsLock"); settle(); shot("kids_locked")
-        tap(0.5f, 0.5f); settle(); if (!has("kids_lock")) problem("kids lock opened by a centre tap")
-        tap(0.04f, 0.06f); tap(0.96f, 0.06f); tap(0.96f, 0.94f); tap(0.04f, 0.94f); settle()
-        if (has("kids_lock")) problem("kids lock did not open with the four corners") else shot("kids_unlocked")
+        // lock: every control goes, the padlock stays and opens it again
+        if (!has("p:lock")) click("playerSurface")
+        click("p:lock"); settle(); shot("player_locked")
+        tap(0.5f, 0.5f); settle(); if (has("p:tools")) problem("controls show while locked")
+        if (!has("unlock")) tap(0.5f, 0.5f)
+        click("unlock"); settle(); if (!has("playPause")) click("playerSurface")
         // the phone's Back: first press shows the pill and stays in the player, the second press leaves
         click("playPause"); settle() // playing again: Back while playing must not freeze
         back()
@@ -212,7 +259,7 @@ class WalkthroughTest {
         back(); Thread.sleep(1_500); settle()
         if (has("playerSurface")) problem("second Back did not leave the player")
         if (app.engine.ui.value.isPlaying) problem("video still playing after leaving the player (background play off)")
-        if (!has("video:Lecture 2 - AC3 audio.mkv")) { click("libtab_0"); click("folder:STET English Lectures") }
+        if (!has("video:Lecture 2 - AC3 audio.mkv")) { open("home"); click("folder:STET English Lectures") }
 
         // player, MX-style layout (play/pause in the bottom row) and the MKV with AC3 audio (FFmpeg)
         runBlocking { app.prefs.set { it.copy(playerLayout = PlayerLayout.EVERYTHING) } }
@@ -224,30 +271,54 @@ class WalkthroughTest {
         back(); back(); back(); settle() // close panel, then Back twice (pill)
         runBlocking { app.prefs.set { it.copy(playerLayout = PlayerLayout.CLEAN) } }
 
-        // library with history: the resume button is the one way to resume (no Continue-watching row)
-        open("home"); settle(); shot("library_resume_fab")
-        if (!has("resume_fab")) problem("no resume button on Library after playing")
-        if (has("continue")) problem("a Continue-watching row is back on Library")
-        click("libtab_1"); settle(); shot("library_all_after_play")
-        click("libtab_2"); settle(); shot("library_recent")
-        // course folders: Continue is on the page, so the resume button is not
-        click("libtab_0"); settle(); click("folder:STET English Lectures"); settle()
-        if (has("continueCourse") && has("resume_fab")) problem("course folder shows Continue and the resume button together")
-        shot("course_folder_after_play"); back()
+        // home with history: the round play button is the one way to resume
+        open("home"); settle(); shot("home_play_button")
+        if (!has("resume_fab")) problem("no floating play button after playing")
+        if (has("continue")) problem("a Continue-watching row is back")
+        runCatching {
+            val b = compose.onNodeWithTag("resume_fab", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot; val d = app.resources.displayMetrics.density
+            if (kotlin.math.abs(b.width / d - 64f) > 1.5f || kotlin.math.abs(b.height / d - 64f) > 1.5f) problem("play button is ${b.width / d} × ${b.height / d} dp, not 64")
+        }
+        click("libtab_1"); settle(); shot("home_all_videos_after_play")
+        click("libtab_2"); settle(); shot("home_recent")
+        click("libtab_0"); settle(); click("folder:STET English Lectures"); settle(); shot("folder_after_play"); back()
+
+        // it hides going down the list and returns going up (40 more videos make the list long enough)
+        seedRows(60); open("home"); click("libtab_1"); settle()
+        val list = "video:Clip 01.mp4"
+        waitTag(list)
+        shell("input swipe 500 1500 500 700 250"); settle(); shot("scrolled_down")
+        if (fabShown()) problem("play button did not hide going down")
+        shell("input swipe 500 900 500 1200 250"); settle(); shot("scrolled_up_a_little")
+        if (!fabShown()) problem("play button did not return going up")
+        click("libtab_0"); settle(); clearRows()
+
+        // its switch in Settings
+        open("settings"); click("floating_play"); settle(); open("home"); settle()
+        if (has("resume_fab")) problem("play button still there with its switch off")
+        open("settings"); click("floating_play"); settle(); open("home"); settle()
+        if (!has("resume_fab")) problem("play button did not come back with its switch on")
+
+        // a video that ends with nothing after it closes the player: home again, no Replay / Go back page
+        click("folder:STET English Lectures"); settle(); click("video:Lecture 2 - AC3 audio.mkv"); Thread.sleep(2_000)
+        inst.runOnMainSync { app.engine.seekTo((app.engine.ui.value.durationMs - 1_500).coerceAtLeast(0)); if (!app.engine.ui.value.isPlaying) app.engine.playPause() }
+        runCatching { compose.waitUntil(12_000) { !has("playerSurface") } }.onFailure { problem("player did not close at the end of the last video") }
+        settle(); shot("after_last_video_ended")
 
         // Library has no way into the Private folder (Settings only)
         open("home"); if (has("private")) problem("Private folder reachable from Library")
         // the other pages
-        listOf("network", "playlists", "search", "private", "courses").forEach { r ->
+        listOf("network", "search", "private").forEach { r ->
             open(r); shot("page_$r")
             if (r == "search") inst.uiAutomation.executeShellCommand("input keyevent KEYCODE_ESCAPE").close() // keyboard first
             back()
             open("home")
         }
 
-        // pages reached by tapping (not deep-linkable): Add a computer, Customize tabs
+        // pages reached by tapping: Network from Settings, then Add a computer
+        open("settings"); click("open_network"); settle(); if (!has("addComputer")) problem("Settings → Network did not open"); back()
         open("network"); click("addComputer"); settle(); shot("page_add_computer"); back(); open("home")
-        open("settings"); click("customizeTabs"); settle(); shot("page_customize_tabs"); back(); open("home")
+        if (has("customizeTabs")) problem("Customize tabs is back")
 
         // settings and its sub-pages in light, dark, pure black
         open("settings"); shot("settings_light")

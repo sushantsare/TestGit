@@ -55,7 +55,9 @@ fun NetworkScreen(vm: MainVm) {
     var tried by rememberSaveable { mutableStateOf(false) }
     var help by remember { mutableStateOf(false) }
     val bad = tried && !looksLikeUrl(url)
-    TabScaffold(vm, "network", topBar = { TabTopBar(stringResource(R.string.network)) { IconButton(onClick = { help = true }, modifier = Modifier.testTag("network_help")) { Icon(Sym.HelpOutline, stringResource(R.string.help)) } } }) { pad ->
+    InnerScaffold(stringResource(R.string.network), actions = {
+        IconButton(onClick = { help = true }, modifier = Modifier.testTag("network_help")) { Icon(Sym.HelpOutline, stringResource(R.string.help)) }
+    }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize().imePadding(), contentPadding = PaddingValues(bottom = Space.xl)) {
             // mockup 2: a pill link field and one Play button on the same line
             item {
@@ -65,7 +67,8 @@ fun NetworkScreen(vm: MainVm) {
                         trailingIcon = { if (url.isNotEmpty()) IconButton(onClick = { url = ""; tried = false }) { Icon(Sym.Close, stringResource(R.string.clear)) } },
                         isError = bad, supportingText = if (bad) { { Text(stringResource(R.string.link_bad)) } } else null,
                         shape = VpShapes.searchBar,
-                        colors = TextFieldDefaults.colors(focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                        colors = TextFieldDefaults.colors(focusedContainerColor = LocalVp.current.card, unfocusedContainerColor = LocalVp.current.card, errorContainerColor = LocalVp.current.card,
+                            focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
                             errorIndicatorColor = androidx.compose.ui.graphics.Color.Transparent),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                         keyboardActions = KeyboardActions(onGo = { tried = true; if (looksLikeUrl(url)) vm.playUrl(ctx, url) }),

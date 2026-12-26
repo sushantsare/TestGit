@@ -5,7 +5,6 @@ package com.sushant.vidone.ui.screens
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import com.sushant.vidone.BuildConfig
@@ -47,6 +45,7 @@ import com.sushant.vidone.ui.InnerScaffold
 import com.sushant.vidone.ui.LocalNav
 import com.sushant.vidone.ui.LocalSnack
 import com.sushant.vidone.ui.components.AppCard
+import com.sushant.vidone.ui.components.AppSymbol
 import com.sushant.vidone.ui.components.NavRow
 import com.sushant.vidone.ui.components.segColors
 import com.sushant.vidone.ui.go
@@ -73,7 +72,7 @@ fun AboutScreen() {
     InnerScaffold(stringResource(R.string.about_title)) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = sp.screen), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(sp.xl))
-            Image(painterResource(R.drawable.about_icon), null, Modifier.size(Dimens.appIcon))
+            AppSymbol(Dimens.heroIcon)
             Spacer(Modifier.height(sp.l))
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
             Text(

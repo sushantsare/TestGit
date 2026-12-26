@@ -10,6 +10,7 @@ import android.util.LruCache
 import android.util.Size
 import androidx.core.net.toUri
 import java.io.File
+import kotlin.concurrent.withLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -43,13 +44,20 @@ class Thumbs(private val context: Context) {
 
                         else -> diskFrame(key)
                     }
-                }.getOrNull() ?: runCatching { diskFrame(key) }.getOrNull()
+                }.getOrNull() ?: runCatching { diskFrame(key) }.getOrNull() ?: runCatching { usbFrame(key, uri) }.getOrNull()
                 bmp?.also { cache.put(key, it) }
             }
         }
     }
 
     private val dir by lazy { File(context.cacheDir, "thumbs").apply { mkdirs() } }
+
+    /** A video on a USB drive (kept in memory only: the drive may be gone next time). */
+    private fun usbFrame(key: String, uri: String): Bitmap? {
+        if (!UsbKey.isUsb(key)) return null
+        return grab { it.setDataSource(context, uri.toUri()) } ?: rare.withLock { com.sushant.vidone.playback.VlcLib.frame(context, uri, 0) }
+    }
+    private val rare = java.util.concurrent.locks.ReentrantLock()
 
     private fun diskKey(path: String): File? {
         val f = File(path)
@@ -91,17 +99,25 @@ class Thumbs(private val context: Context) {
 
     private fun frame(path: String): Bitmap? {
         if (!path.startsWith("/") || !File(path).exists()) return null
+        // types Android can't read (WMV, RMVB...) get their picture from the backup engine, one at a time
+        return grab { it.setDataSource(path) } ?: rare.withLock {
+            com.sushant.vidone.playback.VlcLib.probe(context, path)?.takeIf { it.video != null }?.let { com.sushant.vidone.playback.VlcLib.frame(context, path, it.durationMs) }
+        }
+    }
+
+    private fun grab(open: (MediaMetadataRetriever) -> Unit): Bitmap? {
         val r = MediaMetadataRetriever()
         return try {
-            r.setDataSource(path)
+            open(r)
             val dur = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0
             val at = (dur * 1000 / 10).coerceAtLeast(0)
-            val b = if (Build.VERSION.SDK_INT >= 27) {
+            if (Build.VERSION.SDK_INT >= 27) {
                 r.getScaledFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 384, 216)
             } else {
                 r.getFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
             }
-            b
+        } catch (_: Exception) {
+            null
         } finally { runCatching { r.release() } }
     }
 }

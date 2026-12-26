@@ -68,8 +68,8 @@ data class Settings(
     val pauseOnUnplug: Boolean = true, // pause when wired or Bluetooth headphones disconnect
     val fadeIn: Boolean = true, // short volume rise on start and after a seek
     val setupDone: Boolean = false,
-    // bottom bar: middle slots, e.g. "builtin:courses", "custom:3"
-    val tabSlots: List<String> = listOf("builtin:courses", "builtin:network", "builtin:playlists"),
+    /** The floating play button on the home screen and in folders. */
+    val floatingPlay: Boolean = true,
 )
 
 /** One DataStore per file, created once (two instances for the same file throw). */
@@ -123,7 +123,6 @@ class Prefs(private val context: Context, private val scope: CoroutineScope) {
 class LocalFlags(private val context: Context, private val scope: CoroutineScope) {
     private val notif = booleanPreferencesKey("askedNotif")
     private val hold = booleanPreferencesKey("holdHint")
-    private val kids = booleanPreferencesKey("kidsHint")
     private val cache = MutableStateFlow(emptyPreferences())
 
     init {
@@ -143,7 +142,4 @@ class LocalFlags(private val context: Context, private val scope: CoroutineScope
     var holdHintShown: Boolean
         get() = cache.value[hold] ?: false
         set(v) = set(hold, v)
-    var kidsHintShown: Boolean
-        get() = cache.value[kids] ?: false
-        set(v) = set(kids, v)
 }

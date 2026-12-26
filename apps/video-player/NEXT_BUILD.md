@@ -67,10 +67,10 @@ Optional ideas from the same screenshot (only if he picks them):
      Only the name: no icon, no subtitle, no "Library" title. (Settles the open "app name / page title" in item 3.)
    - Small single-row app bar, so the name and the icons share one centre line; same on tablets.
 
-8. **Floating play (resume) button: Google's rounded square, and can be turned off** (25 Dec 2026)
-   - Shape (Sushant changed it 26 Dec; was a circle): rounded square, FINAL SIZE 64 dp (he picked B of 56 / 64 / 80), 18 dp
-     corners, 30 dp play icon, 16 dp from the edges and above the navigation bar. Material 3 `FloatingActionButton` with
-     its own shadow and colours, only size and shape set (one token each). FabMotion and the long-press tip stay.
+8. **Floating play (resume) button: circular, and can be turned off** (25 Dec 2026)
+   - Shape: FINAL (26 Dec, said with "build"): a CIRCLE, 64 dp, 32 dp play icon, 16 dp from the edges and above the
+     navigation bar. He tried the rounded square and prefers the circle. `FloatingActionButton` with `CircleShape`.
+     FabMotion and the long-press tip stay.
    - Colour (Sushant, 26 Dec): same as the selected pill (Folders): `primary` with an `onPrimary` triangle. Light theme: dark
      green with a light triangle. Dark and pure black: the pill is mint there, so the button is mint with the pill's dark
      triangle (a light one would not be readable). Was primaryContainer.
@@ -252,7 +252,7 @@ chosen there: Settings has a "Home screen" group with the Floating play button s
      bar #E2EAE4; cards, unselected pills, text fields #F6FAF6; bottom sheets #E8F0EA; switch-off track #D2DDD5. This
      replaces item 19's light values (same strength, swapped). Dark and pure black keep item 19. Check text on the tinted
      page stays at least 4.5:1 and that dialogs, snackbars, setup guide and empty states follow the swap.
-   - The floating play button is Google's rounded square too (item 8).
+   - The floating play button stays a circle: his choice (item 8).
    - Drawings: scratch `gen_spec.py`; comparison design/cards-google-comparison.jpg.
 
 **Design direction: decided** (26 Dec 2026). Sushant prefers design/mockups-1.3 over the creative concept "Tapes"

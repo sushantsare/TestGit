@@ -80,14 +80,15 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        val bars = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) // the player is always dark
+        enableEdgeToEdge(bars, bars)
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
         if (savedInstanceState == null && !openFromIntent(intent)) { finish(); return }
         if (!engine.hasItem) { finish(); return }
         engine.screens++
         fadeTransition()
-        hideBars()
+        applyBars()
         ContextCompat.registerReceiver(this, pipReceiver, IntentFilter(ACTION_PIP), ContextCompat.RECEIVER_NOT_EXPORTED)
         setContent {
             // the player is always dark, whatever the app theme (its toolbar, sheets and dialogs too)
@@ -102,6 +103,8 @@ class PlayerActivity : AppCompatActivity() {
                 updatePip(playing, w, h)
             }
         }
+        // nothing plays next: leave the player by itself, back to where it was opened from (PiP closes too)
+        lifecycleScope.launch { engine.ui.map { it.ended }.distinctUntilChanged().collectLatest { if (it) finishPlayer() } }
         lifecycleScope.launch { engine.ui.map { it.item?.key }.distinctUntilChanged().collectLatest { rotation = RotationMode.AUTO; applyRotation(engine.ui.value.videoW, engine.ui.value.videoH) } }
     }
 
@@ -164,7 +167,8 @@ class PlayerActivity : AppCompatActivity() {
         } else {
             lifecycleScope.launch {
                 val st = app.repo.dao.state(key) ?: return@launch
-                engine.open(listOf(PlayItem(st.key, st.uri, st.title, isStream = !st.key.startsWith("/"))), 0)
+                if (com.sushant.vidone.data.UsbKey.isUsb(st.key) && !app.usb.isConnected(st.key)) { finish(); return@launch }
+                engine.open(listOf(st.toItem()), 0)
             }
         }
     }
@@ -178,7 +182,7 @@ class PlayerActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (FloatingService.canDraw(this) && engine.popupActive.value) stopService(Intent(this, FloatingService::class.java))
-        hideBars()
+        applyBars()
     }
 
     override fun onUserLeaveHint() {
@@ -312,10 +316,15 @@ class PlayerActivity : AppCompatActivity() {
         }
     }
 
-    private fun hideBars() {
+    private var barsShown = false
+
+    /** The status and navigation bars show and hide together with the player's controls (item 1, Dec 2026). */
+    fun showBars(on: Boolean) { barsShown = on; applyBars() }
+
+    private fun applyBars() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (barsShown) show(WindowInsetsCompat.Type.systemBars()) else hide(WindowInsetsCompat.Type.systemBars())
         }
     }
 

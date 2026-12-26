@@ -17,39 +17,6 @@ import com.sushant.vidone.ui.theme.Sym
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-/** A bottom-bar tab: Library and Settings are fixed; the 3 middle slots are built-in or the user's own tabs. */
-data class NavTab(val key: String, val route: String, val label: String, val icon: ImageVector, val color: Int = -1, val selectedIcon: ImageVector = icon)
-
-object TabIcons {
-    /** key → outlined icon, filled icon (the filled one marks the selected tab). */
-    val all: List<Triple<String, ImageVector, ImageVector>> = listOf(
-        Triple("star", Sym.StarOutline, Sym.StarFilled), Triple("school", Sym.School, Sym.SchoolFilled),
-        Triple("movie", Sym.Movie, Sym.MovieFilled), Triple("music", Sym.MusicNote, Sym.MusicNoteFilled),
-        Triple("cricket", Sym.SportsCricket, Sym.SportsCricketFilled), Triple("book", Sym.MenuBook, Sym.MenuBookFilled),
-        Triple("heart", Sym.FavoriteBorder, Sym.FavoriteFilled), Triple("family", Sym.FamilyRestroom, Sym.FamilyRestroomFilled),
-        Triple("work", Sym.WorkOutline, Sym.WorkFilled), Triple("language", Sym.Translate, Sym.TranslateFilled),
-        Triple("science", Sym.Science, Sym.ScienceFilled), Triple("history", Sym.HistoryEdu, Sym.HistoryEduFilled),
-        Triple("theaters", Sym.Theaters, Sym.TheatersFilled), Triple("tv", Sym.LiveTv, Sym.LiveTvFilled),
-        Triple("kids", Sym.ChildCare, Sym.ChildCareFilled), Triple("yoga", Sym.SelfImprovement, Sym.SelfImprovementFilled),
-        Triple("travel", Sym.TravelExplore, Sym.TravelExploreFilled), Triple("party", Sym.Celebration, Sym.CelebrationFilled),
-        Triple("fitness", Sym.FitnessCenter, Sym.FitnessCenterFilled), Triple("pets", Sym.Pets, Sym.PetsFilled),
-    )
-    fun of(key: String): ImageVector = all.firstOrNull { it.first == key }?.second ?: Sym.StarOutline
-    fun filled(key: String): ImageVector = all.firstOrNull { it.first == key }?.third ?: Sym.StarFilled
-}
-
-object BuiltIn {
-    val courses = NavTab("builtin:courses", "courses", "Courses", Sym.School, selectedIcon = Sym.SchoolFilled)
-    val network = NavTab("builtin:network", "network", "Network", Sym.Lan, selectedIcon = Sym.LanFilled)
-    val playlists = NavTab("builtin:playlists", "playlists", "Playlists", Sym.QueueMusic, selectedIcon = Sym.QueueMusicFilled)
-    val recent = NavTab("builtin:recent", "recent", "Recent", Sym.History, selectedIcon = Sym.HistoryFilled)
-
-    // the Private folder opens from Settings only (not a tab, not a shortcut)
-    val all = listOf(courses, network, playlists, recent)
-    val library = NavTab("library", "home", "Library", Sym.VideoLibrary, selectedIcon = Sym.VideoLibraryFilled)
-    val settings = NavTab("settings", "settings", "Settings", Sym.Settings, selectedIcon = Sym.SettingsFilled)
-}
-
 @UnstableApi
 class MainVm(application: Application) : AndroidViewModel(application) {
     val app = application as VpApp
@@ -58,11 +25,7 @@ class MainVm(application: Application) : AndroidViewModel(application) {
     val library = app.repo.library
     val scanning = app.repo.scanning
     val settings = app.prefs.settings
-    val customTabs = dao.tabsFlow().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val tabItems = dao.tabItemsFlow().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val bookmarks = dao.bookmarksFlow().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val playlists = dao.playlistsFlow().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val playlistItems = dao.playlistItemsFlow().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val urls = dao.urlsFlow().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val servers = dao.serversFlow().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val privateItems = dao.privateFlow().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -79,28 +42,16 @@ class MainVm(application: Application) : AndroidViewModel(application) {
     /** Private folder unlocked for this visit (locks again when the app goes to the background). */
     val privateUnlocked = MutableStateFlow(false)
 
-    val navTabs: StateFlow<List<NavTab>> = combine(settings, customTabs) { s, tabs ->
-        val mid = s.tabSlots.mapNotNull { key ->
-            if (key.startsWith("custom:")) {
-                tabs.firstOrNull { it.id == key.removePrefix("custom:").toLongOrNull() }
-                    ?.let { NavTab(key, "custom/${it.id}", it.name, TabIcons.of(it.icon), it.color, TabIcons.filled(it.icon)) }
-            } else {
-                BuiltIn.all.firstOrNull { it.key == key }
-            }
-        }.take(3)
-        // Settings is not a tab: a gear at the top right on phones, the last rail item (pinned at the bottom) on tablets
-        listOf(BuiltIn.library) + mid
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, listOf(BuiltIn.library, BuiltIn.courses, BuiltIn.network, BuiltIn.playlists))
-
     /** The last video played (any source): the MX-style resume button plays it from where it stopped. */
     val lastPlayed: StateFlow<PlayItem?> = combine(states, library) { st, lib ->
         st.filter { it.lastPlayedAt > 0 }.maxByOrNull { it.lastPlayedAt }?.let { s ->
-            lib.video(s.key)?.toItem() ?: PlayItem(s.key, s.uri, s.title, isStream = !s.key.startsWith("/"))
+            lib.video(s.key)?.toItem() ?: s.toItem()
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun resumeLast(context: Context) {
         val item = lastPlayed.value ?: return
+        if (driveMissing(item.key)) return
         val st = states.value.firstOrNull { it.key == item.key }
         val lib = library.value
         val folder = lib.video(item.key)?.let { lib.folder(it.e.folder) }
@@ -111,7 +62,18 @@ class MainVm(application: Application) : AndroidViewModel(application) {
 
     fun finishSetup() = viewModelScope.launch { app.prefs.set { it.copy(setupDone = true) } }
 
-    init { app.repo.rescan() }
+    init {
+        app.repo.rescan()
+        app.usb.start()
+        viewModelScope.launch { app.usb.removed.collect { say(app.getString(R.string.usb_removed)) } }
+    }
+
+    /** A video on a USB drive that isn't plugged in now: says so and returns true. */
+    private fun driveMissing(key: String): Boolean {
+        if (!UsbKey.isUsb(key) || app.usb.isConnected(key)) return false
+        say(app.getString(R.string.usb_connect))
+        return true
+    }
 
     fun rescan() = app.repo.rescan()
     fun updateSettings(f: (Settings) -> Settings) = app.prefs.update(f)
@@ -124,7 +86,7 @@ class MainVm(application: Application) : AndroidViewModel(application) {
     }
 
     fun playItems(context: Context, items: List<PlayItem>, start: Int) {
-        if (items.isEmpty()) return
+        if (items.isEmpty() || driveMissing(items[start.coerceIn(items.indices)].key)) return
         app.engine.open(items, start)
         context.startActivity(Intent(context, PlayerActivity::class.java))
     }
@@ -136,15 +98,10 @@ class MainVm(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { dao.putUrl(UrlHistoryEntity(u, Fmt.titleOf(title), System.currentTimeMillis())) }
     }
 
-    /**
-     * The queue is the list on screen: a folder plays in the order it is shown (the user's sort), so Next is the
-     * video below and Previous the one above. Course folders are always shown and played in lecture order.
-     */
-    fun folderQueue(folder: Folder, s: Settings = settings.value): List<Video> =
-        if (folder.isCourse) folder.videos.sortedWith(NaturalOrder.by { it.e.fileName }) else com.sushant.vidone.ui.screens.sortVideos(folder.videos, s)
+    /** The queue is the list on screen: Next is the video below, Previous the one above. */
+    fun folderQueue(folder: Folder, s: Settings = settings.value): List<Video> = com.sushant.vidone.ui.screens.sortVideos(folder.videos, s)
 
     // ------------------------------------------------------------------ library actions
-    fun setCourse(path: String, on: Boolean) = viewModelScope.launch { repo.setCourse(path, on); say(if (on) app.getString(R.string.msg_course_on) else app.getString(R.string.msg_course_off)) }
     fun hideFolder(path: String) = viewModelScope.launch {
         repo.setFolderHidden(path, true)
         say(app.getString(R.string.msg_folder_hidden), app.getString(R.string.undo)) { viewModelScope.launch { repo.setFolderHidden(path, false) } }
@@ -168,65 +125,9 @@ class MainVm(application: Application) : AndroidViewModel(application) {
 
     fun share(context: Context, videos: List<Video>) {
         if (videos.isEmpty()) return
-        val i = ShareIntents.send("video/*", videos.map { it.e.uri.toUri() }, context.contentResolver)
+        val i = ShareIntents.send("video/*", videos.map { ShareIntents.shareable(context, it.e.uri.toUri()) }, context.contentResolver)
         context.startActivity(Intent.createChooser(i, null))
     }
-
-    // ------------------------------------------------------------------ playlists
-    fun newPlaylist(name: String, add: List<Video> = emptyList()) = viewModelScope.launch {
-        val id = dao.addPlaylist(PlaylistEntity(name = name, createdAt = System.currentTimeMillis()))
-        if (add.isNotEmpty()) {
-            addToPlaylist(id, add)
-        } else {
-            say(app.getString(R.string.msg_playlist_created))
-        }
-    }
-    fun addToPlaylist(id: Long, videos: List<Video>) = viewModelScope.launch {
-        var pos = dao.maxPos(id)
-        dao.putPlaylistItems(videos.map { PlaylistItemEntity(id, it.key, it.e.title, it.e.uri, ++pos) })
-        say(app.resources.getQuantityString(R.plurals.msg_added_to_playlist, videos.size, videos.size))
-    }
-    fun renamePlaylist(id: Long, name: String) = viewModelScope.launch { dao.renamePlaylist(id, name) }
-    fun deletePlaylist(p: PlaylistEntity) = viewModelScope.launch {
-        val items = dao.playlistItems(p.id)
-        dao.clearPlaylist(p.id); dao.deletePlaylist(p.id)
-        say(app.getString(R.string.msg_playlist_deleted), app.getString(R.string.undo)) { viewModelScope.launch { val id = dao.addPlaylist(p.copy(id = 0)); dao.putPlaylistItems(items.map { it.copy(playlistId = id) }) } }
-    }
-    fun removeFromPlaylist(id: Long, key: String) = viewModelScope.launch { dao.removeFromPlaylist(id, key) }
-    fun movePlaylistItem(id: Long, from: Int, to: Int) = viewModelScope.launch {
-        val list = dao.playlistItems(id).toMutableList()
-        if (from !in list.indices || to !in list.indices) return@launch
-        val it = list.removeAt(from); list.add(to, it)
-        dao.putPlaylistItems(list.mapIndexed { i, x -> x.copy(position = i) })
-    }
-    fun playlistToItems(items: List<PlaylistItemEntity>): List<PlayItem> {
-        val lib = library.value
-        return items.map { pi ->
-            val v = lib.video(pi.videoKey)
-            v?.toItem() ?: PlayItem(pi.videoKey, pi.uri, pi.title)
-        }
-    }
-
-    // ------------------------------------------------------------------ custom tabs
-    fun addToTab(tabId: Long, kind: String, ref: String, title: String, on: Boolean) = viewModelScope.launch {
-        if (on) dao.putTabItem(TabItemEntity(tabId, kind, ref, title, System.currentTimeMillis())) else dao.removeTabItem(tabId, kind, ref)
-    }
-    fun saveTab(t: CustomTabEntity, addToBar: Boolean, onSaved: (Long) -> Unit = {}) = viewModelScope.launch {
-        val id = dao.putTab(t)
-        val realId = if (t.id == 0L) id else t.id
-        if (addToBar) {
-            updateSettings { s ->
-                val key = "custom:$realId"
-                if (key in s.tabSlots || s.tabSlots.size >= 3) s else s.copy(tabSlots = s.tabSlots + key)
-            }
-        }
-        onSaved(realId)
-    }
-    fun deleteTab(id: Long) = viewModelScope.launch {
-        dao.clearTabItems(id); dao.deleteTab(id)
-        updateSettings { s -> s.copy(tabSlots = s.tabSlots - "custom:$id") }
-    }
-    fun setSlots(slots: List<String>) = updateSettings { it.copy(tabSlots = slots.distinct().take(3)) }
 
     // ------------------------------------------------------------------ bookmarks
     fun deleteBookmark(b: BookmarkEntity) = viewModelScope.launch {
@@ -264,5 +165,9 @@ class MainVm(application: Application) : AndroidViewModel(application) {
 
     fun clearHistory() = viewModelScope.launch { dao.clearHistory(); say(app.getString(R.string.msg_history_cleared)) }
 }
+
+/** Something from the history that isn't in the library: a link, a computer's or a USB drive's video. */
+fun PlayStateEntity.toItem(): PlayItem = PlayItem(key, uri, title, folder = if (UsbKey.isUsb(key)) UsbKey.of(UsbKey.drive(key), UsbKey.parent(UsbKey.path(key))) else "",
+    isStream = !key.startsWith("/") && !UsbKey.isUsb(key))
 
 fun Video.toItem() = PlayItem(key, e.uri, e.title, e.folder, e.durationMs)

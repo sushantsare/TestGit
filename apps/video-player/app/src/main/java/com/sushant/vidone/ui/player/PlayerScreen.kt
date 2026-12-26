@@ -29,13 +29,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -43,11 +42,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -97,6 +96,14 @@ enum class Panel { NONE, TOOLS, SPEED, SUBS, BOOKMARKS, ASPECT, SOUND, SLEEP }
 
 private val PC = PlayerColors
 
+/**
+ * Everything on the video stays clear of the status bar, the navigation bar and the camera cutout. The sizes are the
+ * bars' own even while they are hidden, so nothing jumps when the bars come back together with the controls.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun playerInsets(): WindowInsets = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)
+
 @UnstableApi
 @Composable
 fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
@@ -114,9 +121,6 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
     var controls by remember { mutableStateOf(true) }
     var panel by remember { mutableStateOf(Panel.NONE) }
     var locked by remember { mutableStateOf(false) }
-    var kidsLocked by rememberSaveable { mutableStateOf(false) }
-    var kidsBanner by remember { mutableStateOf(false) }
-    val kids = remember { KidsUnlock() }
     var aspect by remember { mutableStateOf(Aspect.FIT) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
@@ -131,9 +135,13 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
     var interaction by remember { mutableIntStateOf(0) }
     val holdHintShown = remember { app.flags.holdHintShown }
     // small frames for the timeline preview (local files); released when the player closes
-    val previews = remember { com.sushant.vidone.playback.SeekPreview() }
+    val previews = remember { com.sushant.vidone.playback.SeekPreview(app) }
     DisposableEffect(Unit) { onDispose { app.appScope.launch { previews.release() } } }
-    val frameFor: suspend (Long) -> android.graphics.Bitmap? = { pos -> ui.item?.key?.let { previews.frame(it, pos) } }
+    val frameFor: suspend (Long) -> android.graphics.Bitmap? = { pos -> ui.item?.let { previews.frame(it.key, it.uri, pos) } }
+
+    // the phone's own bars (clock, notifications, battery, navigation) come and go with the controls
+    val bars = controls && !locked
+    LaunchedEffect(bars, activity.inPip) { if (!activity.inPip) activity.showBars(bars) }
 
     fun say(t: String) { toast = t }
     LaunchedEffect(toast) { if (toast != null) { delay(2200); toast = null } }
@@ -149,17 +157,15 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
     // the window leaves. The on-screen back arrow (onBack) leaves at once.
     var exitArmed by remember { mutableStateOf(false) }
     LaunchedEffect(exitArmed) { if (exitArmed) { delay(PlayerMotion.EXIT_WINDOW_MS); exitArmed = false } }
-    BackHandler(!(panel != Panel.NONE || locked || kidsLocked)) { if (exitArmed) onBack() else exitArmed = true }
+    BackHandler(!(panel != Panel.NONE || locked)) { if (exitArmed) onBack() else exitArmed = true }
 
     // Close panels / unlock before leaving the player
-    BackHandler(panel != Panel.NONE || locked || kidsLocked) {
+    BackHandler(panel != Panel.NONE || locked) {
         when {
-            kidsLocked -> kidsBanner = true
             panel != Panel.NONE -> panel = Panel.NONE
             else -> say(res.getString(R.string.unlock_hint))
         }
     }
-    LaunchedEffect(kidsBanner) { if (kidsBanner) { delay(2500); kidsBanner = false } }
 
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     fun toggleBackground() {
@@ -277,12 +283,12 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         // ---------------- subtitles
         if (ui.subtitle.isNotBlank()) {
             SubtitleText(ui.subtitle, s, Modifier.align(Alignment.BottomCenter).padding(start = Space.xl, end = if (side && panel != Panel.NONE) (Dimens.panelWidth + Space.l + Space.s) else Space.xl,
-                bottom = (if (controls && !activity.inPip) 120 else s.subBottomPad).dp).testTag("subtitle"), scale = if (activity.inPip) 0.6f else 1f)
+                bottom = (if (controls && !activity.inPip) 148 else s.subBottomPad).dp).testTag("subtitle"), scale = if (activity.inPip) 0.6f else 1f)
         }
         if (activity.inPip) return@Box
 
         // ---------------- hold 2x / double tap / seek preview / HUD
-        if (holding) Pill(Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.displayCutout).padding(top = Dimens.playerTipTop), Sym.FastForwardFilled, stringResource(R.string.hold_2x))
+        if (holding) Pill(Modifier.align(Alignment.TopCenter).windowInsetsPadding(playerInsets()).padding(top = Dimens.playerTipTop), Sym.FastForwardFilled, stringResource(R.string.hold_2x))
         tapSide?.let { (left, sec) ->
             Box(Modifier.fillMaxHeight().fillMaxWidth(0.42f).align(if (left) Alignment.CenterStart else Alignment.CenterEnd)
                 .background(Brush.horizontalGradient(if (left) listOf(PC.track, Color.Transparent) else listOf(Color.Transparent, PC.track))), contentAlignment = Alignment.Center) {
@@ -311,14 +317,14 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         }
         // ---------------- up next: the last 10 seconds, with Cancel (auto-next must be on and a next video queued)
         val upNext = if (!ui.ended && ui.error == null && ui.durationMs > 20_000 && ui.durationMs - ui.positionMs in 1..10_000) engine.upNext() else null
-        androidx.compose.animation.AnimatedVisibility(upNext != null && !locked && !kidsLocked && panel == Panel.NONE,
-            Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = Space.l, bottom = Dimens.upNextBottom),
+        androidx.compose.animation.AnimatedVisibility(upNext != null && !locked && panel == Panel.NONE,
+            Modifier.align(Alignment.BottomEnd).windowInsetsPadding(playerInsets()).padding(end = Space.l, bottom = Dimens.upNextBottom),
             enter = fadeIn(UpNextMotion.show()) + scaleIn(UpNextMotion.show(), initialScale = 0.9f), exit = fadeOut(UpNextMotion.hide())) {
             val n = upNext ?: return@AnimatedVisibility
             UpNextCard(n.title, ((ui.durationMs - ui.positionMs) / 1000).toInt().coerceAtLeast(0), onCancel = { engine.cancelAutoNext() }, onPlay = { engine.next() })
         }
         if (locked && controls) {
-            Box(Modifier.align(Alignment.BottomStart).padding(Dimens.iconMedium).size(Dimens.searchBarHeight).clip(CircleShape).background(PC.chipBg)
+            Box(Modifier.align(Alignment.BottomStart).windowInsetsPadding(playerInsets()).padding(Space.m).size(Dimens.searchBarHeight).clip(CircleShape).background(PC.chipBg)
                 .combinedClickable(onClick = { say(res.getString(R.string.unlock_hint)) }, onLongClick = { locked = false; controls = true; say(res.getString(R.string.unlocked)) })
                 .semantics { contentDescription = res.getString(R.string.unlock_desc) }.testTag("unlock"), contentAlignment = Alignment.Center) {
                 Icon(Sym.LockFilled, null, tint = PC.accent)
@@ -329,10 +335,9 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         PanelHost(panel != Panel.NONE, side, Modifier.align(if (side) Alignment.CenterEnd else Alignment.BottomCenter)) {
             when (panel) {
                 Panel.TOOLS -> ToolsPanel(ui, activity, side, s.playerLayout == PlayerLayout.EVERYTHING, onPick = { panel = it }, onShot = { panel = Panel.NONE; screenshot() },
-                    onBackground = { toggleBackground() }, onPopup = { panel = Panel.NONE; activity.goPopup() }, onLock = { panel = Panel.NONE; locked = true; controls = true; say(res.getString(R.string.locked_hint)) },
+                    onBackground = { toggleBackground() }, onPopup = { panel = Panel.NONE; activity.goPopup() },
                     onSkipSilence = { engine.setSkipSilence(!ui.skipSilence); say(res.getString(if (!ui.skipSilence) R.string.skip_silence_on else R.string.skip_silence_off)) },
-                    onRepeat = { engine.setRepeatOne(!ui.repeatOne) },
-                    onKids = { panel = Panel.NONE; controls = false; kidsLocked = true; kids.reset(); kidsBanner = true })
+                    onRepeat = { engine.setRepeatOne(!ui.repeatOne) })
 
                 Panel.SPEED -> SpeedPanel(app, ui)
 
@@ -353,7 +358,7 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
 
         // ---------------- messages
         if (ui.audioNotice != null && !noticeHidden && ui.error == null) {
-            Row(Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.displayCutout).padding(top = Dimens.playerTipTop, start = Space.xl, end = Space.xl).clip(RoundedCornerShape((Space.m + Space.xxs))).background(PC.sheet).padding(start = (Space.m + Space.xxs), end = Space.xs, top = (Space.xs + Space.xxs), bottom = (Space.xs + Space.xxs)),
+            Row(Modifier.align(Alignment.TopCenter).windowInsetsPadding(playerInsets()).padding(top = Dimens.playerTipTop, start = Space.xl, end = Space.xl).clip(RoundedCornerShape((Space.m + Space.xxs))).background(PC.sheet).padding(start = (Space.m + Space.xxs), end = Space.xs, top = (Space.xs + Space.xxs), bottom = (Space.xs + Space.xxs)),
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(Sym.VolumeOff, null, tint = PC.peach); Spacer(Modifier.width((Space.s + Space.xxs)))
                 Text(ui.audioNotice!!, color = PC.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
@@ -368,30 +373,12 @@ fun PlayerHost(activity: PlayerActivity, app: VpApp, onBack: () -> Unit) {
         }
         toast?.let { t ->
             Text(t, color = PC.text, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.displayCutout).padding(top = Dimens.playerTipTop, start = Space.xxl, end = Space.xxl).clip(RoundedCornerShape(Space.m)).background(PC.sheet).padding(horizontal = (Space.m + Space.xxs), vertical = Space.s).testTag("toast"))
+                modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(playerInsets()).padding(top = Dimens.playerTipTop, start = Space.xxl, end = Space.xxl).clip(RoundedCornerShape(Space.m)).background(PC.sheet).padding(horizontal = (Space.m + Space.xxs), vertical = Space.s).testTag("toast"))
         }
         if (ui.buffering && ui.error == null) LoadingIndicator(color = PC.accent, modifier = Modifier.align(Alignment.Center).size(Dimens.playerBigPlay).testTag("buffering"))
         ui.error?.let { err ->
-            ErrorOverlay(err, ui.canTrySoftware, onRetry = { engine.clearError(); engine.player.prepare(); engine.player.play() },
+            ErrorOverlay(err, ui.canTrySoftware, onRetry = { engine.retry() },
                 onSoftware = { engine.clearError(); engine.trySoftwareDecoder() }, onNext = if (engine.hasNext()) ({ engine.clearError(); engine.next(); Unit }) else null, onBack = onBack)
-        }
-        if (ui.ended && ui.error == null) EndedOverlay(engine.hasNext(), onReplay = { engine.seekTo(0); engine.player.play() }, onNext = { engine.next() }, onBack = onBack)
-        // ---------------- kids lock: swallows every touch; tap the four corners clockwise to unlock
-        if (kidsLocked) {
-            Box(Modifier.fillMaxSize().pointerInput(Unit) {
-                detectTapGestures(onTap = { o ->
-                    val c = cornerOf(o.x, o.y, size.width.toFloat(), size.height.toFloat())
-                    if (c == null) { kids.reset(); kidsBanner = true } else if (kids.tap(c)) { kidsLocked = false; controls = true; say(res.getString(R.string.kids_unlocked)) }
-                }, onLongPress = { kidsBanner = true })
-            }.pointerInput(Unit) { awaitPointerEventScope { while (true) { awaitPointerEvent().changes.forEach { if (it.positionChanged()) it.consume() } } } }
-                .semantics { contentDescription = res.getString(R.string.kids_locked) }.testTag("kids_lock"))
-            if (kidsBanner) {
-                Row(Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.displayCutout).padding(top = Dimens.playerTipTop).clip(VpShapes.chipOn).background(PC.chipBg).padding(horizontal = Space.l, vertical = Space.s),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Sym.ChildCareFilled, null, tint = PC.accent); Spacer(Modifier.width(Space.s))
-                    Text(stringResource(R.string.kids_locked), color = PC.text, style = MaterialTheme.typography.labelLarge)
-                }
-            }
         }
     }
 
@@ -421,7 +408,7 @@ data class Hud(val icon: ImageVector, val label: String, val fraction: Float, va
 @UnstableApi
 @Composable
 private fun VideoSurface(
-    player: androidx.media3.exoplayer.ExoPlayer?,
+    player: androidx.media3.common.Player?,
     popup: Boolean,
     aspect: Aspect,
     zoom: Float,
@@ -480,10 +467,11 @@ private fun Pill(modifier: Modifier, icon: ImageVector, text: String) {
 // ---------------------------------------------------------------- controls
 
 /**
- * Player controls (1.2.0 mockup 5). Clean + Tools panel (default): top bar with Subtitles & audio and Add bookmark,
- * only Play/Pause in the centre, the seek bar between the two times, and a floating toolbar (Lock · speed · Tools ·
- * Zoom · Rotate · PiP). MX style: Subtitles & audio, Add bookmark (landscape) and ⋮ on top, a scrolling row of
- * quick tools, and Lock · Previous · Play/Pause · Next · Rotate · Zoom along the bottom. Each action appears once.
+ * Player controls (mockups-1.3): plain icons straight on the video, no circles or bars behind them. Clean + Tools
+ * panel (default): back and title at the top left, Add bookmark and Tools at the top right, the slim seek line, then
+ * Lock on the left, Play/Pause in the centre, Zoom · Rotate · PiP on the right. MX style: Subtitles & audio, Add
+ * bookmark (landscape) and ⋮ on top, a scrolling row of quick tools, and Lock · Previous · Play/Pause · Next ·
+ * Rotate · Zoom along the bottom. Each action appears once.
  */
 @UnstableApi
 @Composable
@@ -502,18 +490,18 @@ private fun Controls(
         Box(Modifier.fillMaxWidth().height(Dimens.illustrationFirst - sp.xl).align(Alignment.TopCenter).background(Brush.verticalGradient(listOf(PC.scrimTop, Color.Transparent))))
         Box(Modifier.fillMaxWidth().height(Dimens.gestureBarH).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, PC.scrimBottom))))
         // top bar
-        Column(Modifier.fillMaxWidth().align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.displayCutout).padding(start = sp.s, end = sp.s, top = sp.m)) {
+        Column(Modifier.fillMaxWidth().align(Alignment.TopCenter).windowInsetsPadding(playerInsets()).padding(horizontal = sp.s, vertical = sp.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PIcon(Sym.ArrowBackFilled, stringResource(R.string.back), "back", tonal = true) { onBack() }
+                PIcon(Sym.ArrowBackFilled, stringResource(R.string.back), "back") { onBack() }
                 Column(Modifier.weight(1f).padding(start = sp.s)) {
-                    Text(ui.item?.title ?: "", color = PC.text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(ui.item?.title ?: "", color = PC.white, style = MaterialTheme.typography.titleMedium.copy(shadow = TextShadow), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val sub = listOf(ui.item?.let { com.sushant.vidone.playback.Fmtx.folderLabel(it) } ?: "", if (ui.count > 1) "${ui.index + 1} / ${ui.count}" else "").filter { it.isNotEmpty() }.joinToString(" · ")
-                    if (sub.isNotEmpty()) Text(sub, color = PC.sub, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                    if (sub.isNotEmpty()) Text(sub, color = PC.dim, style = MaterialTheme.typography.bodySmall.copy(shadow = TextShadow), maxLines = 1)
                 }
-                // one button for subtitles and audio (they share one panel)
-                PIcon(Sym.Subtitles, stringResource(R.string.subtitles_audio), "subs", active = ui.externalSel >= 0 || ui.embeddedTextOn) { onPanel(Panel.SUBS) }
+                // MX style: one button for subtitles and audio (they share one panel); Clean has it in Tools
+                if (every) PIcon(Sym.Subtitles, stringResource(R.string.subtitles_audio), "subs", active = ui.externalSel >= 0 || ui.embeddedTextOn) { onPanel(Panel.SUBS) }
                 if (!every || side) PIcon(Sym.BookmarkAdd, stringResource(R.string.add_bookmark), "bookmarkAdd") { onBookmark() }
-                // MX style has no Tools button in a toolbar, so ⋮ is its way in to the few tools not on screen
+                if (!every) PIcon(Sym.Tune, stringResource(R.string.tools), "tools") { onPanel(Panel.TOOLS) }
                 if (every) PIcon(Sym.MoreVertFilled, stringResource(R.string.tools), "more") { onPanel(Panel.TOOLS) }
             }
             if (every) {
@@ -523,67 +511,61 @@ private fun Controls(
                 })
             }
         }
-        // centre: only Play/Pause in the Clean layout (seeking is by swipe and double-tap)
-        if (!every) BigPlay(ui, Dimens.playerBigPlay, Modifier.align(Alignment.Center)) { engine.playPause(); onInteract() }
         // bottom
-        Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.displayCutout).padding(start = sp.l + sp.xs, end = sp.l + sp.xs, bottom = sp.m)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(Fmt.duration(ui.positionMs), color = PC.text, style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("time_pos"))
+        Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter).windowInsetsPadding(playerInsets()).padding(horizontal = sp.s, vertical = sp.xs)) {
+            Row(Modifier.padding(horizontal = sp.m), verticalAlignment = Alignment.CenterVertically) {
+                Text(Fmt.duration(ui.positionMs), color = PC.white, style = MaterialTheme.typography.labelLarge.copy(shadow = TextShadow), modifier = Modifier.testTag("time_pos"))
                 Box(Modifier.weight(1f).padding(horizontal = sp.m)) {
                     SeekBar(ui, marks, frameFor, onSeek = { engine.seekTo(it); onInteract() }, onDrag = onInteract, onBookmarkJump = { b -> engine.seekTo(b.positionMs); onInteract() })
                 }
-                Text(Fmt.duration(ui.durationMs), color = PC.text, style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("time_total"))
+                Text(Fmt.duration(ui.durationMs), color = PC.white, style = MaterialTheme.typography.labelLarge.copy(shadow = TextShadow), modifier = Modifier.testTag("time_total"))
             }
-            Spacer(Modifier.height(sp.s))
             if (every) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Ctrl(Sym.LockOpen, stringResource(R.string.lock_screen), "lock") { onLock() }
+                    PIcon(Sym.LockOpen, stringResource(R.string.lock_screen), "lock") { onLock() }
                     Spacer(Modifier.weight(1f))
-                    Ctrl(Sym.SkipPreviousFilled, stringResource(R.string.previous), "prev") { engine.previous(); onInteract() }
+                    PIcon(Sym.SkipPreviousFilled, stringResource(R.string.previous), "prev") { engine.previous(); onInteract() }
                     Spacer(Modifier.width(sp.m))
-                    BigPlay(ui, Dimens.playerMxPlay) { engine.playPause(); onInteract() }
+                    PlayPause(ui) { engine.playPause(); onInteract() }
                     Spacer(Modifier.width(sp.m))
-                    Ctrl(Sym.SkipNextFilled, stringResource(R.string.next), "next", enabled = engine.hasNext()) { engine.next(); onInteract() }
+                    PIcon(Sym.SkipNextFilled, stringResource(R.string.next), "next", enabled = engine.hasNext()) { engine.next(); onInteract() }
                     Spacer(Modifier.weight(1f))
-                    Ctrl(Sym.ScreenRotation, stringResource(R.string.rotate), "rotate") { activity.toggleRotation() }
-                    if (side) { Spacer(Modifier.width(sp.s)); Ctrl(Sym.AspectRatio, stringResource(R.string.zoom_fit), "aspect") { onPanel(Panel.ASPECT) } }
+                    PIcon(Sym.ScreenRotation, stringResource(R.string.rotate), "rotate") { activity.toggleRotation() }
+                    if (side) { Spacer(Modifier.width(sp.s)); PIcon(Sym.AspectRatio, stringResource(R.string.zoom_fit), "aspect") { onPanel(Panel.ASPECT) } }
                 }
             } else {
-                // Material 3 Expressive floating toolbar
-                HorizontalFloatingToolbar(
-                    expanded = true, modifier = Modifier.align(Alignment.CenterHorizontally).testTag("toolbar"),
-                    colors = FloatingToolbarDefaults.standardFloatingToolbarColors(),
-                ) {
-                    IconButton(onClick = onLock, modifier = Modifier.testTag("p:lock")) { Icon(Sym.LockOpen, stringResource(R.string.lock_screen)) }
-                    TextButton(onClick = { onPanel(Panel.SPEED) }, modifier = Modifier.testTag("p:speed").semantics { contentDescription = res.getString(R.string.speed_x, Fmt.speed(ui.speed)) }) {
-                        Text(Fmt.speed(ui.speed), style = MaterialTheme.typography.labelLarge)
+                // Lock · Play/Pause (exactly in the middle of the screen) · Zoom, Rotate, PiP
+                Box(Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth().align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
+                        PIcon(Sym.LockOpen, stringResource(R.string.lock_screen), "lock") { onLock() }
+                        Spacer(Modifier.weight(1f))
+                        PIcon(Sym.AspectRatio, stringResource(R.string.zoom_fit), "aspect") { onPanel(Panel.ASPECT) }
+                        PIcon(Sym.ScreenRotation, stringResource(R.string.rotate), "rotate") { activity.toggleRotation() }
+                        PIcon(Sym.PictureInPictureAlt, stringResource(R.string.pip), "pip") { activity.enterPip() }
                     }
-                    IconButton(onClick = { onPanel(Panel.TOOLS) }, modifier = Modifier.testTag("p:tools")) { Icon(Sym.Tune, stringResource(R.string.tools)) }
-                    IconButton(onClick = { onPanel(Panel.ASPECT) }, modifier = Modifier.testTag("p:aspect")) { Icon(Sym.AspectRatio, stringResource(R.string.zoom_fit)) }
-                    IconButton(onClick = { activity.toggleRotation() }, modifier = Modifier.testTag("p:rotate")) { Icon(Sym.ScreenRotation, stringResource(R.string.rotate)) }
-                    IconButton(onClick = { activity.enterPip() }, modifier = Modifier.testTag("p:pip")) { Icon(Sym.PictureInPictureAlt, stringResource(R.string.pip)) }
+                    PlayPause(ui, Modifier.align(Alignment.Center)) { engine.playPause(); onInteract() }
                 }
             }
         }
     }
 }
 
-/** The hero of the player: a round Play/Pause (the cookie shape is kept for the app's resume button). */
+/** Text on the video stays readable on bright frames. */
+private val TextShadow = Shadow(PC.shadow, Offset(0f, 2f), 8f)
+
+/** A glyph straight on the video with a soft shadow under it, no shape behind. */
 @Composable
-private fun BigPlay(ui: PlayerUi, size: Dp, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val desc = stringResource(if (ui.isPlaying) R.string.pause else R.string.play)
-    Box(modifier.size(size).clip(CircleShape).background(PC.accent).clickable(onClick = onClick)
-        .semantics { contentDescription = desc }.testTag("playPause"), contentAlignment = Alignment.Center) {
-        Icon(if (ui.isPlaying) Sym.PauseFilled else Sym.PlayArrowFilled, null, tint = PC.onAccent, modifier = Modifier.size(size / 2))
-    }
+private fun VideoIcon(icon: ImageVector, size: Dp, tint: Color) {
+    Icon(icon, null, tint = PC.shadow, modifier = Modifier.size(size).offset(y = Dimens.hairline).blur(Dimens.iconShadow, BlurredEdgeTreatment.Unbounded))
+    Icon(icon, null, tint = tint, modifier = Modifier.size(size))
 }
 
-/** Rounded-square control button of the MX-format bottom row. */
+/** Play/Pause: a plain, slightly larger glyph under the seek line. */
 @Composable
-private fun Ctrl(icon: ImageVector, desc: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Box(Modifier.size(Dimens.playerControl).clip(VpShapes.control).background(PC.control).clickable(enabled = enabled, onClick = onClick)
-        .semantics { contentDescription = desc }.testTag("p:$tag"), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = if (enabled) PC.text else PC.sub)
+private fun PlayPause(ui: PlayerUi, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val desc = stringResource(if (ui.isPlaying) R.string.pause else R.string.play)
+    Box(modifier.size(Dimens.playerControl).clip(CircleShape).clickable(onClick = onClick).semantics { contentDescription = desc }.testTag("playPause"), contentAlignment = Alignment.Center) {
+        VideoIcon(if (ui.isPlaying) Sym.PauseFilled else Sym.PlayArrowFilled, Dimens.playGlyph, PC.white)
     }
 }
 
@@ -626,7 +608,7 @@ private fun QuickRow(ui: PlayerUi, activity: PlayerActivity, onPanel: (Panel) ->
         QuickChip(Sym.Bedtime, stringResource(R.string.sleep), "q_sleep", on = ui.sleepEndsAt > 0 || ui.sleepEndOfVideo) { onPanel(Panel.SLEEP) }
         QuickChip(Sym.PhotoCamera, stringResource(R.string.screenshot), "q_shot") { onShot() }
         QuickChip(Sym.Equalizer, stringResource(R.string.sound), "q_sound", on = ui.boostPct > 100) { onPanel(Panel.SOUND) }
-        QuickChip(Sym.FastForward, stringResource(R.string.skip_silence), "q_silence", on = ui.skipSilence) { onSkipSilence() }
+        if (!ui.backupEngine) QuickChip(Sym.FastForward, stringResource(R.string.skip_silence), "q_silence", on = ui.skipSilence) { onSkipSilence() }
         QuickChip(Sym.OpenInNew, stringResource(R.string.popup), "q_popup") { onPopup() }
         QuickChip(Sym.Headphones, stringResource(R.string.background), "q_bg", on = activity.sessionBackground) { onBackground() }
     }
@@ -644,27 +626,22 @@ private fun QuickChip(icon: ImageVector, label: String, tag: String, on: Boolean
 }
 
 @Composable
-private fun PIcon(icon: ImageVector, desc: String, tag: String, big: Boolean = false, active: Boolean = false, enabled: Boolean = true, tonal: Boolean = false, onClick: () -> Unit) {
-    Box(Modifier.size(if (big) Dimens.playerControl else Dimens.touchTarget).clip(CircleShape).background(if (big || tonal) {
-        PC.chip
-    } else if (active) {
-        PC.toolbarOn
-    } else {
-        Color.Transparent
-    })
-        .clickable(enabled = enabled, onClick = onClick).semantics { contentDescription = desc }.testTag("p:$tag"), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = if (!enabled) {
-            PC.sub
+private fun PIcon(icon: ImageVector, desc: String, tag: String, enabled: Boolean = true, active: Boolean = false, onClick: () -> Unit) {
+    Box(Modifier.size(Dimens.touchTarget).clip(CircleShape).clickable(enabled = enabled, onClick = onClick).semantics { contentDescription = desc }.testTag("p:$tag"),
+        contentAlignment = Alignment.Center) {
+        VideoIcon(icon, Dimens.icon, if (!enabled) {
+            PC.dim2
         } else if (active) {
             PC.accent
         } else {
-            PC.text
-        }, modifier = Modifier.size(if (big) Dimens.iconMedium else Dimens.icon))
+            PC.white
+        })
     }
 }
 
 /**
- * Wavy Expressive seek bar with buffered part, bookmark dots and A-B markers. Drag to preview, release to jump.
+ * Slim straight seek line with a round dot, bookmark dots and A-B markers. Drag to preview, release to jump; the line
+ * and the dot look exactly the same while touched (Sushant, Dec 2026: no wave, never grows).
  * Tapping a bookmark dot jumps there and shows its note for a moment.
  */
 @Composable
@@ -690,28 +667,29 @@ private fun SeekBar(ui: PlayerUi, marks: List<BookmarkEntity>, frameFor: suspend
                 })
             .semantics { contentDescription = "Seek bar, ${Fmt.duration(ui.positionMs)} of ${Fmt.duration(ui.durationMs)}" }
             .testTag("seekbar")) {
-            LinearWavyProgressIndicator(progress = { frac }, modifier = Modifier.fillMaxWidth().height(Dimens.seekLine).align(Alignment.Center), color = PC.accent, trackColor = PC.track)
+            Box(Modifier.fillMaxWidth().height(Dimens.seekLine).align(Alignment.Center).clip(CircleShape).background(PC.seekTrack)) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(CircleShape).background(PC.accent))
+            }
             // A-B markers
             listOf(ui.ab.a, ui.ab.b).filter { it >= 0 }.forEach { m ->
-                Box(Modifier.align(Alignment.CenterStart).offset(x = with(density) { (wPx * m / dur).toDp() } - Dimens.knobW / 2)
-                    .size(Dimens.knobW, Dimens.abMark).clip(CircleShape).background(PC.green))
+                Box(Modifier.align(Alignment.CenterStart).offset(x = with(density) { (wPx * m / dur).toDp() } - Dimens.abMarkW / 2)
+                    .size(Dimens.abMarkW, Dimens.abMark).clip(CircleShape).background(PC.green))
             }
             // bookmark dots (each one also a TalkBack button)
             marks.forEachIndexed { i, b ->
-                val big = tip?.id == b.id
-                val d = if (big) Dimens.bookmarkDotActive else Dimens.bookmarkDot
+                val d = Dimens.bookmarkDot
                 Box(Modifier.align(Alignment.CenterStart).offset(x = with(density) { (wPx * b.positionMs / dur).toDp() } - d / 2)
-                    .size(d).clip(CircleShape).background(PC.dotRing).padding(Dimens.hairline * 2).clip(CircleShape).background(PC.lilac)
+                    .size(d).clip(CircleShape).background(PC.mark)
                     .semantics { contentDescription = markDesc.getOrElse(i) { "" } }.testTag("bmdot:${b.id}"))
             }
-            // knob
-            Box(Modifier.align(Alignment.CenterStart).offset(x = with(density) { (wPx * frac).toDp() } - Dimens.knobW / 2)
-                .size(Dimens.knobW, Dimens.knobH).clip(CircleShape).background(PC.accent))
+            // the position
+            Box(Modifier.align(Alignment.CenterStart).offset(x = with(density) { (wPx * frac).toDp() } - Dimens.seekDot / 2)
+                .size(Dimens.seekDot).clip(CircleShape).background(PC.accent).testTag("seek_dot"))
         }
         // while dragging: the frame at that spot (local files) and its time, above the thumb
         dragging?.let { f ->
             val x = with(density) { (wPx * f).toDp() }
-            Column(Modifier.offset(x = (x - Dimens.previewW / 2).coerceIn(Dimens.zero, maxWidth - Dimens.previewW), y = -(Dimens.previewW * 9 / 16 + Dimens.seekTouch + sp.s))
+            Column(Modifier.offset(x = (x - Dimens.previewW / 2).coerceIn(Dimens.zero, maxWidth - Dimens.previewW), y = -(Dimens.previewW * 9 / 16 + Dimens.seekTouch / 2))
                 .width(Dimens.previewW), horizontalAlignment = Alignment.CenterHorizontally) {
                 FramePreview((f * dur).toLong(), frameFor)
                 Text(Fmt.duration((f * dur).toLong()), color = PC.white, style = MaterialTheme.typography.labelLarge,
@@ -768,25 +746,6 @@ private fun ErrorOverlay(msg: String, canSoftware: Boolean, onRetry: () -> Unit,
     }
 }
 
-@Composable
-private fun EndedOverlay(hasNext: Boolean, onReplay: () -> Unit, onNext: () -> Unit, onBack: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(PC.endScrim), contentAlignment = Alignment.Center) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.iconMedium)) {
-            EndBtn(Sym.ReplayFilled, stringResource(R.string.replay), onReplay)
-            if (hasNext) EndBtn(Sym.SkipNextFilled, stringResource(R.string.next_video), onNext)
-            EndBtn(Sym.ArrowBackFilled, stringResource(R.string.back), onBack)
-        }
-    }
-}
-
-@Composable
-private fun EndBtn(icon: ImageVector, label: String, onClick: () -> Unit) {
-    Column(Modifier.clip(RoundedCornerShape(Space.l)).clickable(onClick = onClick).padding(Space.m), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(Space.huge).clip(CircleShape).background(PC.chip), contentAlignment = Alignment.Center) { Icon(icon, null, tint = PC.white, modifier = Modifier.size(Space.xxl)) }
-        Spacer(Modifier.height((Space.xs + Space.xxs))); Text(label, color = PC.white, style = MaterialTheme.typography.titleSmall)
-    }
-}
-
 // ---------------------------------------------------------------- panels
 
 @Composable
@@ -797,7 +756,8 @@ private fun PanelHost(visible: Boolean, side: Boolean, modifier: Modifier, conte
         val shape = if (side) RoundedCornerShape(topStart = Dimens.iconSmall, bottomStart = Dimens.iconSmall) else RoundedCornerShape(topStart = Dimens.iconMedium, topEnd = Dimens.iconMedium)
         Box((if (side) Modifier.fillMaxHeight().width(Dimens.panelWidth) else Modifier.fillMaxWidth().heightIn(max = (Dimens.panelWidth + Dimens.illustrationFirst)))
             .clip(shape).background(PC.panel).border(Dimens.hairline, PC.panelBorder, shape)
-            .clickable(enabled = false) {}.windowInsetsPadding(WindowInsets.navigationBars).padding(Space.l).testTag("panel")) {
+            .clickable(enabled = false) {}
+            .windowInsetsPadding(playerInsets().only(if (side) WindowInsetsSides.Vertical + WindowInsetsSides.End else WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)).padding(Space.l).testTag("panel")) {
             CompositionLocalProvider(LocalContentColor provides PC.text) { content() }
         }
     }
@@ -823,20 +783,22 @@ private fun Tile(icon: ImageVector, label: String, tag: String, modifier: Modifi
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(icon, null, tint = if (active) PC.accent else PC.peach, modifier = Modifier.size(Space.xl))
         Spacer(Modifier.height(Space.xs))
-        Text(label, color = PC.text, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        Text(label, color = PC.text, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 
 /**
- * Tools: only what is not already on the player screen (action inventory, no duplicates). Clean layout: Bookmarks,
- * Sound, Screenshot, Sleep timer, Skip silence, Background, Pop-up, Repeat one, Kids lock. MX style keeps those in
- * its quick-tools row, so its ⋮ holds Repeat one, Kids lock, and Zoom when the bottom row has no room for it.
+ * Tools: only what is not already on the player screen (action inventory, no duplicates). Clean layout: Subtitles &
+ * audio, Speed, Bookmarks, Sound, Screenshot, Sleep timer, Skip silence, Background, Pop-up, Repeat one. MX style keeps
+ * most of those in its quick-tools row, so its ⋮ holds Repeat one, and Zoom when the bottom row has no room for it.
  */
 @UnstableApi
 @Composable
 private fun ToolsPanel(ui: PlayerUi, activity: PlayerActivity, side: Boolean, every: Boolean, onPick: (Panel) -> Unit, onShot: () -> Unit, onBackground: () -> Unit,
-    onPopup: () -> Unit, onLock: () -> Unit, onSkipSilence: () -> Unit, onRepeat: () -> Unit, onKids: () -> Unit) {
+    onPopup: () -> Unit, onSkipSilence: () -> Unit, onRepeat: () -> Unit) {
     data class T(val icon: ImageVector, val label: String, val tag: String, val active: Boolean, val go: () -> Unit)
+    val subs = T(Sym.Subtitles, stringResource(R.string.subtitles_audio), "subs", ui.externalSel >= 0 || ui.embeddedTextOn) { onPick(Panel.SUBS) }
+    val speed = T(Sym.Speed, stringResource(R.string.speed_x, Fmt.speed(ui.speed)), "speed", ui.speed != 1f) { onPick(Panel.SPEED) }
     val bookmarks = T(Sym.Bookmarks, stringResource(R.string.bookmarks), "bookmark", ui.ab.active) { onPick(Panel.BOOKMARKS) }
     val sound = T(Sym.Equalizer, stringResource(R.string.sound), "sound", ui.boostPct > 100) { onPick(Panel.SOUND) }
     val shot = T(Sym.PhotoCamera, stringResource(R.string.screenshot), "shot", false) { onShot() }
@@ -845,9 +807,13 @@ private fun ToolsPanel(ui: PlayerUi, activity: PlayerActivity, side: Boolean, ev
     val bg = T(Sym.Headphones, stringResource(R.string.background), "bg", activity.sessionBackground) { onBackground() }
     val popup = T(Sym.OpenInNew, stringResource(R.string.popup), "popup", false) { onPopup() }
     val repeat = T(Sym.RepeatOne, stringResource(R.string.repeat_one), "repeat", ui.repeatOne) { onRepeat() }
-    val kids = T(Sym.ChildCare, stringResource(R.string.kids_lock), "kidsLock", false) { onKids() }
     val aspect = T(Sym.AspectRatio, stringResource(R.string.zoom_fit), "aspect", false) { onPick(Panel.ASPECT) }
-    val tools = if (every) listOfNotNull(repeat, kids, aspect.takeIf { !side }) else listOf(bookmarks, sound, shot, sleep, silence, bg, popup, repeat, kids)
+    val tools = if (every) {
+        listOfNotNull(repeat, aspect.takeIf { !side })
+    } else {
+        // the backup engine can't skip silence, so that tile is not offered there
+        listOfNotNull(subs, speed, bookmarks, sound, shot, sleep, silence.takeIf { !ui.backupEngine }, bg, popup, repeat)
+    }
     Column(Modifier.verticalScroll(rememberScrollState())) {
         PanelTitle(Sym.Tune, stringResource(R.string.tools))
         val cols = 3
@@ -864,8 +830,6 @@ private fun ToolsPanel(ui: PlayerUi, activity: PlayerActivity, side: Boolean, ev
 @Composable
 private fun SpeedPanel(app: VpApp, ui: PlayerUi) {
     val e = app.engine
-    val lib by app.repo.library.collectAsStateWithLifecycle()
-    val folder = ui.item?.folder?.let { lib.folder(it) }
     Column(Modifier.verticalScroll(rememberScrollState())) {
         PanelTitle(Sym.Speed, stringResource(R.string.playback_speed))
         Text(Fmt.speed(ui.speed), color = PC.text, style = PlayerNumber, modifier = Modifier.align(Alignment.CenterHorizontally).testTag("speedValue"))
@@ -886,7 +850,6 @@ private fun SpeedPanel(app: VpApp, ui: PlayerUi) {
                 }
             }
         }
-        if (folder?.isCourse == true) Text(stringResource(R.string.speed_course_note), color = PC.sub, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Space.xs))
     }
 }
 

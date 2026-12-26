@@ -19,10 +19,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import com.sushant.vidone.R
 import com.sushant.vidone.data.Fmt
+import com.sushant.vidone.data.UsbKey
 import com.sushant.vidone.data.Video
 import com.sushant.vidone.ui.LocalNav
 import com.sushant.vidone.ui.MainVm
-import com.sushant.vidone.ui.TabIcons
 import com.sushant.vidone.ui.components.*
 import com.sushant.vidone.ui.enc
 import com.sushant.vidone.ui.theme.Dimens
@@ -31,11 +31,11 @@ import com.sushant.vidone.ui.theme.LocalVp
 import com.sushant.vidone.ui.theme.Sym
 import com.sushant.vidone.ui.theme.VpShapes
 
-/** Everything you can do with one video: ⋮ sheet plus its follow-up dialogs. */
+/** Everything you can do with one video: ⋮ sheet plus its follow-up dialogs. [readOnly]: videos on a USB drive are never changed. */
 @OptIn(ExperimentalMaterial3Api::class)
 @UnstableApi
 @Composable
-fun VideoMenu(vm: MainVm, v: Video, queue: List<Video>, onDismiss: () -> Unit) {
+fun VideoMenu(vm: MainVm, v: Video, queue: List<Video>, readOnly: Boolean = false, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val sp = LocalSpacing.current
     var step by remember { mutableStateOf("menu") }
@@ -46,30 +46,21 @@ fun VideoMenu(vm: MainVm, v: Video, queue: List<Video>, onDismiss: () -> Unit) {
                 Spacer(Modifier.width(sp.m + sp.xxs))
                 Column {
                     Text(v.e.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(listOf(Fmt.duration(v.e.durationMs), Fmt.badge(v.e.width, v.e.height), Fmt.size(v.e.size), Fmt.folderName(v.e.folder)).filter { it.isNotEmpty() }.joinToString(" · "),
+                    Text(listOf(Fmt.duration(v.e.durationMs), Fmt.badge(v.e.width, v.e.height), Fmt.size(v.e.size), Fmt.folderName(UsbKey.label(v.e.folder, stringResource(R.string.usb_drive)))).filter { it.isNotEmpty() }.joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            QuickActions(listOf(
-                Triple(Sym.PlayArrow, stringResource(R.string.play)) { onDismiss(); vm.play(ctx, queue, queue.indexOf(v).coerceAtLeast(0)) },
-                Triple(Sym.Tab, stringResource(R.string.add_to_tab)) { step = "tab" },
-                Triple(Sym.PlaylistAdd, stringResource(R.string.playlist_short)) { step = "playlist" },
-                Triple(Sym.Share, stringResource(R.string.share)) { onDismiss(); vm.share(ctx, listOf(v)) },
-            ))
-            Spacer(Modifier.height(sp.s))
             Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = sp.l)) {
-                SheetItem(if (v.watched) Sym.RemoveDone else Sym.DoneAll, stringResource(if (v.watched) R.string.mark_unwatched else R.string.mark_watched)) { vm.setWatched(v, !v.watched); onDismiss() }
-                SheetItem(Sym.Edit, stringResource(R.string.rename)) { step = "rename" }
-                SheetItem(Sym.DriveFileMove, stringResource(R.string.move_to_folder)) { step = "move" }
-                SheetItem(Sym.Lock, stringResource(R.string.hide_private), tag = "menu:hide") { step = "hide" }
-                SheetItem(Sym.Info, stringResource(R.string.details)) { step = "details" }
-                SheetItem(Sym.Delete, stringResource(R.string.delete), danger = true, tag = "menu:delete") { step = "delete" }
+                SheetItem(Sym.PlayArrow, stringResource(R.string.play), tag = "menu:play") { onDismiss(); vm.play(ctx, queue, queue.indexOf(v).coerceAtLeast(0)) }
+                SheetItem(Sym.Share, stringResource(R.string.share), tag = "menu:share") { onDismiss(); vm.share(ctx, listOf(v)) }
+                SheetItem(if (v.watched) Sym.RemoveDone else Sym.DoneAll, stringResource(if (v.watched) R.string.mark_unwatched else R.string.mark_watched), tag = "menu:watched") { vm.setWatched(v, !v.watched); onDismiss() }
+                if (!readOnly) SheetItem(Sym.Edit, stringResource(R.string.rename), tag = "menu:rename") { step = "rename" }
+                if (!readOnly) SheetItem(Sym.DriveFileMove, stringResource(R.string.move_to_folder), tag = "menu:move") { step = "move" }
+                if (!readOnly) SheetItem(Sym.VisibilityOff, stringResource(R.string.hide_private), tag = "menu:hide") { step = "hide" }
+                SheetItem(Sym.Info, stringResource(R.string.details), tag = "menu:details") { step = "details" }
+                if (!readOnly) SheetItem(Sym.Delete, stringResource(R.string.delete), danger = true, tag = "menu:delete") { step = "delete" }
             }
         }
-
-        "tab" -> AddToTabSheet(vm, "VIDEO", v.key, v.e.title, onDismiss)
-
-        "playlist" -> AddToPlaylistSheet(vm, listOf(v), onDismiss)
 
         "rename" -> InputDialog(stringResource(R.string.rename), stringResource(R.string.name), v.e.title, stringResource(R.string.rename), 120, onDismiss = onDismiss) {
             if (it.isNotBlank()) vm.rename(v, it); onDismiss()
@@ -79,7 +70,7 @@ fun VideoMenu(vm: MainVm, v: Video, queue: List<Video>, onDismiss: () -> Unit) {
 
         "hide" -> HideConfirm(vm, v, onDismiss)
 
-        "details" -> DetailsDialog(v, onDismiss)
+        "details" -> DetailsDialog(vm, v, onDismiss)
 
         "delete" -> ConfirmDialog(stringResource(R.string.delete_q), stringResource(R.string.delete_body, v.e.fileName), stringResource(R.string.delete), onDismiss = onDismiss) {
             vm.delete(listOf(v)); onDismiss()
@@ -102,17 +93,25 @@ private fun HideConfirm(vm: MainVm, v: Video, onDismiss: () -> Unit) {
     }
 }
 
+@UnstableApi
 @Composable
-private fun DetailsDialog(v: Video, onDismiss: () -> Unit) {
+private fun DetailsDialog(vm: MainVm, v: Video, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    // picture and sound format, read from the file itself
+    val formats by produceState<com.sushant.vidone.data.Formats?>(null, v.key) { value = com.sushant.vidone.data.Formats.read(ctx, v.e.uri) }
+    val backup = vm.app.engine.usesBackup(v.key)
     val sp = LocalSpacing.current
     AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.details)) }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            listOf(
+            listOfNotNull(
                 stringResource(R.string.d_name) to v.e.fileName,
-                stringResource(R.string.d_folder) to v.e.folder,
+                stringResource(R.string.d_folder) to UsbKey.label(v.e.folder, stringResource(R.string.usb_drive)),
                 stringResource(R.string.d_length) to Fmt.duration(v.e.durationMs),
                 stringResource(R.string.d_size) to Fmt.size(v.e.size),
                 stringResource(R.string.d_resolution) to (if (v.e.width > 0) "${v.e.width} × ${v.e.height} ${Fmt.badge(v.e.width, v.e.height)}" else "—"),
+                formats?.video?.let { stringResource(R.string.d_video) to it },
+                formats?.audio?.let { stringResource(R.string.d_audio) to it },
+                stringResource(R.string.d_engine) to stringResource(if (backup) R.string.engine_backup else R.string.engine_main),
                 stringResource(R.string.d_added) to Fmt.dateTime(v.e.dateAdded),
             ).forEach { (k, value) ->
                 Text(k, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -139,92 +138,30 @@ private fun MoveDialog(vm: MainVm, v: Video, onDismiss: () -> Unit) {
     }, confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } })
 }
 
-/** Tick which of your own tabs this video / folder / playlist belongs to. */
-@OptIn(ExperimentalMaterial3Api::class)
-@UnstableApi
-@Composable
-fun AddToTabSheet(vm: MainVm, kind: String, ref: String, title: String, onDismiss: () -> Unit) {
-    val nav = LocalNav.current
-    val tabs by vm.customTabs.collectAsStateWithLifecycle()
-    val items by vm.tabItems.collectAsStateWithLifecycle()
-    val vp = LocalVp.current
-    val sp = LocalSpacing.current
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.add_to_tab), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = sp.xl))
-        Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = sp.xl, end = sp.xl, bottom = sp.m))
-        if (tabs.isEmpty()) {
-            Text(stringResource(R.string.no_tabs_yet), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = sp.xl, vertical = sp.s))
-        }
-        tabs.forEach { t ->
-            val on = items.any { it.tabId == t.id && it.kind == kind && it.ref == ref }
-            val (bg, fg) = vp.cat[t.color.coerceAtLeast(0) % vp.cat.size]
-            Row(Modifier.fillMaxWidth().heightIn(min = Dimens.listRowMin - sp.l).clickable { vm.addToTab(t.id, kind, ref, title, !on) }.padding(horizontal = sp.xl).testTag("addtab:${t.name}"), verticalAlignment = Alignment.CenterVertically) {
-                ShapedIcon(TabIcons.of(t.icon), VpShapes.folderIcon(t.id.toInt()), bg, fg, Dimens.avatar)
-                Spacer(Modifier.width(sp.m + sp.xxs))
-                Column(Modifier.weight(1f)) {
-                    Text(t.name, style = MaterialTheme.typography.bodyLarge)
-                    Text(stringResource(if (t.courseView) R.string.your_tab_course else R.string.your_tab), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Checkbox(checked = on, onCheckedChange = null)
-            }
-        }
-        SheetItem(Sym.Add, stringResource(R.string.new_tab)) { onDismiss(); nav.navigate("tabedit?id=0&add=" + enc("$kind|$ref|$title")) }
-        Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(start = sp.xl, end = sp.xl, top = sp.s, bottom = sp.xl).heightIn(min = Dimens.searchBarHeight).testTag("addtab_done")) { Text(stringResource(R.string.done)) }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@UnstableApi
-@Composable
-fun AddToPlaylistSheet(vm: MainVm, videos: List<Video>, onDismiss: () -> Unit) {
-    val lists by vm.playlists.collectAsStateWithLifecycle()
-    var naming by remember { mutableStateOf(false) }
-    if (naming) {
-        InputDialog(stringResource(R.string.new_playlist), stringResource(R.string.name), "", stringResource(R.string.create), 60, onDismiss = onDismiss) {
-            if (it.isNotBlank()) vm.newPlaylist(it, videos); onDismiss()
-        }
-        return
-    }
-    val sp = LocalSpacing.current
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.add_to_playlist), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = sp.xl, end = sp.xl, bottom = sp.s))
-        SheetItem(Sym.Add, stringResource(R.string.new_playlist), tag = "new_playlist") { naming = true }
-        lists.forEach { p -> SheetItem(Sym.PlaylistAdd, p.name, tag = "pl:${p.name}") { vm.addToPlaylist(p.id, videos); onDismiss() } }
-        Spacer(Modifier.height(sp.l + sp.xs))
-    }
-}
-
 /** ⋮ menu for a folder. */
 @OptIn(ExperimentalMaterial3Api::class)
 @UnstableApi
 @Composable
-fun FolderMenu(vm: MainVm, path: String, isCourse: Boolean, showGridToggle: Boolean = false, onDismiss: () -> Unit) {
+fun FolderMenu(vm: MainVm, path: String, showGridToggle: Boolean = false, onSelect: (() -> Unit)? = null, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
+    val nav = LocalNav.current
     val sp = LocalSpacing.current
     val s by vm.settings.collectAsStateWithLifecycle()
-    var step by remember { mutableStateOf("menu") }
     val lib by vm.library.collectAsStateWithLifecycle()
+    val marks by vm.bookmarks.collectAsStateWithLifecycle()
     val folder = lib.folder(path)
-    when (step) {
-        "menu" -> ModalBottomSheet(onDismissRequest = onDismiss) {
-            Text(Fmt.folderName(path), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = sp.xl, end = sp.xl, bottom = sp.s))
-            if (folder != null && !showGridToggle) SheetItem(Sym.PlayArrow, stringResource(R.string.play_all), tag = "menu:playall") { onDismiss(); vm.play(ctx, vm.folderQueue(folder), 0) }
-            if (showGridToggle) {
-                SheetItem(if (s.folderGrid) Sym.ViewList else Sym.GridView, stringResource(if (s.folderGrid) R.string.show_as_list else R.string.show_as_grid), tag = "menu:grid") {
-                    vm.updateSettings { it.copy(folderGrid = !it.folderGrid) }; onDismiss()
-                }
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Text(Fmt.folderName(path), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = sp.xl, end = sp.xl, bottom = sp.s))
+        if (folder != null && !showGridToggle) SheetItem(Sym.PlayArrow, stringResource(R.string.play_all), tag = "menu:playall") { onDismiss(); vm.play(ctx, vm.folderQueue(folder), 0) }
+        if (showGridToggle) {
+            if (onSelect != null) SheetItem(Sym.Checklist, stringResource(R.string.select), tag = "menu:select") { onDismiss(); onSelect() }
+            SheetItem(if (s.folderGrid) Sym.ViewList else Sym.GridView, stringResource(if (s.folderGrid) R.string.show_as_list else R.string.show_as_grid), tag = "menu:grid") {
+                vm.updateSettings { it.copy(folderGrid = !it.folderGrid) }; onDismiss()
             }
-            SheetItem(Sym.School, stringResource(if (isCourse) R.string.not_a_course else R.string.mark_course), tag = "menu:course") { vm.setCourse(path, !isCourse); onDismiss() }
-            SheetItem(Sym.Tab, stringResource(R.string.add_to_tab), tag = "menu:foldertab") { step = "tab" }
-            if (folder != null) SheetItem(Sym.PlaylistAdd, stringResource(R.string.add_all_to_playlist), tag = "menu:folderpl") { step = "playlist" }
-            SheetItem(Sym.VisibilityOff, stringResource(R.string.hide_folder), tag = "menu:hidefolder") { vm.hideFolder(path); onDismiss() }
-            Spacer(Modifier.height(sp.l + sp.xs))
         }
-
-        "tab" -> AddToTabSheet(vm, "FOLDER", path, Fmt.folderName(path), onDismiss)
-
-        "playlist" -> AddToPlaylistSheet(vm, folder?.let { vm.folderQueue(it) }.orEmpty(), onDismiss)
+        // only when this folder has some
+        if (marks.any { it.folder == path }) SheetItem(Sym.Bookmarks, stringResource(R.string.bookmarks), tag = "menu:bookmarks") { onDismiss(); nav.navigate("bookmarks/" + enc(path)) }
+        SheetItem(Sym.VisibilityOff, stringResource(R.string.hide_folder), tag = "menu:hidefolder") { vm.hideFolder(path); onDismiss() }
+        Spacer(Modifier.height(sp.l + sp.xs))
     }
 }

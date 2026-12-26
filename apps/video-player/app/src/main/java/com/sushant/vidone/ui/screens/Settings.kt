@@ -45,12 +45,10 @@ fun SettingsScreen(vm: MainVm) {
     val nav = LocalNav.current
     val sp = LocalSpacing.current
     val s by vm.settings.collectAsStateWithLifecycle()
-    val tabs by vm.navTabs.collectAsStateWithLifecycle()
     val dark = isDark(s.theme)
     var pick by remember { mutableStateOf<String?>(null) }
     var clearHist by remember { mutableStateOf(false) }
     var bio by remember { mutableStateOf(vm.app.pin.biometric) }
-    // phones: a page with Back (opened from the gear); wide windows: the last rail destination, no Back
     val page: @Composable (PaddingValues) -> Unit = { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = sp.xl)) {
             GroupTitle(stringResource(R.string.appearance))
@@ -58,17 +56,20 @@ fun SettingsScreen(vm: MainVm) {
                 listOf(stringResource(R.string.theme_system), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)),
                 s.theme.ordinal, "theme",
             ) { i -> vm.updateSettings { it.copy(theme = ThemeMode.entries[i]) } }
-            Spacer(Modifier.height(sp.m))
-            SettingsGroup(rows = buildList<@Composable () -> Unit> {
-                // Pure black only exists in dark mode, so the switch is only shown there
-                if (dark) {
-                    add {
-                        SettingRow(Sym.Contrast, stringResource(R.string.pure_black), stringResource(R.string.pure_black_sub),
-                            checked = s.pureBlack, tag = "pure_black") { vm.updateSettings { it.copy(pureBlack = !it.pureBlack) } }
-                    }
-                }
-                add { SettingRow(Sym.Tab, stringResource(R.string.customize_tabs), tabs.joinToString(", ") { it.label }, chevron = true, tag = "customizeTabs") { nav.navigate("tabs") } }
-            })
+            // Pure black only exists in dark mode, so the switch is only shown there
+            if (dark) {
+                Spacer(Modifier.height(sp.m))
+                SettingsGroup(rows = listOf({
+                    SettingRow(Sym.Contrast, stringResource(R.string.pure_black), stringResource(R.string.pure_black_sub),
+                        checked = s.pureBlack, tag = "pure_black") { vm.updateSettings { it.copy(pureBlack = !it.pureBlack) } }
+                }))
+            }
+
+            GroupTitle(stringResource(R.string.home_screen))
+            SettingsGroup(rows = listOf(
+                { SettingRow(Sym.PlayCircle, stringResource(R.string.floating_play), stringResource(R.string.floating_play_b), checked = s.floatingPlay, tag = "floating_play") { vm.updateSettings { it.copy(floatingPlay = !it.floatingPlay) } } },
+                { SettingRow(Sym.Lan, stringResource(R.string.network), stringResource(R.string.network_b), chevron = true, tag = "open_network") { nav.navigate("network") } },
+            ))
 
             GroupTitle(stringResource(R.string.player))
             SettingsGroup(rows = listOf(
@@ -107,11 +108,7 @@ fun SettingsScreen(vm: MainVm) {
             ))
         }
     }
-    if (isWide()) {
-        TabScaffold(vm, "settings", topBar = { TabTopBar(stringResource(R.string.settings)) }, content = page)
-    } else {
-        InnerScaffold(stringResource(R.string.settings), large = true, content = page)
-    }
+    InnerScaffold(stringResource(R.string.settings), large = true, content = page)
     when (pick) {
         "layout" -> LayoutPickDialog(s.playerLayout, { pick = null }) { v -> vm.updateSettings { it.copy(playerLayout = v) }; pick = null }
 
@@ -292,7 +289,7 @@ fun HiddenFoldersScreen(vm: MainVm) {
                     GroupedList(lib.hiddenFolders.toList()) { p, shape ->
                         GroupRow(shape) {
                             Row(Modifier.fillMaxWidth().heightIn(min = Dimens.listRowMin - sp.s).padding(start = sp.l, end = sp.s), verticalAlignment = Alignment.CenterVertically) {
-                                ShapedIcon(Sym.FolderOff, VpShapes.folderIcon(p.hashCode()), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, Dimens.avatar)
+                                ShapedIcon(Sym.FolderOff, androidx.compose.foundation.shape.CircleShape, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, Dimens.avatar)
                                 Spacer(Modifier.width(sp.l))
                                 Column(Modifier.weight(1f)) { Text(Fmt.folderName(p), style = MaterialTheme.typography.titleMedium); Text(p, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                                 TextButton(onClick = { vm.unhideFolder(p) }, modifier = Modifier.testTag("unhide_${Fmt.folderName(p)}")) { Text(stringResource(R.string.show)) }

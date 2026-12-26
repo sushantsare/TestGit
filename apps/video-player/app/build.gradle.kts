@@ -15,10 +15,8 @@ android {
         applicationId = "com.sushant.vidone"
         minSdk = 26
         targetSdk = 36   // Google Play requirement since 31 Aug 2026
-        versionCode = 5
-        versionName = "1.2.1"
-        // one APK for every phone: the FFmpeg decoders ship for arm64, armv7, x86, x86_64
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86") }
+        versionCode = 6
+        versionName = "1.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -34,6 +32,16 @@ android {
                 keyAlias = System.getenv("RELEASE_KEY_ALIAS")
                 keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
             }
+        }
+    }
+    // One APK per phone type: the two playback engines are large, so nobody carries the other phones' copies.
+    // arm64-v8a = practically every phone since 2017 (the one delivered); armeabi-v7a = old ones; x86_64 = emulators.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = false
         }
     }
     buildTypes {
@@ -111,6 +119,9 @@ dependencies {
     implementation(libs.media3.decoder)
     // FFmpeg audio decoders (AC3, E-AC3, DTS, TrueHD...) built from androidx/media 1.11.1 (branch ffmpeg-aar)
     implementation(fileTree("libs") { include("*.aar") })
+    implementation(libs.libvlc) {             // backup engine: takes over when the main one can't play a file
+        exclude(group = "androidx.legacy")    // only its layout helper would use it, the app doesn't
+    }
     implementation(libs.smbj)                 // Windows shared folders (SMB 2/3)
     constraints {
         // smbj and coroutines-guava pull in versions with published security advisories (OSV, Dec 2026)

@@ -57,7 +57,7 @@ fun SecureWindow() {
 
 @UnstableApi
 @Composable
-fun PrivateGate(vm: MainVm, asTab: Boolean) {
+fun PrivateGate(vm: MainVm) {
     SecureWindow()
     val unlocked by vm.privateUnlocked.collectAsStateWithLifecycle()
     var hasPin by remember { mutableStateOf(vm.app.pin.hasPin) }
@@ -70,13 +70,9 @@ fun PrivateGate(vm: MainVm, asTab: Boolean) {
             }
         }
     }
-    if (asTab) {
-        TabScaffold(vm, "privatetab", topBar = { TabTopBar(stringResource(R.string.private_folder)) }, content = body)
-    } else {
-        InnerScaffold(stringResource(R.string.private_folder), actions = {
-            if (unlocked) IconButton(onClick = { vm.privateUnlocked.value = false }) { Icon(Sym.Lock, stringResource(R.string.lock_now)) }
-        }, content = body)
-    }
+    InnerScaffold(stringResource(R.string.private_folder), actions = {
+        if (unlocked) IconButton(onClick = { vm.privateUnlocked.value = false }) { Icon(Sym.Lock, stringResource(R.string.lock_now)) }
+    }, content = body)
 }
 
 @Composable

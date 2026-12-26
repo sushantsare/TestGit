@@ -68,18 +68,26 @@ data class PlayerUi(
     val autoNextCancelled: Boolean = false,
     val audioNotice: String? = null,
     val boostPct: Int = 100,
+    /** This video plays with the backup engine (VLC): the few things it can't do are hidden. */
+    val backupEngine: Boolean = false,
 )
 
 /**
- * The one player of the app (ExoPlayer), shared by the full-screen player, picture-in-picture, the pop-up window
- * and background play. Keeps a simple queue (the folder or playlist), remembers where each video stopped,
+ * The one player of the app, shared by the full-screen player, picture-in-picture, the pop-up window
+ * and background play. Keeps a simple queue (the folder or list), remembers where each video stopped,
  * and runs the A-B loop, subtitles (with delay), sleep timer, sound effects and audio sync.
+ *
+ * Two engines behind one interface: ExoPlayer plays everything it can; the moment it can't open a file, or can't play
+ * its picture or its sound, [VlcPlayer] takes over at the same position without asking. The choice is remembered per
+ * video, so the next time it opens with the right engine at once.
  */
 @UnstableApi
-class Engine(private val context: Context, private val repo: Repo, private val prefs: Prefs, private val scope: CoroutineScope) {
-    private val _player = MutableStateFlow<ExoPlayer?>(null)
-    val playerFlow: StateFlow<ExoPlayer?> = _player
-    val player: ExoPlayer get() = _player.value ?: build().also { _player.value = it }
+class Engine(private val context: Context, private val repo: Repo, private val prefs: Prefs, private val usb: UsbStore, private val scope: CoroutineScope) {
+    private val _player = MutableStateFlow<Player?>(null)
+    val playerFlow: StateFlow<Player?> = _player
+    private val exo: ExoPlayer? get() = _player.value as? ExoPlayer
+    private val vlc: VlcPlayer? get() = _player.value as? VlcPlayer
+    val player: Player get() = _player.value ?: build().also { _player.value = it }
 
     /** True while the pop-up window shows the video. */
     val popupActive = MutableStateFlow(false)
@@ -97,7 +105,8 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     private var lastTick = 0L
     private var watchMs = 0L
     private var counted = false
-    private var forceSoftware = false
+    private var useVlc = false
+    private var openJob: Job? = null
     private var eq: Equalizer? = null
     private var loud: LoudnessEnhancer? = null
 
@@ -111,9 +120,8 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     fun open(items: List<PlayItem>, start: Int, startPositionMs: Long? = null) {
         if (items.isEmpty()) return
         saveNow()
-        if (needsRebuild) { needsRebuild = false; if (_player.value != null) rebuild() }
+        if (needsRebuild) { needsRebuild = false; if (_player.value != null) { useVlc = _player.value is VlcPlayer; rebuild() } }
         queue = items; index = start.coerceIn(0, items.lastIndex)
-        forceSoftware = false
         set { PlayerUi(boostPct = it.boostPct, skipSilence = it.skipSilence, sleepEndsAt = it.sleepEndsAt, sleepEndOfVideo = it.sleepEndOfVideo, audioDelayMs = it.audioDelayMs) }
         load(startPositionMs)
     }
@@ -128,6 +136,9 @@ class Engine(private val context: Context, private val repo: Repo, private val p
             context.trackMemoryStore.data.collect { p -> p.asMap().forEach { (k, v) -> if (v is String) trackMemory[k.name] = v } }
         }
     }
+
+    /** True when this video plays with the backup engine (Details). */
+    fun usesBackup(key: String) = trackMemory["engine|$key"] == "vlc"
     private var restoredFor: String? = null
     private fun remember(kind: String, value: String) {
         val key = current?.key ?: return
@@ -135,21 +146,54 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         trackMemory[k] = value
         scope.launch { context.trackMemoryStore.edit { it[androidx.datastore.preferences.core.stringPreferencesKey(k)] = value } }
     }
+    private fun forget(kind: String) {
+        val k = "$kind|${current?.key ?: return}"
+        trackMemory.remove(k)
+        scope.launch { context.trackMemoryStore.edit { it.remove(androidx.datastore.preferences.core.stringPreferencesKey(k)) } }
+    }
     private fun recalled(kind: String): String? = current?.key?.let { trackMemory["$kind|$it"] }
 
     val hasItem get() = queue.isNotEmpty()
     val current: PlayItem? get() = queue.getOrNull(index)
 
-    private fun load(startPositionMs: Long? = null) {
+    /** Which engine opens this video: what worked last time, else ExoPlayer ("Software" in Settings starts with VLC). */
+    private fun wantsVlc(): Boolean = when (recalled("engine")) {
+        "vlc" -> true
+        "exo" -> false
+        else -> prefs.now.decoder == Decoder.SW
+    }
+
+    private fun load(startPositionMs: Long? = null, vlcNow: Boolean = wantsVlc()) {
         val item = queue.getOrNull(index) ?: return
-        val p = player
+        openJob?.cancel()
         counted = false
         restoredFor = null
         cues = emptyList(); embeddedCue = ""
         set {
             it.copy(item = item, index = index, count = queue.size, error = null, canTrySoftware = false, ended = false, ab = AbLoop(), autoNextCancelled = false,
-                externalSubs = emptyList(), externalSel = -1, subtitle = "", subDelayMs = 0, audioNotice = null, positionMs = 0, durationMs = item.durationMs)
+                externalSubs = emptyList(), externalSel = -1, embeddedTextOn = false, subtitle = "", subDelayMs = 0, audioNotice = null, positionMs = 0, durationMs = item.durationMs,
+                audioTracks = emptyList(), textTracks = emptyList(), backupEngine = vlcNow)
         }
+        if (vlcNow && !VlcLib.ready) {
+            // first use of the backup engine: read its library off the main thread, then open
+            set { it.copy(buffering = true) }
+            _player.value?.pause()
+            openJob = scope.launch {
+                val ok = withContext(Dispatchers.IO) { runCatching { VlcLib.get(context) }.isSuccess }
+                openNow(item, startPositionMs, vlcNow = ok)
+            }
+        } else {
+            openNow(item, startPositionMs, vlcNow)
+        }
+    }
+
+    private fun openNow(item: PlayItem, startPositionMs: Long?, vlcNow: Boolean) {
+        if (vlcNow != (_player.value is VlcPlayer) || _player.value == null) {
+            useVlc = vlcNow
+            rebuild()
+        }
+        set { it.copy(backupEngine = vlcNow) }
+        val p = player
         val mi = MediaItem.Builder().setUri(item.uri.toUri()).setMediaId(item.key)
             .setMediaMetadata(MediaMetadata.Builder().setTitle(item.title).setArtist(Fmtx.folderLabel(item)).build())
         val lower = item.uri.lowercase()
@@ -161,15 +205,9 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         p.prepare()
         p.playWhenReady = true
         fadeIn()
-        scope.launch {
+        openJob = scope.launch {
             val st = withContext(Dispatchers.IO) { repo.dao.state(item.key) }
-            val folder = if (item.folder.isNotEmpty()) withContext(Dispatchers.IO) { repo.dao.folder(item.folder) } else null
-            val speed = when {
-                (folder?.speed ?: 0f) > 0f -> folder!!.speed
-                (st?.speed ?: 0f) > 0f && st?.speed != 1f -> st!!.speed
-                else -> prefs.now.defaultSpeed
-            }
-            setSpeed(speed, remember = false)
+            setSpeed(if ((st?.speed ?: 0f) > 0f && st?.speed != 1f) st!!.speed else prefs.now.defaultSpeed)
             val pos = startPositionMs ?: if (prefs.now.resume && st != null) Fmt.resumeFrom(st.positionMs, st.durationMs) else 0L
             if (pos > 0) p.seekTo(pos)
             loadSidecars(item)
@@ -177,11 +215,41 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         startTicker()
     }
 
-    private fun loadSidecars(item: PlayItem) {
-        if (!item.key.startsWith("/")) return
+    /**
+     * ExoPlayer can't play this video (or its picture, or its sound): carry on with the backup engine from the same
+     * spot. "Phone only" in Settings is the user's own choice, so there it stays an error with a button.
+     */
+    private fun switchToBackup(): Boolean {
+        if (_player.value is VlcPlayer || prefs.now.decoder == Decoder.HW) return false
+        val at = _ui.value.positionMs.takeIf { it > 0 }
+        Diagnostics.count(context, "backup_engine")
+        remember("engine", "vlc")
+        load(at, vlcNow = true)
+        return true
+    }
+
+    /**
+     * ExoPlayer leaves out tracks it doesn't know at all (WMA sound in an MKV, an old picture format in an AVI), which
+     * would look like a silent or black video. When one side is missing, ask VLC what is really inside, once per file.
+     */
+    private var missingChecked: String? = null
+    private fun checkMissing(item: PlayItem) {
+        if (recalled("engine") != null || missingChecked == item.key || item.uri.startsWith("http") || item.uri.startsWith("rtsp")) return
+        missingChecked = item.key
         scope.launch {
-            val files = withContext(Dispatchers.IO) { Scanner.sidecarSubtitles(item.key) }
-            set { it.copy(externalSubs = files.map { f -> f.name }) }
+            val info = withContext(Dispatchers.IO) { VlcLib.probe(context, item.uri) } ?: return@launch
+            if (current?.key != item.key || _player.value is VlcPlayer) return@launch
+            val hasV = exo?.currentTracks?.containsType(C.TRACK_TYPE_VIDEO) == true; val hasA = exo?.currentTracks?.containsType(C.TRACK_TYPE_AUDIO) == true
+            if ((info.video != null && !hasV) || (info.audio != null && !hasA)) switchToBackup() else remember("engine", "exo")
+        }
+    }
+
+    private fun loadSidecars(item: PlayItem) {
+        if (!item.key.startsWith("/") && !UsbKey.isUsb(item.key)) return
+        scope.launch {
+            val files = sidecars(item).map { it.first }
+            if (current?.key != item.key) return@launch
+            set { it.copy(externalSubs = files) }
             val saved = recalled("text")
             when {
                 saved == "off" || saved?.startsWith("emb:") == true -> Unit // the user chose no file subtitles for this video
@@ -191,14 +259,34 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         }
     }
 
+    /** Subtitle files next to the video (on the phone or on its USB drive): name and how to read it. */
+    private suspend fun sidecars(item: PlayItem): List<Pair<String, () -> String>> = if (UsbKey.isUsb(item.key)) {
+        usb.subtitles(item.key).map { e -> e.name to { usb.readText(e.uri).orEmpty() } }
+    } else {
+        withContext(Dispatchers.IO) { Scanner.sidecarSubtitles(item.key) }.map { f -> f.name to { f.readText() } }
+    }
+
+    init {
+        // the drive was pulled out while its video plays: keep the place, then leave the player
+        scope.launch {
+            usb.removed.collect { id ->
+                val key = current?.key ?: return@collect
+                if (!UsbKey.isUsb(key) || UsbKey.drive(key) != id) return@collect
+                saveNow()
+                _player.value?.pause()
+                set { it.copy(error = null, buffering = false, ended = true) }
+                if (screens == 0 && !popupActive.value) release()
+            }
+        }
+    }
+
     fun selectExternal(i: Int, save: Boolean = true) {
         val item = current ?: return
         if (save) remember("text", if (i < 0) "off" else "ext:$i")
         if (i < 0) { cues = emptyList(); set { it.copy(externalSel = -1) }; return }
         scope.launch {
-            val files = withContext(Dispatchers.IO) { Scanner.sidecarSubtitles(item.key) }
-            val f = files.getOrNull(i) ?: return@launch
-            cues = withContext(Dispatchers.IO) { runCatching { SubtitleParser.parse(f.name, f.readText()) }.getOrDefault(emptyList()) }
+            val (name, read) = sidecars(item).getOrNull(i) ?: return@launch
+            cues = withContext(Dispatchers.IO) { runCatching { SubtitleParser.parse(name, read()) }.getOrDefault(emptyList()) }
             set { it.copy(externalSel = i, embeddedTextOn = false) }
             setTextTrackDisabled(true)
         }
@@ -215,6 +303,7 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         val p = player
         if (save) remember("text", if (opt == null) "off" else "emb:${opt.group}:${opt.track}")
         if (opt == null) { setTextTrackDisabled(true); set { it.copy(embeddedTextOn = false) }; return }
+        vlc?.let { v -> cues = emptyList(); v.selectText(opt.group); set { it.copy(externalSel = -1, embeddedTextOn = true) }; return }
         val g = p.currentTracks.groups.getOrNull(opt.group) ?: return
         cues = emptyList()
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
@@ -224,6 +313,7 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     }
 
     private fun setTextTrackDisabled(disabled: Boolean) {
+        vlc?.let { if (disabled) it.selectText(-1); return }
         val p = player
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, disabled).build()
     }
@@ -231,13 +321,14 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     fun selectAudio(opt: TrackOption, save: Boolean = true) {
         val p = player
         if (save) remember("audio", "${opt.group}:${opt.track}")
+        vlc?.let { it.selectAudio(opt.group); return }
         val g = p.currentTracks.groups.getOrNull(opt.group) ?: return
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
             .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, opt.track)).build()
     }
 
     // ------------------------------------------------------------------ controls
-    fun playPause() { val p = player; if (_ui.value.ended) { p.seekTo(0); set { it.copy(ended = false) } }; if (p.isPlaying) p.pause() else { if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.play(); fadeIn() } }
+    fun playPause() { val p = player; if (p.isPlaying) p.pause() else { if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.play(); fadeIn() } }
     fun pause() { _player.value?.pause() }
     fun seekTo(ms: Long) { val p = player; p.seekTo(ms.coerceIn(0, if (p.duration > 0) p.duration else Long.MAX_VALUE)); set { it.copy(ended = false, positionMs = ms.coerceAtLeast(0)) }; fadeIn() }
 
@@ -262,35 +353,32 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     fun previous() { if (player.currentPosition > 5000 || index == 0) seekTo(0) else { saveNow(); index--; load() } }
     fun hasNext() = index < queue.lastIndex
 
-    fun setSpeed(s: Float, remember: Boolean = true) {
+    fun setSpeed(s: Float) {
         val v = (s * 100).roundToInt() / 100f
         player.playbackParameters = PlaybackParameters(v.coerceIn(0.25f, 4f))
         set { it.copy(speed = v) }
-        if (remember) {
-            current?.folder?.takeIf { it.isNotEmpty() }?.let { f ->
-                scope.launch { val fo = repo.dao.folder(f); if (fo?.isCourse == true) repo.setFolderSpeed(f, v) }
-            }
-        }
     }
 
     /** Temporary 2× while the screen is held; returns the speed to go back to. */
     fun holdFast(on: Boolean, back: Float) { player.playbackParameters = PlaybackParameters(if (on) 2f else back) }
 
     fun setSubDelay(ms: Long) = set { it.copy(subDelayMs = ms) }
-    fun setAudioDelay(ms: Long) { AvSync.audioDelayUs = ms * 1000; set { it.copy(audioDelayMs = ms) } }
-    fun setSkipSilence(on: Boolean) { player.skipSilenceEnabled = on; set { it.copy(skipSilence = on) } }
+    fun setAudioDelay(ms: Long) { AvSync.audioDelayUs = ms * 1000; vlc?.setAudioDelayUs(ms * 1000); set { it.copy(audioDelayMs = ms) } }
+    fun setSkipSilence(on: Boolean) { exo?.skipSilenceEnabled = on; set { it.copy(skipSilence = on) } }
     fun setRepeatOne(on: Boolean) { player.repeatMode = if (on) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF; set { it.copy(repeatOne = on) } }
     fun abPoint() = set { it.copy(ab = it.ab.withPoint(player.currentPosition)) }
     fun abClear() = set { it.copy(ab = AbLoop()) }
     fun sleep(minutes: Int) = set { it.copy(sleepEndsAt = if (minutes > 0) System.currentTimeMillis() + minutes * 60_000L else 0, sleepEndOfVideo = false) }
     fun sleepEndOfVideo() = set { it.copy(sleepEndsAt = 0, sleepEndOfVideo = true) }
+
+    /** Try again from the error page: a fresh start with the usual engine order. */
+    fun retry() { if (recalled("engine") != null) forget("engine"); missingChecked = null; load(_ui.value.positionMs.takeIf { it > 0 }) }
     fun clearError() = set { it.copy(error = null) }
 
+    /** From the error page (only offered with "Phone only"): play this video with the backup engine. */
     fun trySoftwareDecoder() {
-        val pos = player.currentPosition
-        forceSoftware = true
-        rebuild()
-        load(pos)
+        remember("engine", "vlc")
+        load(_ui.value.positionMs.takeIf { it > 0 }, vlcNow = true)
     }
 
     // ------------------------------------------------------------------ sound: equalizer + volume boost
@@ -336,14 +424,30 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     }
 
     // ------------------------------------------------------------------ player
-    private fun build(): ExoPlayer {
+    private fun build(): Player = if (useVlc) buildVlc() else buildExo()
+
+    private fun buildVlc(): Player {
+        val s = prefs.now
+        val p = VlcPlayer(context, hardware = s.decoder != Decoder.SW, pauseOnUnplug = s.pauseOnUnplug, skipMs = s.doubleTapSec * 1000L)
+        p.addListener(Listener())
+        p.onTracks = { audio, text ->
+            set {
+                it.copy(audioTracks = audio.map { t -> TrackOption(t.id, 0, t.label, t.selected, true) }, textTracks = text.map { t -> TrackOption(t.id, 0, t.label, t.selected, true) },
+                    embeddedTextOn = text.any { t -> t.selected })
+            }
+            restoreTracks()
+        }
+        scope.launch { attachFx(VlcLib.sessionId) }
+        return p
+    }
+
+    private fun buildExo(): Player {
         val s = prefs.now
         val http = DefaultHttpDataSource.Factory().setUserAgent("VidOne/${com.sushant.vidone.BuildConfig.VERSION_NAME} (Android)").setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(20_000).setReadTimeoutMs(30_000)
         val ds = SchemeDataSourceFactory(DefaultDataSource.Factory(context, http))
         val extractors = DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
-        val dec = if (forceSoftware) Decoder.SW else s.decoder
-        val p = ExoPlayer.Builder(context, VpRenderersFactory(context, dec))
+        val p = ExoPlayer.Builder(context, VpRenderersFactory(context, s.decoder))
             .setMediaSourceFactory(DefaultMediaSourceFactory(ds, extractors))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(s.pauseOnUnplug) // pause when headphones disconnect (setting)
@@ -358,9 +462,10 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     }
 
     fun rebuild() {
-        val old = _player.value ?: return
-        old.release()
-        _player.value = build()
+        val old = _player.value
+        val new = build()
+        _player.value = new // screens and the notification move over first, then the old one goes
+        old?.release()
     }
 
     /** Player screens currently open; the player is only freed when none is. */
@@ -383,6 +488,7 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     /** Free the player when nothing shows or plays it. */
     fun release() {
         saveNow()
+        openJob?.cancel()
         tickJob?.cancel()
         runCatching { eq?.release() }; runCatching { loud?.release() }
         eq = null; loud = null
@@ -405,8 +511,12 @@ class Engine(private val context: Context, private val repo: Repo, private val p
             if (state == Player.STATE_READY) set { it.copy(durationMs = player.duration.coerceAtLeast(0)) }
             if (state == Player.STATE_ENDED) {
                 saveNow(ended = true)
-                if (_ui.value.sleepEndOfVideo) { set { it.copy(sleepEndOfVideo = false, ended = true) }; return }
-                if (prefs.now.autoNext && hasNext() && !_ui.value.autoNextCancelled) next() else set { it.copy(ended = true) }
+                // the next video, or (nothing to play next) the end: the player screen then closes by itself
+                val stopHere = _ui.value.sleepEndOfVideo || !prefs.now.autoNext || _ui.value.autoNextCancelled
+                if (stopHere || !next()) {
+                    set { it.copy(sleepEndOfVideo = false, ended = true) }
+                    if (screens == 0 && !popupActive.value) release() // sound only, in the background: stop and clear the notification
+                }
             }
         }
 
@@ -424,10 +534,13 @@ class Engine(private val context: Context, private val repo: Repo, private val p
         override fun onTracksChanged(tracks: Tracks) {
             val audio = mutableListOf<TrackOption>(); val text = mutableListOf<TrackOption>()
             var audioGroups = 0; var playableAudio = 0; var firstAudioMime: String? = null
+            var videoGroups = 0; var playableVideo = 0
             tracks.groups.forEachIndexed { gi, g ->
                 for (ti in 0 until g.length) {
                     val f = g.getTrackFormat(ti)
                     when (g.type) {
+                        C.TRACK_TYPE_VIDEO -> { videoGroups++; if (g.isTrackSupported(ti, true)) playableVideo++ }
+
                         C.TRACK_TYPE_AUDIO -> {
                             audioGroups++; if (g.isTrackSupported(ti)) playableAudio++
                             if (firstAudioMime == null) firstAudioMime = f.sampleMimeType
@@ -438,29 +551,41 @@ class Engine(private val context: Context, private val repo: Repo, private val p
                     }
                 }
             }
+            if (_player.value is VlcPlayer || tracks.isEmpty) return // VLC reports its own tracks (onTracks)
+            // sound without picture, or picture without sound, is not "playing": the backup engine takes the whole video
+            if ((videoGroups > 0 && playableVideo == 0) || (audioGroups > 0 && playableAudio == 0)) { if (switchToBackup()) return }
+            if (videoGroups == 0 || audioGroups == 0) current?.let { checkMissing(it) }
             val notice = if (audioGroups > 0 && playableAudio == 0) {
                 "This audio (${Fmt.audioCodec(firstAudioMime)}) can't be played on this phone. The video keeps playing without sound."
             } else {
                 null
             }
             set { it.copy(audioTracks = audio, textTracks = text, audioNotice = notice) }
-            val key = current?.key
-            if (key != null && restoredFor != key && (audio.isNotEmpty() || text.isNotEmpty())) {
-                restoredFor = key
-                recalled("audio")?.split(':')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 2 }?.let { (g, t) ->
-                    audio.firstOrNull { it.group == g && it.track == t && it.supported && !it.selected }?.let { selectAudio(it, save = false) }
-                }
-                recalled("text")?.takeIf { it.startsWith("emb:") }?.removePrefix("emb:")?.split(':')?.mapNotNull { it.toIntOrNull() }
-                    ?.takeIf { it.size == 2 }?.let { (g, t) -> text.firstOrNull { it.group == g && it.track == t }?.let { selectEmbeddedText(it, save = false) } }
-            }
+            restoreTracks()
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            val msg = Fmtx.errorMessage(error, current)
-            val decoderProblem = error.errorCode in listOf(PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, PlaybackException.ERROR_CODE_DECODING_FAILED,
-                PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES)
-            set { it.copy(error = msg, canTrySoftware = decoderProblem && !forceSoftware, isPlaying = false) }
+            if (_player.value is VlcPlayer) {
+                // both engines failed (or only VLC was asked): say so in plain words
+                set { it.copy(error = Fmtx.bothFailed(current), canTrySoftware = false, isPlaying = false, buffering = false) }
+                return
+            }
+            val formatProblem = error.errorCode in FORMAT_ERRORS
+            if (formatProblem && switchToBackup()) return
+            set { it.copy(error = Fmtx.errorMessage(error, current), canTrySoftware = formatProblem, isPlaying = false) }
         }
+    }
+
+    /** The audio and subtitle track picked for this video last time. */
+    private fun restoreTracks() {
+        val key = current?.key ?: return
+        val audio = _ui.value.audioTracks; val text = _ui.value.textTracks
+        if (restoredFor == key || (audio.isEmpty() && text.isEmpty())) return
+        restoredFor = key
+        fun pair(s: String?) = s?.split(':')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 2 }
+        pair(recalled("audio"))?.let { (g, t) -> audio.firstOrNull { it.group == g && it.track == t && it.supported && !it.selected }?.let { selectAudio(it, save = false) } }
+        pair(recalled("text")?.takeIf { it.startsWith("emb:") }?.removePrefix("emb:"))
+            ?.let { (g, t) -> text.firstOrNull { it.group == g && it.track == t }?.let { selectEmbeddedText(it, save = false) } }
     }
 
     // ------------------------------------------------------------------ ticking
@@ -513,9 +638,19 @@ class Engine(private val context: Context, private val repo: Repo, private val p
     val isLandscapeVideo get() = _ui.value.videoW >= _ui.value.videoH
 }
 
+/** ExoPlayer errors that mean "this format is not for me" (never network, missing files, permission or DRM). */
+private val FORMAT_ERRORS = setOf(
+    PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED, PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+    PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED, PlaybackException.ERROR_CODE_DECODING_FAILED,
+    PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
+    PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED, PlaybackException.ERROR_CODE_FAILED_RUNTIME_CHECK, PlaybackException.ERROR_CODE_UNSPECIFIED,
+)
+
 /** Labels and plain-word error messages. */
 object Fmtx {
-    fun folderLabel(item: PlayItem) = if (item.folder.isNotEmpty()) {
+    fun folderLabel(item: PlayItem) = if (UsbKey.isUsb(item.folder)) {
+        UsbKey.path(item.folder).substringAfterLast('/').ifEmpty { "USB drive" }
+    } else if (item.folder.isNotEmpty()) {
         Fmt.folderName(item.folder)
     } else if (item.isStream) {
         "Link"
@@ -535,6 +670,14 @@ object Fmtx {
     }
 
     fun textLabel(f: Format, n: Int): String = lang(f).ifEmpty { "Subtitle ${n + 1}" }
+
+    /** After the backup engine failed too: missing, no connection, or really broken. */
+    fun bothFailed(item: PlayItem?): String = when {
+        item != null && item.key.startsWith("/") && !File(item.key).exists() -> "This video file is missing. It may have been moved or deleted."
+        item?.uri?.startsWith("smb") == true -> "Can't reach the computer, or this file can't be played."
+        item?.isStream == true -> "This link can't be played. Check your internet and the link."
+        else -> "This file can't be played. It is damaged, not finished downloading, or copy-protected."
+    }
 
     fun errorMessage(e: PlaybackException, item: PlayItem?): String = when (e.errorCode) {
         PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->

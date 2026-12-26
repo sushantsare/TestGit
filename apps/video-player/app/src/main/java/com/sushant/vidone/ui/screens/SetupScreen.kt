@@ -12,7 +12,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -62,7 +61,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -76,7 +74,7 @@ import com.sushant.vidone.data.Access
 import com.sushant.vidone.data.PlayerLayout
 import com.sushant.vidone.data.ThemeMode
 import com.sushant.vidone.ui.MainVm
-import com.sushant.vidone.ui.components.AppCard
+import com.sushant.vidone.ui.components.AppSymbol
 import com.sushant.vidone.ui.components.ConnectedChoice
 import com.sushant.vidone.ui.components.IconBadge
 import com.sushant.vidone.ui.components.MorphButton
@@ -130,7 +128,7 @@ private fun Intro(onDone: () -> Unit) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(Dimens.heroIcon).scale(pop.value).rotate((1f - pop.value) * -90f), contentAlignment = Alignment.Center) {
-                Image(painterResource(R.drawable.about_icon), null, Modifier.size(Dimens.heroIcon))
+                AppSymbol(Dimens.heroIcon)
             }
             Spacer(Modifier.height(LocalSpacing.current.l))
             Text(appName, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.graphicsLayer { alpha = title.value })
@@ -190,7 +188,7 @@ private fun Guide(vm: MainVm) {
                 when (st) {
                     1 -> Page(stringResource(R.string.setup_welcome_title), stringResource(R.string.setup_welcome_body)) {
                         Feature(Sym.VideoLibrary, stringResource(R.string.setup_feature_1))
-                        Feature(Sym.School, stringResource(R.string.setup_feature_2))
+                        Feature(Sym.Bookmarks, stringResource(R.string.setup_feature_2))
                         Feature(Sym.GraphicEq, stringResource(R.string.setup_feature_3))
                     }
 

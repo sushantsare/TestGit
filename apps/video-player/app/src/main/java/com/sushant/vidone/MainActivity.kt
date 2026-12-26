@@ -91,6 +91,7 @@ class MainActivity : AppCompatActivity() {
         val now = Access.has(this)
         vm.hasAccess.value = now
         if (now && !before) vm.rescan()
+        app.usb.refresh()
     }
 
     override fun onStop() {

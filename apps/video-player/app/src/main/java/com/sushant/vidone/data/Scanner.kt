@@ -52,6 +52,44 @@ object Scanner {
         try { r.setDataSource(path); r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L } finally { r.release() }
     }.getOrDefault(0L)
 
+    /** A .dat file is only a video when it starts like one (Video CD or plain MPEG); most .dat files are something else. */
+    private fun isVcd(f: File): Boolean = f.length() > 1_000_000 && runCatching {
+        f.inputStream().use { s -> val b = ByteArray(12); s.read(b) == 12 && isVcdHeader(b) }
+    }.getOrDefault(false)
+
+    /** "RIFF....CDXA" or an MPEG program stream. Pure, unit-tested. */
+    fun isVcdHeader(b: ByteArray): Boolean =
+        (String(b, 0, 4, Charsets.ISO_8859_1) == "RIFF" && String(b, 8, 4, Charsets.ISO_8859_1) == "CDXA") || (b[0] == 0.toByte() && b[1] == 0.toByte() && b[2] == 1.toByte() && b[3] == 0xBA.toByte())
+
+    /**
+     * Video files Android leaves out of its own list because it doesn't know their type (RMVB, OGM, DIVX...): walks the
+     * phone's storage for them. [known] holds the paths already found; [old] the entries from the last scan, so a file is
+     * only opened (length, picture size) when it is new or changed.
+     */
+    fun scanRare(context: Context, known: Set<String>, old: Map<String, VideoEntity>, skipNomedia: Boolean): List<VideoEntity> {
+        if (android.os.Build.VERSION.SDK_INT >= 30 && !android.os.Environment.isExternalStorageManager()) return emptyList()
+        // files that turned out not to be videos are remembered, so they aren't opened again on every start
+        val notes = File(context.cacheDir, "not_videos.txt")
+        val skip = runCatching { notes.readLines().toHashSet() }.getOrDefault(hashSetOf())
+        val out = ArrayList<VideoEntity>()
+        val roots = context.getExternalFilesDirs(null).filterNotNull().mapNotNull { d -> d.path.substringBefore("/Android/", "").ifEmpty { null } }.map(::File)
+        for (root in roots) {
+            root.walkTopDown().onEnter { d -> d == root || !(d.name.startsWith(".") || (d.name == "Android" && d.parentFile == root) || (skipNomedia && File(d, ".nomedia").exists())) }.forEach { f ->
+                val name = f.name
+                if ((!isVideo(name) && !(name.endsWith(".dat", ignoreCase = true) && isVcd(f))) || f.path in known || !f.isFile || f.length() == 0L) return@forEach
+                val prev = old[f.path]
+                if (prev != null && prev.size == f.length() && prev.durationMs > 0) { out += prev; return@forEach }
+                val id = "${f.path}|${f.length()}"
+                if (id in skip) return@forEach
+                val info = com.sushant.vidone.playback.VlcLib.probe(context, f.path)?.takeIf { it.video != null }
+                if (info == null) { runCatching { notes.appendText(id + "\n") }; return@forEach }
+                out += VideoEntity(path = f.path, uri = android.net.Uri.fromFile(f).toString(), folder = f.parent ?: return@forEach, title = Fmt.titleOf(f.name), fileName = f.name,
+                    durationMs = info.durationMs, size = f.length(), width = info.width, height = info.height, dateAdded = f.lastModified(), mediaId = 0)
+            }
+        }
+        return out
+    }
+
     private val subExt = listOf("srt", "vtt", "ass", "ssa")
 
     /** Subtitle files next to a video: same name (also "name.en.srt") in the same folder. */
@@ -66,6 +104,7 @@ object Scanner {
 
     fun isSubtitle(name: String) = name.substringAfterLast('.').lowercase() in subExt
 
-    val videoExt = setOf("mp4", "mkv", "webm", "avi", "mov", "3gp", "m4v", "ts", "flv", "wmv", "mpg", "mpeg", "m2ts", "vob", "ogv")
+    val videoExt = setOf("mp4", "mkv", "webm", "avi", "mov", "3gp", "m4v", "ts", "flv", "wmv", "mpg", "mpeg", "m2ts", "vob", "ogv",
+        "mts", "rm", "rmvb", "asf", "divx", "f4v", "3g2", "mxf", "ogm", "m2v", "mpv", "m1v", "mp2v", "tp", "trp", "nsv", "amv", "wtv", "dv", "mjpeg", "mjpg")
     fun isVideo(name: String) = name.substringAfterLast('.').lowercase() in videoExt
 }

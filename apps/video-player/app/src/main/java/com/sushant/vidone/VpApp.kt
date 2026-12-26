@@ -21,7 +21,8 @@ class VpApp : Application() {
     lateinit var pin: PinStore
         private set
     val repo by lazy { Repo(this, db, appScope, prefs.settings) }
-    val engine by lazy { Engine(this, repo, prefs, appScope) }
+    val usb by lazy { UsbStore(this, appScope) }
+    val engine by lazy { Engine(this, repo, prefs, usb, appScope) }
     val thumbs by lazy { Thumbs(this) }
 
     override fun onCreate() {

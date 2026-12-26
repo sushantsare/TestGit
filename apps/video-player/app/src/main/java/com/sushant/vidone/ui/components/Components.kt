@@ -97,13 +97,14 @@ fun GroupRow(shapes: ListItemShapes, modifier: Modifier = Modifier, content: @Co
     Column(modifier.fillMaxWidth().clip(shapes.shape).background(LocalVp.current.card), content = content)
 }
 
-/** Expressive wavy progress line (done part waves, the rest is a flat track). */
+/** How much of a video was watched: a plain straight 4 dp line on its picture (no wave, no dot). */
 @Composable
-fun WavyBar(fraction: Float, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, track: Color = LocalVp.current.track) {
-    LinearWavyProgressIndicator(progress = { fraction.coerceIn(0f, 1f) }, modifier = modifier, color = color, trackColor = track)
+private fun WatchedLine(fraction: Float, modifier: Modifier = Modifier) {
+    LinearProgressIndicator(progress = { fraction.coerceIn(0f, 1f) }, modifier = modifier.height(Dimens.watchedLine), color = ThumbScrim.done, trackColor = ThumbScrim.track,
+        gapSize = Dimens.zero, drawStopIndicator = {})
 }
 
-/** Video thumbnail with duration label and wavy progress. Gradient placeholder of the same size while loading. */
+/** Video thumbnail with duration label and watched line. Gradient placeholder of the same size while loading. */
 @Composable
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 fun Thumb(video: Video?, width: Dp, height: Dp, modifier: Modifier = Modifier, showDuration: Boolean = true, progress: Float = video?.progress ?: 0f, seed: Int = 0, shape: Shape = VpShapes.thumb) {
@@ -123,13 +124,12 @@ fun Thumb(video: Video?, width: Dp, height: Dp, modifier: Modifier = Modifier, s
             )
         }
         if (progress in 0.001f..0.999f) {
-            WavyBar(progress, Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = sp.s, vertical = sp.xs).height(Dimens.progressSmallH),
-                color = MaterialTheme.colorScheme.primary, track = ThumbScrim.track)
+            WatchedLine(progress, Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = sp.s, vertical = sp.xs))
         }
     }
 }
 
-/** A short status word next to a title ("New", "Course", "2 new"): coloured text, no pill (§43.5). */
+/** A short status word next to a title ("New", "2 new"): coloured text, no pill (§43.5). */
 @Composable
 fun Badge(text: String, color: Color = MaterialTheme.colorScheme.primary) {
     Text(text, color = color, style = MaterialTheme.typography.labelLarge, maxLines = 1)
@@ -172,7 +172,7 @@ fun VideoRow(
             }
         },
         trailingContent = if (selected == null) {
-            { IconButton(onClick = onMenu) { Icon(Sym.MoreVert, stringResource(R.string.more_options_for, v.e.title), tint = MaterialTheme.colorScheme.onSurfaceVariant) } }
+            { IconButton(onClick = onMenu, modifier = Modifier.testTag("videoMenu:${v.e.fileName}")) { Icon(Sym.MoreVert, stringResource(R.string.more_options_for, v.e.title), tint = MaterialTheme.colorScheme.onSurfaceVariant) } }
         } else {
             null
         },
@@ -197,7 +197,7 @@ fun VideoGroup(
 @Composable
 fun VideoCell(v: Video, onClick: () -> Unit, onMenu: () -> Unit, modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, selected: Boolean? = null) {
     val sp = LocalSpacing.current
-    Column(modifier.clip(VpShapes.tile).background(LocalVp.current.card).combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(sp.s)) {
+    Column(modifier.clip(MaterialTheme.shapes.large).background(LocalVp.current.card).combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(sp.s)) {
         BoxWithConstraints {
             val w = maxWidth
             Box {
@@ -214,7 +214,7 @@ fun VideoCell(v: Video, onClick: () -> Unit, onMenu: () -> Unit, modifier: Modif
                 Text(when { v.watched -> stringResource(R.string.watched); v.inProgress -> stringResource(R.string.in_progress); v.isNew -> stringResource(R.string.new_word); else -> Fmt.size(v.e.size) },
                     style = MaterialTheme.typography.bodySmall, color = if (v.isNew && !v.watched && !v.inProgress) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
-            if (selected == null) IconButton(onClick = onMenu, modifier = Modifier.size(Dimens.touchTarget)) { Icon(Sym.MoreVert, stringResource(R.string.more_options_for, v.e.title), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (selected == null) IconButton(onClick = onMenu, modifier = Modifier.size(Dimens.touchTarget).testTag("videoMenu:${v.e.fileName}")) { Icon(Sym.MoreVert, stringResource(R.string.more_options_for, v.e.title), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
 }
@@ -309,12 +309,12 @@ fun SettingRow(icon: ImageVector?, title: String, subtitle: String? = null, valu
     val sp = LocalSpacing.current
     val haptics = rememberHaptics()
     val tagMod = if (tag != null) Modifier.testTag(tag) else Modifier
-    val leading: (@Composable () -> Unit)? = icon?.let { { Icon(it, null, tint = if (danger) color else MaterialTheme.colorScheme.onSurfaceVariant) } }
+    val leading: (@Composable () -> Unit)? = icon?.let { { Icon(it, null, tint = if (danger) color else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(Dimens.iconSmall)) } }
     val supporting: (@Composable () -> Unit)? = subtitle?.let { { Text(it) } }
     val trailing: (@Composable () -> Unit)? = when {
         checked != null -> { { Switch(checked = checked, onCheckedChange = null, thumbContent = if (checked) { { Icon(Sym.CheckFilled, null, Modifier.size(SwitchDefaults.IconSize)) } } else null) } }
         value != null -> { { Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1) } }
-        chevron -> { { Icon(Sym.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } }
+        chevron -> { { Icon(Sym.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(Dimens.iconSmall)) } }
         else -> null
     }
     val seg = LocalSegment.current
@@ -352,20 +352,6 @@ fun SettingsGroup(modifier: Modifier = Modifier, rows: List<@Composable () -> Un
     GroupedList(rows, modifier) { r, _ -> r() }
 }
 
-/** Circular wavy progress with the percent inside (course progress). */
-@Composable
-fun ProgressRing(percent: Int, size: Dp = Dimens.ring, color: Color = MaterialTheme.colorScheme.primary) {
-    Box(Modifier.size(size).semantics { contentDescription = "$percent percent done" }, contentAlignment = Alignment.Center) {
-        CircularWavyProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxSize(), color = color, trackColor = LocalVp.current.track)
-        Text("$percent%", style = MaterialTheme.typography.titleMediumEmphasized)
-    }
-}
-
-@Composable
-fun MiniBar(fraction: Float, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
-    WavyBar(fraction, modifier.height(Dimens.progressSmallH), color = color)
-}
-
 /** Expressive shaped icon (folder icons, tab icons): rounded polygon background + icon. */
 @Composable
 fun ShapedIcon(icon: ImageVector, shape: Shape, container: Color, content: Color, size: Dp = Dimens.folderShape) {
@@ -374,7 +360,7 @@ fun ShapedIcon(icon: ImageVector, shape: Shape, container: Color, content: Color
     }
 }
 
-/** Text input dialog (rename, new playlist, bookmark note...). */
+/** Text input dialog (rename, bookmark note...). */
 @Composable
 fun InputDialog(title: String, label: String, initial: String = "", confirm: String, maxLen: Int = 200, keyboard: KeyboardType = KeyboardType.Text,
     onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
@@ -432,25 +418,6 @@ fun SheetItem(icon: ImageVector, label: String, danger: Boolean = false, tag: St
         Icon(icon, null, tint = if (danger) c else MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(sp.l))
         Text(label, style = MaterialTheme.typography.titleMedium, color = c)
-    }
-}
-
-/** Quick-action tile row at the top of a sheet (Play · Add to tab · Playlist · Share). */
-@Composable
-fun QuickActions(items: List<Triple<ImageVector, String, () -> Unit>>, modifier: Modifier = Modifier) {
-    val sp = LocalSpacing.current
-    Row(modifier.fillMaxWidth().padding(horizontal = sp.l, vertical = sp.xs), horizontalArrangement = Arrangement.spacedBy(sp.s)) {
-        items.forEachIndexed { i, (icon, label, go) ->
-            Column(
-                Modifier.weight(1f).heightIn(min = Dimens.qaTile).clip(VpShapes.tile).background(LocalVp.current.searchBar).clickable(onClick = go)
-                    .padding(vertical = sp.m).testTag("qa_$i"),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-            ) {
-                Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.height(sp.xs + sp.xxs))
-                FitText(label)
-            }
-        }
     }
 }
 

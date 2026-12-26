@@ -52,6 +52,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -62,9 +63,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import com.sushant.vidone.R
 import com.sushant.vidone.ui.theme.AppMotion
 import com.sushant.vidone.ui.theme.Dimens
+import com.sushant.vidone.ui.theme.IconInk
 import com.sushant.vidone.ui.theme.LocalSpacing
 import com.sushant.vidone.ui.theme.LocalVp
 import com.sushant.vidone.ui.theme.Sym
@@ -199,4 +202,11 @@ fun IconBadge(icon: ImageVector, modifier: Modifier = Modifier) {
 @Composable
 fun ScreenColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxSize().padding(horizontal = LocalSpacing.current.screen), content = content)
+}
+
+/** The app's symbol without a background: black on the light theme, white on dark and pure black (Sushant, Dec 2026). */
+@Composable
+fun AppSymbol(size: Dp, modifier: Modifier = Modifier) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    Icon(Sym.VideoLibrary, null, tint = if (dark) IconInk.onDark else IconInk.onLight, modifier = modifier.size(size))
 }

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths>
+<paths xmlns:tools="http://schemas.android.com/tools">
     <cache-path name="exports" path="exports/" />
     <cache-path name="share" path="share/" />
+    <!-- sharing a video Android has no content link for (rare types, USB drives); links are granted one by one -->
+    <root-path name="storage" path="storage/" tools:ignore="ExtraTranslation" />
 </paths>
