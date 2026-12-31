@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">CueOne</string>
+    <!-- common -->
+    <string name="cd_back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="undo">Undo</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="share">Share</string>
+    <string name="allow">Allow</string>
+    <string name="not_now">Not now</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="words_and_day" translatable="false">%1$s · %2$s</string>
+    <string name="percent">%d%%</string>
+    <string name="aa" translatable="false">Aa</string>
+    <plurals name="words">
+        <item quantity="one">%d word</item>
+        <item quantity="other">%d words</item>
+    </plurals>
+    <!-- scripts -->
+    <string name="scripts">Scripts</string>
+    <string name="add_script">Add a script</string>
+    <string name="type_or_paste">Type or paste</string>
+    <string name="open_file">Open a file</string>
+    <string name="more_for">Edit or delete %s</string>
+    <string name="open_camera">Open camera</string>
+    <string name="script_deleted">Script deleted</string>
+    <string name="empty_title">Add your first script</string>
+    <string name="empty_body">Then tap it to open the camera</string>
+    <string name="title">Title</string>
+    <string name="script_hint">Type or paste your script</string>
+    <string name="no_file_app">No app to pick files was found</string>
+    <string name="file_unreadable">This file could not be read</string>
+    <string name="file_no_text">No text found. Scanned pages are pictures, not text.</string>
+    <string name="file_old_word">Old Word file (.doc). Save it as .docx first.</string>
+    <string name="file_pdf_android">PDF files need Android 15 or newer</string>
+    <string name="file_too_big">This file is too big for a script</string>
+    <!-- camera -->
+    <string name="camera_options">Camera options</string>
+    <string name="flip">Switch between front and back camera</string>
+    <string name="zoom_is">Zoom, now %s</string>
+    <string name="last_video">Last video</string>
+    <string name="record">Record</string>
+    <string name="stop">Stop recording</string>
+    <string name="sound_level">Sound level</string>
+    <string name="no_sound">No sound. Allow mic</string>
+    <string name="focus_locked">Focus locked</string>
+    <string name="drag_line">Drag to give the script more or less room</string>
+    <string name="camera_needed">CueOne needs the camera to record you</string>
+    <string name="camera_broken">The camera did not open. Close other camera apps and try again.</string>
+    <string name="opt_shape">Shape %s</string>
+    <string name="opt_turn">Horizontal</string>
+    <string name="opt_vertical">Vertical</string>
+    <string name="opt_swap">Swap sides</string>
+    <string name="opt_grid">Grid</string>
+    <string name="opt_steady">Steady</string>
+    <string name="opt_lock">Lock focus</string>
+    <string name="silence_title">Silence calls while recording?</string>
+    <string name="silence_body">Android needs you to allow Do Not Disturb access once. CueOne turns it on when you record and puts it back when you stop.</string>
+    <string name="space_none_title">Almost no space left</string>
+    <plurals name="space_title">
+        <item quantity="one">Only %d minute of space left</item>
+        <item quantity="other">Only %d minutes of space left</item>
+    </plurals>
+    <string name="space_body">Free up some storage, or record a short video now. It is saved even if space runs out.</string>
+    <string name="record_anyway">Record anyway</string>
+    <string name="note_saved">Video saved to gallery</string>
+    <string name="note_saved_early">Recording stopped early. The video is saved.</string>
+    <string name="note_not_saved">The video could not be recorded</string>
+    <string name="note_no_wide">This camera cannot record in this shape</string>
+    <string name="note_video_gone">This video is no longer on the phone</string>
+    <!-- last video -->
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="delete_video_title">Delete this video?</string>
+    <string name="delete_video_body">It is removed from your gallery and cannot be brought back.</string>
+    <string name="video_deleted">Video deleted</string>
+    <!-- settings -->
+    <string name="settings_title">Settings</string>
+    <string name="sec_script">Script</string>
+    <string name="sec_video">Video</string>
+    <string name="sec_sound">Sound</string>
+    <string name="sec_buttons">Buttons</string>
+    <string name="sec_app">App</string>
+    <string name="look_title">Script look and scrolling</string>
+    <string name="look_sub">%1$s · size %2$d</string>
+    <string name="look_short">Script</string>
+    <string name="auto">Auto</string>
+    <string name="manual">Manual</string>
+    <string name="resolution">Resolution</string>
+    <string name="fps">Frames per second</string>
+    <string name="fps_value">%d fps</string>
+    <string name="microphone">Microphone</string>
+    <string name="mic_phone">Phone microphone</string>
+    <string name="mic_wired">Plugged-in microphone</string>
+    <string name="mic_bluetooth">Bluetooth microphone</string>
+    <string name="mic_named" translatable="false">%1$s · %2$s</string>
+    <string name="silence_row">Silence calls while recording</string>
+    <string name="silence_row_sub">Off. Allow Do Not Disturb access to use it.</string>
+    <string name="keys_title">Volume keys and remote</string>
+    <string name="keys_sub">%d set</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">Same as phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_dark_black">Dark, pure black</string>
+    <string name="pure_black">Pure black in dark mode</string>
+    <string name="pure_black_sub">Darker dark mode for OLED screens</string>
+    <!-- script look -->
+    <string name="sample">Doston, ek baat batao. Kya aap bhi raat bhar phone charge par laga kar so jaate hain? Agar haan, to yeh video aapke liye hai.</string>
+    <string name="colours">Colours</string>
+    <string name="scrolling">Scrolling</string>
+    <string name="speed">Speed</string>
+    <string name="wpm">%d words a minute</string>
+    <string name="text">Text</string>
+    <string name="text_size">Text size</string>
+    <string name="text_width">Text width</string>
+    <string name="line_spacing">Line spacing</string>
+    <string name="own_colours">Your own colours</string>
+    <string name="text_colour">Text colour</string>
+    <string name="back_colour">Background colour</string>
+    <string name="any_colour">Any colour</string>
+    <string name="light_or_dark">Light or dark</string>
+    <string name="easy_to_read">Easy to read</string>
+    <string name="hard_to_read">Hard to read. Pick colours that differ more.</string>
+    <string-array name="pair_names">
+        <item>White on black</item>
+        <item>Black on white</item>
+        <item>Yellow on black</item>
+        <item>Pale blue on navy</item>
+        <item>Brown on cream</item>
+    </string-array>
+    <string-array name="text_colours">
+        <item>White text</item>
+        <item>Cream text</item>
+        <item>Yellow text</item>
+        <item>Mint text</item>
+        <item>Pale blue text</item>
+        <item>Black text</item>
+    </string-array>
+    <string-array name="back_colours">
+        <item>Black background</item>
+        <item>Dark green background</item>
+        <item>Navy background</item>
+        <item>Wine background</item>
+        <item>Cream background</item>
+        <item>White background</item>
+    </string-array>
+    <!-- buttons -->
+    <string name="phone">Phone</string>
+    <string name="bt_remote">Bluetooth remote</string>
+    <string name="volume_up">Volume up</string>
+    <string name="volume_down">Volume down</string>
+    <string name="button_n">Button %d</string>
+    <string name="add_button">Add a button</string>
+    <string name="add_button_sub">Press it on your remote</string>
+    <string name="keys_note">These work while the camera screen is open.</string>
+    <string name="press_title">Press a button</string>
+    <string name="press_body">Press the button on your remote that you want to use.</string>
+    <string name="key_record">Start or stop recording</string>
+    <string name="key_pause">Pause or resume the scroll</string>
+    <string name="key_faster">Scroll faster</string>
+    <string name="key_slower">Scroll slower</string>
+    <string name="key_back_line">Back one line</string>
+    <string name="key_volume">Change the volume</string>
+    <string name="key_remove">Remove this button</string>
+    <!-- setup guide (fresh installs only) -->
+    <string name="setup_next">Next</string>
+    <string name="setup_open">Open the app</string>
+    <string name="setup_step">Step %1$d of %2$d</string>
+    <string name="guide_1_title">Read and record in one place</string>
+    <string name="guide_1_body">Your script sits right next to the camera.</string>
+    <string name="guide_2_title">Allow camera and microphone</string>
+    <string name="guide_2_body">CueOne needs both to record your videos.</string>
+    <string name="camera">Camera</string>
+    <string name="camera_why">To show and record you</string>
+    <string name="mic_why">To record your voice</string>
+    <string name="allow_both">Allow both</string>
+    <string name="allowed">Allowed</string>
+    <string name="guide_denied">You can go on. The camera screen asks again when you need it.</string>
+    <string name="guide_3_title">How should the script move?</string>
+    <string name="guide_3_body">You can change this in Settings.</string>
+    <string name="guide_auto">Auto, at a steady speed</string>
+    <string name="guide_manual">Manual, with my finger</string>
+    <string name="guide_4_title">Pick your script colours</string>
+    <string name="guide_4_body">You can also make your own later.</string>
+    <string name="guide_5_title">Pick a theme</string>
+    <string name="guide_5_body">Pure black saves power on OLED screens.</string>
+    <!-- about (developer contact: name + email only) -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %s</string>
+    <string name="developer_name" translatable="false">Sushant Kumar</string>
+    <string name="developer_email" translatable="false">sushant.sare@gmail.com</string>
+    <string name="no_mail_app">No email app found</string>
+    <string name="licences">Open-source licences</string>
+    <string name="licences_body">Built with Jetpack Compose, Material 3, AndroidX (Room, DataStore, Navigation, Lifecycle, CameraX, Media3, Graphics Shapes), Material Symbols and Kotlin coroutines, all under the Apache License 2.0. Google Sans and Google Sans Flex fonts under the SIL Open Font License 1.1.</string>
+    <!-- hidden diagnostics -->
+    <string name="diag_title">Diagnostics</string>
+    <string name="diag_device">This phone</string>
+    <string name="diag_counters">Usage counters</string>
+    <string name="diag_none">None yet</string>
+    <string name="diag_crashes">Crashes (%d)</string>
+    <string name="diag_no_crash">No crash recorded</string>
+    <string name="diag_export">Export bug report</string>
+    <string name="diag_share_title">Send bug report</string>
+    <string name="diag_clear">Clear log</string>
+    <string name="diag_cleared">Crash log cleared</string>
+</resources>

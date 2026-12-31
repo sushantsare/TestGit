@@ -1,0 +1,7 @@
+[
+  {"role": "ui", "api": "37.0", "device": "pixel_6"},
+  {"role": "ui", "api": 36, "device": "pixel_6"},
+  {"role": "audit", "api": 36, "device": "pixel_6"},
+  {"role": "e2e", "api": "37.0", "device": "pixel_6"},
+  {"role": "tablet", "api": "37.0", "device": "pixel_tablet"}
+]
