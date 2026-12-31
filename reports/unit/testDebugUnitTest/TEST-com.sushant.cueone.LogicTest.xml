@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.cueone.LogicTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:21:59.412Z" hostname="ip-10-0-129-59" time="0.062">
+  <properties/>
+  <testcase name="keysSurviveSaving" classname="com.sushant.cueone.LogicTest" time="0.017"/>
+  <testcase name="clocks" classname="com.sushant.cueone.LogicTest" time="0.002"/>
+  <testcase name="textFiles" classname="com.sushant.cueone.LogicTest" time="0.015"/>
+  <testcase name="contrastRule" classname="com.sushant.cueone.LogicTest" time="0.0"/>
+  <testcase name="meterBars" classname="com.sushant.cueone.LogicTest" time="0.001"/>
+  <testcase name="titleFallsBackToTheFirstLine" classname="com.sushant.cueone.LogicTest" time="0.0"/>
+  <testcase name="wordsInEveryLanguage" classname="com.sushant.cueone.LogicTest" time="0.002"/>
+  <testcase name="days" classname="com.sushant.cueone.LogicTest" time="0.013"/>
+  <testcase name="space" classname="com.sushant.cueone.LogicTest" time="0.0"/>
+  <testcase name="scrollPaceIsReadingPace" classname="com.sushant.cueone.LogicTest" time="0.004"/>
+  <testcase name="zoomSteps" classname="com.sushant.cueone.LogicTest" time="0.003"/>
+  <testcase name="microphoneChoice" classname="com.sushant.cueone.LogicTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

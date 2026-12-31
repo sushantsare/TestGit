@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.cueone.ScreenshotTest" tests="55" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:21:59.603Z" hostname="ip-10-0-129-59" time="13.127">
+  <properties/>
+  <testcase name="cameraTabletTall" classname="com.sushant.cueone.ScreenshotTest" time="6.356"/>
+  <testcase name="cameraSide" classname="com.sushant.cueone.ScreenshotTest" time="0.203"/>
+  <testcase name="cameraWide" classname="com.sushant.cueone.ScreenshotTest" time="0.171"/>
+  <testcase name="editNew" classname="com.sushant.cueone.ScreenshotTest" time="0.265"/>
+  <testcase name="optionsFont2x" classname="com.sushant.cueone.ScreenshotTest" time="0.149"/>
+  <testcase name="cameraCounting" classname="com.sushant.cueone.ScreenshotTest" time="0.134"/>
+  <testcase name="cameraBroken" classname="com.sushant.cueone.ScreenshotTest" time="0.148"/>
+  <testcase name="cameraSideRecording" classname="com.sushant.cueone.ScreenshotTest" time="0.116"/>
+  <testcase name="cameraDenied" classname="com.sushant.cueone.ScreenshotTest" time="0.133"/>
+  <testcase name="camera" classname="com.sushant.cueone.ScreenshotTest" time="0.12"/>
+  <testcase name="guide5Font2x" classname="com.sushant.cueone.ScreenshotTest" time="0.193"/>
+  <testcase name="cameraFont2x" classname="com.sushant.cueone.ScreenshotTest" time="0.096"/>
+  <testcase name="options" classname="com.sushant.cueone.ScreenshotTest" time="0.099"/>
+  <testcase name="guide1" classname="com.sushant.cueone.ScreenshotTest" time="0.117"/>
+  <testcase name="guide2" classname="com.sushant.cueone.ScreenshotTest" time="0.135"/>
+  <testcase name="guide3" classname="com.sushant.cueone.ScreenshotTest" time="0.129"/>
+  <testcase name="guide4" classname="com.sushant.cueone.ScreenshotTest" time="0.147"/>
+  <testcase name="guide5" classname="com.sushant.cueone.ScreenshotTest" time="0.143"/>
+  <testcase name="scriptsEmptyFont2x" classname="com.sushant.cueone.ScreenshotTest" time="0.131"/>
+  <testcase name="cameraSideWide" classname="com.sushant.cueone.ScreenshotTest" time="0.11"/>
+  <testcase name="cameraTablet" classname="com.sushant.cueone.ScreenshotTest" time="0.106"/>
+  <testcase name="seg14a" classname="com.sushant.cueone.ScreenshotTest" time="0.123"/>
+  <testcase name="seg14b" classname="com.sushant.cueone.ScreenshotTest" time="0.075"/>
+  <testcase name="seg20a" classname="com.sushant.cueone.ScreenshotTest" time="0.078"/>
+  <testcase name="seg20b" classname="com.sushant.cueone.ScreenshotTest" time="0.084"/>
+  <testcase name="scriptsAdd" classname="com.sushant.cueone.ScreenshotTest" time="0.258"/>
+  <testcase name="scriptsFont2x" classname="com.sushant.cueone.ScreenshotTest" time="0.104"/>
+  <testcase name="scriptsBlack" classname="com.sushant.cueone.ScreenshotTest" time="0.125"/>
+  <testcase name="scriptsEmpty" classname="com.sushant.cueone.ScreenshotTest" time="0.082"/>
+  <testcase name="scriptsLight" classname="com.sushant.cueone.ScreenshotTest" time="0.126"/>
+  <testcase name="settingsLight" classname="com.sushant.cueone.ScreenshotTest" time="0.152"/>
+  <testcase name="scriptsTablet" classname="com.sushant.cueone.ScreenshotTest" time="0.143"/>
+  <testcase name="scriptsDark" classname="com.sushant.cueone.ScreenshotTest" time="0.106"/>
+  <testcase name="guide2Allowed" classname="com.sushant.cueone.ScreenshotTest" time="0.1"/>
+  <testcase name="lookFont2x" classname="com.sushant.cueone.ScreenshotTest" time="0.145"/>
+  <testcase name="edit" classname="com.sushant.cueone.ScreenshotTest" time="0.095"/>
+  <testcase name="keys" classname="com.sushant.cueone.ScreenshotTest" time="0.102"/>
+  <testcase name="look" classname="com.sushant.cueone.ScreenshotTest" time="0.098"/>
+  <testcase name="video" classname="com.sushant.cueone.ScreenshotTest" time="0.079"/>
+  <testcase name="lookManual" classname="com.sushant.cueone.ScreenshotTest" time="0.111"/>
+  <testcase name="guide2Denied" classname="com.sushant.cueone.ScreenshotTest" time="0.11"/>
+  <testcase name="coloursHard" classname="com.sushant.cueone.ScreenshotTest" time="0.097"/>
+  <testcase name="cameraLongRecording" classname="com.sushant.cueone.ScreenshotTest" time="0.091"/>
+  <testcase name="settingsNoSilence" classname="com.sushant.cueone.ScreenshotTest" time="0.1"/>
+  <testcase name="choices" classname="com.sushant.cueone.ScreenshotTest" time="0.082"/>
+  <testcase name="colours" classname="com.sushant.cueone.ScreenshotTest" time="0.082"/>
+  <testcase name="cameraWhiteTop" classname="com.sushant.cueone.ScreenshotTest" time="0.074"/>
+  <testcase name="cameraSwapped" classname="com.sushant.cueone.ScreenshotTest" time="0.082"/>
+  <testcase name="editFont2x" classname="com.sushant.cueone.ScreenshotTest" time="0.086"/>
+  <testcase name="cameraSideCounting" classname="com.sushant.cueone.ScreenshotTest" time="0.094"/>
+  <testcase name="settingsFont2x" classname="com.sushant.cueone.ScreenshotTest" time="0.131"/>
+  <testcase name="cameraFirst" classname="com.sushant.cueone.ScreenshotTest" time="0.091"/>
+  <testcase name="cameraNoMic" classname="com.sushant.cueone.ScreenshotTest" time="0.08"/>
+  <testcase name="cameraBigScript" classname="com.sushant.cueone.ScreenshotTest" time="0.086"/>
+  <testcase name="cameraRecording" classname="com.sushant.cueone.ScreenshotTest" time="0.074"/>
+  <system-out><![CDATA[Roborazzi: tablet_camera_tall.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1024000, width=800, height=1280) changed:false
+Roborazzi: camera_side_ready.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=1600, height=720) changed:false
+Roborazzi: camera_3x4.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: edit_new_black.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: options_font200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_counting.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_broken.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_side_recording.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=1600, height=720) changed:false
+Roborazzi: camera_denied.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_ready.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: guide_5_font200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_font200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: options.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: guide_1.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: guide_2.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: guide_3.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: guide_4.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: guide_5.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: scripts_empty_font200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_side_4x3.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=1600, height=720) changed:false
+Roborazzi: tablet_camera.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1024000, width=1280, height=800) changed:false
+Roborazzi: segments_sel_f140.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: segments_unsel_f140.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: segments_sel_f200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: segments_unsel_f200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: scripts_add.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: scripts_font200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: scripts_black.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: scripts_empty.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: scripts_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: settings_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: tablet_scripts.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1024000, width=1280, height=800) changed:false
+Roborazzi: scripts_dark.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: guide_2_allowed.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: look_font200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: edit_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: keys_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: look_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: video.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: look_manual_dark.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: guide_2_denied.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: colours_hard_black.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_recording_hour.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: settings_black_no_silence.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: choices_dark.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: colours_light.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_white_top.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_swapped_white.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: edit_font200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_side_counting.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=1600, height=720) changed:false
+Roborazzi: settings_font200.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_first_time.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_no_mic.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_script_large.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+Roborazzi: camera_recording.png The differ result :ComparisonResult(pixelDifferences=0, pixelCount=1152000, width=720, height=1600) changed:false
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

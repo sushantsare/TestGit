@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.cueone.SliderTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:22:12.736Z" hostname="ip-10-0-129-59" time="2.81">
+  <properties/>
+  <testcase name="sizeSliderSavesFromEveryStart" classname="com.sushant.cueone.SliderTest" time="2.748"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

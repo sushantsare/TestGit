@@ -1,0 +1,122 @@
+12-31 17:26:08.456   507   507 I adbd    : adbd service requested 'shell,v2,raw:am instrument -w -r com.sushant.cueone.test/androidx.test.runner.AndroidJUnitRunner'
+12-31 17:26:14.977  2792  2792 I AndroidJUnitRunner: newApplication com.sushant.cueone.App
+12-31 17:26:16.243  2792  2792 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+12-31 17:26:16.316  2792  2792 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-31 17:26:16.475  2792  3292 D AndroidJUnitRunner: onStart is called.
+12-31 17:26:18.113  2792  3292 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-31 17:26:18.113  2792  3292 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-31 17:26:18.113  2792  3292 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-31 17:26:18.113  2792  3292 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-31 17:26:18.113  2792  3292 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+12-31 17:26:18.113  2792  3292 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+12-31 17:26:18.113  2792  3292 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~z-zFlWEibcedk33XDMHsQw==/com.sushant.cueone.test-Co999EZfk3z46ZVwRSvpcA==/base.apk", zip file "/data/app/~~51OlFX7ZfTW5CyVbdOXL2w==/com.sushant.cueone-Ui20-0rGyVr17yR_QCl-Hg==/base.apk"],nativeLibraryDirectories=[/data/app/~~z-zFlWEibcedk33XDMHsQw==/com.sushant.cueone.test-Co999EZfk3z46ZVwRSvpcA==/lib/x86_64, /data/app/~~51OlFX7ZfTW5CyVbdOXL2w==/com.sushant.cueone-Ui20-0rGyVr17yR_QCl-Hg==/lib/x86_64, /data/app/~~z-zFlWEibcedk33XDMHsQw==/com.sushant.cueone.test-Co999EZfk3z46ZVwRSvpcA==/base.apk!/lib/x86_64, /data/app/~~51OlFX7ZfTW5CyVbdOXL2w==/com.sushant.cueone-Ui20-0rGyVr17yR_QCl-Hg==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-31 17:26:18.121  2792  3292 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-31 17:26:18.121  2792  3292 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-31 17:26:18.694  2792  3292 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+12-31 17:26:18.694  2792  3292 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+12-31 17:26:19.278  2792  3292 I TestRunner: run started: 8 tests
+12-31 17:26:19.279  2792  3292 I TestRunner: started: everyScreenPassesAtf(com.sushant.cueone.AccessibilityTest)
+12-31 17:26:47.932  2792  3292 I TestRunner: finished: everyScreenPassesAtf(com.sushant.cueone.AccessibilityTest)
+12-31 17:26:48.531  2792  3292 I TestRunner: started: recordForReal(com.sushant.cueone.CameraTest)
+12-31 17:26:57.565  2792  3292 I Walk    : shot ready
+12-31 17:27:02.424  2792  3292 I Walk    : shot silence_question
+12-31 17:27:15.416  2792  3292 I Walk    : shot counting
+12-31 17:27:21.450  2792  3292 I Walk    : shot recording
+12-31 17:27:26.548  2792  3292 I Walk    : shot recording_scrolled
+12-31 17:27:29.594  2792  3292 I Walk    : shot recording_swiped_back
+12-31 17:27:36.209  2792  3292 I Walk    : shot saved
+12-31 17:27:36.359  2792  3292 I Walk    : video 9x16 720x1280 13.465s sound=true
+12-31 17:27:39.040  2792  3292 I Walk    : shot options
+12-31 17:27:43.669  2792  3292 I Walk    : shot grid_locked
+12-31 17:27:46.668  2792  3292 I Walk    : shot zoomed
+12-31 17:27:55.922  2792  3292 I Walk    : shot other_shape
+12-31 17:28:09.191  2792  3292 I Walk    : video 3x4 768x1024 3.78s sound=true
+12-31 17:28:14.317  2792  3292 I Walk    : one camera, no flip button
+12-31 17:28:20.666  2792  3292 I Walk    : shot swapped
+12-31 17:28:23.167  2792  3292 I Walk    : shot line_dragged
+12-31 17:28:32.768  2792  3292 I Walk    : shot horizontal
+12-31 17:28:40.810  2792  3292 I Walk    : shot recording_horizontal
+12-31 17:29:40.935  2792  3292 I Walk    : video 16x9 1280x720 58.988s sound=true
+12-31 17:29:43.484  2792  3292 I Walk    : shot options_horizontal
+12-31 17:29:54.534  2792  3292 I TestRunner: finished: recordForReal(com.sushant.cueone.CameraTest)
+12-31 17:29:54.535  2792  3292 I TestRunner: started: bigLettersAndPureBlack(com.sushant.cueone.CameraTest)
+12-31 17:30:01.415  2792  3292 I Walk    : shot font1.4
+12-31 17:30:04.412  2792  3292 I Walk    : shot font1.4_options
+12-31 17:30:11.338  2792  3292 I Walk    : shot font2.0
+12-31 17:30:13.869  2792  3292 I Walk    : shot font2.0_options
+12-31 17:30:22.413  2792  3292 I Walk    : shot black_home
+12-31 17:30:24.966  2792  3292 I Walk    : shot black_edit
+12-31 17:30:27.499  2792  3292 I Walk    : shot black_settings
+12-31 17:30:30.061  2792  3292 I Walk    : shot black_script
+12-31 17:30:32.648  2792  3292 I Walk    : shot black_colours
+12-31 17:30:35.169  2792  3292 I Walk    : shot black_keys
+12-31 17:30:37.715  2792  3292 I Walk    : shot black_theme
+12-31 17:30:40.248  2792  3292 I Walk    : shot black_about
+12-31 17:30:43.139  2792  3292 I Walk    : shot black_camera
+12-31 17:30:46.687  2792  3292 I TestRunner: finished: bigLettersAndPureBlack(com.sushant.cueone.CameraTest)
+12-31 17:30:46.688  2792  3292 I TestRunner: started: keysLeavingAndTheLastVideo(com.sushant.cueone.CameraTest)
+12-31 17:32:23.752  2792  3292 I Walk    : video left 720x1280 54.708s sound=true
+12-31 17:32:25.599  2792  3292 I Walk    : shot after_leaving
+12-31 17:32:29.012  2792  3292 I Walk    : shot video
+12-31 17:32:30.817  2792  3292 I Walk    : shot video_playing
+12-31 17:32:32.904  2792  3292 I Walk    : shot video_delete
+12-31 17:32:38.898  2792  3292 I TestRunner: finished: keysLeavingAndTheLastVideo(com.sushant.cueone.CameraTest)
+12-31 17:32:38.899  2792  3292 I TestRunner: started: currentSchemaOpens(com.sushant.cueone.MigrationTest)
+12-31 17:32:38.922  2792  3292 I TestRunner: finished: currentSchemaOpens(com.sushant.cueone.MigrationTest)
+12-31 17:32:38.923  2792  3292 I TestRunner: started: settingsAndLooks(com.sushant.cueone.WalkthroughTest)
+12-31 17:32:40.410  2792  3292 I Walk    : shot scripts_light
+12-31 17:32:41.803  2792  3292 I Walk    : shot settings_light
+12-31 17:32:43.374  2792  3292 I Walk    : shot resolution
+12-31 17:32:45.772  2792  3292 I Walk    : shot fps
+12-31 17:32:48.171  2792  3292 I Walk    : shot microphone
+12-31 17:32:50.431  2792  3292 I Walk    : shot look
+12-31 17:32:51.762  2792  3292 I Walk    : shot look_manual
+12-31 17:32:54.109  2792  3292 I Walk    : shot look_big
+12-31 17:32:55.528  2792  3292 I Walk    : shot colours
+12-31 17:32:57.708  2792  3292 I Walk    : shot colours_picked
+12-31 17:32:59.139  2792  3292 I Walk    : shot colours_hue
+12-31 17:33:02.114  2792  3292 I Walk    : shot keys
+12-31 17:33:03.637  2792  3292 I Walk    : shot key_choices
+12-31 17:33:05.942  2792  3292 I Walk    : shot press_a_button
+12-31 17:33:07.965  2792  3292 I Walk    : shot keys_remote
+12-31 17:33:10.976  2792  3292 I Walk    : shot theme_dark
+12-31 17:33:12.312  2792  3292 I Walk    : shot theme_black
+12-31 17:33:13.634  2792  3292 I Walk    : shot settings_black
+12-31 17:33:15.040  2792  3292 I Walk    : shot scripts_black
+12-31 17:33:16.649  2792  3292 I Walk    : shot about
+12-31 17:33:21.079  2792  3292 I Walk    : shot diagnostics
+12-31 17:33:25.178  2792  3292 I Walk    : shot font1.4_home
+12-31 17:33:26.805  2792  3292 I Walk    : shot font1.4_edit
+12-31 17:33:28.418  2792  3292 I Walk    : shot font1.4_settings
+12-31 17:33:30.083  2792  3292 I Walk    : shot font1.4_script
+12-31 17:33:31.720  2792  3292 I Walk    : shot font1.4_colours
+12-31 17:33:33.329  2792  3292 I Walk    : shot font1.4_keys
+12-31 17:33:34.934  2792  3292 I Walk    : shot font1.4_theme
+12-31 17:33:36.536  2792  3292 I Walk    : shot font1.4_about
+12-31 17:33:40.595  2792  3292 I Walk    : shot font2.0_home
+12-31 17:33:42.248  2792  3292 I Walk    : shot font2.0_edit
+12-31 17:33:43.837  2792  3292 I Walk    : shot font2.0_settings
+12-31 17:33:45.482  2792  3292 I Walk    : shot font2.0_script
+12-31 17:33:47.133  2792  3292 I Walk    : shot font2.0_colours
+12-31 17:33:48.727  2792  3292 I Walk    : shot font2.0_keys
+12-31 17:33:50.305  2792  3292 I Walk    : shot font2.0_theme
+12-31 17:33:51.903  2792  3292 I Walk    : shot font2.0_about
+12-31 17:33:53.688  2792  3292 I TestRunner: finished: settingsAndLooks(com.sushant.cueone.WalkthroughTest)
+12-31 17:33:53.691  2792  3292 I TestRunner: started: files(com.sushant.cueone.WalkthroughTest)
+12-31 17:33:55.339  2792  3292 I TestRunner: finished: files(com.sushant.cueone.WalkthroughTest)
+12-31 17:33:55.340  2792  3292 I TestRunner: started: guideThenFirstScript(com.sushant.cueone.WalkthroughTest)
+12-31 17:33:56.494  2792  3292 I Walk    : shot guide_1
+12-31 17:33:58.639  2792  3292 I Walk    : shot guide_2
+12-31 17:34:00.775  2792  3292 I Walk    : shot guide_3
+12-31 17:34:03.743  2792  3292 I Walk    : shot guide_4
+12-31 17:34:07.552  2792  3292 I Walk    : shot guide_5_black
+12-31 17:34:09.672  2792  3292 I Walk    : shot guide_back
+12-31 17:34:11.911  2792  3292 I Walk    : shot scripts_empty
+12-31 17:34:13.527  2792  3292 I Walk    : shot edit_empty
+12-31 17:34:15.615  2792  3292 I Walk    : shot edit_typed
+12-31 17:34:17.764  2792  3292 I Walk    : shot scripts_one
+12-31 17:34:19.119  2792  3292 I Walk    : shot scripts_add_open
+12-31 17:34:22.382  2792  3292 I Walk    : shot script_menu
+12-31 17:34:26.433  2792  3292 I Walk    : shot script_deleted
+12-31 17:34:31.403  2792  3292 I TestRunner: finished: guideThenFirstScript(com.sushant.cueone.WalkthroughTest)
+12-31 17:34:31.405  2792  3292 I TestRunner: run finished: 8 tests, 0 failed, 0 ignored
