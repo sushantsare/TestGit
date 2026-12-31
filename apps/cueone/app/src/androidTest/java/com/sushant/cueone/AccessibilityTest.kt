@@ -21,8 +21,11 @@ import org.junit.runner.RunWith
 /** Audit T2: Google's Accessibility Test Framework on every screen, light and dark. Any error fails. API 34+. */
 @RunWith(AndroidJUnit4::class)
 class AccessibilityTest {
-    @get:Rule(order = 0) val access: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
-    @get:Rule(order = 1) val compose = createEmptyComposeRule()
+    @get:Rule(order = 0)
+    val access: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
+
+    @get:Rule(order = 1)
+    val compose = createEmptyComposeRule()
     private val app get() = ApplicationProvider.getApplicationContext<App>()
 
     @Test fun everyScreenPassesAtf() {

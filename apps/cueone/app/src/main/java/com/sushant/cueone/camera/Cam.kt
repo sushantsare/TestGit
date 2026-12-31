@@ -11,6 +11,7 @@ import android.os.StatFs
 import android.provider.MediaStore
 import android.util.Log
 import android.util.Range
+import android.util.Size
 import androidx.camera.core.AspectRatio
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraInfo
@@ -47,14 +48,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+private const val DEFAULT_HEIGHT = 1080
+private const val DEFAULT_FPS = 30
+
 /** What this camera can do, so the app only offers what works. */
 data class CamInfo(
     val ready: Boolean = false,
     val failed: Boolean = false,
     val hasFront: Boolean = true,
     val hasBack: Boolean = true,
-    val heights: List<Int> = listOf(1080),
-    val fps: List<Int> = listOf(30),
+    val heights: List<Int> = listOf(DEFAULT_HEIGHT),
+    val fps: List<Int> = listOf(DEFAULT_FPS),
     val steady: Boolean = false,
     val zoomMin: Float = 1f,
     val zoomMax: Float = 1f,
@@ -93,11 +97,12 @@ class Cam(private val context: Context) {
     /** Opens the camera with [s]. Falls back step by step: without steadying, then at the camera's own frame rate. */
     @SuppressLint("RestrictedApi") // Recorder.setAudioSource: see Mics
     suspend fun open(owner: LifecycleOwner, s: CamSettings, mic: Mic) {
-        val p = provider ?: runCatching { ProcessCameraProvider.awaitInstance(context) }.getOrElse {
-            Log.w(Mics.TAG, "no camera: ${it.message}")
+        val p = provider ?: runCatching { ProcessCameraProvider.awaitInstance(context) }.onFailure { Log.w(Mics.TAG, "no camera: ${it.message}") }.getOrNull()
+        provider = p
+        if (p == null) {
             _info.update { i -> i.copy(ready = false, failed = true) }
             return
-        }.also { provider = it }
+        }
         val front = p.has(CameraSelector.DEFAULT_FRONT_CAMERA)
         val back = p.has(CameraSelector.DEFAULT_BACK_CAMERA)
         if (!front && !back) {
@@ -110,23 +115,22 @@ class Cam(private val context: Context) {
         val heights = caps.getSupportedQualities(DynamicRange.SDR).map(::heightOf).distinct().sorted().ifEmpty { listOf(DEFAULT_HEIGHT) }
         val rates = rates(i)
         val steady = caps.isStabilizationSupported
-        val tries = listOf(Try(s.fps.takeIf { it in rates }, s.steady && steady), Try(s.fps.takeIf { it in rates }, false), Try(null, false)).distinct()
-        var opened: Camera? = null
-        for (t in tries) {
-            opened = runCatching { bind(p, owner, selector, s, mic, t) }.onFailure { Log.w(Mics.TAG, "open $t: ${it.message}") }.getOrNull()
-            if (opened != null) break
+        val fps = s.fps.takeIf { it in rates }
+        val opened = listOf(Try(fps, s.steady && steady), Try(fps, false), Try(null, false)).distinct().firstNotNullOfOrNull { t ->
+            runCatching { bind(p, owner, selector, s, mic, t) }.onFailure { Log.w(Mics.TAG, "open $t: ${it.message}") }.getOrNull()
         }
         camera = opened
         val z = opened?.cameraInfo?.zoomState?.value
         val size = capture?.resolutionInfo?.resolution
-        val gotWide = size != null && abs(max(size.width, size.height).toFloat() / min(size.width, size.height) - WIDE_RATIO) < RATIO_SLACK
         _zoom.value = 1f
         _info.value = CamInfo(
             ready = opened != null, failed = opened == null, hasFront = front, hasBack = back, heights = heights, fps = rates, steady = steady,
-            zoomMin = z?.minZoomRatio ?: 1f, zoomMax = z?.maxZoomRatio ?: 1f, wideWorks = !s.wide || size == null || gotWide,
+            zoomMin = z?.minZoomRatio ?: 1f, zoomMax = z?.maxZoomRatio ?: 1f, wideWorks = !s.wide || size == null || isWide(size),
         )
         Log.i(Mics.TAG, "camera ready=${opened != null} front=${selector == CameraSelector.DEFAULT_FRONT_CAMERA} size=$size fps=${capture?.targetFrameRate} steady=${capture?.isVideoStabilizationEnabled}")
     }
+
+    private fun isWide(s: Size) = abs(max(s.width, s.height).toFloat() / min(s.width, s.height) - WIDE_RATIO) < RATIO_SLACK
 
     /** Reads what a camera can do without opening it (Settings). */
     suspend fun look(front: Boolean) {
@@ -230,7 +234,6 @@ class Cam(private val context: Context) {
     fun stop() { recording?.stop() }
 
     companion object {
-        private const val DEFAULT_HEIGHT = 1080
         private const val WIDE_RATIO = 4f / 3f
         private const val RATIO_SLACK = 0.05f
         private const val MIDDLE = 0.5f
@@ -241,7 +244,7 @@ class Cam(private val context: Context) {
         fun qualityOf(height: Int): Quality = QUALITIES.firstOrNull { it.first == height }?.second ?: Quality.FHD
         fun heightOf(q: Quality): Int = QUALITIES.firstOrNull { it.second == q }?.first ?: DEFAULT_HEIGHT
 
-        private fun rates(i: CameraInfo): List<Int> = RATES.filter { r -> i.supportedFrameRateRanges.any { it.lower <= r && it.upper >= r } }.ifEmpty { listOf(30) }
+        private fun rates(i: CameraInfo): List<Int> = RATES.filter { r -> i.supportedFrameRateRanges.any { it.lower <= r && it.upper >= r } }.ifEmpty { listOf(DEFAULT_FPS) }
 
         fun freeBytes(): Long = runCatching { StatFs(Environment.getExternalStorageDirectory().path).availableBytes }.getOrDefault(Long.MAX_VALUE)
 

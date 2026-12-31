@@ -34,25 +34,7 @@ object ScriptFile {
     private const val MAX_CHARS = 400_000
 
     fun read(context: Context, uri: Uri): Result = try {
-        val name = nameOf(context, uri)
-        val r = context.contentResolver
-        val head = r.openInputStream(uri)?.use { it.readUpTo(HEAD) } ?: ByteArray(0)
-        val text = when {
-            head.startsWith(PDF) -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) pdf(context, uri) else return Result.Failed(Problem.PDF_TOO_NEW)
-            head.startsWith(ZIP) -> r.openInputStream(uri)?.use(::docx).orEmpty()
-            head.startsWith(OLE) -> return Result.Failed(Problem.OLD_WORD)
-            else -> {
-                val bytes = r.openInputStream(uri)?.use { it.readUpTo(MAX_BYTES + 1) } ?: ByteArray(0)
-                if (bytes.size > MAX_BYTES) return Result.Failed(Problem.TOO_BIG)
-                decode(bytes)
-            }
-        }
-        val clean = tidy(text)
-        when {
-            clean.isBlank() -> Result.Failed(Problem.NO_TEXT)
-            clean.length > MAX_CHARS -> Result.Failed(Problem.TOO_BIG)
-            else -> Result.Ok(name, clean)
-        }
+        text(context, uri)
     } catch (_: IOException) {
         Result.Failed(Problem.UNREADABLE)
     } catch (_: SecurityException) {
@@ -63,17 +45,45 @@ object ScriptFile {
         Result.Failed(Problem.UNREADABLE)
     }
 
+    private fun text(context: Context, uri: Uri): Result {
+        val r = context.contentResolver
+        val head = r.openInputStream(uri)?.use { it.readUpTo(HEAD) } ?: ByteArray(0)
+        val text = when {
+            head.startsWith(PDF) -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) pdf(context, uri) else return Result.Failed(Problem.PDF_TOO_NEW)
+
+            head.startsWith(ZIP) -> r.openInputStream(uri)?.use(::docx).orEmpty()
+
+            head.startsWith(OLE) -> return Result.Failed(Problem.OLD_WORD)
+
+            else -> {
+                val bytes = r.openInputStream(uri)?.use { it.readUpTo(MAX_BYTES + 1) } ?: ByteArray(0)
+                if (bytes.size > MAX_BYTES) return Result.Failed(Problem.TOO_BIG)
+                decode(bytes)
+            }
+        }
+        val clean = tidy(text)
+        return when {
+            clean.isBlank() -> Result.Failed(Problem.NO_TEXT)
+            clean.length > MAX_CHARS -> Result.Failed(Problem.TOO_BIG)
+            else -> Result.Ok(nameOf(context, uri), clean)
+        }
+    }
+
     private fun nameOf(context: Context, uri: Uri): String = context.contentResolver
         .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
         ?.use { if (it.moveToFirst()) it.getString(0) else null }.orEmpty().substringBeforeLast('.').replace('_', ' ').trim()
 
     /** UTF-8 (with or without a mark), UTF-16 with a mark, otherwise the old Windows encoding. */
+    @Suppress("MagicNumber") // the first bytes that mark each encoding
     fun decode(b: ByteArray): String {
         fun mark(vararg v: Int) = b.size >= v.size && v.indices.all { b[it] == v[it].toByte() }
         return when {
             mark(0xEF, 0xBB, 0xBF) -> String(b, 3, b.size - 3, Charsets.UTF_8)
+
             mark(0xFF, 0xFE) -> String(b, 2, b.size - 2, Charsets.UTF_16LE)
+
             mark(0xFE, 0xFF) -> String(b, 2, b.size - 2, Charsets.UTF_16BE)
+
             else -> runCatching {
                 Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(b)).toString()
             }.getOrElse { String(b, Charset.forName("windows-1252")) }

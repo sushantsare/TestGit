@@ -84,7 +84,17 @@ fun OptionsContent(c: CamSettings, info: CamInfo, locked: Boolean, act: OptionAc
             val on = o.on == true
             Column(
                 Modifier.width(Dimens.optionTile).clip(AppShape.option)
-                    .then(if (o.on != null) Modifier.toggleable(on, role = Role.Switch) { haptics.tick(); o.act() } else Modifier.clickable(role = Role.Button) { haptics.tick(); o.act() })
+                    .then(if (o.on != null) {
+                        Modifier.toggleable(on, role = Role.Switch) {
+                            haptics.tick()
+                            o.act()
+                        }
+                    } else {
+                        Modifier.clickable(role = Role.Button) {
+                            haptics.tick()
+                            o.act()
+                        }
+                    })
                     .padding(vertical = sp.s).testTag(o.tag),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(sp.xs),
             ) {

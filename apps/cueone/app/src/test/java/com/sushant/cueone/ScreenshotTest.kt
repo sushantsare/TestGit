@@ -84,14 +84,23 @@ class ScreenshotTest {
 
     // ---------- scripts and editor
     @Test fun scriptsLight() = shot("scripts_light") { ScriptsContent(rows, ScriptsActions(), now) }
+
     @Test fun scriptsDark() = shot("scripts_dark", ThemeMode.DARK) { ScriptsContent(rows, ScriptsActions(), now) }
+
     @Test fun scriptsBlack() = shot("scripts_black", ThemeMode.DARK, black = true) { ScriptsContent(rows, ScriptsActions(), now) }
+
     @Test fun scriptsFont2x() = shot("scripts_font200", font = 2f) { ScriptsContent(rows, ScriptsActions(), now) }
+
     @Test fun scriptsAdd() = shot("scripts_add", before = { compose.onNodeWithTag("add").performClick() }) { ScriptsContent(rows, ScriptsActions(), now) }
+
     @Test fun scriptsEmpty() = shot("scripts_empty") { ScriptsContent(emptyList(), ScriptsActions(), now) }
+
     @Test fun scriptsEmptyFont2x() = shot("scripts_empty_font200", font = 2f) { ScriptsContent(emptyList(), ScriptsActions(), now) }
+
     @Test fun edit() = shot("edit_light") { EditContent(TextFieldState(texts[0].title), TextFieldState(texts[0].body), false, {}, {}) }
+
     @Test fun editNew() = shot("edit_new_black", ThemeMode.DARK, black = true) { EditContent(TextFieldState(), TextFieldState(), true, {}, {}) }
+
     @Test fun editFont2x() = shot("edit_font200", font = 2f) { EditContent(TextFieldState(texts[2].title), TextFieldState(texts[2].body), false, {}, {}) }
 
     // ---------- camera
@@ -107,17 +116,29 @@ class ScreenshotTest {
     private val idle = CamUi(info = able, hasLast = true, thumb = thumb)
 
     @Test fun camera() = shot("camera_ready") { Cam(idle) }
+
     @Test fun cameraSwapped() = shot("camera_swapped_white") { Cam(idle, CamSettings(swapV = true, grid = true), ScriptLook(back = -1, text = -0x1000000)) }
+
     @Test fun cameraWhiteTop() = shot("camera_white_top") { Cam(idle, look = ScriptLook(back = -1, text = -0x1000000)) }
+
     @Test fun cameraWide() = shot("camera_3x4") { Cam(idle.copy(locked = true, zoom = 2f), CamSettings(wide = true)) }
+
     @Test fun cameraCounting() = shot("camera_counting") { Cam(idle.copy(phase = Phase.Counting(3))) }
+
     @Test fun cameraRecording() = shot("camera_recording") { Cam(idle.copy(phase = Phase.Recording, seconds = 12)) }
+
     @Test fun cameraLongRecording() = shot("camera_recording_hour") { Cam(idle.copy(phase = Phase.Recording, seconds = 3_725)) }
+
     @Test fun cameraFirst() = shot("camera_first_time") { Cam(CamUi(info = able.copy(hasBack = false))) }
+
     @Test fun cameraDenied() = shot("camera_denied") { Cam(CamUi(cameraAllowed = false, micAllowed = false)) }
+
     @Test fun cameraNoMic() = shot("camera_no_mic") { Cam(idle.copy(micAllowed = false)) }
+
     @Test fun cameraBroken() = shot("camera_broken") { Cam(CamUi(info = CamInfo(failed = true))) }
+
     @Test fun cameraBigScript() = shot("camera_script_large") { Cam(idle, CamSettings(split = 0.65f), ScriptLook(size = 44, widthPercent = 80)) }
+
     @Test fun cameraFont2x() = shot("camera_font200", font = 2f) { Cam(idle.copy(phase = Phase.Recording, seconds = 725)) }
 
     @Config(qualifiers = "w800dp-h360dp-xhdpi")
@@ -137,21 +158,32 @@ class ScreenshotTest {
     fun cameraSideCounting() = shot("camera_side_counting") { Cam(idle.copy(phase = Phase.Counting(2)), CamSettings(horizontal = true)) }
 
     @Test fun options() = shot("options", ThemeMode.DARK) { OptionsContent(CamSettings(grid = true), able, false, OptionActions()) }
+
     @Test fun optionsFont2x() = shot("options_font200", ThemeMode.DARK, font = 2f) { OptionsContent(CamSettings(grid = true), able, false, OptionActions()) }
+
     @Test fun video() = shot("video") { AppTheme(ThemeMode.DARK, true) { VideoContent("Today · 1:52", true, false, {}, {}, {}, {}) { Box(it.background(Color(0xFF2F5D6E))) } } }
 
     // ---------- settings
     private val set = Settings(keys = Settings.DEFAULT_KEYS + mapOf(10_024 to KeyAction.RECORD, 10_066 to KeyAction.BACK_LINE), pureBlack = true, theme = ThemeMode.DARK)
 
     @Test fun settingsLight() = shot("settings_light") { SettingsContent(set, "Plugged-in microphone · IC100", true, SettingsActions()) }
+
     @Test fun settingsNoSilence() = shot("settings_black_no_silence", ThemeMode.DARK, black = true) { SettingsContent(set, "Phone microphone", false, SettingsActions()) }
+
     @Test fun settingsFont2x() = shot("settings_font200", font = 2f) { SettingsContent(set, "Phone microphone", false, SettingsActions()) }
+
     @Test fun look() = shot("look_light") { ScriptLookContent(ScriptLook(), {}, {}) {} }
+
     @Test fun lookManual() = shot("look_manual_dark", ThemeMode.DARK) { ScriptLookContent(ScriptLook(auto = false, back = -1, text = -0x1000000), {}, {}) {} }
+
     @Test fun lookFont2x() = shot("look_font200", font = 2f) { ScriptLookContent(ScriptLook(), {}, {}) {} }
+
     @Test fun colours() = shot("colours_light") { ColoursContent(ScriptLook(back = 0xFF12281F.toInt(), text = 0xFFFFE9A8.toInt()), {}) {} }
+
     @Test fun coloursHard() = shot("colours_hard_black", ThemeMode.DARK, black = true) { ColoursContent(ScriptLook(back = 0xFF10233A.toInt(), text = 0xFF3A1420.toInt()), {}) {} }
+
     @Test fun keys() = shot("keys_light") { KeysContent(set.keys, {}, {}, {}) }
+
     @Test fun choices() = shot("choices_dark", ThemeMode.DARK) { ChoiceList("Resolution", listOf("720" to "720p", "1080" to "1080p", "2160" to "4K"), "1080") {} }
 
     // ---------- guide
@@ -159,19 +191,30 @@ class ScreenshotTest {
         shot(name, mode, font = font) { GuideContent(step, true, Settings(), allowed, asked, GuideActions()) }
 
     @Test fun guide1() = guide(1, "guide_1")
+
     @Test fun guide2() = guide(2, "guide_2")
+
     @Test fun guide2Denied() = guide(2, "guide_2_denied", asked = true)
+
     @Test fun guide2Allowed() = guide(2, "guide_2_allowed", ThemeMode.DARK, allowed = true)
+
     @Test fun guide3() = guide(3, "guide_3")
+
     @Test fun guide4() = guide(4, "guide_4")
+
     @Test fun guide5() = guide(5, "guide_5")
+
     @Test fun guide5Font2x() = guide(5, "guide_5_font200", font = 2f)
 
     // ---------- VIS8: both states of the tight control
     private fun seg(name: String, font: Float, on: Int) = shot(name, font = font) { SegmentRow(listOf("Auto", "Manual"), on, "t") {} }
+
     @Test fun seg14a() = seg("segments_sel_f140", 1.4f, 1)
+
     @Test fun seg14b() = seg("segments_unsel_f140", 1.4f, 0)
+
     @Test fun seg20a() = seg("segments_sel_f200", 2f, 1)
+
     @Test fun seg20b() = seg("segments_unsel_f200", 2f, 0)
 
     // ---------- tablet

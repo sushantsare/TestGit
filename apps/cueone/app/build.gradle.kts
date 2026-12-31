@@ -86,6 +86,7 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
     implementation(libs.profileinstaller)
+    constraints { implementation(libs.guava) { because("CameraX asks for an older one with a known weakness, GHSA-xxph-c9ww-hj94") } }
 
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)

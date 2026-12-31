@@ -6,7 +6,11 @@
 package com.sushant.cueone.ui.screens
 
 import android.view.KeyEvent
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -33,8 +38,8 @@ import com.sushant.cueone.data.KeyAction
 import com.sushant.cueone.ui.AppVm
 import com.sushant.cueone.ui.LocalNav
 import com.sushant.cueone.ui.components.Chevron
-import com.sushant.cueone.ui.components.DialogKeys
 import com.sushant.cueone.ui.components.GroupRow
+import com.sushant.cueone.ui.components.KeysGoToTheApp
 import com.sushant.cueone.ui.components.QuietButton
 import com.sushant.cueone.ui.components.ScreenScaffold
 import com.sushant.cueone.ui.components.SectionLabel
@@ -54,11 +59,14 @@ fun KeysScreen(vm: AppVm, cam: CamVm) {
     DisposableEffect(Unit) { onDispose { cam.learn(false) } }
     KeysContent(s.keys, onBack = { nav.popBackStack() }, onKey = { editing = it }, onAdd = { cam.learn(true) })
     if (learning) {
+        // the pop-up leaves back and touches outside it to the app, so they are answered here
+        BackHandler { cam.learn(false) }
+        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { cam.learn(false) } })
         AlertDialog(
             onDismissRequest = { cam.learn(false) }, modifier = Modifier.testIds(), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             icon = { Icon(painterResource(R.drawable.ic_settings_remote), null, tint = MaterialTheme.colorScheme.primary) },
             title = { Text(stringResource(R.string.press_title), style = MaterialTheme.typography.titleLarge) }, text = {
-                DialogKeys(cam::onKey)
+                KeysGoToTheApp()
                 Text(stringResource(R.string.press_body), style = MaterialTheme.typography.bodyMedium)
             },
             confirmButton = { QuietButton(stringResource(R.string.cancel), "learn_cancel") { cam.learn(false) } },
@@ -86,7 +94,9 @@ private fun actionName(a: KeyAction): Int = when (a) {
 @Composable
 private fun keyName(code: Int, keys: Map<Int, KeyAction>): String = when (code) {
     KeyEvent.KEYCODE_VOLUME_UP -> stringResource(R.string.volume_up)
+
     KeyEvent.KEYCODE_VOLUME_DOWN -> stringResource(R.string.volume_down)
+
     else -> {
         val others = keys.keys.filter { it !in PHONE_KEYS }.sorted()
         stringResource(R.string.button_n, (others.indexOf(code).takeIf { it >= 0 } ?: others.size) + 1)

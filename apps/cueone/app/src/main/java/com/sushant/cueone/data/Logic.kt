@@ -75,6 +75,7 @@ object Logic {
         return (max(x, y) + FLARE) / (min(x, y) + FLARE)
     }
 
+    @Suppress("MagicNumber") // the numbers of the WCAG formula
     fun luminance(c: Int): Double {
         fun ch(shift: Int): Double {
             val v = (c shr shift and 0xFF) / 255.0
@@ -84,6 +85,8 @@ object Logic {
     }
 
     const val EASY_TO_READ = 4.5
+    private const val NORMAL_FPS = 30
+    private const val SILENCE = 0.0005f
 
     /** Minutes of video that fit into [freeBytes]; a reserve is kept so the phone never runs completely full. */
     fun minutesLeft(freeBytes: Long, height: Int, fps: Int): Long {
@@ -94,13 +97,13 @@ object Logic {
             height >= 1080 -> 20_000_000L
             else -> 12_000_000L
         }
-        val bits = if (fps > 30) base * 3 / 2 else base
-        return usable * 8 / bits / SECONDS
+        val bits = if (fps > NORMAL_FPS) base * 3 / 2 else base
+        return usable * Byte.SIZE_BITS / bits / SECONDS
     }
 
     /** 0..1 loudness to 0..[bars] lit bars, on a decibel scale like a real meter. */
     fun bars(amplitude: Float, bars: Int): Int {
-        if (amplitude <= 0.0005f) return 0
+        if (amplitude <= SILENCE) return 0
         val db = 20 * log10(amplitude.toDouble())
         return (((db + QUIET_DB) / QUIET_DB) * bars).toInt().coerceIn(0, bars)
     }

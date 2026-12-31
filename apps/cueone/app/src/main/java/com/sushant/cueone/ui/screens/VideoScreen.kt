@@ -85,7 +85,8 @@ fun VideoScreen(cam: CamVm) {
     DisposableEffect(player) {
         val l = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying }
-            override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) { player?.pause(); player?.seekTo(0) } }
+            override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) { player?.pause()
+                player?.seekTo(0) } }
         }
         player?.addListener(l)
         onDispose { player?.release() }

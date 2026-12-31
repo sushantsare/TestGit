@@ -139,12 +139,22 @@ private fun Intro(onDone: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         val edge = RoundedCornerShape(Dimens.introCorner)
-        Box(Modifier.graphicsLayer { scaleX = phone.value; scaleY = phone.value }.size(Dimens.introWidth, Dimens.introHeight).clip(edge).background(cs.primary).border(Dimens.ring, cs.onBackground, edge)) {
+        Box(Modifier.graphicsLayer {
+            scaleX = phone.value
+            scaleY = phone.value
+        }.size(Dimens.introWidth, Dimens.introHeight).clip(edge).background(cs.primary).border(Dimens.ring, cs.onBackground, edge)) {
             Box(Modifier.fillMaxWidth().fillMaxHeight(HALF_UP * light.value).background(ScriptPairs[2].second))
-            Box(Modifier.align(Alignment.BottomCenter).padding(bottom = sp.xl).graphicsLayer { scaleX = dot.value; scaleY = dot.value }.size(Dimens.introDot).clip(CircleShape).background(cc.record).border(Dimens.ring, cc.onVideo, CircleShape))
+            Box(Modifier.align(Alignment.BottomCenter).padding(bottom = sp.xl).graphicsLayer {
+                scaleX = dot.value
+                scaleY = dot.value
+            }.size(Dimens.introDot).clip(CircleShape).background(cc.record).border(Dimens.ring, cc.onVideo, CircleShape))
         }
         Spacer(Modifier.height(sp.xl))
-        Text(app, style = MaterialTheme.typography.displayMedium, modifier = Modifier.graphicsLayer { alpha = name.value.coerceIn(0f, 1f); scaleX = name.value; scaleY = name.value })
+        Text(app, style = MaterialTheme.typography.displayMedium, modifier = Modifier.graphicsLayer {
+            alpha = name.value.coerceIn(0f, 1f)
+            scaleX = name.value
+            scaleY = name.value
+        })
     }
 }
 
@@ -210,14 +220,20 @@ fun GuideContent(step: Int, forward: Boolean, s: Settings, allowed: Boolean, ask
                             if (asked && !allowed) Text(stringResource(R.string.guide_denied), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = sp.m))
                         }
 
-                        3 -> Page(R.string.guide_3_title, R.string.guide_3_body) {
+                        STEP_SCROLL -> Page(R.string.guide_3_title, R.string.guide_3_body) {
                             Column(Modifier.selectableGroup()) {
-                                ChoiceCard(R.drawable.ic_speed, stringResource(R.string.guide_auto), s.look.auto, "guide_auto") { haptics.tick(); act.auto(true) }
-                                ChoiceCard(R.drawable.ic_swipe_vertical, stringResource(R.string.guide_manual), !s.look.auto, "guide_manual") { haptics.tick(); act.auto(false) }
+                                ChoiceCard(R.drawable.ic_speed, stringResource(R.string.guide_auto), s.look.auto, "guide_auto") {
+                                    haptics.tick()
+                                    act.auto(true)
+                                }
+                                ChoiceCard(R.drawable.ic_swipe_vertical, stringResource(R.string.guide_manual), !s.look.auto, "guide_manual") {
+                                    haptics.tick()
+                                    act.auto(false)
+                                }
                             }
                         }
 
-                        4 -> Page(R.string.guide_4_title, R.string.guide_4_body) {
+                        STEP_COLOURS -> Page(R.string.guide_4_title, R.string.guide_4_body) {
                             LookPreview(s.look, stringResource(R.string.sample), Modifier.fillMaxWidth().height(Dimens.look))
                             PairRow(s.look, Modifier.padding(top = sp.l), onPick = act.pair)
                         }
@@ -259,4 +275,6 @@ private fun MiniApp(look: ScriptLook, modifier: Modifier) {
 }
 
 private const val MINI_SIZE = 15
+private const val STEP_SCROLL = 3
+private const val STEP_COLOURS = 4
 private const val MINI_LINES = 6 // whole lines only, nothing cut

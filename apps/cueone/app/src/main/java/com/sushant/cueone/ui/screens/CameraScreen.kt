@@ -207,9 +207,18 @@ fun CameraScreen(vm: AppVm, cam: CamVm, id: Long) {
             CameraContent(
                 ui = CamUi(phase, seconds, zoom, info, locked, last?.thumb, last != null, allowed.first, allowed.second), look = s.look, cam = c, level = { cam.level.value },
                 act = CamActions(
-                    back = { nav.popBackStack() }, options = { options = true }, zoom = { haptics.tick(); cam.nextZoom() },
-                    flip = { haptics.tick(); cam.setCam { it.copy(front = !it.front) } }, last = { nav.go("video") },
-                    record = { haptics.confirm(); cam.recordPressed() }, split = { v -> cam.setCam { it.copy(split = v) } },
+                    back = { nav.popBackStack() }, options = { options = true }, zoom = {
+                        haptics.tick()
+                        cam.nextZoom()
+                    },
+                    flip = {
+                        haptics.tick()
+                        cam.setCam { it.copy(front = !it.front) }
+                    }, last = { nav.go("video") },
+                    record = {
+                        haptics.confirm()
+                        cam.recordPressed()
+                    }, split = { v -> cam.setCam { it.copy(split = v) } },
                     allow = { askAccess.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)) },
                 ),
                 script = { m -> ScriptPane(script?.body.orEmpty(), s.look, moving = phase == Phase.Recording && s.look.auto && !paused, takes = takes, backLine = cam.backLine, modifier = m) },
@@ -226,10 +235,19 @@ fun CameraScreen(vm: AppVm, cam: CamVm, id: Long) {
         if (options) {
             OptionsSheet(c, info, locked, onClose = { options = false }, act = OptionActions(
                 wide = { cam.setCam { it.copy(wide = !it.wide) } },
-                turn = { options = false; cam.setCam { it.copy(horizontal = !it.horizontal) } },
-                swap = { options = false; cam.setCam { if (it.horizontal) it.copy(swapH = !it.swapH) else it.copy(swapV = !it.swapV) } },
+                turn = {
+                    options = false
+                    cam.setCam { it.copy(horizontal = !it.horizontal) }
+                },
+                swap = {
+                    options = false
+                    cam.setCam { if (it.horizontal) it.copy(swapH = !it.swapH) else it.copy(swapV = !it.swapV) }
+                },
                 grid = { cam.setCam { it.copy(grid = !it.grid) } }, steady = { cam.setCam { it.copy(steady = !it.steady) } }, lock = { cam.toggleLock() },
-                settings = { options = false; nav.go("settings") },
+                settings = {
+                    options = false
+                    nav.go("settings")
+                },
             ))
         }
         when (val a = ask) {
@@ -355,10 +373,17 @@ private fun CameraHalf(ui: CamUi, cam: CamSettings, side: Boolean, a: Area, e: E
 
     if (side) {
         Row(Modifier.offset(a.x + e.left, a.y + e.top + roomH + sp.s).width(roomW).height(Dimens.record), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceEvenly) { if (idle) { back(); last() } }
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceEvenly) {
+                if (idle) { back()
+                    last() }
+            }
             MainControl(ui.phase, usable, act.record)
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                if (idle) { zoom(); flip(); opts() } else if (ui.phase == Phase.Recording) Timer(ui.seconds)
+                if (idle) { zoom()
+                    flip()
+                    opts() } else if (ui.phase == Phase.Recording) {
+                    Timer(ui.seconds)
+                }
             }
         }
         return
@@ -376,7 +401,10 @@ private fun CameraHalf(ui: CamUi, cam: CamSettings, side: Boolean, a: Area, e: E
     Box(Modifier.offset(rx, vy).size(colW, vh).padding(vertical = sp.xs)) {
         if (idle) {
             Box(Modifier.align(Alignment.TopCenter)) { opts() }
-            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = sp.l), verticalArrangement = Arrangement.spacedBy(sp.m)) { zoom(); flip() }
+            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = sp.l), verticalArrangement = Arrangement.spacedBy(sp.m)) {
+                zoom()
+                flip()
+            }
         } else if (ui.phase == Phase.Recording) {
             Box(Modifier.align(Alignment.TopCenter).padding(top = sp.s)) { Timer(ui.seconds) }
         }
@@ -477,14 +505,18 @@ private fun Timer(seconds: Long) {
     }
 }
 
+private const val THIRDS = 3
+
 @Composable
 private fun Grid() {
     val c = LocalCamColors.current.gridLine
     Canvas(Modifier.fillMaxSize()) {
         val w = Dimens.hairline.toPx()
-        for (i in 1..2) {
-            drawLine(c, Offset(size.width * i / 3, 0f), Offset(size.width * i / 3, size.height), w)
-            drawLine(c, Offset(0f, size.height * i / 3), Offset(size.width, size.height * i / 3), w)
+        for (i in 1 until THIRDS) {
+            val x = size.width * i / THIRDS
+            val y = size.height * i / THIRDS
+            drawLine(c, Offset(x, 0f), Offset(x, size.height), w)
+            drawLine(c, Offset(0f, y), Offset(size.width, y), w)
         }
     }
 }

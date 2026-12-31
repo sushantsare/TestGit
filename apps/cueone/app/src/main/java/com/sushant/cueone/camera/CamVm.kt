@@ -288,18 +288,20 @@ class CamVm(application: Application) : AndroidViewModel(application) {
     fun codeOf(e: KeyEvent): Int = if (e.device?.isExternal == true) e.keyCode + REMOTE else e.keyCode
 
     fun onKey(e: KeyEvent): Boolean {
-        val code = codeOf(e)
-        if (_learning.value) {
-            if (e.keyCode in NEVER) return false
-            if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) {
-                _learning.value = false
-                _learned.tryEmit(code)
-            }
-            return true
+        if (_learning.value) return learnKey(e)
+        val a = settings.value.keys[codeOf(e)]
+        if (a == null || !onScreen || _ask.value != null) return false
+        val first = e.repeatCount == 0
+        if (e.action == KeyEvent.ACTION_DOWN && (first || a in HELD)) act(a)
+        return true
+    }
+
+    private fun learnKey(e: KeyEvent): Boolean {
+        if (e.keyCode in NEVER) return false
+        if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) {
+            _learning.value = false
+            _learned.tryEmit(codeOf(e))
         }
-        if (!onScreen || _ask.value != null) return false
-        val a = settings.value.keys[code] ?: return false
-        if (e.action == KeyEvent.ACTION_DOWN && (e.repeatCount == 0 || a == KeyAction.FASTER || a == KeyAction.SLOWER)) act(a)
         return true
     }
 
@@ -363,6 +365,9 @@ class CamVm(application: Application) : AndroidViewModel(application) {
         private const val LOW_MINUTES = 5L
         private const val THUMB = 256
         private const val SECOND_MS = 1_000L
+
+        /** Goes on while the button is held. */
+        private val HELD = setOf(KeyAction.FASTER, KeyAction.SLOWER)
         private val NEVER = setOf(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_HOME, KeyEvent.KEYCODE_POWER, KeyEvent.KEYCODE_APP_SWITCH)
     }
 }

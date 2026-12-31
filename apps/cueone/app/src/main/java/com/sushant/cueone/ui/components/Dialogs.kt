@@ -5,8 +5,7 @@
 
 package com.sushant.cueone.ui.components
 
-import android.view.KeyEvent
-import android.view.Window
+import android.view.WindowManager
 import androidx.annotation.DrawableRes
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -14,9 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -48,16 +45,9 @@ fun ConfirmDialog(
 /** Pop-ups and sheets live in their own window: test builds name their parts there too. */
 fun Modifier.testIds(): Modifier = semantics { testTagsAsResourceId = BuildConfig.DEBUG }
 
-/** A pop-up has its own window and gets the key presses instead of the app. Put this inside one to see them first. */
+/** A pop-up has its own window and would take the key presses. Put this inside one to let the app have them instead. */
 @Composable
-fun DialogKeys(onKey: (KeyEvent) -> Boolean) {
-    val window = (LocalView.current.parent as? DialogWindowProvider)?.window ?: return
-    val now by rememberUpdatedState(onKey)
-    DisposableEffect(window) {
-        val before = window.callback
-        window.callback = object : Window.Callback by before {
-            override fun dispatchKeyEvent(event: KeyEvent): Boolean = now(event) || before.dispatchKeyEvent(event)
-        }
-        onDispose { window.callback = before }
-    }
+fun KeysGoToTheApp() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+    SideEffect { window?.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) }
 }

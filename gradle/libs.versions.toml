@@ -28,6 +28,7 @@ coil = "2.7.0"
 jsoup = "1.21.1"   # NewsOne: reads exam news pages (Dec 2026)
 media3 = "1.11.1"
 camerax = "1.7.0"   # CueOne (Dec 2026)
+guava = "33.7.2-android"
 documentfile = "1.0.1"
 graphicsShapes = "1.0.1"
 leakcanary = "2.14"
@@ -42,6 +43,7 @@ uiautomator = "2.4.1"
 roborazzi = "1.74.0"
 
 [libraries]
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }

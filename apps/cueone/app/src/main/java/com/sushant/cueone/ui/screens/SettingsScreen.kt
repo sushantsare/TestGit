@@ -155,7 +155,10 @@ fun ChoiceList(title: String, options: List<Pair<String, String>>, selected: Str
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = sp.xl, vertical = sp.s).semantics { heading() })
         options.forEachIndexed { i, (key, name) ->
             Row(
-                Modifier.fillMaxWidth().selectable(key == selected, role = Role.RadioButton) { haptics.tick(); onPick(key) }.heightIn(min = Dimens.listRow).padding(horizontal = sp.xl, vertical = sp.s).testTag("choice_$i"),
+                Modifier.fillMaxWidth().selectable(key == selected, role = Role.RadioButton) {
+                    haptics.tick()
+                    onPick(key)
+                }.heightIn(min = Dimens.listRow).padding(horizontal = sp.xl, vertical = sp.s).testTag("choice_$i"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

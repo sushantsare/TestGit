@@ -222,13 +222,25 @@ fun ThemeChoice(theme: Int, pureBlack: Boolean, onTheme: (Int) -> Unit, onBlack:
     val sp = LocalSpacing.current
     val haptics = rememberHaptics()
     Column(Modifier.selectableGroup()) {
-        ChoiceCard(R.drawable.ic_contrast, stringResource(R.string.theme_system), theme == 0, "theme_0") { haptics.tick(); onTheme(0) }
-        ChoiceCard(R.drawable.ic_light_mode, stringResource(R.string.theme_light), theme == 1, "theme_1") { haptics.tick(); onTheme(1) }
-        ChoiceCard(R.drawable.ic_dark_mode, stringResource(R.string.theme_dark), theme == 2, "theme_2") { haptics.tick(); onTheme(2) }
+        ChoiceCard(R.drawable.ic_contrast, stringResource(R.string.theme_system), theme == 0, "theme_0") {
+            haptics.tick()
+            onTheme(0)
+        }
+        ChoiceCard(R.drawable.ic_light_mode, stringResource(R.string.theme_light), theme == 1, "theme_1") {
+            haptics.tick()
+            onTheme(1)
+        }
+        ChoiceCard(R.drawable.ic_dark_mode, stringResource(R.string.theme_dark), theme == 2, "theme_2") {
+            haptics.tick()
+            onTheme(2)
+        }
     }
     if (theme != 1) {
         Row(
-            Modifier.fillMaxWidth().toggleable(pureBlack, role = Role.Switch) { haptics.tick(); onBlack(it) }.heightIn(min = Dimens.listRow)
+            Modifier.fillMaxWidth().toggleable(pureBlack, role = Role.Switch) {
+                haptics.tick()
+                onBlack(it)
+            }.heightIn(min = Dimens.listRow)
                 .padding(horizontal = sp.l + sp.xs, vertical = sp.s).testTag("pure_black"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -280,7 +292,6 @@ fun SegmentRow(options: List<String>, selected: Int, tagPrefix: String, modifier
     }
 }
 
-
 /** Slider whose value lives outside: [onMove] while the finger moves, [onDone] when it lifts. */
 @Composable
 fun ValueSlider(
@@ -289,5 +300,8 @@ fun ValueSlider(
 ) {
     val state = rememberSliderState(value, trackRange = range)
     LaunchedEffect(value) { if (!state.isDragging && state.value != value) state.value = value }
-    Slider(state = state, onValueChange = { state.value = it; onMove(it) }, onValueChangeFinished = onDone, modifier = modifier, track = track)
+    Slider(state = state, onValueChange = {
+        state.value = it
+        onMove(it)
+    }, onValueChangeFinished = onDone, modifier = modifier, track = track)
 }

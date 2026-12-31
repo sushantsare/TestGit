@@ -71,10 +71,10 @@ import com.sushant.cueone.ui.theme.BackSwatches
 import com.sushant.cueone.ui.theme.CapFontScale
 import com.sushant.cueone.ui.theme.Dimens
 import com.sushant.cueone.ui.theme.HueStops
-import com.sushant.cueone.ui.theme.lightStops
 import com.sushant.cueone.ui.theme.LocalSpacing
 import com.sushant.cueone.ui.theme.ScriptPairs
 import com.sushant.cueone.ui.theme.TextSwatches
+import com.sushant.cueone.ui.theme.lightStops
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 
@@ -106,9 +106,9 @@ fun ScriptLookContent(look: ScriptLook, onBack: () -> Unit, onColours: () -> Uni
                     }
                 }
                 SectionLabel(stringResource(R.string.text))
-                GroupItem(0, 3) { SlideRow(R.drawable.ic_format_size, stringResource(R.string.text_size), l.size.toString(), l.size.toFloat(), ScriptLook.SIZE.first.toFloat()..ScriptLook.SIZE.last.toFloat(), "size", { onChange(l) }) { l = l.copy(size = it.roundToInt()) } }
-                GroupItem(1, 3) { SlideRow(R.drawable.ic_arrow_range, stringResource(R.string.text_width), stringResource(R.string.percent, l.widthPercent), l.widthPercent.toFloat(), ScriptLook.WIDTH.first.toFloat()..ScriptLook.WIDTH.last.toFloat(), "width", { onChange(l) }) { l = l.copy(widthPercent = it.roundToInt()) } }
-                GroupItem(2, 3) { SlideRow(R.drawable.ic_format_line_spacing, stringResource(R.string.line_spacing), l.spacing.toString(), l.spacing, ScriptLook.SPACING_MIN..ScriptLook.SPACING_MAX, "spacing", { onChange(l) }) { l = l.copy(spacing = (it * TEN).roundToInt() / TEN) } }
+                GroupItem(0, TEXT_ROWS) { SlideRow(R.drawable.ic_format_size, stringResource(R.string.text_size), l.size.toString(), l.size.toFloat(), ScriptLook.SIZE.first.toFloat()..ScriptLook.SIZE.last.toFloat(), "size", { onChange(l) }) { l = l.copy(size = it.roundToInt()) } }
+                GroupItem(1, TEXT_ROWS) { SlideRow(R.drawable.ic_arrow_range, stringResource(R.string.text_width), stringResource(R.string.percent, l.widthPercent), l.widthPercent.toFloat(), ScriptLook.WIDTH.first.toFloat()..ScriptLook.WIDTH.last.toFloat(), "width", { onChange(l) }) { l = l.copy(widthPercent = it.roundToInt()) } }
+                GroupItem(2, TEXT_ROWS) { SlideRow(R.drawable.ic_format_line_spacing, stringResource(R.string.line_spacing), l.spacing.toString(), l.spacing, ScriptLook.SPACING_MIN..ScriptLook.SPACING_MAX, "spacing", { onChange(l) }) { l = l.copy(spacing = (it * TEN).roundToInt() / TEN) } }
                 Spacer(Modifier.height(sp.xl))
             }
         }
@@ -116,6 +116,7 @@ fun ScriptLookContent(look: ScriptLook, onBack: () -> Unit, onColours: () -> Uni
 }
 
 private const val STEP = 5
+private const val TEXT_ROWS = 3
 private const val TEN = 10f
 
 @Composable
@@ -130,7 +131,10 @@ private fun SlideRow(icon: Int, title: String, value: String, v: Float, range: C
                 Text(value, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        ValueSlider(v, range, Modifier.semantics { contentDescription = title; stateDescription = value }.testTag("slider_$tag"), onDone = onDone, onMove = onMove)
+        ValueSlider(v, range, Modifier.semantics {
+            contentDescription = title
+            stateDescription = value
+        }.testTag("slider_$tag"), onDone = onDone, onMove = onMove)
     }
 }
 
@@ -142,7 +146,10 @@ fun PairRow(look: ScriptLook, modifier: Modifier = Modifier, onOwn: (() -> Unit)
     FlowRow(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(LocalSpacing.current.s)) {
         ScriptPairs.forEachIndexed { i, p ->
             val on = p.first.toArgb() == look.back && p.second.toArgb() == look.text
-            Box(Modifier.size(Dimens.touchTarget).selectable(on, role = Role.RadioButton) { haptics.tick(); onPick(p) }.semantics { contentDescription = names[i] }.testTag("pair_$i"), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(Dimens.touchTarget).selectable(on, role = Role.RadioButton) {
+                haptics.tick()
+                onPick(p)
+            }.semantics { contentDescription = names[i] }.testTag("pair_$i"), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier.size(Dimens.pair).clip(if (on) AppShape.pairOn else CircleShape).background(p.first)
                         .border(if (on) Dimens.ring else Dimens.hairline, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, if (on) AppShape.pairOn else CircleShape),

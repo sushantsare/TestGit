@@ -239,13 +239,18 @@ class CameraTest {
         if (now().cam.wide) record(2_500)?.let { u -> facts(u, "3x4").let { f -> check("3:4 video $f", tablet || f.shape(3, 4)) } } else problem("shape did not change")
         option("opt_shape")
 
-        // front and back
-        val was = now().cam.front
-        tap("flip")
-        Thread.sleep(3_500)
-        shot("flipped")
-        Log.i("Walk", "flip $was -> ${now().cam.front}")
-        if (now().cam.front != was) tap("flip")
+        // front and back, where there are two (the emulator can have one camera: then there is no button)
+        if (at("flip") != null) {
+            val was = now().cam.front
+            tap("flip")
+            Thread.sleep(3_500)
+            shot("flipped")
+            check("flip changes the camera", now().cam.front != was)
+            tap("flip")
+            Thread.sleep(2_500)
+        } else {
+            Log.i("Walk", "one camera, no flip button")
+        }
 
         // swapped, line dragged, then horizontal
         option("opt_swap")
@@ -289,18 +294,33 @@ class CameraTest {
         until(8_000) { videos().size == 1 }
         check("a key records and stops: ${videos().size}", videos().size == 1)
 
+        // a remote that sends Enter, right after a touch: Android would swallow the first one
+        runBlocking { app.settings.setKeys(mapOf(KeyEvent.KEYCODE_ENTER to KeyAction.RECORD)) }
+        Thread.sleep(1_500)
+        tap("zoom")
+        val had = videos().size
+        key(KeyEvent.KEYCODE_ENTER)
+        if (wait("timer", 20_000)) {
+            Thread.sleep(2_500)
+            at("script")?.let { drag(it.exactCenterX(), it.exactCenterY(), it.exactCenterY() + 100f) }
+            key(KeyEvent.KEYCODE_ENTER)
+            gone("timer")
+        }
+        until(8_000) { videos().size == had + 1 }
+        check("Enter from a remote records and stops", videos().size == had + 1)
+
         // leaving the app while recording keeps the video
         Thread.sleep(1_500)
         tap("record", 0)
         if (wait("timer", 20_000)) {
             Thread.sleep(3_000)
             scenario.moveToState(State.CREATED)
-            until(10_000) { videos().size == 2 }
+            until(10_000) { videos().size == 3 }
             Thread.sleep(1_500)
             scenario.moveToState(State.RESUMED)
             Thread.sleep(4_000)
         }
-        check("video kept when the app is left: ${videos().size}", videos().size == 2)
+        check("video kept when the app is left: ${videos().size}", videos().size == 3)
         videos().firstOrNull()?.let { u -> facts(u, "left").let { check("and it plays $it", it.seconds > 1) } }
         wait("record")
         shot("after_leaving")
@@ -315,8 +335,8 @@ class CameraTest {
             tap("delete_video")
             shot("video_delete")
             tap("dialog_yes")
-            until(8_000) { videos().size == 1 }
-            check("video deleted", videos().size == 1)
+            until(8_000) { videos().size == 2 }
+            check("video deleted", videos().size == 2)
             check("back on the camera", wait("camera"))
         }
         end()

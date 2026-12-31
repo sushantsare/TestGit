@@ -91,7 +91,10 @@ fun EditScreen(vm: AppVm, startId: Long) {
         if (!loaded) {
             vm.byId(id)?.let {
                 title.setTextAndPlaceCursorAtEnd(it.title)
-                body.edit { replace(0, length, it.body); selection = TextRange.Zero }
+                body.edit {
+                    replace(0, length, it.body)
+                    selection = TextRange.Zero
+                }
                 body.undoState.clearHistory()
                 title.undoState.clearHistory()
             }

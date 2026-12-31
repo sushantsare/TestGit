@@ -162,8 +162,14 @@ private fun AddMenu(open: Boolean, onOpen: (Boolean) -> Unit, act: ScriptsAction
             }
         },
     ) {
-        FloatingActionButtonMenuItem(onClick = { onOpen(false); act.new() }, text = { Text(stringResource(R.string.type_or_paste)) }, icon = { Icon(painterResource(R.drawable.ic_keyboard), null) }, modifier = Modifier.testTag("add_type"))
-        FloatingActionButtonMenuItem(onClick = { onOpen(false); act.file() }, text = { Text(stringResource(R.string.open_file)) }, icon = { Icon(painterResource(R.drawable.ic_file_open), null) }, modifier = Modifier.testTag("add_file"))
+        FloatingActionButtonMenuItem(onClick = {
+            onOpen(false)
+            act.new()
+        }, text = { Text(stringResource(R.string.type_or_paste)) }, icon = { Icon(painterResource(R.drawable.ic_keyboard), null) }, modifier = Modifier.testTag("add_type"))
+        FloatingActionButtonMenuItem(onClick = {
+            onOpen(false)
+            act.file()
+        }, text = { Text(stringResource(R.string.open_file)) }, icon = { Icon(painterResource(R.drawable.ic_file_open), null) }, modifier = Modifier.testTag("add_file"))
     }
 }
 
@@ -190,10 +196,16 @@ private fun ScriptItem(i: Int, count: Int, r: ScriptRow, now: Long, act: Scripts
             Box(Modifier.padding(end = sp.xs)) {
                 PlainIcon(R.drawable.ic_more_vert, stringResource(R.string.more_for, title), "more_$i", content = MaterialTheme.colorScheme.onSurfaceVariant) { menu = true }
                 DropdownMenu(menu, { menu = false }, shape = AppShape.menu, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                    DropdownMenuItem({ Text(stringResource(R.string.edit)) }, { menu = false; act.edit(r.id) }, leadingIcon = { Icon(painterResource(R.drawable.ic_edit), null) }, modifier = Modifier.widthIn(min = Dimens.menuWidth).testTag("edit"))
+                    DropdownMenuItem({ Text(stringResource(R.string.edit)) }, {
+                        menu = false
+                        act.edit(r.id)
+                    }, leadingIcon = { Icon(painterResource(R.drawable.ic_edit), null) }, modifier = Modifier.widthIn(min = Dimens.menuWidth).testTag("edit"))
                     val red = MaterialTheme.colorScheme.error
                     DropdownMenuItem(
-                        { Text(stringResource(R.string.delete)) }, { menu = false; act.delete(r.id) }, leadingIcon = { Icon(painterResource(R.drawable.ic_delete), null) },
+                        { Text(stringResource(R.string.delete)) }, {
+                            menu = false
+                            act.delete(r.id)
+                        }, leadingIcon = { Icon(painterResource(R.drawable.ic_delete), null) },
                         colors = MenuDefaults.itemColors(textColor = red, leadingIconColor = red), modifier = Modifier.testTag("delete"),
                     )
                 }
