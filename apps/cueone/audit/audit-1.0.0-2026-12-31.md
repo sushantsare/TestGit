@@ -11,9 +11,9 @@ What only a real phone can show is listed at the end; those points are not count
 |---|---|
 | Unit tests (scroll speed, text files, settings, space, sliders) | passed |
 | Every screen walked by a test: Android 17 phone, Android 16 phone, Android 17 tablet | passed on all three |
-| Google accessibility checks, light and dark (all pages except the live camera) | passed |
+| Google accessibility checks, light and dark (9 pages; not the live camera, last video and guide) | passed |
 | Videos really recorded and measured: 9:16, 3:4, 16:9, with sound | right shape and sound |
-| Real use (16 checks: Do Not Disturb on and back, Home, power button, a call, the app killed while recording, turning the phone) | passed |
+| Real use (13 checks: Do Not Disturb on and back, Home, power button, a call, the app killed while recording, turning the phone) | passed |
 | Crash crawl, 5,000 random events + 2,000 on the release app | 0 crashes, 0 freezes |
 | Memory leaks / slow work on the main thread | 0 / 0 |
 | Android Lint | 0 errors, 4 harmless warnings (newer Gradle patch, two plural hints, one folder name) |
