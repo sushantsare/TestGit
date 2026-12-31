@@ -54,6 +54,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.sushant.cueone.BuildConfig
 import com.sushant.cueone.camera.CamVm
+import com.sushant.cueone.ui.components.ApplyBarIcons
 import com.sushant.cueone.ui.screens.AboutScreen
 import com.sushant.cueone.ui.screens.CameraScreen
 import com.sushant.cueone.ui.screens.ColoursScreen
@@ -105,6 +106,7 @@ fun NavHostController.root(route: String) {
 
 @Composable
 fun AppRoot(vm: AppVm, cam: CamVm, pendingRoute: String?, onRouteConsumed: () -> Unit) {
+    ApplyBarIcons()
     val nav = rememberNavController()
     val host = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()

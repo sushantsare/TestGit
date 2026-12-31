@@ -58,6 +58,7 @@ import com.sushant.cueone.ui.LocalNav
 import com.sushant.cueone.ui.LocalSnack
 import com.sushant.cueone.ui.components.ConfirmDialog
 import com.sushant.cueone.ui.components.PlainIcon
+import com.sushant.cueone.ui.components.UseBarIcons
 import com.sushant.cueone.ui.theme.AppTheme
 import com.sushant.cueone.ui.theme.Dimens
 import com.sushant.cueone.ui.theme.LocalCamColors
@@ -114,6 +115,7 @@ fun VideoScreen(cam: CamVm) {
 fun VideoContent(title: String, exists: Boolean, playing: Boolean, onBack: () -> Unit, onPlay: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit, video: @Composable (Modifier) -> Unit) {
     val sp = LocalSpacing.current
     val cc = LocalCamColors.current
+    UseBarIcons(statusDark = false, navDark = false)
     Column(Modifier.fillMaxSize().background(cc.black).windowInsetsPadding(WindowInsets.safeDrawing).testTag("video_screen")) {
         Row(Modifier.fillMaxWidth().padding(sp.xs), verticalAlignment = Alignment.CenterVertically) {
             PlainIcon(R.drawable.ic_arrow_back, stringResource(R.string.cd_back), "back", content = cc.onVideo, onClick = onBack)

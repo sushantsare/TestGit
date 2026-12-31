@@ -18,6 +18,7 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle.State
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -269,6 +270,7 @@ class CameraTest {
             record(2_500) {
                 shot("recording_horizontal")
                 scenario.onActivity { check("cannot turn while recording", it.requestedOrientation == ActivityInfo.SCREEN_ORIENTATION_LOCKED) }
+                lightClock("horizontal")
             }?.let { u -> facts(u, "16x9").let { f -> check("16:9 video $f", f.shape(16, 9)) } }
             tap("options")
             shot("options_horizontal")
@@ -334,6 +336,7 @@ class CameraTest {
         if (wait("video_screen")) {
             Thread.sleep(1_500)
             shot("video")
+            lightClock("last video")
             tap("play")
             shot("video_playing")
             tap("delete_video")
@@ -368,6 +371,9 @@ class CameraTest {
         }
         end()
     }
+
+    /** White clock and battery on the black screen, although the theme is light. */
+    private fun lightClock(where: String) = scenario.onActivity { check("clock can be read, $where", !WindowCompat.getInsetsController(it.window, it.window.decorView).isAppearanceLightStatusBars) }
 
     private fun option(tag: String) {
         if (at("options_sheet") == null) tap("options")

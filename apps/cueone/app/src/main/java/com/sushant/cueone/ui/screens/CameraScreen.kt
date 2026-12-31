@@ -94,7 +94,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.core.net.toUri
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -117,6 +116,7 @@ import com.sushant.cueone.ui.components.ConfirmDialog
 import com.sushant.cueone.ui.components.MainButton
 import com.sushant.cueone.ui.components.PlainIcon
 import com.sushant.cueone.ui.components.ScriptPane
+import com.sushant.cueone.ui.components.UseBarIcons
 import com.sushant.cueone.ui.components.rememberHaptics
 import com.sushant.cueone.ui.go
 import com.sushant.cueone.ui.theme.AppShape
@@ -293,7 +293,7 @@ fun CameraContent(ui: CamUi, look: ScriptLook, cam: CamSettings, level: () -> Fl
         // script half: its colour reaches the screen's edge, its text never goes under the clock or the gesture bar
         val sx = if (side && !scriptFirst) total - scriptLen else Dimens.zero
         val sy = if (!side && !scriptFirst) total - scriptLen else Dimens.zero
-        StatusIcons(dark = !side && scriptFirst && Logic.luminance(look.back) > HALF, navDark = !side && !scriptFirst && Logic.luminance(look.back) > HALF)
+        UseBarIcons(statusDark = !side && scriptFirst && Logic.luminance(look.back) > HALF, navDark = !side && !scriptFirst && Logic.luminance(look.back) > HALF)
         Box(
             Modifier.offset(sx, if (side) top else sy).size(if (side) scriptLen else maxWidth, if (side) maxHeight - top else scriptLen).background(Color(look.back))
                 .padding(
@@ -591,23 +591,6 @@ private fun KeepScreenOn(activity: Activity?) {
     DisposableEffect(activity) {
         activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         onDispose { activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
-    }
-}
-
-/** The clock stays readable on a white script; everything goes back when he leaves. */
-@Composable
-private fun StatusIcons(dark: Boolean, navDark: Boolean) {
-    val view = LocalView.current
-    val window = LocalActivity.current?.window ?: return
-    DisposableEffect(dark, navDark) {
-        val c = WindowCompat.getInsetsController(window, view)
-        val before = c.isAppearanceLightStatusBars to c.isAppearanceLightNavigationBars
-        c.isAppearanceLightStatusBars = dark
-        c.isAppearanceLightNavigationBars = navDark
-        onDispose {
-            c.isAppearanceLightStatusBars = before.first
-            c.isAppearanceLightNavigationBars = before.second
-        }
     }
 }
 
