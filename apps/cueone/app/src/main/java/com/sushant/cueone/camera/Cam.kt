@@ -197,6 +197,7 @@ class Cam(private val context: Context) {
         c.startFocusAndMetering(FocusMeteringAction.Builder(middle, all).setLockingMode(all).disableAutoCancel().build())
     }
 
+    /** [onStart] comes when the first moment is really in the file, not when the recorder was asked: he starts to speak on it. */
     fun start(onStart: () -> Unit, onStatus: (seconds: Long, level: Float) -> Unit, onDone: (Finished) -> Unit): Boolean {
         val vc = capture ?: return false
         if (recording != null) return false
@@ -210,11 +211,16 @@ class Cam(private val context: Context) {
         val pending = vc.output.prepareRecording(context, out)
         val sound = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         val ready = if (sound) pending.withAudioEnabled() else pending
+        var running = false
         recording = ready.start(ContextCompat.getMainExecutor(context)) { e ->
             when (e) {
-                is VideoRecordEvent.Start -> onStart()
-
-                is VideoRecordEvent.Status -> onStatus(e.recordingStats.recordedDurationNanos / NANOS, e.recordingStats.audioStats.audioAmplitude.toFloat())
+                is VideoRecordEvent.Status -> {
+                    if (!running && e.recordingStats.recordedDurationNanos > 0) {
+                        running = true
+                        onStart()
+                    }
+                    onStatus(e.recordingStats.recordedDurationNanos / NANOS, e.recordingStats.audioStats.audioAmplitude.toFloat())
+                }
 
                 is VideoRecordEvent.Finalize -> {
                     recording = null

@@ -79,6 +79,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -233,7 +234,9 @@ fun CameraScreen(vm: AppVm, cam: CamVm, id: Long) {
             )
         }
         if (options) {
-            OptionsSheet(c, info, locked, onClose = { options = false }, act = OptionActions(
+            // side by side or one above the other: the window decides, the same way as the screen itself (tablets have no turn button)
+            val side = LocalWindowInfo.current.containerSize.let { it.width > it.height }
+            OptionsSheet(c.copy(horizontal = side), info, locked, onClose = { options = false }, act = OptionActions(
                 wide = { cam.setCam { it.copy(wide = !it.wide) } },
                 turn = {
                     options = false
@@ -241,7 +244,7 @@ fun CameraScreen(vm: AppVm, cam: CamVm, id: Long) {
                 },
                 swap = {
                     options = false
-                    cam.setCam { if (it.horizontal) it.copy(swapH = !it.swapH) else it.copy(swapV = !it.swapV) }
+                    cam.setCam { if (side) it.copy(swapH = !it.swapH) else it.copy(swapV = !it.swapV) }
                 },
                 grid = { cam.setCam { it.copy(grid = !it.grid) } }, steady = { cam.setCam { it.copy(steady = !it.steady) } }, lock = { cam.toggleLock() },
                 settings = {

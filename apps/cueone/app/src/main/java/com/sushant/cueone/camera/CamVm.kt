@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.SystemClock
 import android.util.Log
 import android.util.Size
 import android.view.KeyEvent
@@ -98,6 +99,7 @@ class CamVm(application: Application) : AndroidViewModel(application) {
     private var metering: Job? = null
     private var counting: Job? = null
     private var stopWanted = false
+    private var startedAt = 0L
 
     init { viewModelScope.launch { loadLast() } }
 
@@ -204,6 +206,7 @@ class CamVm(application: Application) : AndroidViewModel(application) {
             stopMeter() // one user of the microphone at a time
             val ok = cam.start(
                 onStart = {
+                    startedAt = SystemClock.elapsedRealtime()
                     _phase.value = Phase.Recording
                     Diagnostics.count(app, "recording_started")
                     Log.i(Mics.TAG, "recording started")
@@ -235,7 +238,11 @@ class CamVm(application: Application) : AndroidViewModel(application) {
                 idle()
             }
 
-            Phase.Recording -> cam.stop()
+            Phase.Recording -> {
+                // Stop is where Cancel was: a press in the first moment was meant for Cancel
+                if (SystemClock.elapsedRealtime() - startedAt < CANCEL_MS) stopWanted = true
+                cam.stop()
+            }
 
             Phase.Idle -> Unit
         }
@@ -358,6 +365,7 @@ class CamVm(application: Application) : AndroidViewModel(application) {
 
     companion object {
         const val REMOTE = 10_000
+        private const val CANCEL_MS = 600L
         private const val STOP_MS = 5_000L
         private const val COUNT = 3
         private const val COUNT_MS = 1_000L

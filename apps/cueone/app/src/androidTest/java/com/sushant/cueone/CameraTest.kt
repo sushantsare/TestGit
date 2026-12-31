@@ -146,10 +146,12 @@ class CameraTest {
         return f
     }
 
-    private fun record(ms: Long, during: () -> Unit = {}): Uri? {
+    private fun record(ms: Long, counting: () -> Unit = {}, during: () -> Unit = {}): Uri? {
         val before = videos().size
         Thread.sleep(1_500)
-        if (!tap("record", 0) || !wait("timer", 20_000)) return null
+        if (!tap("record", 0)) return null
+        counting()
+        if (!wait("timer", 20_000)) return null
         during()
         Thread.sleep(ms)
         tap("record", 0)
@@ -195,16 +197,16 @@ class CameraTest {
         tap("record", 300)
         if (wait("dialog_no")) shot("silence_question")
         tap("dialog_no", 0)
-        if (wait("count")) shot("counting")
-        // Cancel leaves no video
+        // Cancel leaves no video (no picture before it: that takes longer than the countdown on a slow emulator)
         tap("cancel_count")
         gone("count")
         Thread.sleep(3_500)
         check("cancel leaves no video", videos().isEmpty() && at("timer") == null)
+        check("and the camera is ready again", at("record") != null)
 
         // vertical 9:16 with Do Not Disturb allowed
         shell("cmd notification allow_dnd ${app.packageName}")
-        val first = record(2_500) {
+        val first = record(2_500, counting = { shot("counting") }) {
             shot("recording")
             check("Do Not Disturb on while recording: ${nm.currentInterruptionFilter}", nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALARMS)
             Thread.sleep(4_000)
@@ -253,8 +255,10 @@ class CameraTest {
         }
 
         // swapped, line dragged, then horizontal
+        val before = at("script")
         option("opt_swap")
         Thread.sleep(1_500)
+        check("swap moves the script: $before -> ${at("script")}", before != null && at("script").let { it != null && (it.left != before.left || it.top != before.top) })
         shot("swapped")
         at("drag_line")?.let { l -> drag(l.exactCenterX(), l.exactCenterY(), l.exactCenterY() + 250f) } ?: problem("no line to drag")
         shot("line_dragged")
