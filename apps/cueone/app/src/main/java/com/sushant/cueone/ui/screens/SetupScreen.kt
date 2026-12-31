@@ -249,7 +249,7 @@ private fun MiniApp(look: ScriptLook, modifier: Modifier) {
     val cc = LocalCamColors.current
     Column(modifier.width(Dimens.miniWidth).clip(AppShape.mini).background(cc.black).border(Dimens.hairline, MaterialTheme.colorScheme.outlineVariant, AppShape.mini).clearAndSetSemantics { }, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(Dimens.miniScript).background(Color(look.back)).padding(sp.l).clipToBounds()) {
-            CapFontScale(1f) { Text(stringResource(R.string.sample), style = scriptStyle(MINI_SIZE, look.spacing), color = Color(look.text), modifier = Modifier.wrapContentHeight(Alignment.Top, unbounded = true)) }
+            CapFontScale(1f) { Text(stringResource(R.string.sample), style = scriptStyle(MINI_SIZE, look.spacing), color = Color(look.text), maxLines = MINI_LINES, modifier = Modifier.wrapContentHeight(Alignment.Top, unbounded = true)) }
         }
         Box(Modifier.padding(vertical = sp.m).size(Dimens.miniVideoWidth, Dimens.miniVideoHeight).clip(AppShape.video).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.ic_person_filled), null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(Dimens.iconHero))
@@ -259,3 +259,4 @@ private fun MiniApp(look: ScriptLook, modifier: Modifier) {
 }
 
 private const val MINI_SIZE = 15
+private const val MINI_LINES = 6 // whole lines only, nothing cut

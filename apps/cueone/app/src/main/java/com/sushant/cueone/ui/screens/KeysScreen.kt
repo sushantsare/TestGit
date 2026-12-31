@@ -33,10 +33,12 @@ import com.sushant.cueone.data.KeyAction
 import com.sushant.cueone.ui.AppVm
 import com.sushant.cueone.ui.LocalNav
 import com.sushant.cueone.ui.components.Chevron
+import com.sushant.cueone.ui.components.DialogKeys
 import com.sushant.cueone.ui.components.GroupRow
 import com.sushant.cueone.ui.components.QuietButton
 import com.sushant.cueone.ui.components.ScreenScaffold
 import com.sushant.cueone.ui.components.SectionLabel
+import com.sushant.cueone.ui.components.testIds
 import com.sushant.cueone.ui.theme.LocalSpacing
 
 private const val NONE = "NONE"
@@ -53,9 +55,12 @@ fun KeysScreen(vm: AppVm, cam: CamVm) {
     KeysContent(s.keys, onBack = { nav.popBackStack() }, onKey = { editing = it }, onAdd = { cam.learn(true) })
     if (learning) {
         AlertDialog(
-            onDismissRequest = { cam.learn(false) }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            onDismissRequest = { cam.learn(false) }, modifier = Modifier.testIds(), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             icon = { Icon(painterResource(R.drawable.ic_settings_remote), null, tint = MaterialTheme.colorScheme.primary) },
-            title = { Text(stringResource(R.string.press_title), style = MaterialTheme.typography.titleLarge) }, text = { Text(stringResource(R.string.press_body), style = MaterialTheme.typography.bodyMedium) },
+            title = { Text(stringResource(R.string.press_title), style = MaterialTheme.typography.titleLarge) }, text = {
+                DialogKeys(cam::onKey)
+                Text(stringResource(R.string.press_body), style = MaterialTheme.typography.bodyMedium)
+            },
             confirmButton = { QuietButton(stringResource(R.string.cancel), "learn_cancel") { cam.learn(false) } },
         )
     }

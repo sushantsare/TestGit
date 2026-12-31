@@ -59,6 +59,7 @@ import com.sushant.cueone.ui.components.ScreenScaffold
 import com.sushant.cueone.ui.components.SectionLabel
 import com.sushant.cueone.ui.components.ThemeChoice
 import com.sushant.cueone.ui.components.rememberHaptics
+import com.sushant.cueone.ui.components.testIds
 import com.sushant.cueone.ui.go
 import com.sushant.cueone.ui.theme.Dimens
 import com.sushant.cueone.ui.theme.LocalSpacing
@@ -138,7 +139,7 @@ fun SettingsContent(s: Settings, mic: String, silent: Boolean, act: SettingsActi
 /** One choice from a short list. */
 @Composable
 fun ChoiceSheet(title: String, options: List<Pair<String, String>>, selected: String, onClose: () -> Unit, footer: @Composable () -> Unit = {}, onPick: (String) -> Unit) {
-    ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, sheetMaxWidth = Dimens.sheetMax) {
+    ModalBottomSheet(onDismissRequest = onClose, modifier = Modifier.testIds(), sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, sheetMaxWidth = Dimens.sheetMax) {
         ChoiceList(title, options, selected, footer) {
             onPick(it)
             onClose()

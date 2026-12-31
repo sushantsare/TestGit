@@ -43,6 +43,7 @@ import com.sushant.cueone.R
 import com.sushant.cueone.camera.CamInfo
 import com.sushant.cueone.data.CamSettings
 import com.sushant.cueone.ui.components.rememberHaptics
+import com.sushant.cueone.ui.components.testIds
 import com.sushant.cueone.ui.theme.AppShape
 import com.sushant.cueone.ui.theme.CapFontScale
 import com.sushant.cueone.ui.theme.Dimens
@@ -57,7 +58,7 @@ private class Opt(val tag: String, val icon: Int, val label: String, val on: Boo
 
 @Composable
 fun OptionsSheet(c: CamSettings, info: CamInfo, locked: Boolean, onClose: () -> Unit, act: OptionActions) {
-    ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, sheetMaxWidth = Dimens.sheetMax) {
+    ModalBottomSheet(onDismissRequest = onClose, modifier = Modifier.testIds(), sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, sheetMaxWidth = Dimens.sheetMax) {
         OptionsContent(c, info, locked, act)
     }
 }

@@ -163,7 +163,7 @@ class CamVm(application: Application) : AndroidViewModel(application) {
             Phase.Idle -> viewModelScope.launch {
                 if (!cam.info.value.ready) return@launch
                 val c = settings.value.cam
-                val left = Logic.minutesLeft(Cam.freeBytes(), c.height, c.fps)
+                val left = Logic.minutesLeft(withContext(Dispatchers.IO) { Cam.freeBytes() }, c.height, c.fps)
                 if (left < LOW_MINUTES) _ask.value = Ask.LowSpace(left) else askSilence()
             }
 

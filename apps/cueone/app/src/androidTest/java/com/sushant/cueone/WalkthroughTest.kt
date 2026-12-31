@@ -1,17 +1,11 @@
 package com.sushant.cueone
 
 import android.Manifest
-import android.app.NotificationManager
-import android.content.ContentUris
 import android.content.Intent
-import android.content.pm.ActivityInfo
-import android.media.MediaExtractor
-import android.media.MediaFormat
-import android.media.MediaMetadataRetriever
 import android.net.Uri
-import android.provider.MediaStore
 import android.util.Log
 import android.view.KeyEvent
+import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -21,7 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeRight
 import androidx.lifecycle.Lifecycle.State
 import androidx.test.core.app.ActivityScenario
@@ -49,7 +43,7 @@ import org.junit.runner.RunWith
 
 /**
  * Uses the app like he does and saves a picture of every screen. Problems are collected, so one run shows them all.
- * The camera is the emulator's virtual one; the recordings are real files that are opened and checked.
+ * The camera screen is in [CameraTest]: its sound level never rests, and this kind of test waits for a still screen.
  */
 @RunWith(AndroidJUnit4::class)
 class WalkthroughTest {
@@ -58,7 +52,6 @@ class WalkthroughTest {
     private val inst get() = InstrumentationRegistry.getInstrumentation()
     private lateinit var scenario: ActivityScenario<MainActivity>
     private val problems = mutableListOf<String>()
-    private val tablet get() = app.resources.configuration.smallestScreenWidthDp >= 600
 
     private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun problem(what: String) {
@@ -100,48 +93,6 @@ class WalkthroughTest {
         settle(1_000)
     }
     private fun now() = runBlocking { app.settings.flow.first() }
-
-    private fun videos(): List<Uri> = app.contentResolver
-        .query(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.Video.Media._ID), "${MediaStore.Video.Media.DISPLAY_NAME} LIKE 'CueOne %'", null, "_id DESC")!!
-        .use { c -> buildList { while (c.moveToNext()) add(ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, c.getLong(0))) } }
-
-    private class Facts(val seconds: Float, val width: Int, val height: Int, val sound: Boolean) {
-        override fun toString() = "${width}x$height ${seconds}s sound=$sound"
-    }
-
-    private fun facts(u: Uri): Facts {
-        val m = MediaMetadataRetriever()
-        m.setDataSource(app, u)
-        fun i(k: Int) = m.extractMetadata(k)?.toIntOrNull() ?: 0
-        val turned = i(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION) % 180 != 0
-        val w = i(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
-        val h = i(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
-        val x = MediaExtractor().apply { setDataSource(app, u, null) }
-        val sound = (0 until x.trackCount).any { x.getTrackFormat(it).getString(MediaFormat.KEY_MIME).orEmpty().startsWith("audio/") }
-        x.release()
-        val f = Facts(i(MediaMetadataRetriever.METADATA_KEY_DURATION) / 1000f, if (turned) h else w, if (turned) w else h, sound)
-        Log.i("Walk", "video $f")
-        m.getFrameAtTime(500_000)?.let { Shots.save("frame_${f.width}x${f.height}", it) }
-        m.release()
-        return f
-    }
-
-    /** Records for [ms] and gives back the new video. */
-    private fun record(ms: Long, during: () -> Unit = {}): Uri? {
-        val before = videos().size
-        if (!waitTag("record", 15_000)) return null
-        settle(1_500)
-        compose.onNodeWithTag("record").performClick()
-        if (!waitTag("timer", 20_000)) return null
-        during()
-        Thread.sleep(ms)
-        compose.onNodeWithTag("record").performClick()
-        if (!gone("timer", 20_000)) return null
-        settle(1_500)
-        val v = videos()
-        check("one new video, not ${v.size - before}", v.size == before + 1)
-        return v.firstOrNull()
-    }
 
     @Before fun fresh() {
         runBlocking {
@@ -233,142 +184,6 @@ class WalkthroughTest {
         finish()
     }
 
-    @Test fun recordForReal() {
-        grant()
-        runBlocking {
-            app.settings.setSetupDone(true)
-            app.db.scripts().put(MainActivity.samples(1).first())
-        }
-        videos().forEach { app.contentResolver.delete(it, null, null) }
-        scenario = ActivityScenario.launch(MainActivity::class.java)
-        click("script_0")
-        waitTag("record", 15_000)
-        settle(3_000)
-        shot("camera_ready")
-        // first time: the Do Not Disturb question; "Not now" records at once
-        compose.onNodeWithTag("record").performClick()
-        waitTag("dialog_no")
-        shot("silence_question")
-        compose.onNodeWithTag("dialog_no").performClick()
-        if (waitTag("count")) {
-            shot("counting")
-            // Cancel leaves no video
-            runCatching { compose.onNodeWithTag("cancel_count").performClick() }.onFailure { problem("cancel came too late") }
-        }
-        gone("count")
-        settle(2_000)
-        check("cancel leaves no video", videos().isEmpty())
-
-        // vertical 9:16 with Do Not Disturb allowed
-        shell("cmd notification allow_dnd ${app.packageName}")
-        val nm = app.getSystemService(NotificationManager::class.java)
-        val first = record(3_000) {
-            shot("recording")
-            check("Do Not Disturb on while recording: ${nm.currentInterruptionFilter}", nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALARMS)
-            Thread.sleep(2_000)
-            shot("recording_scrolled")
-            compose.onNodeWithTag("script").performTouchInput { swipeDown(startY = centerY, endY = centerY + 200f) }
-            settle()
-            shot("recording_swiped_back")
-        }
-        check("Do Not Disturb off again: ${nm.currentInterruptionFilter}", nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL)
-        shot("saved")
-        if (first == null) {
-            problem("no first video")
-        } else {
-            val f = facts(first)
-            check("9:16 video $f", tablet || f.height * 9 == f.width * 16)
-            check("long enough $f", f.seconds > 4)
-            check("has sound $f", f.sound)
-        }
-
-        // options, 3:4
-        click("options")
-        shot("options")
-        click("opt_grid")
-        click("opt_lock")
-        back()
-        shot("camera_grid_locked")
-        click("zoom")
-        click("options")
-        click("opt_shape")
-        back()
-        settle(3_000)
-        shot("camera_3x4")
-        if (now().cam.wide) record(2_500)?.let { u -> facts(u).let { f -> check("3:4 video $f", tablet || f.height * 3 == f.width * 4) } } else Log.i("Walk", "this camera has no 3:4")
-        runBlocking { app.settings.setCam(now().cam.copy(wide = false)) }
-        settle(2_000)
-
-        // swapped, then horizontal
-        click("options")
-        click("opt_swap")
-        settle(1_500)
-        shot("camera_swapped")
-        if (!tablet) {
-            click("options")
-            click("opt_turn")
-            settle(4_000)
-            shot("camera_horizontal")
-            record(2_500) {
-                shot("recording_horizontal")
-                scenario.onActivity { check("cannot turn while recording", it.requestedOrientation == ActivityInfo.SCREEN_ORIENTATION_LOCKED) }
-            }?.let { u -> facts(u).let { f -> check("16:9 video $f", f.width * 9 == f.height * 16) } }
-            click("options")
-            shot("options_horizontal")
-            click("opt_turn")
-            settle(3_000)
-        }
-
-        // keys: faster by default, then one that records
-        val pace = now().look.wpm
-        key(KeyEvent.KEYCODE_VOLUME_UP)
-        check("volume up is faster", now().look.wpm == pace + ScriptLook.WPM_STEP)
-        runBlocking { app.settings.setKeys(mapOf(KeyEvent.KEYCODE_VOLUME_DOWN to KeyAction.RECORD)) }
-        settle()
-        val n = videos().size
-        key(KeyEvent.KEYCODE_VOLUME_DOWN)
-        if (waitTag("timer", 20_000)) {
-            Thread.sleep(2_000)
-            key(KeyEvent.KEYCODE_VOLUME_DOWN)
-            gone("timer", 20_000)
-        }
-        settle(1_500)
-        check("a key records and stops", videos().size == n + 1)
-
-        // leaving the app while recording keeps the video
-        val m = videos().size
-        settle(1_500)
-        compose.onNodeWithTag("record").performClick()
-        if (waitTag("timer", 20_000)) {
-            Thread.sleep(2_500)
-            scenario.moveToState(State.CREATED)
-            Thread.sleep(2_500)
-            scenario.moveToState(State.RESUMED)
-            settle(3_000)
-        }
-        check("video kept when the app is left", videos().size == m + 1)
-        videos().firstOrNull()?.let { u -> facts(u).let { check("and it plays $it", it.seconds > 1) } }
-        check("camera is back", has("record"))
-        shot("camera_after_leaving")
-
-        // last video: play, delete
-        click("last_video")
-        waitTag("video_screen")
-        settle(1_500)
-        shot("video")
-        click("play")
-        settle(1_000)
-        shot("video_playing")
-        val k = videos().size
-        click("delete_video")
-        shot("video_delete")
-        click("dialog_yes")
-        settle(1_500)
-        check("video deleted", videos().size == k - 1)
-        check("back on the camera", has("camera"))
-        finish()
-    }
-
     @Test fun settingsAndLooks() {
         grant()
         runBlocking {
@@ -393,7 +208,7 @@ class WalkthroughTest {
         check("manual", !now().look.auto)
         shot("look_manual")
         click("scroll_0")
-        runCatching { compose.onNodeWithTag("slider_size").performScrollTo().performTouchInput { swipeRight() } }.onFailure { problem("size slider") }
+        runCatching { compose.onNodeWithTag("slider_size").performScrollTo().performTouchInput { slide() } }.onFailure { problem("size slider") }
         settle()
         check("size slider saves ${now().look.size}", now().look.size == ScriptLook.SIZE.last)
         shot("look_big")
@@ -403,8 +218,9 @@ class WalkthroughTest {
         click("back_2")
         check("colours saved", now().look.text == 0xFFFFE9A8.toInt() && now().look.back == 0xFF10233A.toInt())
         shot("colours_picked")
-        runCatching { compose.onNodeWithTag("slider_text_hue").performScrollTo().performTouchInput { swipeRight() } }.onFailure { problem("hue slider") }
+        runCatching { compose.onNodeWithTag("slider_text_hue").performScrollTo().performTouchInput { slide() } }.onFailure { problem("hue slider") }
         settle()
+        check("hue changes the text colour", now().look.text != 0xFFFFE9A8.toInt())
         shot("colours_hue")
         back()
         back()
@@ -443,9 +259,8 @@ class WalkthroughTest {
             shell("settings put system font_scale $f")
             scenario.recreate()
             settle(1_500)
-            listOf("home", "edit/$id", "settings", "script", "colours", "keys", "theme", "about", "camera/$id").forEach { r ->
+            listOf("home", "edit/$id", "settings", "script", "colours", "keys", "theme", "about").forEach { r ->
                 open(r)
-                if (r.startsWith("camera")) settle(2_500)
                 shot("font${f}_${r.substringBefore('/')}")
             }
         }
@@ -481,6 +296,9 @@ class WalkthroughTest {
         val broken = File(dir, "b.docx").apply { writeBytes(docx.readBytes().copyOf(60)) }
         assertTrue(ScriptFile.read(app, Uri.fromFile(broken)) is ScriptFile.Result.Failed)
     }
+
+    /** Google's slider reports 10 dp more on each side than it can be touched, so start inside. */
+    private fun TouchInjectionScope.slide() = swipe(center.copy(x = width * 0.05f), center.copy(x = width - 1f), 400)
 
     private fun finish() {
         scenario.close()
