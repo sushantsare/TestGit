@@ -33,7 +33,7 @@ class LogicTest {
         assertEquals("Notes.pdf", Format.fileName("Notes"))
         assertEquals("a_b.pdf", Format.fileName("a/b"))
         assertEquals("PageOne.pdf", Format.fileName("  "))
-        assertEquals("x.PDF", Format.fileName("x.PDF"))
+        assertEquals("x.pdf", Format.fileName("x.PDF"))   // 2.0.2: always a lower-case .pdf
     }
 
     @Test fun folderNames() {

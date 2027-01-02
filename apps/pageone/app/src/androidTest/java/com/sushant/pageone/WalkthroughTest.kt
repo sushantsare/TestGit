@@ -382,9 +382,13 @@ class WalkthroughTest {
         click("save_copy")
         run {
             val dev = UiDevice.getInstance(inst)
-            val saveBtn = dev.wait(androidx.test.uiautomator.Until.findObject(By.text(java.util.regex.Pattern.compile("(?i)save"))), 10_000)
-            if (saveBtn == null) problem("Save as copy did not open the folder picker") else {
-                shot("save_copy_picker"); saveBtn.click()
+            val saveSel = By.text(java.util.regex.Pattern.compile("(?i)save"))
+            if (dev.wait(androidx.test.uiautomator.Until.hasObject(saveSel), 10_000) != true) problem("Save as copy did not open the folder picker") else {
+                shot("save_copy_picker")
+                // the picker redraws while loading; find the button again right before tapping it
+                var tapped = false
+                repeat(4) { if (!tapped) tapped = runCatching { dev.wait(androidx.test.uiautomator.Until.findObject(saveSel), 3_000)!!.click() }.isSuccess; if (!tapped) Thread.sleep(500) }
+                if (!tapped) problem("couldn't press Save in the folder picker")
                 // a same-named file may exist: accept the replace prompt if DocumentsUI shows one
                 dev.wait(androidx.test.uiautomator.Until.findObject(By.text(java.util.regex.Pattern.compile("(?i)ok|replace"))), 2_000)?.click()
                 var back = false; val until = System.currentTimeMillis() + 15_000
