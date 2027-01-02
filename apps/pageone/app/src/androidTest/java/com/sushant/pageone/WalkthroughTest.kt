@@ -16,6 +16,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import com.sushant.pageone.pdf.glyphs
 import androidx.test.uiautomator.UiDevice
 import com.sushant.pageone.ui.theme.ThemeMode
 import org.junit.Assert.assertTrue
@@ -812,7 +813,7 @@ class WalkthroughTest {
             runCatching {
                 val f = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).walk().first { it.name.startsWith("Lucent General") && it.name.endsWith(".pdf") }
                 com.sushant.pageone.pdf.PdfTools.load(f, null).use { d ->
-                    val g = com.sushant.pageone.pdf.PdfTools.glyphs(d, 2)
+                    val g = with(com.sushant.pageone.pdf.PdfTools) { glyphs(d, 2) }
                     log("letters on page 3: ${g.text.length} · '${g.text.take(60).replace("\n", " | ")}'")
                     val w = g.wordAt(android.graphics.PointF(120f, 150f)); log("word at 120,150: ${w?.text} ${w?.rects}")
                 }
