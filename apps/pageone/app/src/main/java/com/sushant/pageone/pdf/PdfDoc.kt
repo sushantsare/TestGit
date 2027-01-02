@@ -72,9 +72,12 @@ class PdfDoc private constructor(
         return withContext(textThread) {
             glyphCache[page] ?: run {
                 if (closed || textDocFailed) return@run PageGlyphs.EMPTY
-                val d = textDoc ?: runCatching { PdfTools.load(sourceFile, password) }.onFailure { textDocFailed = true }.getOrNull()?.also { textDoc = it }
+                val d = textDoc ?: runCatching { PdfTools.load(sourceFile, password) }
+                    .onFailure { textDocFailed = true; android.util.Log.w("PageOneText", "couldn't open for letters: ${it.message}") }.getOrNull()?.also { textDoc = it }
                     ?: return@run PageGlyphs.EMPTY
-                runCatching { PdfTools.glyphs(d, page) }.getOrDefault(PageGlyphs.EMPTY).also { glyphCache[page] = it }
+                runCatching { PdfTools.glyphs(d, page) }
+                    .onFailure { android.util.Log.w("PageOneText", "letters of page $page failed", it) }
+                    .getOrDefault(PageGlyphs.EMPTY).also { glyphCache[page] = it }
             }
         }
     }
