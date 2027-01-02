@@ -808,6 +808,15 @@ class WalkthroughTest {
 
             // long-press a word: selection with handles and the Copy menu
             openReaderFor("Lucent Gener"); waitPage(); Thread.sleep(1500)
+            // diagnosis: the letters PageOne reads from this PDF (long-press selection works from them)
+            runCatching {
+                val f = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).walk().first { it.name.startsWith("Lucent General") && it.name.endsWith(".pdf") }
+                com.sushant.pageone.pdf.PdfTools.load(f, null).use { d ->
+                    val g = com.sushant.pageone.pdf.PdfTools.glyphs(d, 2)
+                    log("letters on page 3: ${g.text.length} · '${g.text.take(60).replace("\n", " | ")}'")
+                    val w = g.wordAt(android.graphics.PointF(120f, 150f)); log("word at 120,150: ${w?.text} ${w?.rects}")
+                }
+            }.onFailure { log("letters check failed: $it") }
             // page 1 was turned by the Organise step above; page 3 is upright with a body line near the top
             var selected = false
             for (y in listOf(0.17f, 0.15f, 0.19f, 0.13f)) {

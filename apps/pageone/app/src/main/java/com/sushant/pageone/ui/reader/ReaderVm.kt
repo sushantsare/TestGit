@@ -415,7 +415,7 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
         val d = doc ?: return
         viewModelScope.launch {
             val w = d.wordAt(page, at)
-            android.util.Log.i("PageOneText", "long-press p$page at ${at.x.toInt()},${at.y.toInt()}: ${d.glyphs(page).text.length} letters -> ${w?.text}")
+            android.util.Log.i("WalkSel", "long-press p$page at ${at.x.toInt()},${at.y.toInt()}: ${d.glyphs(page).text.length} letters -> ${w?.text}")
             if (w == null) maybeOfferScan()
             selection = w?.let { Selection(page, it.text, it.rects, PointF(it.rects.first().left + 1, it.rects.first().centerY()), PointF(it.rects.last().right - 1, it.rects.last().centerY())) }
         }
