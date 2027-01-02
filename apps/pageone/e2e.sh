@@ -83,9 +83,11 @@ PID=$(idof "SBI Statement Oct 2026.pdf")
 PW=FAILED
 if [ -n "$PID" ]; then
   adb shell am start -a android.intent.action.VIEW -d "content://media/external/file/$PID" -t application/pdf -n $ACT >/dev/null 2>&1; sleep 4
+  for i in 1 2 3 4 5; do hasid password_field && break; sleep 2; done
   if hasid password_field; then
-    tapid password_field; adb shell input text 1234; sleep 1; tapid password_open; sleep 4; shot password_opened
-    hasid page_0 && PW=PASSED
+    tapid password_field; adb shell input text 1234; sleep 1; tapid password_open
+    for i in 1 2 3 4 5 6; do sleep 2; hasid page_0 && { PW=PASSED; break; }; done
+    shot password_opened
   fi
 fi
 echo "password_pdf=$PW (id=$PID)" >> $LOG

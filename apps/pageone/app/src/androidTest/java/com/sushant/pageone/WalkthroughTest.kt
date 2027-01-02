@@ -712,15 +712,23 @@ class WalkthroughTest {
                 click("ruler_taller"); shot("ruler_moved_taller"); click("ruler_close")
                 if (has("ruler")) problem("reading ruler did not close")
             }
-            chrome(true); menu("m_autoscroll")
-            if (!waitTag("auto_bar", 4_000, soft = true)) problem("auto-scroll bar did not show") else {
-                val before = compose.onAllNodes(hasTestTag("page_0"), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.top
-                Thread.sleep(4000); shot("auto_scroll")
-                val after = compose.onAllNodes(hasTestTag("page_0"), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.top
-                log("auto-scroll: page 1 top $before → $after")
-                if (before != null && after != null && after >= before) problem("auto-scroll did not move the pages")
-                if (before == null) log("auto-scroll: page 1 already off screen")
-                click("auto_play"); Thread.sleep(500); click("auto_close")
+            // auto-scroll draws every frame, so Compose never goes idle while it plays: drive it with UiAutomator
+            chrome(true); click("reader_menu"); waitTag("reader_menu_list")
+            val before = compose.onAllNodes(hasTestTag("page_0"), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.top
+            val ud = UiDevice.getInstance(inst)
+            val item = ud.wait(androidx.test.uiautomator.Until.findObject(By.text("Auto-scroll")), 4_000)
+            if (item == null) problem("auto-scroll menu item not found") else {
+                item.click(); Thread.sleep(4000)
+                inst.uiAutomation.takeScreenshot()?.let { saveBitmap("auto_scroll", it) }
+                val pause = ud.wait(androidx.test.uiautomator.Until.findObject(By.desc("Pause")), 4_000)
+                if (pause == null) problem("auto-scroll bar did not show") else {
+                    pause.click(); Thread.sleep(800)
+                    val after = compose.onAllNodes(hasTestTag("page_0"), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.top
+                    log("auto-scroll: page 1 top $before → $after")
+                    if (before != null && after != null && after >= before) problem("auto-scroll did not move the pages")
+                    if (after == null) log("auto-scroll: page 1 already off screen")
+                    click("auto_close")
+                }
             }
             chrome(true); menu("m_side")
             if (!waitTag("side_pick_0", 4_000, soft = true)) problem("side-by-side picker did not open") else {
