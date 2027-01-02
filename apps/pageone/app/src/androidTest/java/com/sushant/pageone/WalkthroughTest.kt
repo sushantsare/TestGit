@@ -768,7 +768,13 @@ class WalkthroughTest {
                 Thread.sleep(800); shot("tool_watermark"); click("wm_apply")
                 if (!waitTag("stamp_save", 5_000, soft = true)) problem("watermark: no save choice") else {
                     shot("tool_watermark_save"); click("stamp_save")
-                    if (!waitText("Saved", 30_000, soft = true)) problem("watermark: saving failed") else { waitPage(10_000, soft = true); Thread.sleep(1200); shot("tool_watermarked") }
+                    if (!waitText("Saved", 30_000, soft = true)) problem("watermark: saving failed") else {
+                        waitPage(10_000, soft = true); Thread.sleep(1500); shot("tool_watermarked")
+                        val f = java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)).walk().firstOrNull { it.name.startsWith("TRE 3.0 Engl") && it.name.endsWith(".pdf") }
+                        val has = f != null && com.sushant.pageone.pdf.Stamps.hasOurWatermark(f, null)
+                        log("watermark in saved file ${f?.path}: $has")
+                        if (!has) problem("watermark missing from the saved PDF")
+                    }
                 }
             }
             chrome(true); menu("m_numbers")
@@ -794,8 +800,10 @@ class WalkthroughTest {
                 // a stroke, then leave: the save dialog must not squeeze its buttons
                 if (has("tool_options")) click("tool_pen")
                 page().performTouchInput { swipe(Offset(width * 0.2f, height * 0.4f), Offset(width * 0.7f, height * 0.45f), 400) }
-                Thread.sleep(500); click("annotate_done", soft = true); back()
-                if (waitTag("save_discard", 5_000, soft = true)) { shot("save_dialog"); click("save_discard"); Thread.sleep(800) } else problem("leaving with marks did not ask to save")
+                // Done asks how to save right away (stacked buttons when they don't fit side by side)
+                Thread.sleep(500); click("annotate_done", soft = true)
+                if (!waitTag("save_discard", 5_000, soft = true)) { back(); waitTag("save_discard", 4_000, soft = true) }
+                if (has("save_discard")) { shot("save_dialog_new"); click("save_discard"); Thread.sleep(800) } else problem("leaving with marks did not ask to save")
             }
 
             // long-press a word: selection with handles and the Copy menu

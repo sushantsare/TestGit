@@ -119,8 +119,8 @@ fun PageView(
     var coords by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
     val density = LocalDensity.current
     val size = doc.sizes[index]
-    var cropBox by remember(index, crop) { mutableStateOf<RectF?>(null) }
-    LaunchedEffect(index, crop) { if (crop) cropBox = doc.contentBounds(index) }
+    var cropBox by remember(doc, index, crop) { mutableStateOf<RectF?>(null) }
+    LaunchedEffect(doc, index, crop) { if (crop) cropBox = doc.contentBounds(index) }
     val area = cropBox ?: RectF(0f, 0f, size.width, size.height)
     val rot = vm.rotation
     val rotated = rot % 180 != 0
@@ -129,7 +129,7 @@ fun PageView(
     val geo = remember(widthPx, area, rot) { PageGeo(widthPx.toFloat(), hPx.toFloat(), area) }
     // low-res first so big books appear instantly, then sharp
     // drawn at the settled zoom: while a pinch is moving, the current image is simply scaled, never thrown away
-    val bmp by produceState<Bitmap?>(null, index, renderW, cropBox, rot) {
+    val bmp by produceState<Bitmap?>(null, doc, index, renderW, cropBox, rot) {   // doc: a saved PDF reopens as a new doc
         if (value == null) value = doc.render(index, (renderW / 3).coerceAtLeast(64), cropBox, rot)
         doc.render(index, renderW, cropBox, rot)?.let { value = it }
     }
@@ -138,7 +138,7 @@ fun PageView(
     val hits = vm.hits.filter { it.page == index }
     val current = vm.hits.getOrNull(vm.hitIndex)
     val sel = vm.selection?.takeIf { it.page == index }
-    val speakRects by produceState<List<RectF>>(emptyList(), vm.speech.current, vm.speech.page, index) {
+    val speakRects by produceState<List<RectF>>(emptyList(), doc, vm.speech.current, vm.speech.page, index) {
         value = if (vm.speech.active && vm.speech.page == index && vm.speech.current.length > 8)
             doc.search(index, vm.speech.current.take(40), false, false).firstOrNull()?.rects.orEmpty() else emptyList()
     }

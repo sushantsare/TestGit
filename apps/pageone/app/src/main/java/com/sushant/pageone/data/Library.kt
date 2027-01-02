@@ -399,6 +399,29 @@ class Library(private val context: Context, private val db: PageOneDb, private v
         /** Real path behind a content Uri when the provider exposes one (MediaStore, some file managers). */
         fun pathFromUri(cr: ContentResolver, uri: Uri): String? {
             if (uri.scheme == "file") return uri.path
+            // 2.0.2: files picked in the system folder picker (Save as copy, Save to…) come back as document links;
+            // find the real file so the PDF counts as "on this phone" (Save replaces it, no "Save to phone")
+            runCatching {
+                if (uri.authority == "com.android.externalstorage.documents" || uri.authority == "com.android.providers.downloads.documents") {
+                    val id = android.provider.DocumentsContract.getDocumentId(uri)
+                    val path = when (uri.authority) {
+                        "com.android.externalstorage.documents" -> {
+                            val (vol, rest) = id.split(':', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
+                            if (vol.equals("primary", true)) File(android.os.Environment.getExternalStorageDirectory(), rest).path else "/storage/$vol/$rest"
+                        }
+                        "com.android.providers.downloads.documents" -> when {
+                            id.startsWith("raw:") -> id.removePrefix("raw:")
+                            id.startsWith("msf:") -> id.removePrefix("msf:").toLongOrNull()?.let { n ->
+                                cr.query(android.content.ContentUris.withAppendedId(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL), n), arrayOf(MediaStore.MediaColumns.DATA), null, null, null)
+                                    ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                            }
+                            else -> null
+                        }
+                        else -> null
+                    }
+                    if (path != null && File(path).canRead()) return path
+                }
+            }
             return runCatching {
                 cr.query(uri, arrayOf(MediaStore.MediaColumns.DATA), null, null, null)?.use { c ->
                     if (c.moveToFirst()) c.getString(0)?.takeIf { File(it).canRead() } else null

@@ -444,7 +444,7 @@ fun PagesSheet(vm: ReaderVm, doc: PdfDoc, bookmarks: List<Int>, onGo: (Int) -> U
 
 @Composable
 private fun Thumb(doc: PdfDoc, i: Int, current: Boolean, onClick: () -> Unit) {
-    val bmp by produceState<android.graphics.Bitmap?>(null, i) { value = doc.render(i, 220) }
+    val bmp by produceState<android.graphics.Bitmap?>(null, doc, i) { value = doc.render(i, 220) }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(onClick = onClick).testTag("thumb_$i")) {
         val sz = doc.sizes[i]
         Box(Modifier.fillMaxWidth().aspectRatio(sz.width / sz.height).shadow(1.dp, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp)).background(Color.White)

@@ -711,7 +711,7 @@ private fun Reflow(vm: ReaderVm, doc: com.sushant.pageone.pdf.PdfDoc, pageMode: 
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = vm.page)
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize().background(bg).testTag("reflow"), contentPadding = PaddingValues(top = 110.dp, bottom = 120.dp, start = 22.dp, end = 22.dp)) {
         items(doc.pageCount) { i ->
-            val text by produceState<String?>(null, i) { value = doc.pageText(i) }
+            val text by produceState<String?>(null, doc, i) { value = doc.pageText(i) }
             Column(Modifier.padding(bottom = 22.dp)) {
                 Text("Page ${i + 1}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(6.dp))
