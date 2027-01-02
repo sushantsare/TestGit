@@ -203,7 +203,7 @@ fun OrganiseScreen(vm: MainVm, nav: NavHostController, seed: String) {
                     SaveMode.TO_URI -> {
                         val u = target ?: error("No place picked")
                         ctx.contentResolver.openOutputStream(u, "wt")!!.use { PdfTools.organise(f, pw, specs, it) }
-                        val p = Library.pathFromUri(ctx.contentResolver, u); p?.let { vm.lib.afterFileChanged(it) }
+                        val p = Library.pathFromUri(ctx.contentResolver, u, justWritten = true); p?.let { vm.lib.afterFileChanged(it) }
                         val nm = Library.displayName(ctx.contentResolver, u) ?: "PDF"
                         "Saved as $nm" to (if (p != null) DocRef.ofFile(p) else DocRef(u.toString(), null, nm))
                     }

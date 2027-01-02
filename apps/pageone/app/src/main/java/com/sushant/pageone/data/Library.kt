@@ -397,7 +397,7 @@ class Library(private val context: Context, private val db: PageOneDb, private v
         }.getOrNull()
 
         /** Real path behind a content Uri when the provider exposes one (MediaStore, some file managers). */
-        fun pathFromUri(cr: ContentResolver, uri: Uri): String? {
+        fun pathFromUri(cr: ContentResolver, uri: Uri, justWritten: Boolean = false): String? {
             if (uri.scheme == "file") return uri.path
             // 2.0.2: files picked in the system folder picker (Save as copy, Save to…) come back as document links;
             // find the real file so the PDF counts as "on this phone" (Save replaces it, no "Save to phone")
@@ -426,10 +426,11 @@ class Library(private val context: Context, private val db: PageOneDb, private v
                     if (name != null) {
                         val dl = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
                         // the picker may still be finishing the file (it shows up under its name a moment later)
-                        repeat(8) { attempt ->
+                        val tries = if (justWritten) 8 else 1
+                        repeat(tries) { attempt ->
                             dl.walk().maxDepth(3).firstOrNull { it.isFile && it.name == name && (size <= 0 || it.length() == size) && System.currentTimeMillis() - it.lastModified() < 10 * 60_000L }
                                 ?.takeIf { it.canRead() }?.let { return it.path }
-                            if (attempt < 7) Thread.sleep(250)
+                            if (attempt < tries - 1) Thread.sleep(250)
                         }
                     }
                 }

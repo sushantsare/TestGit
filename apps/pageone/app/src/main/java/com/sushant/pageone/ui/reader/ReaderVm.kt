@@ -519,7 +519,7 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
                                 if (mode == SaveMode.TO_URI) {
                                     val u = target ?: error("No place picked")
                                     a.contentResolver.openOutputStream(u, "wt")!!.use { out -> tmp.inputStream().use { it.copyTo(out) } }
-                                    val path = Library.pathFromUri(a.contentResolver, u)
+                                    val path = Library.pathFromUri(a.contentResolver, u, justWritten = true)
                                     path?.let { lib.afterFileChanged(it) }
                                     val nm = Library.displayName(a.contentResolver, u) ?: "$name.pdf"
                                     Triple(if (path != null) DocRef.ofFile(path) else DocRef(u.toString(), null, nm), "Saved as $nm", path?.let { File(it).parent })
