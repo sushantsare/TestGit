@@ -25,13 +25,17 @@ class Speech(private val context: Context) {
     var current by mutableStateOf("")
     var onPageDone: (() -> Unit)? = null
     var failed by mutableStateOf(false)
+    /** The PDF's name, for the notification. */
+    var title = ""
 
     fun start(page: Int, text: String, fromChar: Int = 0) {
         this.page = page
         sentences = split(text.substring(fromChar.coerceIn(0, text.length)))
         index = 0
         active = true
-        ensure { speakCurrent() }
+        // 2.0.2: a Hindi page is read with a Hindi voice (it was always English (India), which garbled Hindi)
+        val hindi = text.count { it in 'ऀ'..'ॿ' } > text.count { it.isLetter() } / 3
+        ensure { setLanguage(hindi); speakCurrent(); ReadAloudService.current = this; ReadAloudService.start(context) }
     }
 
     private fun ensure(then: () -> Unit) {
@@ -40,9 +44,6 @@ class Speech(private val context: Context) {
             ready = st == TextToSpeech.SUCCESS
             if (!ready) { failed = true; active = false; return@TextToSpeech }
             val t = tts ?: return@TextToSpeech
-            val loc = Locale("en", "IN")
-            if (t.isLanguageAvailable(loc) >= TextToSpeech.LANG_AVAILABLE) t.language = loc
-            voiceName = t.voice?.locale?.displayName ?: "Phone voice"
             t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(id: String?) {}
                 override fun onDone(id: String?) {
@@ -54,6 +55,20 @@ class Speech(private val context: Context) {
             then()
         }
     }
+
+    private var hindiVoice: Boolean? = null
+    private fun setLanguage(hindi: Boolean) {
+        val t = tts ?: return
+        if (hindiVoice == hindi) return
+        hindiVoice = hindi
+        val loc = if (hindi) Locale("hi", "IN") else Locale("en", "IN")
+        val ok = t.isLanguageAvailable(loc) >= TextToSpeech.LANG_AVAILABLE
+        if (ok) t.language = loc
+        else if (hindi) failedHindi = true
+        voiceName = t.voice?.locale?.displayName ?: "Phone voice"
+    }
+    /** The phone has no Hindi voice (installable from the phone's text-to-speech settings). */
+    var failedHindi by mutableStateOf(false)
 
     private fun advance() {
         if (!playing) return
@@ -70,9 +85,9 @@ class Speech(private val context: Context) {
         t.speak(current, TextToSpeech.QUEUE_FLUSH, null, "s$index")
     }
 
-    fun toggle() { if (playing) pause() else if (sentences.isNotEmpty()) { playing = true; speakCurrent() } }
-    fun pause() { playing = false; tts?.stop() }
-    fun stop() { pause(); active = false; current = "" }
+    fun toggle() { if (playing) pause() else if (sentences.isNotEmpty()) { playing = true; speakCurrent(); ReadAloudService.update(context) } }
+    fun pause() { playing = false; tts?.stop(); if (ReadAloudService.current === this) ReadAloudService.update(context) }
+    fun stop() { playing = false; tts?.stop(); active = false; current = ""; if (ReadAloudService.current === this) { ReadAloudService.current = null; ReadAloudService.stop(context) } }
     fun changeRate(r: Float) { rate = r; if (playing) speakCurrent() }
     fun cycleRate() { rate = when (rate) { 1f -> 1.25f; 1.25f -> 1.5f; 1.5f -> 0.8f; else -> 1f }; if (playing) speakCurrent() }
     fun cycleSleep(): String {
@@ -82,7 +97,10 @@ class Speech(private val context: Context) {
         sleepAt = if (next == 0) null else now + next * 60_000L
         return if (next == 0) "Sleep timer off" else "Stops in $next min"
     }
-    fun shutdown() { runCatching { tts?.stop(); tts?.shutdown() }; tts = null; ready = false }
+    fun shutdown() {
+        if (ReadAloudService.current === this) { ReadAloudService.current = null; ReadAloudService.stop(context) }
+        runCatching { tts?.stop(); tts?.shutdown() }; tts = null; ready = false
+    }
 
     companion object {
         /** Sentences of reasonable length for the voice (unit-tested). */

@@ -25,10 +25,18 @@ sealed class Status {
 
 enum class Mode { READ, FIND, ANNOTATE }
 enum class Sheet { NONE, PAGES, CONTENTS, BOOKMARKS, OPTIONS, RESULTS, MARKS, TRANSLATE, SIDE }
+enum class SaveMode { REPLACE, TO_PHONE, TO_URI }
+enum class StampKind { WATERMARK, NUMBERS, PASSWORD }
+data class StampJob(val watermark: WatermarkSpec? = null, val numbers: NumberSpec? = null, val lock: PasswordSpec? = null, val removeWatermark: Boolean = false) {
+    val suffix get() = when { watermark != null || removeWatermark -> "watermarked"; numbers != null -> "numbered"; lock?.remove == true -> "unlocked"; lock != null -> "locked"; else -> "edited" }
+}
 
 data class Hit(val page: Int, val rects: List<RectF>, val snippet: String)
 
 data class Selection(val page: Int, val text: String, val rects: List<RectF>, val start: PointF, val end: PointF)
+
+const val MIN_ZOOM = 0.25f
+const val MAX_ZOOM = 8f
 
 class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -1, private val startFind: String = "") : AndroidViewModel(app) {
     private val a = app as PageOneApp
@@ -199,7 +207,7 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
         if (autoCovers.containsKey(page)) return
         autoCovers[page] = emptyList()
         viewModelScope.launch(Dispatchers.IO) {
-            val lines = d.ocrLines(page).ifEmpty { PdfTools.lineBoxes(d.sourceFile, password, page) }
+            val lines = d.ocrLines(page).ifEmpty { d.glyphs(page).lines() }
             val c = com.sushant.pageone.pdf.Practice.covers(page, lines)
             withContext(Dispatchers.Main) { autoCovers[page] = c }
         }
@@ -225,26 +233,43 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
     // ---------- earlier versions (kept 30 days after saving over a PDF)
     var versions by mutableStateOf<List<com.sushant.pageone.data.Backups.Version>?>(null)
     fun restoreVersion(v: com.sushant.pageone.data.Backups.Version, done: (String) -> Unit) {
-        val d = doc ?: return
-        viewModelScope.launch {
-            val ok = withContext(Dispatchers.IO) { runCatching { com.sushant.pageone.data.Backups.keep(a, java.io.File(v.original)); com.sushant.pageone.data.Backups.restore(v); lib.afterFileChanged(v.original) }.isSuccess }
-            if (ok) { val keep = page; d.close(); doc = null; open(password); restore = keep to zoom; done("Earlier version put back") } else done("Couldn’t put it back")
-        }
+        if (ref.path != v.original) return
+        // the version shown now is kept too, so putting an old one back can itself be undone
+        writeOut(SaveMode.REPLACE, null, "", password, { msg, _ -> done(if (msg.startsWith("Couldn")) "Couldn’t put it back" else "Earlier version put back") }) { tmp -> v.file.copyTo(tmp, overwrite = true) }
     }
 
-    // ---------- Edit PDF
-    /** Set by the screen: selection → Edit opens Edit PDF on this page. */
-    var editFromSelection: (() -> Unit)? = null
-    fun openEdit(nav: androidx.navigation.NavHostController) {
+    // ---------- watermark, page numbers, password (kept from Edit PDF; they only add to pages)
+    var stampSheet by mutableStateOf<StampKind?>(null)
+    /** Settings picked in a stamp sheet, waiting for Save / Save as copy. */
+    var pendingStamp by mutableStateOf<StampJob?>(null)
+    var hasOurWatermark by mutableStateOf(false)
+        private set
+    val isProtected get() = password != null
+    val isFileRef get() = ref.path != null
+    /** The password this PDF was opened with, for tools that open it again (Organise). */
+    fun toolPassword() = password
+    fun openStamp(k: StampKind) {
         if (hasUnsaved) { showSave = true; return }
-        com.sushant.pageone.ui.edit.EditSession.password = password
-        nav.navigate(com.sushant.pageone.ui.Routes.edit(ref, page))
+        stampSheet = k
+        if (k == StampKind.WATERMARK) { val d = doc ?: return; viewModelScope.launch(Dispatchers.IO) { hasOurWatermark = Stamps.hasOurWatermark(d.sourceFile, password) } }
+    }
+    fun applyStamp(job: StampJob, mode: SaveMode, target: android.net.Uri? = null, done: (String, String?) -> Unit) {
+        val d = doc ?: return
+        pendingStamp = null; stampSheet = null
+        val pw = password
+        // a PDF locked now opens with the new password; one unlocked opens with none
+        val reopenWith = when { job.lock == null -> pw; job.lock.remove -> null; job.lock.needToOpen -> job.lock.password; else -> null }
+        writeOut(mode, target, ref.name.removeSuffix(".pdf") + " (${job.suffix})", reopenWith, done) { tmp ->
+            Stamps.apply(d.sourceFile, pw, tmp, watermark = job.watermark, numbers = job.numbers, lock = job.lock, removeOurWatermark = job.removeWatermark)
+        }
     }
 
     // ---------- translate / look up
     var translateText by mutableStateOf("")
     fun translateSelection() { translateText = selection?.text?.trim().orEmpty(); selection = null; if (translateText.isNotEmpty()) sheet = Sheet.TRANSLATE }
-    init { open(null) }
+    init { open(null); watchDraft() }
+    /** Collectors tied to the open document; cancelled when it is reopened (2.0.2: they used to pile up after each save). */
+    private var docJobs: Job? = null
 
     fun open(pw: String?) {
         status = Status.Loading
@@ -258,7 +283,7 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
                 a.local.count("open")
                 val pos = lib.position(d.fingerprint)
                 if (startPage in 0 until d.pageCount && !startUsed) { restore = startPage to 1f; page = startPage }
-                else if (pos != null && pos.page in 0 until d.pageCount) { restore = pos.page to pos.zoom.coerceIn(1f, 5f); page = pos.page }
+                else if (pos != null && pos.page in 0 until d.pageCount) { restore = pos.page to pos.zoom.coerceIn(MIN_ZOOM, MAX_ZOOM); page = pos.page }
                 else restore = 0 to 1f
                 if (startFind.isNotBlank() && !startUsed) { mode = Mode.FIND; query = startFind; runSearch(save = false) }
                 startUsed = true
@@ -277,6 +302,9 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
                 }
                 d.ocrSource = { p -> ix.ocrLines(d.fingerprint, p) }
                 ix.indexOne(d.sourceFile, d.fingerprint, pw)
+                restoreDraft(d.fingerprint)
+                docJobs?.cancel()
+                docJobs = launch {
                 launch { ix.stateFlow(d.fingerprint).collect { indexState = it } }
                 launch {
                     var first = true
@@ -286,9 +314,10 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
                         if (mode == Mode.FIND) { lastRun = ""; searchIfChanged() }
                     }
                 }
+                }
                 launch(Dispatchers.IO) {
-                    fields = PdfTools.formFields(d.sourceFile, pw)
-                    outline = PdfTools.outline(d.sourceFile, pw)
+                    val f = PdfTools.formFields(d.sourceFile, pw); val o = PdfTools.outline(d.sourceFile, pw)
+                    withContext(Dispatchers.Main) { fields = f; outline = o }
                 }
             }.onFailure { e ->
                 Log.w("PageOneReader", "open failed", e)
@@ -318,6 +347,7 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
             val text = d.pageText(page)
             if (text.isBlank()) { speechMessage = "No text to read on this page"; return@launch }
             val at = fromText?.let { text.indexOf(it.take(20)).coerceAtLeast(0) } ?: 0
+            speech.title = ref.name.removeSuffix(".pdf")
             speech.start(page, text, at)
         }
     }
@@ -345,15 +375,17 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
         searchJob = viewModelScope.launch {
             // search from the current page onwards, then wrap around
             val order = (page until d.pageCount) + (0 until page)
-            val found = ArrayList<Hit>()
             for (p in order) {
+                if (hits.size >= 5000) break             // enough to page through; keeps huge books responsive
                 val ms = d.search(p, q, matchCase, wholeWord)
                 if (ms.isEmpty()) continue
                 val text = d.pageText(p)
-                for (m in ms) found += Hit(p, m.rects, snippet(text, m.start, q.length))
-                val sorted = found.sortedWith(compareBy({ it.page }, { it.rects.firstOrNull()?.top ?: 0f }))
-                hits.clear(); hits.addAll(sorted)
+                val pageHits = ms.map { m -> Hit(p, m.rects, snippet(text, m.start, q.length)) }.sortedBy { it.rects.firstOrNull()?.top ?: 0f }
+                // 2.0.2: insert this page's hits in page order (no re-sorting and redrawing the whole list for every page)
+                val at = hits.indexOfFirst { it.page > p }.let { if (it < 0) hits.size else it }
+                hits.addAll(at, pageHits)
                 if (hitIndex < 0) hitIndex = hits.indexOfFirst { it.page >= page }.coerceAtLeast(0)
+                else if (at <= hitIndex) hitIndex += pageHits.size
             }
             searching = false; searchDone = true
         }
@@ -415,55 +447,111 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
         removeAnnot(hit)
     }
 
-    /** Write the edits. [asCopy] = keep the original and save "Name (edited).pdf" next to it (or in Documents/PageOne). */
-    fun save(asCopy: Boolean, done: (String) -> Unit) {
+    /**
+     * Save highlights, pen, notes and form entries (2.0.2: one rule, no surprises).
+     * - [SaveMode.REPLACE]: a PDF on the phone is replaced; the old version is kept 30 days (Earlier versions).
+     * - [SaveMode.TO_PHONE]: a PDF from another app is saved into Download › PageOne (never written back into that app).
+     * - [SaveMode.TO_URI]: "Save as copy" into the folder and name picked in Android's picker.
+     */
+    fun save(mode: SaveMode, target: android.net.Uri? = null, name: String? = null, done: (String, String?) -> Unit) {
         val d = doc ?: return
-        saving = true
+        val annots = history.all.toList(); val forms = formValues.toMap(); val checks = formChecks.toMap()
         viewModelScope.launch {
             stashMarks()
+            writeOut(mode, target, name ?: suggestedName(), password, done) { tmp ->
+                tmp.outputStream().use { PdfTools.saveEdits(d.sourceFile, password, annots, forms, checks, it) }
+            }
+        }
+    }
+
+    // ---------- unsaved marks survive Android closing the app (2.0.2)
+    private fun draftFile(fp: String) = File(a.filesDir, "drafts/$fp.txt")
+    private fun clearDraft(fp: String) { if (fp.isNotEmpty()) draftFile(fp).delete() }
+    private var draftJob: Job? = null
+    /** Written a moment after each change; read back when the same PDF opens with nothing unsaved. */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    private fun watchDraft() {
+        draftJob?.cancel()
+        draftJob = viewModelScope.launch {
+            snapshotFlow { Triple(annotVersion, formValues.toMap(), formChecks.toMap()) }.drop(1).debounce(600).collect { (_, forms, checks) ->
+                val fp = fingerprint.ifEmpty { return@collect }
+                val text = Drafts.encode(history.all.toList(), forms, checks)
+                withContext(Dispatchers.IO) { runCatching { val f = draftFile(fp); if (text.isEmpty()) f.delete() else { f.parentFile?.mkdirs(); f.writeText(text) } } }
+            }
+        }
+    }
+    private suspend fun restoreDraft(fp: String) {
+        if (hasUnsaved) return
+        val text = withContext(Dispatchers.IO) { runCatching { draftFile(fp).takeIf { it.exists() }?.readText() }.getOrNull() } ?: return
+        val (annots, forms, checks) = Drafts.decode(text)
+        if (annots.isEmpty() && forms.isEmpty() && checks.isEmpty()) return
+        annots.forEach { history.add(it) }; formValues.putAll(forms); formChecks.putAll(checks); annotVersion++
+        speechMessage = "Your unsaved marks are back"
+    }
+
+    /**
+     * Writes a new version of this PDF and switches the reader to it. [produce] fills a temporary file; where it goes
+     * depends on [mode]. After replacing a file on the phone, bookmarks, star, position and Recent move to its new
+     * fingerprint. [done] gets the message and the folder it went to (for "Show").
+     */
+    private fun writeOut(mode: SaveMode, target: android.net.Uri?, name: String, reopenWith: String?, done: (String, String?) -> Unit, produce: (File) -> Unit) {
+        val d = doc ?: return
+        saving = true
+        val oldFp = fingerprint
+        viewModelScope.launch {
             val r = withContext(Dispatchers.IO) {
                 runCatching {
-                    val annots = history.all.toList()
-                    val forms = formValues.toMap(); val checks = formChecks.toMap()
-                    val path = ref.path
-                    if (!asCopy && path != null && File(path).canWrite()) {
-                        val tmp = File(File(path).parentFile, ".${File(path).name}.saving")
-                        tmp.outputStream().use { PdfTools.saveEdits(d.sourceFile, password, annots, forms, checks, it) }
-                        if (!tmp.renameTo(File(path))) { tmp.copyTo(File(path), true); tmp.delete() }
-                        lib.afterFileChanged(path)
-                        ref to "Saved"
-                    } else if (!asCopy && path == null && runCatching { a.contentResolver.openOutputStream(android.net.Uri.parse(ref.uri), "wt")?.close() }.isSuccess) {
-                        a.contentResolver.openOutputStream(android.net.Uri.parse(ref.uri), "wt")!!.use { PdfTools.saveEdits(d.sourceFile, password, annots, forms, checks, it) }
-                        ref to "Saved"
-                    } else {
-                        val base = ref.name.removeSuffix(".pdf") + " (edited)"
-                        val parent = path?.let { File(it).parentFile }?.takeIf { it.canWrite() }
-                        if (parent != null) {
-                            val f = Outputs.unique(parent, "$base.pdf")
-                            f.outputStream().use { PdfTools.saveEdits(d.sourceFile, password, annots, forms, checks, it) }
-                            lib.afterFileChanged(f.path)
-                            DocRef.ofFile(f.path) to "Saved as ${f.name}"
-                        } else {
-                            val out = Outputs.create(a, base) { PdfTools.saveEdits(d.sourceFile, password, annots, forms, checks, it) }
-                            out.path?.let { lib.afterFileChanged(it) }
-                            (if (out.path != null) DocRef.ofFile(out.path) else DocRef(out.uri.toString(), null, out.name)) to "Saved as ${out.name}"
+                    when (mode) {
+                        SaveMode.REPLACE -> {
+                            val path = ref.path ?: error("Not a file on this phone")
+                            val f = File(path)
+                            if (!f.canWrite() && f.parentFile?.canWrite() != true) error("PageOne can’t write in this folder — use Save as copy")
+                            com.sushant.pageone.data.SafeSave.replace(a, f) { tmp -> produce(tmp) }
+                            lib.fileReplaced(path, oldFp)
+                            a.local.count("save")
+                            Triple(ref, "Saved · the old version is kept for 30 days", f.parent)
+                        }
+                        SaveMode.TO_PHONE, SaveMode.TO_URI -> {
+                            val tmp = File(a.cacheDir, "out_${System.nanoTime()}.pdf")
+                            try {
+                                produce(tmp)
+                                com.sushant.pageone.data.SafeSave.checkPdf(tmp)
+                                if (mode == SaveMode.TO_URI) {
+                                    val u = target ?: error("No place picked")
+                                    a.contentResolver.openOutputStream(u, "wt")!!.use { out -> tmp.inputStream().use { it.copyTo(out) } }
+                                    val path = Library.pathFromUri(a.contentResolver, u)
+                                    path?.let { lib.afterFileChanged(it) }
+                                    val nm = Library.displayName(a.contentResolver, u) ?: "$name.pdf"
+                                    Triple(if (path != null) DocRef.ofFile(path) else DocRef(u.toString(), null, nm), "Saved as $nm", path?.let { File(it).parent })
+                                } else {
+                                    val out = Outputs.create(a, name, downloads = true) { o -> tmp.inputStream().use { it.copyTo(o) } }
+                                    out.path?.let { lib.afterFileChanged(it) }
+                                    val path = out.path ?: Library.pathFromUri(a.contentResolver, out.uri)
+                                    val folder = path?.let { File(it).parent } ?: (android.os.Environment.getExternalStorageDirectory().path + "/" + android.os.Environment.DIRECTORY_DOWNLOADS + "/PageOne")
+                                    // a PDF from another app now lives on the phone: its reading state follows the saved copy
+                                    if (ref.path == null && path != null) lib.moveFingerprint(oldFp, Library.fingerprintFile(File(path)))
+                                    Triple(if (path != null) DocRef.ofFile(path) else DocRef(out.uri.toString(), null, out.name), "Saved ${out.name} to Download › PageOne", folder)
+                                }
+                            } finally { tmp.delete() }
                         }
                     }
                 }
             }
             saving = false
-            r.onSuccess { (newRef, msg) ->
-                history.clear(); formValues.clear(); formChecks.clear(); annotVersion++
+            r.onSuccess { (newRef, msg, folder) ->
+                history.clear(); formValues.clear(); formChecks.clear(); annotVersion++; clearDraft(oldFp)
                 showSave = false; mode = Mode.READ
-                a.local.count("save")
-                val keepPage = page
+                val keepPage = page; val keepZoom = zoom
                 moveStudyOnOpen = newRef == ref
                 ref = newRef
                 d.close(); doc = null
-                open(password)
-                restore = keepPage to zoom
-                done(msg)
-            }.onFailure { done("Couldn’t save: ${it.message ?: "unknown error"}") }
+                open(reopenWith)
+                restore = keepPage to keepZoom
+                done(msg, folder)
+            }.onFailure {
+                Log.w("PageOneReader", "save failed", it)
+                done(when (it) { is com.sushant.pageone.data.SafeSave.BackupFailed -> it.message!!; else -> "Couldn’t save: ${it.message ?: "unknown error"}" }, null)
+            }
         }
     }
 
@@ -504,47 +592,13 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
      */
     fun saveToPhone(name: String, withEdits: Boolean, target: android.net.Uri?, done: (String, String?) -> Unit) {
         val d = doc ?: return
-        saving = true
-        viewModelScope.launch {
-            val edited = withEdits && hasUnsaved
-            if (edited) stashMarks()
-            val write: (java.io.OutputStream) -> Unit = { out ->
-                if (edited) PdfTools.saveEdits(d.sourceFile, password, history.all.toList(), formValues.toMap(), formChecks.toMap(), out)
-                else d.sourceFile.inputStream().use { it.copyTo(out) }
-            }
-            val r = withContext(Dispatchers.IO) {
-                runCatching {
-                    if (target != null) {
-                        a.contentResolver.openOutputStream(target, "wt")!!.use(write)
-                        val path = Library.pathFromUri(a.contentResolver, target)
-                        path?.let { lib.afterFileChanged(it) }
-                        val nm = Library.displayName(a.contentResolver, target) ?: "$name.pdf"
-                        Triple(if (path != null) DocRef.ofFile(path) else DocRef(target.toString(), null, nm), "Saved $nm", path?.let { java.io.File(it).parent })
-                    } else {
-                        val out = Outputs.create(a, name, downloads = true, write = write)
-                        out.path?.let { lib.afterFileChanged(it) }
-                        val folder = out.path?.let { java.io.File(it).parent }
-                            ?: (android.os.Environment.getExternalStorageDirectory().path + "/" + android.os.Environment.DIRECTORY_DOWNLOADS + "/PageOne")
-                        val path = out.path ?: Library.pathFromUri(a.contentResolver, out.uri)
-                        Triple(if (path != null) DocRef.ofFile(path) else DocRef(out.uri.toString(), null, out.name), "Saved to Download › PageOne", folder)
-                    }
-                }
-            }
-            saving = false
-            r.onSuccess { (newRef, msg, folder) ->
-                a.local.count("save_to_phone")
-                if (edited) { history.clear(); formValues.clear(); formChecks.clear(); annotVersion++ }
-                val keepPage = page
-                ref = newRef
-                // the saved copy is the same PDF when unedited: same fingerprint, so position/bookmarks/stars carry over
-                lib.recordOpen(newRef, fingerprint, d.pageCount)
-                if (edited) { d.close(); doc = null; open(password); restore = keepPage to zoom }
-                done(msg, folder)
-            }.onFailure { done("Couldn’t save: ${it.message ?: "unknown error"}", null) }
-        }
+        val mode = if (target != null) SaveMode.TO_URI else SaveMode.TO_PHONE
+        if (withEdits && hasUnsaved) { save(mode, target, name, done); return }
+        // unedited: the same bytes, so the same fingerprint — position, bookmarks and star carry over
+        writeOut(mode, target, name, password, done) { tmp -> d.sourceFile.copyTo(tmp, overwrite = true) }
     }
 
-    fun discard() { history.clear(); formValues.clear(); formChecks.clear(); annotVersion++; showSave = false; mode = Mode.READ }
+    fun discard() { history.clear(); formValues.clear(); formChecks.clear(); annotVersion++; showSave = false; mode = Mode.READ; clearDraft(fingerprint) }
 
     fun renamed(newPath: String) { ref = DocRef.ofFile(newPath); viewModelScope.launch { lib.recordOpen(ref, fingerprint, doc?.pageCount ?: 0) } }
 

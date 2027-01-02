@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -65,6 +66,9 @@ import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.math.roundToInt
 
+/** Which reader currently owns the window settings (screen on, rotation lock, full screen, volume keys). */
+object ReaderWindow { @Volatile var owner: Any? = null }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: Int = -1, startFind: String = "") {
@@ -74,7 +78,6 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
     val s by main.settings.collectAsState()
     val stars by main.lib.stars.collectAsState()
     val findAnchor = remember { com.sushant.pageone.ui.components.SearchAnchor() }
-    vm.editFromSelection = { vm.openEdit(nav) }
     vm.onBookmarkRemoved = { p -> val l = vm.bookmarkLabels[p]; main.message("Bookmark removed", "Undo") { vm.addBookmark(p, l) } }
     val history by remember(vm.fingerprint) { main.lib.findHistory(vm.fingerprint) }.collectAsState(emptyList())
     // live search: a moment after typing stops
@@ -89,38 +92,56 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
     var details by remember { mutableStateOf(false) }
     var noteText by remember { mutableStateOf("") }
 
-    // keep screen on, lock rotation, volume keys
+    // keep screen on, lock rotation, volume keys.
+    // 2.0.2: when a second reader opens (a PDF from WhatsApp while reading, after saving), the old reader is removed
+    // after the new one has set these up — so a reader only undoes them if it is still the reader in charge.
     val view = LocalView.current
-    DisposableEffect(s.keepScreenOn) { view.keepScreenOn = s.keepScreenOn; onDispose { view.keepScreenOn = false } }
-    DisposableEffect(vm.lockRotation) {
-        val act = context as? Activity
-        act?.requestedOrientation = if (vm.lockRotation) ActivityInfo.SCREEN_ORIENTATION_LOCKED else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        onDispose { act?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+    val me = remember { Any() }
+    DisposableEffect(Unit) { ReaderWindow.owner = me; KeyBus.listening = true
+        onDispose { if (ReaderWindow.owner === me) { ReaderWindow.owner = null; KeyBus.listening = false; view.keepScreenOn = false
+            (context as? Activity)?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            (context as? Activity)?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view).show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) } } } }
+    LaunchedEffect(s.keepScreenOn) { if (ReaderWindow.owner === me) view.keepScreenOn = s.keepScreenOn }
+    LaunchedEffect(vm.lockRotation) {
+        if (ReaderWindow.owner === me) (context as? Activity)?.requestedOrientation = if (vm.lockRotation) ActivityInfo.SCREEN_ORIENTATION_LOCKED else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     }
-    DisposableEffect(Unit) { KeyBus.listening = true; onDispose { KeyBus.listening = false } }
 
     // Full screen while reading: with the controls hidden, the status and navigation bars hide too.
     // A swipe from the edge peeks at them; leaving the reader always brings them back.
     val immersive = s.fullScreen && vm.mode == Mode.READ && !vm.chrome && vm.status == Status.Ready && vm.sheet == Sheet.NONE
-    DisposableEffect(immersive) {
+    LaunchedEffect(immersive) {
+        if (ReaderWindow.owner !== me) return@LaunchedEffect
         val win = (context as? Activity)?.window
         val ctl = win?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
         ctl?.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (immersive) ctl?.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars()) else ctl?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-        onDispose { ctl?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
     }
 
     // Opened from another app and not saved on the phone yet: say where it came from, offer Save to phone
     val source = if (vm.ref.path == null) main.sources[vm.ref.uri] else null
-    var saveDialog by remember { mutableStateOf<android.net.Uri?>(null) }
-    var showSaveDialog by remember { mutableStateOf(false) }
+    // 2.0.2: what the folder picker was opened for, kept across Android closing the screen while the picker is open
+    var pickPurpose by rememberSaveable { mutableStateOf("") }        // "plain" | "edits" | "stamp"
+    var showSaveDialog by rememberSaveable { mutableStateOf(false) }
+    val reply: (String, String?) -> Unit = { msg, folder -> if (folder != null) main.message(msg, "Show") { nav.navigate(Routes.folder(folder)) } else main.message(msg) }
     val saveTo = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/pdf")) { u ->
-        if (u != null) { saveDialog = u; showSaveDialog = true }
+        val purpose = pickPurpose; pickPurpose = ""
+        if (u == null) return@rememberLauncherForActivityResult
+        when (purpose) {
+            "edits" -> vm.save(SaveMode.TO_URI, u, done = reply)
+            "stamp" -> vm.pendingStamp?.let { vm.applyStamp(it, SaveMode.TO_URI, u, reply) }
+            else -> vm.saveToPhone(vm.suggestedName(), false, u, reply)
+        }
     }
+    fun pickFolder(purpose: String, suffix: String = "") { pickPurpose = purpose; saveTo.launch(com.sushant.pageone.data.Format.fileName(vm.suggestedName() + suffix)) }
+    /** Save to phone / Save a copy to… — never blocked: a copy already on the phone is only mentioned. */
     fun startSave(toFolder: Boolean) {
         val dup = vm.alreadyOnPhone()
-        if (dup != null) { main.message("Already saved in ${com.sushant.pageone.data.Format.folderName(dup.folder)}", "Show") { nav.navigate(Routes.folder(dup.folder)) }; return }
-        if (toFolder) saveTo.launch(vm.suggestedName()) else { saveDialog = null; showSaveDialog = true }
+        if (toFolder) {
+            if (dup != null && !vm.isFileRef) main.message("A copy is already in ${com.sushant.pageone.data.Format.folderName(dup.folder)}")
+            pickFolder("plain")
+        } else if (dup != null) {
+            main.message("Already in ${com.sushant.pageone.data.Format.folderName(dup.folder)}", "Save anyway") { showSaveDialog = true }
+        } else showSaveDialog = true
     }
     LaunchedEffect(vm.status, source) {
         if (vm.status == Status.Ready && source != null && !vm.sourceHintShown) {
@@ -129,6 +150,20 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
         }
     }
     LaunchedEffect(vm.speechMessage) { vm.speechMessage?.let { main.message(it); vm.speechMessage = null } }
+    // read aloud: notification controls need this permission on Android 13+; asked once, the first time you start it
+    val notifAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(vm.speech.active) {
+        if (!vm.speech.active || android.os.Build.VERSION.SDK_INT < 33) return@LaunchedEffect
+        val sp = context.getSharedPreferences("pageone_local", android.content.Context.MODE_PRIVATE)
+        val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!granted && !sp.getBoolean("askedNotif", false)) {
+            sp.edit().putBoolean("askedNotif", true).apply()
+            main.message("Allow notifications to pause or stop reading from the notification", "Allow") { notifAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+        }
+    }
+    LaunchedEffect(vm.speech.failedHindi) {
+        if (vm.speech.failedHindi) { main.message("This phone has no Hindi voice, so it reads in English. Add one in the phone’s Text-to-speech settings."); vm.speech.failedHindi = false }
+    }
 
     BackHandler {
         when {
@@ -222,18 +257,40 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
                     list.forEachIndexed { i, v ->
                         ListItem({ Text(java.text.SimpleDateFormat("d MMM yyyy, h:mm a", java.util.Locale.ENGLISH).format(java.util.Date(v.at))) },
                             supportingContent = { Text(com.sushant.pageone.data.Format.size(v.file.length())) },
-                            trailingContent = { TextButton({ vm.versions = null; vm.restoreVersion(v) { main.message(it) } }, Modifier.testTag("version_restore_$i")) { Text("Put back") } })
+                            trailingContent = { TextButton({ vm.versions = null; vm.restoreVersion(v) { main.message(it) } }, Modifier.testTag("version_restore_$i"), shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text("Put back") } })
                     }
                 }
-            }, confirmButton = { TextButton({ vm.versions = null }) { Text("Close") } })
+            }, confirmButton = { TextButton({ vm.versions = null }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text("Close") } })
     }
     vm.naming?.let { p -> BookmarkNameDialog(p, vm.bookmarkName(p), onSave = { n -> vm.nameBookmark(p, n); vm.naming = null; main.message(if (n.isBlank()) "Bookmark name removed" else "Bookmark named") }, onDismiss = { vm.naming = null }) }
-    if (showSaveDialog) SaveToPhoneDialog(vm, folderPicked = saveDialog != null, onCancel = { showSaveDialog = false; saveDialog = null }) { name, withEdits ->
+    if (showSaveDialog) SaveToPhoneDialog(vm, onCancel = { showSaveDialog = false }) { name, withEdits ->
         showSaveDialog = false
-        val target = saveDialog; saveDialog = null
-        vm.saveToPhone(name, withEdits, target) { msg, folder ->
-            if (folder != null) main.message(msg, "Show") { nav.navigate(Routes.folder(folder)) } else main.message(msg)
+        vm.saveToPhone(name, withEdits, null, reply)
+    }
+
+    // watermark, page numbers, password
+    vm.stampSheet?.let { kind ->
+        if (doc != null) ModalBottomSheet(onDismissRequest = { vm.stampSheet = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+                when (kind) {
+                    StampKind.WATERMARK -> com.sushant.pageone.ui.tools.WatermarkPanel(com.sushant.pageone.pdf.WatermarkSpec(), doc.pageCount, vm.page, preview = { doc },
+                        removable = vm.hasOurWatermark, onRemoveOurs = { vm.stampSheet = null; vm.pendingStamp = StampJob(removeWatermark = true) }) { vm.stampSheet = null; vm.pendingStamp = StampJob(watermark = it) }
+                    StampKind.NUMBERS -> com.sushant.pageone.ui.tools.NumbersPanel(doc.pageCount) { vm.stampSheet = null; vm.pendingStamp = StampJob(numbers = it) }
+                    StampKind.PASSWORD -> com.sushant.pageone.ui.tools.PasswordPanel(vm.isProtected) { vm.stampSheet = null; vm.pendingStamp = StampJob(lock = it) }
+                }
+            }
         }
+    }
+    vm.pendingStamp?.let { job ->
+        val onPhone = vm.isFileRef
+        com.sushant.pageone.ui.tools.SaveChoiceDialog(
+            title = when (job.suffix) { "watermarked" -> if (job.removeWatermark) "Remove the watermark?" else "Add the watermark?"; "numbered" -> "Add page numbers?"; "locked" -> "Lock this PDF?"; "unlocked" -> "Remove the password?"; else -> "Save?" },
+            text = if (onPhone) "Save changes this PDF; the old version is kept for 30 days. Save as copy leaves it as it is." else "This PDF came from another app, so it is saved into Download › PageOne.",
+            saveLabel = if (onPhone) "Save" else "Save to phone",
+            onDismiss = { vm.pendingStamp = null },
+            onSave = { vm.applyStamp(job, if (onPhone) SaveMode.REPLACE else SaveMode.TO_PHONE, null, reply) },
+            onCopy = { pickFolder("stamp", " (${job.suffix})") },
+            saveTag = "stamp_save", copyTag = "stamp_copy")
     }
 
     // ---------- sheets
@@ -252,17 +309,20 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
     }
 
     // ---------- dialogs
+    // 2.0.2: one rule — a PDF on the phone: Save replaces it (old version kept 30 days); a PDF from another app:
+    // Save puts it in Download › PageOne. Save as copy always asks where. Buttons stack when they don't fit.
     if (vm.showSave) AlertDialog(
         onDismissRequest = { if (!vm.saving) vm.showSave = false },
         icon = { Icon(Ic.Save, null) },
         title = { Text("Save your changes?") },
-        text = { Text("You added ${if (vm.history.all.isEmpty()) "form entries" else vm.history.summary()} to ${vm.ref.name}.") },
+        text = { Text("You added ${if (vm.history.all.isEmpty()) "form entries" else vm.history.summary()} to ${vm.ref.name}." +
+            if (vm.isFileRef) "" else " It came from another app, so Save puts it in Download › PageOne.") },
         confirmButton = {
-            Row {
-                TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { vm.discard() }, enabled = !vm.saving, modifier = Modifier.testTag("save_discard")) { Text("Discard") }
-                TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { vm.save(asCopy = true) { main.message(it) } }, enabled = !vm.saving, modifier = Modifier.testTag("save_copy")) { Text("Save as copy") }
-                TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { vm.save(asCopy = false) { main.message(it) } }, enabled = !vm.saving, modifier = Modifier.testTag("save_save")) { Text("Save") }
-            }
+            com.sushant.pageone.ui.components.DialogActions(listOf(
+                Triple(if (vm.isFileRef) "Save" else "Save to phone", "save_save") { if (vm.isFileRef) vm.save(SaveMode.REPLACE, done = reply) else vm.save(SaveMode.TO_PHONE, done = reply) },
+                Triple("Save as copy", "save_copy") { pickFolder("edits", " (edited)") },
+                Triple("Discard", "save_discard") { vm.discard() },
+            ), busy = vm.saving)
         },
     )
     vm.noteAt?.let { (p, at) ->
@@ -310,22 +370,14 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
         },
         confirmButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { details = false }) { Text("Close") } },
     )
-    if (confirmDelete) AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        icon = { Icon(Ic.Delete, null) },
-        title = { Text("Delete this PDF?") },
-        text = { Text("${vm.ref.name} will be removed from your phone. This can't be undone.") },
-        confirmButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = {
-            confirmDelete = false
-            val path = vm.ref.path ?: return@TextButton
-            if (File(path).delete()) {
-                android.media.MediaScannerConnection.scanFile(context, arrayOf(path), null, null)
-                scope.launch { main.lib.removeRecent(vm.fingerprint) }
-                main.lib.scan(force = true); main.message("Deleted"); nav.popBackStack()
-            } else main.message("Couldn’t delete this file")
-        }, modifier = Modifier.testTag("confirm_delete")) { Text("Delete") } },
-        dismissButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { confirmDelete = false }) { Text("Cancel") } },
-    )
+    // 2.0.2: delete moves the PDF to PageOne's trash; the snackbar has Undo
+    if (confirmDelete) LaunchedEffect(Unit) {
+        confirmDelete = false
+        val path = vm.ref.path ?: return@LaunchedEffect
+        val name = vm.ref.name
+        nav.popBackStack()
+        main.a.appScope.launch { com.sushant.pageone.ui.screens.trashFiles(main, listOf(path), "Deleted $name") }
+    }
 }
 
 @Composable
@@ -340,60 +392,58 @@ private fun ReaderMenu(open: Boolean, close: () -> Unit, vm: ReaderVm, main: Mai
     val scope = rememberCoroutineScope()
     val doc = vm.doc ?: return
     val isFile = vm.ref.path != null
-    // grouped menu: Reading · This PDF · Tools · File
-    DropdownMenu(open, close, shape = MaterialTheme.shapes.large, modifier = Modifier.testTag("reader_menu_list")) {
-        @Composable fun group(label: String) = Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp))
+    // grouped menu: Reading · This PDF · Tools · File — M3 Expressive rounded groups (2.0.2)
+    com.sushant.pageone.ui.components.ExpressiveMenu(open, close, Modifier.testTag("reader_menu_list")) {
         @Composable fun item(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, strong: Boolean = false, action: () -> Unit) =
-            DropdownMenuItem({ Text(label, fontWeight = if (strong) androidx.compose.ui.text.font.FontWeight.SemiBold else null) }, { close(); action() },
-                leadingIcon = { Icon(icon, null) }, modifier = Modifier.testTag(tag))
-        group("Reading")
-        item(Ic.AutoStories, "Reading options", "m_options") { vm.sheet = Sheet.OPTIONS }
-        item(Ic.RecordVoiceOver, "Read aloud", "m_read_aloud") { vm.speakFrom(vm.page) }
-        item(Ic.School, if (vm.practice) "End practice" else "Practice mode", "m_practice") { if (vm.practice) vm.endPractice() else vm.startPractice() }
-        item(Ic.Notes, "My marks", "m_marks") { vm.sheet = Sheet.MARKS }
-        item(Ic.Straighten, if (vm.ruler) "Hide reading ruler" else "Reading ruler", "m_ruler") { vm.ruler = !vm.ruler }
-        item(Ic.KeyboardDoubleArrowDown, if (vm.autoScroll) "Stop auto-scroll" else "Auto-scroll", "m_autoscroll") { if (vm.autoScroll) { vm.autoScroll = false; vm.autoPlaying = false } else vm.startAutoScroll() }
-        item(Ic.VerticalSplit, "Side by side", "m_side") { vm.sheet = Sheet.SIDE }
-        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-        group("This PDF")
-        item(Ic.EditDocument, "Edit PDF", "m_edit_pdf", strong = true) { vm.openEdit(nav) }
-        if (!isFile) {
-            item(Ic.Download, "Save to phone", "m_save_phone", strong = true) { onSaveToPhone() }
-            item(Ic.SaveToFolder, "Save to…", "m_save_to") { onSaveTo() }
+            com.sushant.pageone.ui.components.MenuItem(icon, label, tag, { close(); action() }, strong)
+        com.sushant.pageone.ui.components.MenuGroup("Reading", first = true) {
+            item(Ic.AutoStories, "Reading options", "m_options") { vm.sheet = Sheet.OPTIONS }
+            item(Ic.RecordVoiceOver, "Read aloud", "m_read_aloud") { vm.speakFrom(vm.page) }
+            item(Ic.School, if (vm.practice) "End practice" else "Practice mode", "m_practice") { if (vm.practice) vm.endPractice() else vm.startPractice() }
+            item(Ic.Notes, "My marks", "m_marks") { vm.sheet = Sheet.MARKS }
+            item(Ic.Straighten, if (vm.ruler) "Hide reading ruler" else "Reading ruler", "m_ruler") { vm.ruler = !vm.ruler }
+            item(Ic.KeyboardDoubleArrowDown, if (vm.autoScroll) "Stop auto-scroll" else "Auto-scroll", "m_autoscroll") { if (vm.autoScroll) { vm.autoScroll = false; vm.autoPlaying = false } else vm.startAutoScroll() }
+            item(Ic.VerticalSplit, "Side by side", "m_side") { vm.sheet = Sheet.SIDE }
         }
-        item(if (starred) Ic.StarFilled else Ic.StarOutlined, if (starred) "Remove star" else "Star", "m_star") { main.toggleStar(vm.ref, vm.fingerprint, doc.pageCount) }
-        item(Ic.Share, "Share", "m_share") { Outputs.share(context, vm.ref) }
-        item(Ic.OpenInNew, "Open with", "m_open_with") { runCatching { Outputs.openWith(context, vm.ref) } }
-        item(Ic.Print, "Print", "m_print") { printFile(context, vm.ref.name, doc.sourceFile, doc.pageCount) }
-        item(Ic.Image, "Save page as image", "m_save_image") {
-            scope.launch {
-                val bmp = doc.render(vm.page, 2000)
-                if (bmp == null) { main.message("Couldn’t save the page"); return@launch }
-                runCatching { Outputs.saveImage(context, bmp, vm.ref.name.removeSuffix(".pdf") + " p${vm.page + 1}.png") }
-                    .onSuccess { main.message("Page ${vm.page + 1} saved to Pictures/PageOne") }.onFailure { main.message("Couldn’t save the page") }
+        com.sushant.pageone.ui.components.MenuGroup("This PDF") {
+            if (!isFile) item(Ic.Download, "Save to phone", "m_save_phone", strong = true) { onSaveToPhone() }
+            item(Ic.SaveToFolder, if (isFile) "Save a copy to…" else "Save to…", "m_save_to") { onSaveTo() }
+            item(if (starred) Ic.StarFilled else Ic.StarOutlined, if (starred) "Remove star" else "Star", "m_star") { main.toggleStar(vm.ref, vm.fingerprint, doc.pageCount) }
+            item(Ic.Share, "Share", "m_share") { Outputs.share(context, vm.ref) }
+            item(Ic.OpenInNew, "Open with", "m_open_with") { runCatching { Outputs.openWith(context, vm.ref) } }
+            item(Ic.Print, "Print", "m_print") { printFile(context, vm.ref.name, doc.sourceFile, doc.pageCount) }
+            item(Ic.Image, "Save page as image", "m_save_image") {
+                scope.launch {
+                    val bmp = doc.render(vm.page, 2000)
+                    if (bmp == null) { main.message("Couldn’t save the page"); return@launch }
+                    runCatching { Outputs.saveImage(context, bmp, vm.ref.name.removeSuffix(".pdf") + " p${vm.page + 1}.png") }
+                        .onSuccess { main.message("Page ${vm.page + 1} saved to Pictures/PageOne") }.onFailure { main.message("Couldn’t save the page") }
+                }
             }
         }
-        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-        group("Tools")
-        val seed = vm.ref.path ?: vm.ref.uri
-        item(Ic.GridView, "Organise pages", "m_organise") { nav.navigate(Routes.organise(if (isFile) seed else vm.ref.uri)) }
-        item(Ic.MergeType, "Merge with PDFs & images…", "m_merge") { nav.navigate(Routes.merge(seed)) }
-        item(Ic.ContentCut, "Split or extract pages", "m_split") { nav.navigate(Routes.split(if (isFile) seed else vm.ref.uri)) }
-        item(Ic.Compress, "Compress", "m_compress") { nav.navigate(Routes.compress(if (isFile) seed else vm.ref.uri)) }
-        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-        group("File")
-        if (isFile) item(Ic.Edit, "Rename", "m_rename") { onRename() }
-        val versions = remember(vm.ref.path, open) { vm.ref.path?.let { com.sushant.pageone.data.Backups.versionsOf(context, it) }.orEmpty() }
-        if (versions.isNotEmpty()) item(Ic.History, "Earlier versions", "m_versions") { vm.versions = versions }
-        item(Ic.Info, "Details", "m_details") { onDetails() }
-        if (isFile) item(Ic.Delete, "Delete", "m_delete") { onDelete() }
+        com.sushant.pageone.ui.components.MenuGroup("Tools") {
+            val seed = vm.ref.path ?: vm.ref.uri
+            item(Ic.BrandingWatermark, "Add watermark", "m_watermark") { vm.openStamp(StampKind.WATERMARK) }
+            item(Ic.FormatListNumbered, "Page numbers", "m_numbers") { vm.openStamp(StampKind.NUMBERS) }
+            item(if (vm.isProtected) Ic.LockOpen else Ic.Lock, if (vm.isProtected) "Password · remove or change" else "Password", "m_password") { vm.openStamp(StampKind.PASSWORD) }
+            item(Ic.GridView, "Organise pages", "m_organise") { if (vm.hasUnsaved) vm.showSave = true else { com.sushant.pageone.ui.screens.OrganiseSession.password = vm.toolPassword(); nav.navigate(Routes.organise(if (isFile) seed else vm.ref.uri)) } }
+            item(Ic.MergeType, "Merge with PDFs & images…", "m_merge") { nav.navigate(Routes.merge(seed)) }
+            item(Ic.ContentCut, "Split or extract pages", "m_split") { nav.navigate(Routes.split(if (isFile) seed else vm.ref.uri)) }
+            item(Ic.Compress, "Compress", "m_compress") { nav.navigate(Routes.compress(if (isFile) seed else vm.ref.uri)) }
+        }
+        com.sushant.pageone.ui.components.MenuGroup("File", last = true) {
+            if (isFile) item(Ic.Edit, "Rename", "m_rename") { onRename() }
+            val versions = remember(vm.ref.path, open) { vm.ref.path?.let { com.sushant.pageone.data.Backups.versionsOf(context, it) }.orEmpty() }
+            if (versions.isNotEmpty()) item(Ic.History, "Earlier versions", "m_versions") { vm.versions = versions }
+            item(Ic.Info, "Details", "m_details") { onDetails() }
+            if (isFile) item(Ic.Delete, "Delete", "m_delete") { onDelete() }
+        }
     }
 }
 
 /** Save to phone: name (from the PDF's own title when the file name is a messenger code) and, if edited, with or without edits. */
 @Composable
-private fun SaveToPhoneDialog(vm: ReaderVm, folderPicked: Boolean, onCancel: () -> Unit, onSave: (String, Boolean) -> Unit) {
+private fun SaveToPhoneDialog(vm: ReaderVm, onCancel: () -> Unit, onSave: (String, Boolean) -> Unit) {
     var name by remember { mutableStateOf(vm.suggestedName()) }
     var withEdits by remember { mutableStateOf(true) }
     AlertDialog(
@@ -402,7 +452,7 @@ private fun SaveToPhoneDialog(vm: ReaderVm, folderPicked: Boolean, onCancel: () 
         title = { Text("Save to phone") },
         text = {
             Column {
-                if (!folderPicked) OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("save_name"))
+                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("save_name"))
                 if (vm.hasUnsaved) {
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth().clickable { withEdits = true }, verticalAlignment = Alignment.CenterVertically) {
@@ -412,13 +462,12 @@ private fun SaveToPhoneDialog(vm: ReaderVm, folderPicked: Boolean, onCancel: () 
                         RadioButton(!withEdits, { withEdits = false }); Text("Original only")
                     }
                 }
-                if (!folderPicked) Text("Download › PageOne", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 12.dp))
+                Text("Download › PageOne", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
             }
         },
-        confirmButton = { Button(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { onSave(name.ifBlank { vm.suggestedName() }, withEdits) },
-            modifier = Modifier.testTag("save_phone_go")) { Text("Save") } },
-        dismissButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = onCancel) { Text("Cancel") } },
+        confirmButton = { com.sushant.pageone.ui.components.DialogActions(listOf(
+            Triple("Save", "save_phone_go") { onSave(name.ifBlank { vm.suggestedName() }, withEdits) },
+            Triple("Cancel", "save_phone_cancel", onCancel)), busy = vm.saving) },
     )
 }
 
@@ -438,10 +487,14 @@ private fun BoxScope.Body(vm: ReaderVm, main: MainVm, doc: com.sushant.pageone.p
     var ox by remember { mutableFloatStateOf(0f) }
     var oy by remember { mutableFloatStateOf(0f) }
     var zoomAnim by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var applyZoomRef by remember { mutableStateOf<((Float, Offset, Offset) -> Unit)?>(null) }
+    var zoomPill by remember { mutableStateOf(false) }
 
     fun maxOx(z: Float = vm.zoom) = (view.x * z - view.x).coerceAtLeast(0f)
     /** The zoom has stopped moving: draw the pages sharp at it and remember it. */
     fun settle() {
+        // near fit-width settles exactly on it, so it's easy to get back to 100%
+        if (vm.zoom in 0.92f..1.08f && vm.zoom != 1f) { val from = Offset(view.x / 2f, view.y / 2f); applyZoomRef?.invoke(1f, from, from) }
         vm.renderZoom = vm.zoom
         vm.savePosition(if (paged) pager.currentPage else vm.page)
     }
@@ -452,7 +505,7 @@ private fun BoxScope.Body(vm: ReaderVm, main: MainVm, doc: com.sushant.pageone.p
      */
     fun applyZoom(target: Float, from: Offset, to: Offset) {
         val old = vm.zoom
-        val nz = target.coerceIn(1f, 5f)
+        val nz = target.coerceIn(MIN_ZOOM, MAX_ZOOM)
         if (paged) {
             val i = pager.currentPage
             val g0 = pagedGeo(doc, vm, i, view.x, view.y, old, ox, oy)
@@ -464,7 +517,7 @@ private fun BoxScope.Body(vm: ReaderVm, main: MainVm, doc: com.sushant.pageone.p
             return
         }
         val k = nz / old
-        ox = ((ox + from.x) * k - to.x).coerceIn(0f, maxOx(nz))
+        ox = if (nz <= 1f) 0f else ((ox + from.x) * k - to.x).coerceIn(0f, maxOx(nz))
         val info = list.layoutInfo
         val items = info.visibleItemsInfo
         if (items.isNotEmpty()) {
@@ -487,6 +540,9 @@ private fun BoxScope.Body(vm: ReaderVm, main: MainVm, doc: com.sushant.pageone.p
         vm.zoom = nz
     }
 
+    SideEffect { applyZoomRef = { t, f, to -> applyZoom(t, f, to) } }
+    // a new screen size (turning the phone, a dialog or the keyboard closing): pages re-centre and never leave a black gap
+    LaunchedEffect(view) { ox = if (vm.zoom <= 1f) 0f else ox.coerceIn(0f, maxOx()); oy = 0f }
     fun go(p: Int) = scope.launch {
         if (paged) { ox = 0f; oy = 0f; pager.scrollToPage(p) } else list.scrollToItem(p / perRow)
         vm.savePosition(p)
@@ -529,11 +585,10 @@ private fun BoxScope.Body(vm: ReaderVm, main: MainVm, doc: com.sushant.pageone.p
             if (next < doc.pageCount) { go(next); vm.speakFrom(next) } else vm.speech.stop()
         }
     }
-    // double-tap: fit → closer → closer still → back to fit, around the tapped spot
+    // double-tap (2.0.2): at fit-width → 250 %, at any other zoom → back to fit-width, around the tapped spot
     vm.doubleTap = { root ->
         val p = root - boxInRoot
-        val levels = listOf(1f, 2f, 3.5f)
-        val target = levels.firstOrNull { it > vm.zoom + 0.05f } ?: 1f
+        val target = if (kotlin.math.abs(vm.zoom - 1f) < 0.02f) 2.5f else 1f
         zoomAnim?.cancel()
         zoomAnim = scope.launch {
             val start = vm.zoom
@@ -549,8 +604,8 @@ private fun BoxScope.Body(vm: ReaderVm, main: MainVm, doc: com.sushant.pageone.p
             .onSizeChanged { view = IntOffset(it.width, it.height) }
             .onGloballyPositioned { boxInRoot = it.positionInRoot() }
             .zoomGestures(vm,
-                onZoom = { z, from, to -> zoomAnim?.cancel(); applyZoom(vm.zoom * z, from, to) },
-                onEnd = { settle() })
+                onZoom = { z, from, to -> zoomAnim?.cancel(); zoomPill = true; applyZoom(vm.zoom * z, from, to) },
+                onEnd = { settle(); scope.launch { delay(900); zoomPill = false } })
             // one finger moves zoomed pages sideways (scroll mode) — up/down stays with the page list and its fling
             .scrollable(
                 rememberScrollableState { d -> val o = ox; ox = (ox - d).coerceIn(0f, maxOx()); o - ox },
@@ -574,6 +629,13 @@ private fun BoxScope.Body(vm: ReaderVm, main: MainVm, doc: com.sushant.pageone.p
         }
     }
     if (!paged && !vm.reflow && doc.pageCount > 3) FastScroll(vm, doc.pageCount, list, perRow)
+    // zoom level while pinching, e.g. "40%" or "250%"
+    AnimatedVisibility(zoomPill, modifier = Modifier.align(Alignment.TopCenter).padding(top = 120.dp),
+        enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()), exit = fadeOut(MaterialTheme.motionScheme.slowEffectsSpec())) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface, modifier = Modifier.testTag("zoom_pill")) {
+            Text("${(vm.zoom * 100).roundToInt()}%", style = MaterialTheme.typography.labelLargeEmphasized, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
+        }
+    }
     AutoScrollEffect(vm, list, pager, paged)
     if (vm.ruler && !vm.reflow) ReadingRuler(vm)
 }

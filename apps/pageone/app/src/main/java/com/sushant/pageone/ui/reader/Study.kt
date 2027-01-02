@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.sushant.pageone.ui.reader
 
 import android.app.SearchManager
@@ -70,7 +72,7 @@ fun BoxScope.PracticeLayer(vm: ReaderVm, index: Int, geo: PageGeo, bmp: Bitmap?,
             Box(Modifier.offset { IntOffset(px.left.roundToInt(), px.top.roundToInt()) }
                 .size(with(density) { w.toDp() }, with(density) { h.toDp() })
                 .clip(RoundedCornerShape(6.dp))
-                .then(if (shown) Modifier else Modifier.background(Color(0xFFEFEFEF)))
+                .then(if (shown) Modifier else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest))
                 .pointerInput(c.key) { detectTapGestures(onTap = { vm.toggleReveal(c.key) }, onLongPress = { if (c.manualId > 0) vm.removeCover(c.manualId) }) }
                 .semantics { contentDescription = if (shown) "Answer shown, tap to hide" else "Hidden answer, tap to show" }
                 .testTag(if (shown) "cover_shown" else "cover")) {
@@ -201,14 +203,19 @@ object Translate {
         Tasks.await(RemoteModelManager.getInstance().isModelDownloaded(TranslateRemoteModel.Builder(TranslateLanguage.HINDI).build()))
     }.getOrDefault(false)
 
-    /** On-device translation. The Hindi model (about 30 MB) downloads once, the first time. */
-    fun run(text: String, toHindi: Boolean): String {
+    /** True on mobile data (or any network that may cost money). */
+    fun metered(c: android.content.Context): Boolean = runCatching {
+        (c.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).isActiveNetworkMetered
+    }.getOrDefault(true)
+
+    /** On-device translation. The Hindi model (about 30 MB) downloads once, the first time (2.0.2: on mobile data only when you say so). */
+    fun run(text: String, toHindi: Boolean, allowMobile: Boolean = false): String {
         val opts = TranslatorOptions.Builder()
             .setSourceLanguage(if (toHindi) TranslateLanguage.ENGLISH else TranslateLanguage.HINDI)
             .setTargetLanguage(if (toHindi) TranslateLanguage.HINDI else TranslateLanguage.ENGLISH).build()
         val t = Translation.getClient(opts)
         try {
-            Tasks.await(t.downloadModelIfNeeded(DownloadConditions.Builder().build()))
+            Tasks.await(t.downloadModelIfNeeded(if (allowMobile) DownloadConditions.Builder().build() else DownloadConditions.Builder().requireWifi().build()))
             return Tasks.await(t.translate(text))
         } finally { t.close() }
     }
@@ -222,10 +229,17 @@ fun TranslateSheet(vm: ReaderVm) {
     var result by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var downloading by remember { mutableStateOf(false) }
-    LaunchedEffect(text, toHindi) {
+    var allowMobile by remember { mutableStateOf(false) }
+    var askData by remember { mutableStateOf(false) }
+    var waitWifi by remember { mutableStateOf(false) }
+    LaunchedEffect(text, toHindi, allowMobile, waitWifi) {
         result = null; error = null
-        downloading = !withContext(Dispatchers.IO) { Translate.modelReady(toHindi) }
-        val r = withContext(Dispatchers.IO) { runCatching { Translate.run(text.take(4000), toHindi) } }
+        val ready = withContext(Dispatchers.IO) { Translate.modelReady(toHindi) }
+        // the 30 MB model on mobile data only after you say yes
+        if (!ready && !allowMobile && !waitWifi && Translate.metered(context)) { askData = true; return@LaunchedEffect }
+        askData = false
+        downloading = !ready
+        val r = withContext(Dispatchers.IO) { runCatching { Translate.run(text.take(4000), toHindi, allowMobile) } }
         downloading = false
         r.onSuccess { result = it }.onFailure { error = "Couldn’t translate. The first time needs internet to get the Hindi model (about 30 MB)." }
     }
@@ -239,10 +253,18 @@ fun TranslateSheet(vm: ReaderVm) {
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth().heightIn(min = 96.dp).testTag("tr_result")) {
             Box(Modifier.padding(20.dp)) {
                 when {
+                    askData -> Column {
+                        Text("Translation needs the Hindi model once (about 30 MB). You're on mobile data.", style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilledTonalButton({ allowMobile = true }, shapes = ButtonDefaults.shapes(), modifier = Modifier.testTag("tr_download")) { Text("Download now") }
+                            TextButton({ waitWifi = true }, shapes = ButtonDefaults.shapes(), modifier = Modifier.testTag("tr_wifi")) { Text("Wait for Wi-Fi") }
+                        }
+                    }
                     result != null -> Text(result!!, style = MaterialTheme.typography.bodyLarge)
                     error != null -> Text(error!!, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                     else -> Column {
-                        Text(if (downloading) "Getting the Hindi model · only the first time (about 30 MB)" else "Translating…",
+                        Text(if (downloading && waitWifi) "Waiting for Wi-Fi to get the Hindi model (about 30 MB)" else if (downloading) "Getting the Hindi model · only the first time (about 30 MB)" else "Translating…",
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(10.dp)); LinearWavyProgressIndicator(Modifier.fillMaxWidth())
                     }
@@ -279,8 +301,8 @@ fun BookmarkNameDialog(page: Int, current: String?, onSave: (String) -> Unit, on
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { onSave(name) }),
                 modifier = Modifier.fillMaxWidth().testTag("bm_name_field"))
         },
-        confirmButton = { TextButton({ onSave(name) }, Modifier.testTag("bm_name_save")) { Text("Save") } },
-        dismissButton = { TextButton(onDismiss) { Text("Cancel") } })
+        confirmButton = { TextButton({ onSave(name) }, Modifier.testTag("bm_name_save"), shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text("Save") } },
+        dismissButton = { TextButton(onDismiss, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text("Cancel") } })
 }
 
 /** Lays out plain text on A4 pages (the My marks export). */

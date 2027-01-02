@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.sushant.pageone.ui.reader
 
 import androidx.compose.foundation.layout.*
@@ -27,9 +29,9 @@ fun ScanCard(onRead: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modi
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onNotNow, Modifier.testTag("scan_not_now")) { Text("Not now") }
+                TextButton(onNotNow, Modifier.testTag("scan_not_now"), shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text("Not now") }
                 Spacer(Modifier.width(8.dp))
-                Button(onRead, Modifier.testTag("scan_read")) { Text("Read text") }
+                Button(onRead, Modifier.testTag("scan_read"), shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text("Read text") }
             }
         }
     }
@@ -47,7 +49,7 @@ fun ReadingPill(run: OcrRun, onStop: () -> Unit, modifier: Modifier = Modifier) 
                 Spacer(Modifier.height(8.dp))
                 LinearWavyProgressIndicator(progress = { if (run.total == 0) 0f else run.done.toFloat() / run.total }, modifier = Modifier.fillMaxWidth())
             }
-            IconButton(onStop, Modifier.testTag("ocr_stop")) { Icon(Ic.Close, "Stop reading text") }
+            IconButton(onStop, Modifier.testTag("ocr_stop"), shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Ic.Close, "Stop reading text") }
         }
     }
 }

@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.sushant.pageone.ui.screens
 
 import android.app.Activity
@@ -40,7 +42,8 @@ import androidx.navigation.NavHostController
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
-import com.sushant.pageone.data.Backups
+import com.sushant.pageone.data.SafeSave
+import com.sushant.pageone.ui.reader.SaveMode
 import com.sushant.pageone.data.DocRef
 import com.sushant.pageone.data.Library
 import com.sushant.pageone.data.Outputs
@@ -56,6 +59,29 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+/** The password the reader opened the PDF with, handed to Organise (never put in a navigation route). */
+object OrganiseSession { @Volatile var password: String? = null }
+
+/**
+ * Organise state lives in a ViewModel (2.0.2): turning the phone or switching dark mode used to lose every change.
+ * Open page documents are closed when the screen is left for good.
+ */
+class OrganiseVm(seed: String) : androidx.lifecycle.ViewModel() {
+    var src by mutableStateOf<Uri?>(uriOf(seed))
+    var srcFile by mutableStateOf<File?>(null)
+    var srcName by mutableStateOf("")
+    var password: String? = OrganiseSession.password.also { OrganiseSession.password = null }
+    val pages = mutableStateListOf<OrgPage>()
+    var nextId by mutableLongStateOf(1L)
+    val docs = mutableStateMapOf<String, PdfDoc>()
+    var selected by mutableStateOf(setOf<Long>())
+    var dirty by mutableStateOf(false)
+    var working by mutableStateOf(false)
+    var loadedFor: Uri? = null
+    val undo = ArrayList<List<OrgPage>>()
+    override fun onCleared() { docs.values.forEach { it.close() }; docs.clear() }
+}
 
 /** One tile in the organiser. [src] null = blank page. */
 data class OrgPage(val id: Long, val src: File?, val index: Int, val rot: Int = 0, val w: Float = 595f, val h: Float = 842f)
@@ -106,27 +132,29 @@ fun rememberScanToPdf(vm: MainVm, nav: NavHostController): () -> Unit {
 fun OrganiseScreen(vm: MainVm, nav: NavHostController, seed: String) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var src by remember { mutableStateOf<Uri?>(uriOf(seed)) }
-    var srcFile by remember { mutableStateOf<File?>(null) }
-    var srcName by remember { mutableStateOf("") }
-    val pages = remember { mutableStateListOf<OrgPage>() }
-    var nextId by remember { mutableLongStateOf(1L) }
-    val docs = remember { mutableStateMapOf<String, PdfDoc>() }
-    var selected by remember { mutableStateOf(setOf<Long>()) }
-    var dirty by remember { mutableStateOf(false) }
-    var working by remember { mutableStateOf(false) }
+    val st: OrganiseVm = androidx.lifecycle.viewmodel.compose.viewModel(key = "organise:$seed") { OrganiseVm(seed) }
+    var src by st::src
+    var srcFile by st::srcFile
+    var srcName by st::srcName
+    val pages = st.pages
+    var nextId by st::nextId
+    val docs = st.docs
+    var selected by st::selected
+    var dirty by st::dirty
+    var working by st::working
     var addMenu by remember { mutableStateOf(false) }
     var askSave by remember { mutableStateOf(false) }
     var askLeave by remember { mutableStateOf(false) }
-    val undo = remember { ArrayList<List<OrgPage>>() }
+    val undo = st.undo
     fun snapshot() { undo += pages.toList(); if (undo.size > 30) undo.removeAt(0); dirty = true }
 
-    DisposableEffect(Unit) { onDispose { docs.values.forEach { it.close() } } }
     LaunchedEffect(src) {
         val u = src ?: return@LaunchedEffect
+        if (st.loadedFor == u && srcFile != null) return@LaunchedEffect      // already loaded (screen came back after turning the phone)
         val f = withContext(Dispatchers.IO) { runCatching { localFile(ctx, u) }.getOrNull() } ?: run { vm.message("Can’t read this file"); return@LaunchedEffect }
-        val d = withContext(Dispatchers.IO) { runCatching { PdfDoc.open(ctx, DocRef(u.toString(), f.path, f.name), null) }.getOrNull() }
-        if (d == null) { vm.message("This PDF is protected or damaged. Open it in PageOne first."); return@LaunchedEffect }
+        val d = withContext(Dispatchers.IO) { runCatching { PdfDoc.open(ctx, DocRef(u.toString(), f.path, f.name), st.password) }.getOrNull() }
+        if (d == null) { vm.message(if (st.password == null) "This PDF is locked or damaged. Open it from the reader to organise it with its password." else "This PDF is damaged"); return@LaunchedEffect }
+        st.loadedFor = u
         srcFile = f; srcName = Library.displayName(ctx.contentResolver, u) ?: f.name
         docs[f.path] = d
         pages.clear(); undo.clear(); selected = emptySet(); dirty = false
@@ -156,30 +184,50 @@ fun OrganiseScreen(vm: MainVm, nav: NavHostController, seed: String) {
     }
     val scan = rememberScanner(onPdf = { u -> scope.launch { insert(withContext(Dispatchers.IO) { copyIn(u) }) } }, onError = { vm.message(it) })
 
-    fun save(asCopy: Boolean) {
+    val pickCopy = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { u -> if (u != null) save(SaveMode.TO_URI, u) }
+    fun save(mode: SaveMode, target: Uri? = null) {
         val f = srcFile ?: return
         val specs = pages.map { PdfTools.PageSpec(it.src, it.index, it.rot, it.w, it.h) }
+        val pw = st.password
         scope.launch {
             working = true
             val path = src?.let { if (it.scheme == "file") it.path else Library.pathFromUri(ctx.contentResolver, it) }
             val r = withContext(Dispatchers.IO) { runCatching {
-                if (!asCopy && path != null && File(path).canWrite()) {
-                    val tmp = File(ctx.cacheDir, "organise_out.pdf")
-                    tmp.outputStream().use { PdfTools.organise(f, null, specs, it) }
-                    Backups.keep(ctx, File(path))
-                    tmp.copyTo(File(path), overwrite = true); tmp.delete()
-                    vm.lib.afterFileChanged(path)
-                    "Saved · the old version is kept for 30 days" to DocRef.ofFile(path)
-                } else {
-                    val out = Outputs.create(ctx, srcName.removeSuffix(".pdf") + " (organised)") { PdfTools.organise(f, null, specs, it) }
-                    out.path?.let { vm.lib.afterFileChanged(it) }
-                    "Saved as ${out.name}" to (if (out.path != null) DocRef.ofFile(out.path) else DocRef(out.uri.toString(), null, out.name))
+                when (mode) {
+                    SaveMode.REPLACE -> {
+                        val p = path ?: error("Not a file on this phone")
+                        val oldFp = vm.lib.fingerprintOf(p)
+                        SafeSave.replace(ctx, File(p)) { tmp -> tmp.outputStream().use { PdfTools.organise(f, pw, specs, it) } }
+                        vm.lib.fileReplaced(p, oldFp)
+                        "Saved · the old version is kept for 30 days" to DocRef.ofFile(p)
+                    }
+                    SaveMode.TO_URI -> {
+                        val u = target ?: error("No place picked")
+                        ctx.contentResolver.openOutputStream(u, "wt")!!.use { PdfTools.organise(f, pw, specs, it) }
+                        val p = Library.pathFromUri(ctx.contentResolver, u); p?.let { vm.lib.afterFileChanged(it) }
+                        val nm = Library.displayName(ctx.contentResolver, u) ?: "PDF"
+                        "Saved as $nm" to (if (p != null) DocRef.ofFile(p) else DocRef(u.toString(), null, nm))
+                    }
+                    SaveMode.TO_PHONE -> {
+                        val out = Outputs.create(ctx, srcName.removeSuffix(".pdf"), downloads = true) { PdfTools.organise(f, pw, specs, it) }
+                        out.path?.let { vm.lib.afterFileChanged(it) }
+                        "Saved ${out.name} to Download › PageOne" to (if (out.path != null) DocRef.ofFile(out.path) else DocRef(out.uri.toString(), null, out.name))
+                    }
                 }
             } }
             withContext(Dispatchers.Main.immediate) {
-            working = false
-            r.onSuccess { (msg, ref) -> dirty = false; vm.a.local.count("organise"); nav.popBackStack(); vm.message(msg, "Open") { nav.navigate(MainVm.readerRoute(ref)) } }
-                .onFailure { vm.message("Couldn’t save: ${it.message ?: "unknown error"}") }
+                working = false
+                r.onSuccess { (msg, ref) ->
+                    dirty = false; vm.a.local.count("organise")
+                    // 2.0.2: never go back to a reader still showing the old file — open the saved PDF fresh instead
+                    val fromReader = nav.previousBackStackEntry?.destination?.route?.startsWith("reader") == true
+                    if (fromReader || mode == SaveMode.REPLACE) {
+                        nav.popBackStack()
+                        if (fromReader) nav.popBackStack()
+                        nav.navigate(MainVm.readerRoute(ref))
+                        vm.message(msg)
+                    } else { nav.popBackStack(); vm.message(msg, "Open") { nav.navigate(MainVm.readerRoute(ref)) } }
+                }.onFailure { vm.message(if (it is SafeSave.BackupFailed) it.message!! else "Couldn’t save: ${it.message ?: "unknown error"}") }
             }
         }
     }
@@ -244,29 +292,29 @@ fun OrganiseScreen(vm: MainVm, nav: NavHostController, seed: String) {
                 HorizontalFloatingToolbar(expanded = true, modifier = Modifier.testTag("org_toolbar")) {
                     if (selected.isEmpty()) {
                         Box {
-                            TextButton(onClick = { addMenu = true }, modifier = Modifier.testTag("org_add")) { Icon(Ic.Add, null); Spacer(Modifier.width(6.dp)); Text("Add pages") }
-                            DropdownMenu(addMenu, { addMenu = false }, shape = MaterialTheme.shapes.large) {
+                            TextButton(onClick = { addMenu = true }, modifier = Modifier.testTag("org_add"), shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Icon(Ic.Add, null); Spacer(Modifier.width(6.dp)); Text("Add pages") }
+                            com.sushant.pageone.ui.components.ExpressiveMenu(addMenu, { addMenu = false }) { com.sushant.pageone.ui.components.MenuGroup(first = true, last = true) {
                                 DropdownMenuItem({ Text("Blank page") }, { addMenu = false; snapshot(); val ref = pages.lastOrNull(); pages += OrgPage(nextId++, null, 0, w = ref?.w ?: 595f, h = ref?.h ?: 842f) },
                                     leadingIcon = { Icon(Ic.NoteAdd, null) }, modifier = Modifier.testTag("org_add_blank"))
                                 DropdownMenuItem({ Text("Pages from a PDF") }, { addMenu = false; pickPdf.launch(arrayOf("application/pdf")) }, leadingIcon = { Icon(Ic.PictureAsPdf, null) })
                                 DropdownMenuItem({ Text("Photos") }, { addMenu = false; pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, leadingIcon = { Icon(Ic.Image, null) })
                                 DropdownMenuItem({ Text("Scan with camera") }, { addMenu = false; scan() }, leadingIcon = { Icon(Ic.DocumentScanner, null) })
-                            }
+                            } }
                         }
                     } else {
                         fun turn(deg: Int) { snapshot(); for (k in pages.indices) if (pages[k].id in selected) pages[k] = pages[k].copy(rot = (pages[k].rot + deg + 360) % 360) }
-                        IconButton(onClick = { turn(-90) }, modifier = Modifier.testTag("org_rot_left")) { Icon(Ic.RotateLeft, "Turn left") }
-                        IconButton(onClick = { turn(90) }, modifier = Modifier.testTag("org_rot_right")) { Icon(Ic.RotateRight, "Turn right") }
+                        IconButton(onClick = { turn(-90) }, modifier = Modifier.testTag("org_rot_left"), shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Ic.RotateLeft, "Turn left") }
+                        IconButton(onClick = { turn(90) }, modifier = Modifier.testTag("org_rot_right"), shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Ic.RotateRight, "Turn right") }
                         IconButton(onClick = {
                             snapshot(); val at = pages.indexOfLast { it.id in selected } + 1
                             pages.addAll(at, pages.filter { it.id in selected }.map { it.copy(id = nextId++) })
-                        }, modifier = Modifier.testTag("org_duplicate")) { Icon(Ic.FilterNone, "Duplicate") }
+                        }, modifier = Modifier.testTag("org_duplicate"), shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Ic.FilterNone, "Duplicate") }
                         IconButton(onClick = {
                             if (selected.size == pages.size) vm.message("A PDF needs at least one page")
                             else { snapshot(); val n = selected.size; pages.removeAll { it.id in selected }; selected = emptySet(); vm.message(if (n == 1) "Page deleted" else "$n pages deleted", "Undo") { undo.removeLastOrNull()?.let { pages.clear(); pages.addAll(it) } } }
-                        }, modifier = Modifier.testTag("org_delete")) { Icon(Ic.Delete, "Delete") }
+                        }, modifier = Modifier.testTag("org_delete"), shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Ic.Delete, "Delete") }
                         IconButton(onClick = { snapshot(); val moved = pages.filter { it.id in selected }; pages.removeAll { it.id in selected }; pages.addAll(0, moved) },
-                            modifier = Modifier.testTag("org_to_start")) { Icon(Ic.VerticalAlignTop, "Move to the start") }
+                            modifier = Modifier.testTag("org_to_start"), shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Ic.VerticalAlignTop, "Move to the start") }
                     }
                 }
                 FloatingActionButton(onClick = { if (dirty) askSave = true else vm.message("No changes yet") }, modifier = Modifier.testTag("org_save"),
@@ -274,13 +322,20 @@ fun OrganiseScreen(vm: MainVm, nav: NavHostController, seed: String) {
             }
         }
     }
-    if (askSave) AlertDialog(onDismissRequest = { askSave = false }, icon = { Icon(Ic.Save, null) }, title = { Text("Save the new page order?") },
-        text = { Text("Saving over the original keeps the old version for 30 days, so you can put it back.") },
-        confirmButton = { TextButton({ askSave = false; save(false) }, Modifier.testTag("org_save_over")) { Text("Save") } },
-        dismissButton = { TextButton({ askSave = false; save(true) }, Modifier.testTag("org_save_copy")) { Text("Save as copy") } })
+    if (askSave) {
+        val onPhone = src?.let { it.scheme == "file" || Library.pathFromUri(ctx.contentResolver, it) != null } == true
+        com.sushant.pageone.ui.tools.SaveChoiceDialog("Save the new page order?",
+            if (onPhone) "Save changes this PDF; the old version is kept for 30 days, so you can put it back." else "This PDF came from another app, so it is saved into Download › PageOne.",
+            onDismiss = { askSave = false }, saveLabel = if (onPhone) "Save" else "Save to phone",
+            onSave = { askSave = false; save(if (onPhone) SaveMode.REPLACE else SaveMode.TO_PHONE) },
+            onCopy = { askSave = false; pickCopy.launch(com.sushant.pageone.data.Format.fileName(srcName.removeSuffix(".pdf") + " (organised)")) },
+            saveTag = "org_save_replace", copyTag = "org_save_copy",
+            saveTag = "org_save_over", copyTag = "org_save_copy")
+    }
     if (askLeave) AlertDialog(onDismissRequest = { askLeave = false }, title = { Text("Leave without saving?") }, text = { Text("Your page changes will be lost.") },
-        confirmButton = { TextButton({ askLeave = false; askSave = true }) { Text("Save") } },
-        dismissButton = { TextButton({ askLeave = false; nav.popBackStack() }, Modifier.testTag("org_leave")) { Text("Leave") } })
+        confirmButton = { com.sushant.pageone.ui.components.DialogActions(listOf(
+            Triple("Save", "org_leave_save") { askLeave = false; askSave = true },
+            Triple("Leave", "org_leave") { askLeave = false; nav.popBackStack() })) })
     if (working) WorkingDialog("Saving pages…", 0, 0)
 }
 

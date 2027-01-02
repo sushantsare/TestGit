@@ -9,6 +9,26 @@ import kotlin.math.pow
 
 /** Pure helpers (unit-tested). */
 object Format {
+    /** Natural name order: "Chapter 2" before "Chapter 10", case ignored. */
+    val natural: Comparator<String> = Comparator { a, b ->
+        var i = 0; var j = 0
+        while (i < a.length && j < b.length) {
+            val ca = a[i]; val cb = b[j]
+            if (ca.isDigit() && cb.isDigit()) {
+                var ie = i; while (ie < a.length && a[ie].isDigit()) ie++
+                var je = j; while (je < b.length && b[je].isDigit()) je++
+                val na = a.substring(i, ie).trimStart('0'); val nb = b.substring(j, je).trimStart('0')
+                if (na.length != nb.length) return@Comparator na.length - nb.length
+                val c = na.compareTo(nb); if (c != 0) return@Comparator c
+                i = ie; j = je
+            } else {
+                val c = ca.lowercaseChar().compareTo(cb.lowercaseChar()); if (c != 0) return@Comparator c
+                i++; j++
+            }
+        }
+        (a.length - i) - (b.length - j)
+    }
+
     fun size(bytes: Long): String {
         if (bytes < 1024) return "$bytes B"
         val units = arrayOf("KB", "MB", "GB", "TB")
@@ -77,8 +97,11 @@ object Format {
 
     /** Safe file name for a new PDF. */
     fun fileName(raw: String): String {
-        val base = raw.trim().ifEmpty { "PageOne" }.replace(Regex("[\\\\/:*?\"<>|]"), "_")
-        return if (base.endsWith(".pdf", true)) base else "$base.pdf"
+        // 2.0.2: no leading dots (that hides the file from Home) and at most 240 bytes (Android's limit is 255)
+        var base = raw.trim().replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trimStart('.', ' ').ifEmpty { "PageOne" }
+        if (base.endsWith(".pdf", true)) base = base.dropLast(4)
+        while (base.toByteArray().size > 236) base = base.dropLast(1)
+        return "${base.trimEnd()}.pdf"
     }
 
     fun percent(page: Int, pages: Int): Int = if (pages <= 0) 0 else ((page + 1) * 100 / pages).coerceIn(0, 100)

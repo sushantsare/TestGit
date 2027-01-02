@@ -88,18 +88,31 @@ fun SettingsScreen(vm: MainVm, nav: NavHostController) {
             Label("Search")
             Group {
                 val states by vm.a.indexer.states.collectAsState(initial = emptyList())
-                val waiting = states.count { vm.a.indexer.needsOcr(it) }
                 val ocr by vm.a.indexer.ocr.collectAsState()
+                val batch by vm.a.indexer.batch.collectAsState()
+                // 2.0.2: counts only PDFs PageOne can read now; password-protected scans are named separately
+                val pending by produceState(0 to 0, states, ocr) { value = vm.a.indexer.pendingSummary() }
+                val (waiting, locked) = pending
                 SettingSwitch(Ic.DocumentScanner, "Read scanned PDFs automatically", "While charging · Hindi and English", s.autoOcr,
                     { v -> vm.update { it.copy(autoOcr = v) }; vm.a.indexer.scheduleOcr() }, 0, 3, "set_auto_ocr")
-                SettingNav(Ic.ManageSearch, "Read now", when {
-                    ocr != null -> "Reading · page ${ocr!!.page + 1}"
-                    waiting == 0 -> "Every scanned PDF can be searched"
-                    waiting == 1 -> "1 scanned PDF waiting"
-                    else -> "$waiting scanned PDFs waiting"
-                }, { if (waiting > 0) { vm.a.indexer.readAllNow(); vm.message("Reading scanned PDFs") } }, 1, 3, "set_read_now")
-                SettingNav(Ic.History, "Clear search history", null, {
-                    scope.launch { vm.lib.clearSearchHistory(); vm.message("Search history cleared") }
+                val run = ocr
+                SettingAction(Ic.ManageSearch, "Read now",
+                    when {
+                        run != null -> (if (run.name.isNotEmpty()) run.name.removeSuffix(".pdf") + " · " else "") + "page ${run.done + 1} of ${run.total}" +
+                            (batch?.let { (i, n) -> if (n > 1) " · PDF ${i + 1} of $n" else "" } ?: "")
+                        waiting == 0 && locked == 0 -> "Every scanned PDF can be searched"
+                        waiting == 0 -> if (locked == 1) "1 needs its password · open it to read" else "$locked need their password · open them to read"
+                        else -> (if (waiting == 1) "1 scanned PDF waiting" else "$waiting scanned PDFs waiting") + if (locked > 0) " · $locked need a password" else ""
+                    },
+                    onClick = if (run == null && waiting > 0) ({ vm.a.indexer.readAllNow() }) else null, 1, 3, "set_read_now",
+                    progress = run?.let { (it.done.toFloat() / it.total.coerceAtLeast(1)).coerceIn(0f, 1f) },
+                    trailing = if (run != null) ({ TextButton({ vm.a.indexer.stopReading() }, shapes = ButtonDefaults.shapes(), modifier = Modifier.testTag("set_read_stop")) { Text("Stop") } }) else null)
+                SettingAction(Ic.History, "Clear search history", null, {
+                    scope.launch {
+                        val words = vm.lib.searchHistory.value
+                        vm.lib.clearSearchHistory()
+                        vm.message("Search history cleared", "Undo") { vm.a.appScope.launch { words.asReversed().forEach { vm.lib.addSearch(it) } } }
+                    }
                 }, 2, 3, "set_clear_search")
             }
             Label("Library")
@@ -127,7 +140,7 @@ fun SettingsScreen(vm: MainVm, nav: NavHostController) {
 }
 
 @Composable
-private fun Label(text: String) = Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 28.dp, top = 20.dp, bottom = 8.dp))
+private fun Label(text: String) = Text(text, style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 28.dp, top = 20.dp, bottom = 8.dp))
 
 @Composable
 fun ChoiceDialog(title: String, options: List<String>, selected: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
@@ -153,9 +166,9 @@ fun AboutScreen(vm: MainVm, nav: NavHostController) {
     val context = LocalContext.current
     var taps by remember { mutableIntStateOf(0) }
     var licences by remember { mutableStateOf(false) }
-    val bar = androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior()
+    val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection)) {
-        SmallTopBar("About", onBack = { nav.popBackStack() }, scroll = bar)
+        LargeBar("About", null, bar, onBack = { nav.popBackStack() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(30.dp))
             Box(Modifier.size(112.dp).shadow(3.dp, RoundedCornerShape(34.dp)).clip(RoundedCornerShape(34.dp)).background(Color(0xFFF7FAF4)), contentAlignment = Alignment.Center) {
@@ -203,9 +216,9 @@ fun DiagnosticsScreen(vm: MainVm, nav: NavHostController) {
     val context = LocalContext.current
     var log by remember { mutableStateOf(runCatching { vm.a.crashFile().readText() }.getOrDefault("")) }
     val counts = remember { vm.a.local.counts() }
-    val bar = androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior()
+    val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection)) {
-        SmallTopBar("Diagnostics", "Crash log and usage counts", onBack = { nav.popBackStack() }, scroll = bar)
+        LargeBar("Diagnostics", "Crash log and usage counts", bar, onBack = { nav.popBackStack() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).testTag("diagnostics")) {
             Text("Usage", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
             if (counts.isEmpty()) Text("Nothing counted yet", style = MaterialTheme.typography.bodyMedium)

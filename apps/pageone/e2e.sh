@@ -120,7 +120,10 @@ echo "release_ocr=$OCR (id=$SID)" >> $LOG
 CR=$(mycrash); echo "crashes=$CR" >> $LOG
 adb logcat -d | grep -A 30 "FATAL EXCEPTION" | head -80 >> $LOG
 adb shell dumpsys package $PKG | grep -E "android.permission\.[A-Z_]+" -o | sort -u > $A/permissions-$TAG.txt
-grep -q "android.permission.INTERNET" $A/permissions-$TAG.txt && echo "no_internet=FAILED" >> $LOG || echo "no_internet=PASSED" >> $LOG
+# 2.0.2: the app needs the network for translation and OCR language downloads, so the old "no INTERNET" check is
+# replaced by "no sensitive permissions": nothing that reads contacts, location, microphone, camera, SMS or calls.
+BAD="READ_CONTACTS|WRITE_CONTACTS|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|ACCESS_BACKGROUND_LOCATION|RECORD_AUDIO|CAMERA|READ_SMS|SEND_SMS|RECEIVE_SMS|READ_CALL_LOG|CALL_PHONE|READ_PHONE_STATE|GET_ACCOUNTS|BODY_SENSORS"
+grep -qE "android.permission.($BAD)$" $A/permissions-$TAG.txt && echo "no_sensitive_permissions=FAILED" >> $LOG || echo "no_sensitive_permissions=PASSED" >> $LOG
 
 if [ "$MAIN" = "1" ]; then
   cp $LOG $OUT/e2e-results.txt
@@ -129,7 +132,7 @@ if [ "$MAIN" = "1" ]; then
   adb shell dumpsys gfxinfo $PKG > $A/gfxinfo.txt 2>/dev/null
 fi
 PASS=1
-for k in launch setup_guide library_scan open_from_other_app password_pdf no_internet release_scan_no_crash release_ocr; do grep -q "^$k=PASSED" $LOG || PASS=0; done
+for k in launch setup_guide library_scan open_from_other_app password_pdf no_sensitive_permissions release_scan_no_crash release_ocr; do grep -q "^$k=PASSED" $LOG || PASS=0; done
 [ "$CR" = "0" ] || PASS=0
 [ "$PASS" = "1" ] && echo PASSED > $OUT/E2E_$TAG || echo FAILED > $OUT/E2E_$TAG
 [ "$MAIN" = "1" ] && cp $OUT/E2E_$TAG $OUT/E2E

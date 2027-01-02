@@ -330,7 +330,8 @@ fun ScrollPages(vm: ReaderVm, doc: PdfDoc, list: LazyListState, ox: Float, viewW
             state = list,
             modifier = Modifier.wrapContentWidth(Alignment.Start, unbounded = true)
                 .width(with(density) { contentW.toDp() }).fillMaxHeight()
-                .offset { IntOffset(-ox.roundToInt(), 0) }
+                // zoomed out below fit-width (2.0.2): the narrow strip of pages sits in the middle
+                .offset { IntOffset(if (contentW < viewW) (viewW - contentW) / 2 else -ox.roundToInt(), 0) }
                 .testTag("pages"),
             contentPadding = PaddingValues(top = 104.dp, bottom = 120.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),

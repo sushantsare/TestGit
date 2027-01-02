@@ -3,4 +3,10 @@
     <exclude domain="sharedpref" path="pageone_local.xml" />
     <exclude domain="file" path="thumbs" />
     <exclude domain="file" path="crash" />
+    <!-- 2.0.2: big things that can be rebuilt or are only for 30 days stay out, so backup stays under Android's 25 MB -->
+    <exclude domain="file" path="versions" />
+    <exclude domain="database" path="pageone-index.db" />
+    <exclude domain="database" path="pageone-index.db-wal" />
+    <exclude domain="database" path="pageone-index.db-shm" />
+    <exclude domain="external" path="Trash" />
 </full-backup-content>

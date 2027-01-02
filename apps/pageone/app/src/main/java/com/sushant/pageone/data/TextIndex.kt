@@ -90,12 +90,12 @@ interface IndexDao {
         """SELECT t.fingerprint AS fingerprint, t.page AS page,
            snippet(page_fts, '[[', ']]', '…', -1, 9) AS snip
            FROM page_fts JOIN page_text t ON t.id = page_fts.rowid
-           WHERE page_fts MATCH :q ORDER BY t.fingerprint, t.page LIMIT 600"""
+           WHERE page_fts MATCH :q ORDER BY t.fingerprint, t.page LIMIT 3000"""
     )
     suspend fun search(q: String): List<PageHit>
 
     /** Plain substring search (used for Hindi and other scripts the FTS tokenizer may not split well). */
-    @Query("SELECT * FROM page_text WHERE text LIKE '%' || :w || '%' LIMIT 600")
+    @Query("SELECT * FROM page_text WHERE text LIKE '%' || :w || '%' LIMIT 3000")
     suspend fun searchLike(w: String): List<PageTextEntity>
 
     @Query("DELETE FROM page_text")
@@ -143,5 +143,48 @@ object FtsQuery {
             rest = rest.substring(b + 2)
         }
         return out
+    }
+}
+
+
+/**
+ * 2.0.2: the search index has its own database file, left out of Android backup (it can grow to tens of MB and
+ * is rebuilt from the PDFs anyway); pageone.db keeps the small things that matter — bookmarks, stars, positions.
+ */
+@Database(entities = [PageTextEntity::class, PageFts::class, IndexStateEntity::class], version = 1, exportSchema = true)
+abstract class IndexDb : RoomDatabase() {
+    abstract fun index(): IndexDao
+
+    companion object {
+        const val NAME = "pageone-index.db"
+        fun create(context: android.content.Context, name: String = NAME): IndexDb = Room.databaseBuilder(context, IndexDb::class.java, name).build()
+
+        /**
+         * Before 2.0.2 the index lived in pageone.db (version 3). Copy it across once — OCR results take hours to redo —
+         * before pageone.db is opened and its migration to version 4 drops those tables.
+         */
+        fun importOld(context: android.content.Context, idx: IndexDb, mainName: String = "pageone.db") {
+            val main = context.getDatabasePath(mainName)
+            if (!main.exists()) return
+            val version = runCatching {
+                android.database.sqlite.SQLiteDatabase.openDatabase(main.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY).use { it.version }
+            }.getOrDefault(0)
+            if (version != 3) return
+            val w = idx.openHelper.writableDatabase
+            val empty = w.query("SELECT COUNT(*) FROM page_text").use { c -> !c.moveToFirst() || c.getLong(0) == 0L }
+            if (!empty) return
+            runCatching {
+                w.execSQL("ATTACH DATABASE ? AS old", arrayOf<Any>(main.path))
+                try {
+                    w.beginTransaction()
+                    try {
+                        w.execSQL("INSERT OR IGNORE INTO page_text (id, fingerprint, page, text, ocr, lines) SELECT id, fingerprint, page, text, ocr, lines FROM old.page_text")
+                        w.execSQL("INSERT INTO page_fts (rowid, text) SELECT id, text FROM old.page_text")
+                        w.execSQL("INSERT OR IGNORE INTO index_state SELECT fingerprint, path, pages, scanPages, ocrDone, skipOcr, indexedAt FROM old.index_state")
+                        w.setTransactionSuccessful()
+                    } finally { w.endTransaction() }
+                } finally { w.execSQL("DETACH DATABASE old") }
+            }.onFailure { android.util.Log.w("PageOneIndex", "couldn't copy the old index; it will be rebuilt", it) }
+        }
     }
 }

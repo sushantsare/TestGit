@@ -75,7 +75,8 @@ class Prefs(context: Context) {
         autoOcr = sp.getBoolean("autoOcr", true),
     )
 
-    fun update(block: (Settings) -> Settings) {
+    /** 2.0.2: one change at a time, so two changes at the same moment (a scan finishing while you flip a switch) both stick. */
+    @Synchronized fun update(block: (Settings) -> Settings) {
         val n = block(_state.value)
         sp.edit()
             .putBoolean("setupDone", n.setupDone)

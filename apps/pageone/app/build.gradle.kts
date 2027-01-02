@@ -14,8 +14,8 @@ android {
         applicationId = "com.sushant.pageone"
         minSdk = 31
         targetSdk = 36
-        versionCode = 12
-        versionName = "2.0.1"
+        versionCode = 13
+        versionName = "2.0.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -61,6 +61,23 @@ androidComponents {
             val abi = out.filters.find { it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI }?.identifier
             out.versionCode.set((out.versionCode.orNull ?: 1) * 10 + (abiCodes[abi] ?: 0))
         }
+    }
+}
+
+// 2.0.2 key rotation: when the release key is present, re-sign the release APKs with the old→new lineage
+// (signing/resign.sh), so they install over builds signed with the old public key and only the new key can update.
+val resignScript = rootProject.file("signing/resign.sh")
+val apksignerTool = androidComponents.sdkComponents.sdkDirectory.map { it.dir("build-tools/${android.buildToolsVersion}").file("apksigner").asFile.path }
+val releaseApkDir = layout.buildDirectory.dir("outputs/apk/release")
+tasks.matching { it.name == "assembleRelease" }.configureEach {
+    val script = resignScript; val signer = apksignerTool; val dir = releaseApkDir
+    doLast {
+        if (System.getenv("PAGEONE_KEYSTORE_FILE").isNullOrEmpty()) return@doLast
+        val apks = dir.get().asFile.listFiles { f -> f.name.endsWith(".apk") }.orEmpty().map { it.path }
+        if (apks.isEmpty()) return@doLast
+        val pb = ProcessBuilder(listOf("bash", script.path) + apks).inheritIO()
+        pb.environment()["APKSIGNER"] = signer.get()
+        check(pb.start().waitFor() == 0) { "Signing with the key-rotation lineage failed" }
     }
 }
 

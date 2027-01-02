@@ -50,7 +50,6 @@ object Routes {
     fun compress(uri: String? = null) = "compress?uri=${Uri.encode(uri ?: "")}"
     fun organise(uri: String? = null) = "organise?uri=${Uri.encode(uri ?: "")}"
     const val SCAN = "scan"
-    fun edit(ref: DocRef, page: Int) = "edit?uri=${Uri.encode(ref.uri)}&path=${Uri.encode(ref.path ?: "")}&name=${Uri.encode(ref.name)}&page=$page"
 }
 
 fun NavHostController.goTab(tab: Tab) {
@@ -120,11 +119,6 @@ fun AppRoot(vm: MainVm, activity: MainActivity) {
             composable("split?uri={uri}", listOf(navArgument("uri") { type = NavType.StringType; defaultValue = "" })) {
                 SplitScreen(vm, nav, it.arguments?.getString("uri").orEmpty())
             }
-            composable("edit?uri={uri}&path={path}&name={name}&page={page}", listOf("uri", "path", "name").map { k -> navArgument(k) { type = NavType.StringType; defaultValue = "" } } +
-                listOf(navArgument("page") { type = NavType.IntType; defaultValue = 0 })) {
-                val a = it.arguments
-                com.sushant.pageone.ui.edit.EditScreen(vm, nav, DocRef(a?.getString("uri").orEmpty(), a?.getString("path")?.takeIf { p -> p.isNotEmpty() }, a?.getString("name").orEmpty()), a?.getInt("page") ?: 0)
-            }
             composable("organise?uri={uri}", listOf(navArgument("uri") { type = NavType.StringType; defaultValue = "" })) {
                 com.sushant.pageone.ui.screens.OrganiseScreen(vm, nav, it.arguments?.getString("uri").orEmpty())
             }
@@ -154,9 +148,9 @@ fun AppRoot(vm: MainVm, activity: MainActivity) {
         }
         SnackbarHost(
             vm.snackbar,
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = when { inHome && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < com.sushant.pageone.ui.screens.WIDE_DP -> 160.dp; inHome -> 96.dp; inTabs && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < com.sushant.pageone.ui.screens.WIDE_DP -> 76.dp; inReader -> 108.dp; entry?.destination?.route?.startsWith("edit") == true -> 104.dp; else -> 16.dp }, start = 12.dp, end = 12.dp).testTag("snackbar"),
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = when { inHome && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < com.sushant.pageone.ui.screens.WIDE_DP -> 160.dp; inHome -> 96.dp; inTabs && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < com.sushant.pageone.ui.screens.WIDE_DP -> 76.dp; inReader -> 108.dp; else -> 16.dp }, start = 12.dp, end = 12.dp).testTag("snackbar"),
         ) { data -> SwipeableSnackbar(data) }
-        com.sushant.pageone.ui.edit.BatchPill(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 100.dp))
+        com.sushant.pageone.ui.tools.BatchPill(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 100.dp))
         if (locked) LockScreen(activity, onUnlocked = { vm.locked.value = false }, onClose = { activity.finish() })
     }
 }

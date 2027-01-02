@@ -101,7 +101,7 @@ fun ShapedIcon(
 fun LargeTitle(title: String, subtitle: String?, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
     Row(modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 20.dp, bottom = 4.dp), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
+            Text(title, style = MaterialTheme.typography.headlineLargeEmphasized, modifier = Modifier.semantics { heading() })
             if (!subtitle.isNullOrEmpty()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), content = actions)
@@ -149,7 +149,7 @@ fun LargeBar(
     val f = scroll.state.collapsedFraction.coerceIn(0f, 1f)
     val height = expanded + with(density) { scroll.state.heightOffset.toDp() }
     val bg = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surfaceContainer, f)
-    val titleStyle = androidx.compose.ui.text.lerp(MaterialTheme.typography.headlineLarge, MaterialTheme.typography.titleLarge, f)
+    val titleStyle = androidx.compose.ui.text.lerp(MaterialTheme.typography.headlineLargeEmphasized, MaterialTheme.typography.titleLargeEmphasized, f)
     val subAlpha = (1f - f * 2.5f).coerceIn(0f, 1f)
     Surface(color = bg, modifier = modifier.fillMaxWidth().testTag("top_bar")) {
         Row(Modifier.statusBarsPadding().fillMaxWidth().height(height).padding(start = if (onBack != null) 4.dp else 20.dp, end = 12.dp),
@@ -324,11 +324,11 @@ fun PdfThumb(file: File?, version: Int, modifier: Modifier = Modifier, width: Dp
     val bmp by produceState<android.graphics.Bitmap?>(null, file?.path, version) {
         value = if (file == null) null else withContext(Dispatchers.IO) { runCatching { if (file.exists()) BitmapFactory.decodeFile(file.path) else null }.getOrNull() }
     }
-    Box(modifier.size(width, height).shadow(1.dp, RoundedCornerShape(6.dp)).clip(RoundedCornerShape(6.dp)).background(Color(0xFFFFFDF8))) {
+    Box(modifier.size(width, height).shadow(1.dp, RoundedCornerShape(6.dp)).clip(RoundedCornerShape(6.dp)).background(if (bmp != null) Color.White else MaterialTheme.colorScheme.surfaceContainerHighest)) {
         val b = bmp
         if (b != null) Image(b.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         else Column(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            repeat(5) { i -> Box(Modifier.fillMaxWidth(if (i % 2 == 1) 0.6f else 1f).height(2.5.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFD6D6D6))) }
+            repeat(5) { i -> Box(Modifier.fillMaxWidth(if (i % 2 == 1) 0.6f else 1f).height(2.5.dp).clip(RoundedCornerShape(2.dp)).background(MaterialTheme.colorScheme.outlineVariant)) }
         }
     }
 }
@@ -371,7 +371,56 @@ fun SettingSwitch(icon: ImageVector, title: String, subtitle: String?, checked: 
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = onChange, modifier = Modifier.testTag("${tag}_switch"))
+        Switch(checked = checked, onCheckedChange = onChange, thumbContent = switchThumb(checked), modifier = Modifier.testTag("${tag}_switch"))
+    }
+}
+
+/** M3 Expressive switch: a ✓ on the knob when on (2.0.2). */
+fun switchThumb(on: Boolean): (@Composable () -> Unit)? =
+    if (on) ({ Icon(Ic.Check, null, Modifier.size(SwitchDefaults.IconSize)) }) else null
+
+/**
+ * Dialog buttons (2.0.2): the first is the main action (tonal), the rest are text buttons. They sit side by side,
+ * main one on the right, when they fit; otherwise they stack right-aligned, main one on top — never squeezed.
+ */
+@Composable
+fun DialogActions(actions: List<Triple<String, String, () -> Unit>>, enabled: Boolean = true, busy: Boolean = false) {
+    val items: List<@Composable () -> Unit> = actions.mapIndexed { i, (label, tag, onClick) ->
+        @Composable {
+            if (i == 0) FilledTonalButton(onClick, enabled = enabled && !busy, shapes = ButtonDefaults.shapes(), modifier = Modifier.testTag(tag)) {
+                if (busy) { LoadingIndicator(Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)) }
+                Text(label, maxLines = 1, softWrap = false)
+            }
+            else TextButton(onClick, enabled = enabled && !busy, shapes = ButtonDefaults.shapes(), modifier = Modifier.testTag(tag)) { Text(label, maxLines = 1, softWrap = false) }
+        }
+    }
+    androidx.compose.ui.layout.Layout(content = { items.forEach { it() } }, modifier = Modifier.fillMaxWidth()) { ms, c ->
+        val gap = 8.dp.roundToPx()
+        val ps = ms.map { it.measure(c.copy(minWidth = 0)) }
+        val rowW = ps.sumOf { it.width } + gap * (ps.size - 1)
+        if (rowW <= c.maxWidth) {
+            val h = ps.maxOf { it.height }
+            layout(c.maxWidth, h) { var x = c.maxWidth; ps.forEach { p -> x -= p.width; p.placeRelative(x, (h - p.height) / 2); x -= gap } }
+        } else {
+            val h = ps.sumOf { it.height } + gap * (ps.size - 1)
+            layout(c.maxWidth, h) { var y = 0; ps.forEach { p -> p.placeRelative(c.maxWidth - p.width, y); y += p.height + gap } }
+        }
+    }
+}
+
+/** M3 Expressive slider with the value shown in a bubble above the thumb while dragging, and beside the track. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ValueSlider(value: Float, onChange: (Float) -> Unit, range: ClosedFloatingPointRange<Float>, label: String, modifier: Modifier = Modifier, steps: Int = 0) {
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Slider(value, onChange, valueRange = range, steps = steps, interactionSource = source, modifier = Modifier.weight(1f),
+            thumb = {
+                Label(label = { PlainTooltip { Text(label) } }, interactionSource = source) {
+                    SliderDefaults.Thumb(interactionSource = source)
+                }
+            })
+        Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp).widthIn(min = 40.dp), maxLines = 1)
     }
 }
 
@@ -384,6 +433,21 @@ fun SettingNav(icon: ImageVector, title: String, subtitle: String?, onClick: (()
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (onClick != null && chevron) Icon(Ic.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** A settings row that does something right away (no ›, which is for rows that open a screen). Shows progress and an optional trailing action. */
+@Composable
+fun SettingAction(icon: ImageVector, title: String, subtitle: String?, onClick: (() -> Unit)?, index: Int, count: Int, tag: String,
+                  progress: Float? = null, trailing: @Composable (() -> Unit)? = null) {
+    GroupedRow(index, count, onClick = onClick, minHeight = 56.dp, modifier = Modifier.testTag(tag)) {
+        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 6.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (progress != null) LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.padding(top = 8.dp).fillMaxWidth().testTag("${tag}_progress"))
+        }
+        trailing?.invoke()
     }
 }
 
@@ -472,3 +536,35 @@ private fun segColors() = androidx.compose.material3.ToggleButtonColors(
     disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f), disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
     checkedContainerColor = MaterialTheme.colorScheme.primary, checkedContentColor = MaterialTheme.colorScheme.onPrimary,
 )
+
+// ---------- M3 Expressive menus (2.0.2): rounded, separated groups instead of thin divider lines
+
+/** A menu whose items sit in rounded groups with small gaps between them (M3 Expressive vertical menu). */
+@Composable
+fun ExpressiveMenu(expanded: Boolean, onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    DropdownMenu(expanded, onDismiss, modifier = modifier.widthIn(min = 220.dp), shape = RoundedCornerShape(24.dp),
+        containerColor = Color.Transparent, tonalElevation = 0.dp, shadowElevation = 0.dp) {
+        Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp), content = content)
+    }
+}
+
+/** One group of a menu: an optional small label, then its items, in a rounded container. */
+@Composable
+fun MenuGroup(label: String? = null, first: Boolean = false, last: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val big = 20.dp; val small = 6.dp
+    Surface(shape = RoundedCornerShape(topStart = if (first) big else small, topEnd = if (first) big else small, bottomStart = if (last) big else small, bottomEnd = if (last) big else small),
+        color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(vertical = 4.dp)) {
+            if (label != null) Text(label, style = MaterialTheme.typography.labelMediumEmphasized, color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp))
+            content()
+        }
+    }
+}
+
+/** A menu item; [strong] ones are emphasized. */
+@Composable
+fun MenuItem(icon: ImageVector, label: String, tag: String, onClick: () -> Unit, strong: Boolean = false, enabled: Boolean = true, trailing: String? = null) =
+    DropdownMenuItem({ Text(label, style = if (strong) MaterialTheme.typography.bodyLargeEmphasized else MaterialTheme.typography.bodyLarge) }, onClick,
+        leadingIcon = { Icon(icon, null) }, enabled = enabled, modifier = Modifier.testTag(tag),
+        trailingIcon = trailing?.let { t -> { Text(t, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) } })

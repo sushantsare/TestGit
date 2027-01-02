@@ -29,6 +29,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -209,18 +210,10 @@ private fun ToolOptions(vm: ReaderVm, pen: Boolean) {
             else com.sushant.pageone.ui.components.ConnectedButtons(listOf("Highlight", "Underline"), if (vm.underlineStyle) 1 else 0,
                 { i -> vm.underlineStyle = i == 1; vm.tool = if (i == 1) Tool.UNDERLINE else Tool.HIGHLIGHT },
                 modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp), tagPrefix = "hl_style", fill = true)
-            val colors = if (pen) INKS else HIGHLIGHTS
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                colors.forEachIndexed { i, c ->
-                    val sel = if (pen) vm.penColor == c else vm.color == c
-                    Box(Modifier.size(40.dp).clip(CircleShape).clickable { if (pen) vm.penColor = c else vm.color = c }.testTag("color_$i"),
-                        contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(if (sel) 28.dp else 34.dp).clip(CircleShape).background(Color(c))
-                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape))
-                        if (sel) Box(Modifier.matchParentSize().border(3.dp, MaterialTheme.colorScheme.primary, CircleShape))
-                    }
-                }
-            }
+            // 2.0.2: the fixed colours, your last custom ones, and "+" to pick any colour
+            com.sushant.pageone.ui.components.ColorTray(if (pen) INKS else HIGHLIGHTS, if (pen) vm.penColor else vm.color, if (pen) "pen" else "highlighter",
+                { c -> if (pen) vm.penColor = c or 0xFF000000.toInt() else vm.color = c or 0xFF000000.toInt() },
+                Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()))
             val range = if (pen) 0.8f..6f else 6f..24f
             val value = if (pen) vm.penWidth else vm.hlWidth
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
@@ -228,9 +221,8 @@ private fun ToolOptions(vm: ReaderVm, pen: Boolean) {
                     val d = (4f + (value - range.start) / (range.endInclusive - range.start) * 20f).dp
                     Box(Modifier.size(d).clip(CircleShape).background(MaterialTheme.colorScheme.onSurface))
                 }
-                androidx.compose.material3.Slider(value = value, onValueChange = { if (pen) vm.penWidth = it else vm.hlWidth = it }, valueRange = range,
-                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp).testTag("tool_size"))
-                Text(value.roundToInt().toString(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(28.dp))
+                com.sushant.pageone.ui.components.ValueSlider(value, { if (pen) vm.penWidth = it else vm.hlWidth = it }, range, value.roundToInt().toString(),
+                    Modifier.weight(1f).padding(horizontal = 8.dp).testTag("tool_size"))
             }
         }
     }
@@ -246,26 +238,27 @@ fun SelectionPopup(vm: ReaderVm, modifier: Modifier) {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 cm.setPrimaryClip(android.content.ClipData.newPlainText("PDF text", vm.selection?.text ?: ""))
                 vm.selection = null
+                // Android 13+ shows its own "Copied" preview; say it only where it doesn't
+                if (android.os.Build.VERSION.SDK_INT < 33) vm.speechMessage = "Copied"
             }
             PopupItem("Highlight", "sel_highlight") { vm.markSelection(false) }
             PopupItem("Underline", "sel_underline") { vm.markSelection(true) }
             PopupItem("Share", "sel_share") { com.sushant.pageone.data.Outputs.shareText(context, vm.selection?.text ?: ""); vm.selection = null }
             Box {
                 IconButton(shapes = androidx.compose.material3.IconButtonDefaults.shapes(), onClick = { more = true }, modifier = Modifier.size(40.dp)) { Icon(Ic.MoreVert, "More") }
-                DropdownMenu(more, { more = false }) {
+                com.sushant.pageone.ui.components.ExpressiveMenu(more, { more = false }) { com.sushant.pageone.ui.components.MenuGroup(first = true, last = true) {
                     DropdownMenuItem({ Text("Read aloud from here") }, {
                         more = false
                         val s = vm.selection ?: return@DropdownMenuItem
                         vm.speakFrom(s.page, s.text)
                         vm.selection = null
                     }, leadingIcon = { Icon(Ic.RecordVoiceOver, null) })
-                    DropdownMenuItem({ Text("Edit") }, { more = false; vm.selection = null; vm.editFromSelection?.invoke() }, leadingIcon = { Icon(Ic.Edit, null) }, modifier = Modifier.testTag("sel_edit"))
                     DropdownMenuItem({ Text("Translate") }, { more = false; vm.translateSelection() }, leadingIcon = { Icon(Ic.Translate, null) }, modifier = Modifier.testTag("sel_translate"))
                     DropdownMenuItem({ Text("Look up meaning") }, {
                         more = false; val t = vm.selection?.text.orEmpty(); vm.selection = null
                         lookUp(context, t, inHindi = !Translate.isHindi(t))
                     }, leadingIcon = { Icon(Ic.Search, null) }, modifier = Modifier.testTag("sel_lookup"))
-                }
+                } }
             }
         }
     }
@@ -310,10 +303,10 @@ fun FindBar(vm: ReaderVm, history: List<String>) {
                         Text("Aa", style = MaterialTheme.typography.titleSmall)
                     }
                     // each option has its own icon; when on, its row is tinted and ticked on the right (nothing shifts)
-                    DropdownMenu(options, { options = false }, shape = MaterialTheme.shapes.large, modifier = Modifier.padding(horizontal = 6.dp)) {
+                    com.sushant.pageone.ui.components.ExpressiveMenu(options, { options = false }, Modifier.padding(horizontal = 6.dp)) { com.sushant.pageone.ui.components.MenuGroup(first = true, last = true) {
                         FindOption(Ic.MatchWord, "Whole word", vm.wholeWord, "find_whole") { options = false; vm.wholeWord = !vm.wholeWord; vm.runSearch(save = false) }
                         FindOption(Ic.MatchCase, "Match case", vm.matchCase, "find_case") { options = false; vm.matchCase = !vm.matchCase; vm.runSearch(save = false) }
-                    }
+                    } }
                 }
             }
         }

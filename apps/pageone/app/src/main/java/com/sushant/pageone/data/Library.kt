@@ -19,6 +19,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.security.MessageDigest
+import androidx.room.withTransaction
 
 /** A PDF to open: a real file path, or a content:// Uri handed over by another app. */
 data class DocRef(val uri: String, val path: String?, val name: String) {
@@ -47,6 +48,7 @@ class Library(private val context: Context, private val db: PageOneDb, private v
     val thumbVersion = MutableStateFlow(0)
     private val io = Dispatchers.IO.limitedParallelism(2)
     private var scanJob: Job? = null
+    @Volatile private var rescanAfter = false
 
     fun hasAllFilesAccess(): Boolean = Environment.isExternalStorageManager()
 
@@ -55,7 +57,7 @@ class Library(private val context: Context, private val db: PageOneDb, private v
             FolderInfo(path, Format.folderName(path), items.size, items.sumOf { it.size }, items.maxOf { it.modified })
         }
         val sorted = when (sort) {
-            SortKey.NAME -> f.sortedBy { it.name.lowercase() }
+            SortKey.NAME -> f.sortedWith(compareBy(Format.natural) { it.name })
             SortKey.DATE -> f.sortedBy { it.modified }
             SortKey.SIZE -> f.sortedBy { it.size }
         }
@@ -64,7 +66,7 @@ class Library(private val context: Context, private val db: PageOneDb, private v
 
     fun sortPdfs(list: List<PdfEntity>, sort: SortKey, asc: Boolean): List<PdfEntity> {
         val s = when (sort) {
-            SortKey.NAME -> list.sortedBy { it.name.lowercase() }
+            SortKey.NAME -> list.sortedWith(compareBy(Format.natural) { it.name })
             SortKey.DATE -> list.sortedBy { it.modified }
             SortKey.SIZE -> list.sortedBy { it.size }
         }
@@ -84,8 +86,12 @@ class Library(private val context: Context, private val db: PageOneDb, private v
     /** Rescan the phone for PDFs (needs All files access). */
     fun scan(force: Boolean = false) {
         if (!hasAllFilesAccess()) return
-        if (scanJob?.isActive == true && !force) return
+        // 2.0.2: a forced rescan while one is running asks the running scan to go round once more,
+        // instead of starting a second scan alongside it
+        if (scanJob?.isActive == true) { if (force) rescanAfter = true; return }
         scanJob = scope.launch(Dispatchers.IO) {
+          do {
+            rescanAfter = false
             _scan.value = ScanState(running = true, found = 0)
             try {
                 val indexed = queryMediaStore()
@@ -96,7 +102,8 @@ class Library(private val context: Context, private val db: PageOneDb, private v
                 val existing = db.pdfs().allOnce().associateBy { it.path }
                 val merged = found.map { n ->
                     val old = existing[n.path]
-                    if (old != null && old.size == n.size && old.modified == n.modified) n.copy(pages = old.pages, fingerprint = old.fingerprint) else n
+                    if (old != null && old.size == n.size && old.modified == n.modified) n.copy(pages = old.pages, fingerprint = old.fingerprint)
+                    else { if (old != null) thumbFile(n.path).delete(); n }   // changed by another app: redraw its thumbnail
                 }
                 db.pdfs().upsert(merged)
                 if (existing.isNotEmpty()) {
@@ -113,9 +120,16 @@ class Library(private val context: Context, private val db: PageOneDb, private v
                 _scan.value = ScanState(running = false, found = pdfs.value.size, done = true)
             }
             enrichAll()
-            afterEnrich?.invoke(db.pdfs().allOnce())
+            cleanThumbs()
+            val all = db.pdfs().allOnce()
+            afterEnrich?.invoke(all)
+            afterScan?.invoke(all.map { it.fingerprint }.filter { it.isNotEmpty() }.toSet() + db.reading().recents().first().map { it.fingerprint })
+          } while (rescanAfter)
         }
     }
+
+    /** Called after a full scan with every fingerprint still in use (library + Recent), so the search index can forget the rest. */
+    var afterScan: ((Set<String>) -> Unit)? = null
 
     /** Called once page counts and fingerprints are known (the search indexer starts here). */
     var afterEnrich: ((List<PdfEntity>) -> Unit)? = null
@@ -167,7 +181,8 @@ class Library(private val context: Context, private val db: PageOneDb, private v
 
     /** Page counts and fingerprints for rows that don't have them yet, plus first-page thumbnails. */
     private suspend fun enrichAll() = coroutineScope {
-        val todo = db.pdfs().allOnce().filter { it.pages == 0 || it.fingerprint.isEmpty() || !thumbFile(it.path).exists() }
+        // protected or damaged PDFs (pages = -1) have no thumbnail; don't retry them on every scan
+        val todo = db.pdfs().allOnce().filter { it.pages == 0 || it.fingerprint.isEmpty() || (it.pages > 0 && !thumbFile(it.path).exists()) }
         todo.map { p -> async(io) { enrich(p) } }.awaitAll()
     }
 
@@ -190,7 +205,16 @@ class Library(private val context: Context, private val db: PageOneDb, private v
         }.onFailure { Log.w(tag, "enrich ${p.path}: ${it.message}") }
     }
 
-    fun thumbFile(key: String): File = File(context.filesDir, "thumbs/${key.hashCode().toUInt()}.png")
+    /** Thumbnail file for a path or Uri. 2.0.2: named by a SHA-1 of the key (the old 32-bit hash could make two PDFs share one). */
+    fun thumbFile(key: String): File = File(context.filesDir, "thumbs/${sha1(key).take(20)}.png")
+
+    /** Thumbnails of PDFs that are gone (deleted, or from the old naming) are removed. */
+    private suspend fun cleanThumbs() = runCatching {
+        val keep = HashSet<String>()
+        db.pdfs().allOnce().forEach { keep += thumbFile(it.path).name }
+        db.reading().recents().first().forEach { keep += thumbFile(it.path ?: it.uri).name }
+        File(context.filesDir, "thumbs").listFiles()?.forEach { if (it.name !in keep) it.delete() }
+    }
 
     private fun writeThumb(r: PdfRenderer, out: File) {
         r.openPage(0).use { page ->
@@ -297,13 +321,57 @@ class Library(private val context: Context, private val db: PageOneDb, private v
         return DocRef(uri, null, name)
     }
 
+    /** A new file appeared (saved copy, rename, merge…): tell Android and add just that file, without walking all storage again. */
     fun afterFileChanged(path: String) {
         MediaScannerConnection.scanFile(context, arrayOf(path), arrayOf("application/pdf"), null)
         thumbFile(path).delete()
-        scope.launch { delay(800); scan(force = true) }
+        scope.launch(Dispatchers.IO) { addOne(path) }
+    }
+
+    /** Add or refresh one file in the library (no full scan). */
+    suspend fun addOne(path: String) = withContext(Dispatchers.IO) {
+        val f = File(path)
+        if (!f.exists() || f.name.startsWith(".")) return@withContext
+        val e = PdfEntity(path = f.path, name = f.name, folder = f.parent ?: "/", size = f.length(), modified = f.lastModified(), mediaId = 0L)
+        val isNew = db.pdfs().byPath(path) == null
+        db.pdfs().upsert(listOf(e))
+        enrich(e)
+        if (isNew) newPaths.value = newPaths.value + path
+        afterEnrich?.invoke(listOfNotNull(db.pdfs().byPath(path)))
+    }
+
+    /** A file was removed (deleted, moved to trash, renamed away). */
+    suspend fun removeOne(path: String) { db.pdfs().delete(listOf(path)); thumbFile(path).delete() }
+
+    /**
+     * A PDF's bytes were replaced in place (Save, Organise, watermark, restore). Its fingerprint changes, so everything
+     * keyed by the old one — bookmarks, star, reading position, find history, Recent, My marks, practice covers — moves
+     * to the new one, and Recent keeps one row. Returns the new fingerprint.
+     */
+    suspend fun fileReplaced(path: String, oldFp: String): String = withContext(Dispatchers.IO) {
+        MediaScannerConnection.scanFile(context, arrayOf(path), arrayOf("application/pdf"), null)
+        val f = File(path)
+        val newFp = runCatching { fingerprintFile(f) }.getOrDefault("")
+        thumbFile(path).delete()
+        db.pdfs().upsert(listOf(PdfEntity(path = f.path, name = f.name, folder = f.parent ?: "/", size = f.length(), modified = f.lastModified(), mediaId = 0L)))
+        if (newFp.isNotEmpty()) moveFingerprint(oldFp, newFp)
+        db.pdfs().byPath(path)?.let { enrich(it.copy(fingerprint = newFp)) }
+        afterEnrich?.invoke(listOfNotNull(db.pdfs().byPath(path)))
+        newFp
+    }
+
+    suspend fun moveFingerprint(from: String, to: String) {
+        if (from.isEmpty() || to.isEmpty() || from == to) return
+        db.withTransaction {
+            val r = db.reading()
+            r.moveRecent(from, to); r.moveStar(from, to); r.movePosition(from, to); r.moveBookmarks(from, to); r.moveFinds(from, to)
+            db.study().moveMarks(from, to); db.study().moveCovers(from, to)
+        }
     }
 
     companion object {
+        fun sha1(s: String): String = MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
+
         /** size + first 64 KB + last 64 KB → short SHA-1. Same bytes → same fingerprint, so copies share position/star. */
         fun fingerprint(size: Long, head: ByteArray, tail: ByteArray): String {
             val md = MessageDigest.getInstance("SHA-1")

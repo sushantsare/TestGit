@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.sushant.pageone.ui.reader
 
 import androidx.compose.foundation.Canvas
@@ -55,11 +57,11 @@ fun BoxScope.ReadingRuler(vm: ReaderVm) {
     Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp,
         modifier = Modifier.align(Alignment.TopStart).offset { IntOffset(with(density) { 12.dp.roundToPx() }, (top + bandPx).roundToInt() + with(density) { 6.dp.roundToPx() }) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { vm.rulerHeight = (vm.rulerHeight - 16).coerceAtLeast(24) }, modifier = Modifier.size(40.dp).testTag("ruler_thinner")) { Icon(Ic.Remove, "Thinner") }
+            IconButton(onClick = { vm.rulerHeight = (vm.rulerHeight - 16).coerceAtLeast(24) }, modifier = Modifier.size(40.dp).testTag("ruler_thinner"), shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Ic.Remove, "Thinner") }
             Box(Modifier.width(1.dp).height(20.dp).background(MaterialTheme.colorScheme.outlineVariant))
-            IconButton(onClick = { vm.rulerHeight = (vm.rulerHeight + 16).coerceAtMost(280) }, modifier = Modifier.size(40.dp).testTag("ruler_taller")) { Icon(Ic.Add, "Taller") }
+            IconButton(onClick = { vm.rulerHeight = (vm.rulerHeight + 16).coerceAtMost(280) }, modifier = Modifier.size(40.dp).testTag("ruler_taller"), shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Ic.Add, "Taller") }
             Box(Modifier.width(1.dp).height(20.dp).background(MaterialTheme.colorScheme.outlineVariant))
-            IconButton(onClick = { vm.ruler = false }, modifier = Modifier.size(40.dp).testTag("ruler_close")) { Icon(Ic.Close, "Turn off the ruler") }
+            IconButton(onClick = { vm.ruler = false }, modifier = Modifier.size(40.dp).testTag("ruler_close"), shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Ic.Close, "Turn off the ruler") }
         }
     }
 }
@@ -106,8 +108,8 @@ fun AutoScrollBar(vm: ReaderVm, modifier: Modifier) {
             }
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                 Text("Auto-scroll · speed ${vm.autoSpeed}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("auto_speed"))
-                Slider(value = vm.autoSpeed.toFloat(), onValueChange = { vm.autoSpeed = it.roundToInt().coerceIn(1, 10) }, valueRange = 1f..10f, steps = 8,
-                    modifier = Modifier.height(32.dp).testTag("auto_slider"))
+                com.sushant.pageone.ui.components.ValueSlider(vm.autoSpeed.toFloat(), { vm.autoSpeed = it.roundToInt().coerceIn(1, 10) }, 1f..10f, "${vm.autoSpeed}",
+                    Modifier.height(32.dp).testTag("auto_slider"), steps = 8)
             }
             IconButton(shapes = IconButtonDefaults.shapes(), onClick = { vm.autoScroll = false; vm.autoPlaying = false }, modifier = Modifier.testTag("auto_close")) { Icon(Ic.Close, "Stop auto-scroll") }
         }

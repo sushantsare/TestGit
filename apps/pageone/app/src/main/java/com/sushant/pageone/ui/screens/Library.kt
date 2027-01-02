@@ -373,11 +373,11 @@ fun BoxScope.ToolsFab(vm: MainVm, nav: NavHostController, compact: Boolean) {
         // rail: the FAB opens a menu next to it
         Box {
             androidx.compose.material3.FloatingActionButton(onClick = { open = true }, modifier = Modifier.testTag("tools_fab")) { Icon(Ic.Add, "Page tools") }
-            DropdownMenu(open, { open = false }, shape = MaterialTheme.shapes.large) {
+            com.sushant.pageone.ui.components.ExpressiveMenu(open, { open = false }) { com.sushant.pageone.ui.components.MenuGroup(first = true, last = true) {
                 items.forEachIndexed { i, (icon, label, route) ->
                     DropdownMenuItem({ Text(label) }, { open = false; go(route) }, leadingIcon = { Icon(icon, null) }, modifier = Modifier.testTag("tool_$i"))
                 }
-            }
+            } }
         }
         return
     }
@@ -473,7 +473,7 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
     val selecting = selected.isNotEmpty()
     BackHandler(selecting) { selected = emptySet() }
     var batchWm by remember { mutableStateOf<List<String>?>(null) }
-    batchWm?.let { paths -> com.sushant.pageone.ui.edit.BatchWatermarkSheet(vm, paths) { batchWm = null; selected = emptySet() } }
+    batchWm?.let { paths -> com.sushant.pageone.ui.tools.BatchWatermarkSheet(vm, paths) { batchWm = null; selected = emptySet() } }
     val scope = rememberCoroutineScope()
 
     val bar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -502,12 +502,12 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
                 ActionGroup(listOf(
                     GroupAction(Ic.Search, "Search in this folder", "bar_search", modifier = Modifier.searchAnchor(searchAnchor)) { searching = true },
                     GroupAction(Ic.MoreVert, "More options", "folder_menu", anchored = {
-                        DropdownMenu(menu, { menu = false }, shape = MaterialTheme.shapes.large) {
+                        com.sushant.pageone.ui.components.ExpressiveMenu(menu, { menu = false }) { com.sushant.pageone.ui.components.MenuGroup(first = true, last = true) {
                             DropdownMenuItem({ Text("Select all") }, { menu = false; selected = items.map { it.path }.toSet() },
                                 leadingIcon = { Icon(Ic.SelectAll, null) }, enabled = items.isNotEmpty(), modifier = Modifier.testTag("folder_select_all"))
                             DropdownMenuItem({ Text("Refresh") }, { menu = false; vm.lib.scan(force = true) },
                                 leadingIcon = { Icon(Ic.Refresh, null) }, modifier = Modifier.testTag("folder_refresh"))
-                        }
+                        } }
                     }) { menu = true },
                 ))
             }
@@ -540,24 +540,10 @@ fun FolderContent(vm: MainVm, nav: NavHostController, path: String, embedded: Bo
         }
     }
     }
-    if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            icon = { Icon(Ic.Delete, null) },
-            title = { Text(if (selected.size == 1) "Delete this PDF?" else "Delete ${selected.size} PDFs?") },
-            text = { Text("They will be removed from your phone. This can't be undone.") },
-            confirmButton = {
-                TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = {
-                    val paths = selected.toList(); confirmDelete = false; selected = emptySet()
-                    scope.launch {
-                        val n = deleteFiles(context, paths)
-                        vm.lib.scan(force = true)
-                        vm.message(if (n == paths.size) "Deleted ${countText(n)}" else "Deleted $n of ${paths.size}. Some files couldn't be removed")
-                    }
-                }, modifier = Modifier.testTag("confirm_delete")) { Text("Delete") }
-            },
-            dismissButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { confirmDelete = false }) { Text("Cancel") } },
-        )
+    // 2.0.2: deleting moves PDFs to PageOne's trash, so it needs no "can't be undone" question — the snackbar has Undo
+    if (confirmDelete) LaunchedEffect(Unit) {
+        val paths = selected.toList(); confirmDelete = false; selected = emptySet()
+        trashFiles(vm, paths)
     }
 }
 
@@ -568,14 +554,18 @@ fun shareMany(context: android.content.Context, paths: List<String>) {
     context.startActivity(Intent.createChooser(i, null))
 }
 
-suspend fun deleteFiles(context: android.content.Context, paths: List<String>): Int = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-    var n = 0
-    for (p in paths) {
-        val f = File(p)
-        if (f.delete() || !f.exists()) n++
-        android.media.MediaScannerConnection.scanFile(context, arrayOf(p), null, null)
+/** Move PDFs to PageOne's trash (kept 30 days) and offer Undo. */
+suspend fun trashFiles(vm: MainVm, paths: List<String>, done: String? = null) {
+    val items = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.sushant.pageone.data.Trash.move(vm.a, paths) }
+    items.forEach { vm.lib.removeOne(it.original) }
+    val n = items.size
+    val msg = done ?: if (n == paths.size) "Deleted ${countText(n)}" else "Deleted $n of ${paths.size}. Some files couldn't be removed"
+    if (n == 0) { vm.message("Couldn’t delete ${if (paths.size == 1) "this file" else "these files"}"); return }
+    vm.message(msg, "Undo") {
+        vm.a.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            com.sushant.pageone.data.Trash.restore(vm.a, items); items.forEach { vm.lib.addOne(it.original) }
+        }
     }
-    n
 }
 
 // ======================= SEARCH =======================
@@ -738,7 +728,9 @@ private fun InsideCard(vm: MainVm, h: com.sushant.pageone.data.DocHits, index: I
     Surface(shape = com.sushant.pageone.ui.theme.GroupShapes.of(index, count), color = MaterialTheme.colorScheme.surfaceContainerLowest,
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 1.5.dp).fillMaxWidth().testTag("inside_$index")) {
         Column(Modifier.padding(vertical = 12.dp)) {
-            Row(Modifier.clickable { onOpen(h.pages.firstOrNull()?.page ?: 0) }.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // 2.0.2: the same 14 dp gap between thumbnail and name as every other list
+            Row(Modifier.clickable { onOpen(h.pages.firstOrNull()?.page ?: 0) }.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 PdfThumb(vm.lib.thumbFile(path ?: h.ref.uri), thumbs)
                 Column(Modifier.weight(1f)) {
                     Text(h.ref.name.removeSuffix(".pdf"), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -748,13 +740,14 @@ private fun InsideCard(vm: MainVm, h: com.sushant.pageone.data.DocHits, index: I
                 }
             }
             pages.forEachIndexed { i, ph ->
-                Row(Modifier.fillMaxWidth().clickable { onOpen(ph.page) }.padding(start = 20.dp, end = 16.dp, top = 8.dp, bottom = 8.dp).testTag("inside_${index}_page_$i"),
+                // page lines start under the name, so the card reads as one column
+                Row(Modifier.fillMaxWidth().clickable { onOpen(ph.page) }.padding(start = 16.dp + com.sushant.pageone.ui.theme.Sizes.pdfThumbW + 14.dp, end = 16.dp, top = 8.dp, bottom = 8.dp).testTag("inside_${index}_page_$i"),
                     verticalAlignment = Alignment.Top) {
                     Text("p.${ph.page + 1}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(52.dp))
                     Text(snippetText(ph.snip), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 }
             }
-            if (h.pages.size > 3) TextButton({ all = !all }, Modifier.padding(start = 64.dp).testTag("inside_${index}_more")) {
+            if (h.pages.size > 3) TextButton({ all = !all }, Modifier.padding(start = 4.dp + com.sushant.pageone.ui.theme.Sizes.pdfThumbW + 14.dp).testTag("inside_${index}_more"), shapes = ButtonDefaults.shapes()) {
                 Text(if (all) "Show fewer" else "Show all ${h.pages.size} pages")
             }
         }
@@ -800,10 +793,10 @@ fun RecentScreen(vm: MainVm, nav: NavHostController) {
         LargeBar("Recent", if (recents.isEmpty()) null else "Last opened first", bar) {
             if (recents.isNotEmpty()) Box(Modifier.padding(end = 8.dp)) {
                 TonalIconButton(Ic.MoreVert, "More options", { menu = true }, Modifier.testTag("recent_menu"))
-                DropdownMenu(menu, { menu = false }, shape = MaterialTheme.shapes.large) {
+                com.sushant.pageone.ui.components.ExpressiveMenu(menu, { menu = false }) { com.sushant.pageone.ui.components.MenuGroup(first = true, last = true) {
                     DropdownMenuItem({ Text("Clear all history") }, { menu = false; confirmClear = true }, leadingIcon = { Icon(Ic.DeleteSweep, null) },
                         modifier = Modifier.testTag("clear_history"))
-                }
+                } }
             }
         }
         LazyColumn(Modifier.weight(1f).nestedScroll(bar.nestedScrollConnection).testTag("recent_list"), contentPadding = PaddingValues(bottom = 24.dp)) {

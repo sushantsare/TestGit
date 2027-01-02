@@ -32,7 +32,7 @@ import kotlin.coroutines.coroutineContext
 data class IndexProgress(val running: Boolean = false, val done: Int = 0, val total: Int = 0)
 
 /** OCR running for one PDF right now (shown as the "Reading text · page X of N" pill). */
-data class OcrRun(val fingerprint: String, val done: Int, val total: Int, val page: Int)
+data class OcrRun(val fingerprint: String, val done: Int, val total: Int, val page: Int, val name: String = "")
 
 /** One PDF with the pages where the words were found. */
 data class DocHits(val fingerprint: String, val ref: DocRef, val folderLabel: String, val pages: List<PageHit>, val inTitle: Boolean)
@@ -42,35 +42,46 @@ data class DocHits(val fingerprint: String, val ref: DocRef, val folderLabel: St
  * scanned pages are read by OCR — automatically while charging, or straight away from "Read text".
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class Indexer(private val context: Context, private val db: PageOneDb, private val prefs: Prefs, private val scope: CoroutineScope) {
+class Indexer(private val context: Context, private val db: IndexDb, private val prefs: Prefs, private val scope: CoroutineScope) {
     private val dao get() = db.index()
     private val one = Dispatchers.IO.limitedParallelism(1)
+    /** Reading a PDF's text (held per file, so "Read text" in the reader never waits for the whole library). */
     private val lock = Mutex()
+    /** OCR runs one at a time. */
+    private val ocrLock = Mutex()
+    private val ocrJobs = java.util.Collections.synchronizedSet(HashSet<Job>())
 
     private val _progress = MutableStateFlow(IndexProgress())
     val progress: StateFlow<IndexProgress> = _progress.asStateFlow()
     private val _ocr = MutableStateFlow<OcrRun?>(null)
     val ocr: StateFlow<OcrRun?> = _ocr.asStateFlow()
-    private var ocrJob: Job? = null
     val states = dao.statesFlow()
     fun stateFlow(fp: String) = dao.stateFlow(fp)
 
     /** Text of every PDF in the library that isn't indexed yet. Safe to call often. */
     fun indexAll(pdfs: List<PdfEntity>) {
         scope.launch(one) {
-            lock.withLock {
-                val known = dao.states().associateBy { it.fingerprint }
-                val todo = pdfs.filter { it.fingerprint.isNotEmpty() && it.pages > 0 && it.fingerprint !in known }.distinctBy { it.fingerprint }
-                if (todo.isEmpty()) { scheduleOcr(); return@withLock }
-                _progress.value = IndexProgress(true, 0, todo.size)
-                todo.forEachIndexed { i, p ->
-                    if (!coroutineContext.isActive) return@withLock
-                    indexFile(File(p.path), p.fingerprint, null)
-                    _progress.value = IndexProgress(true, i + 1, todo.size)
-                }
-                _progress.value = IndexProgress(false, todo.size, todo.size)
-                scheduleOcr()
+            val known = dao.states().associateBy { it.fingerprint }
+            val todo = pdfs.filter { it.fingerprint.isNotEmpty() && it.pages > 0 && it.fingerprint !in known }.distinctBy { it.fingerprint }
+            if (todo.isEmpty()) { scheduleOcr(); return@launch }
+            _progress.value = IndexProgress(true, 0, todo.size)
+            todo.forEachIndexed { i, p ->
+                if (!coroutineContext.isActive) return@launch
+                lock.withLock { if (dao.state(p.fingerprint) == null) indexFile(File(p.path), p.fingerprint, null) }
+                _progress.value = IndexProgress(true, i + 1, todo.size)
             }
+            _progress.value = IndexProgress(false, todo.size, todo.size)
+            scheduleOcr()
+        }
+    }
+
+    /**
+     * Forget the text of PDFs that are gone — deleted, or replaced by a saved version with a new fingerprint
+     * (2.0.2: the index used to keep them forever). [keep] = fingerprints in the library and Recent.
+     */
+    fun cleanStale(keep: Set<String>) {
+        scope.launch(one) {
+            for (s in dao.states()) if (s.fingerprint !in keep) lock.withLock { dao.dropPages(s.fingerprint); dao.dropState(s.fingerprint) }
         }
     }
 
@@ -92,8 +103,12 @@ class Indexer(private val context: Context, private val db: PageOneDb, private v
                 for (i in 0 until n) {
                     strip.startPage = i + 1; strip.endPage = i + 1
                     val t = runCatching { strip.getText(d) }.getOrDefault("").trim()
-                    if (t.count { !it.isWhitespace() } < 8) scans += i
-                    else rows += PageTextEntity(fingerprint = fp, page = i, text = t)
+                    val chars = t.count { !it.isWhitespace() }
+                    // 2.0.2: a page counts as scanned when it has almost no text, or only a little (a page number,
+                    // "Scanned with CamScanner", a watermark) on top of a big picture. Its few real words stay searchable.
+                    val scanned = chars < 8 || (chars < 120 && runCatching { PdfTools.mostlyPicture(d.getPage(i)) }.getOrDefault(false))
+                    if (scanned) scans += i
+                    if (chars >= 8 || (scanned && chars > 0)) rows += PageTextEntity(fingerprint = fp, page = i, text = t)
                     if (rows.size >= 40) { dao.putPages(rows.toList()); rows.clear() }
                 }
                 if (rows.isNotEmpty()) dao.putPages(rows)
@@ -141,19 +156,31 @@ class Indexer(private val context: Context, private val db: PageOneDb, private v
 
     /** "Read text" in the reader: read this PDF's scanned pages now, with a progress pill. */
     fun readNow(file: File, fp: String, password: String?) {
-        if (ocrJob?.isActive == true && _ocr.value?.fingerprint == fp) return
-        ocrJob = scope.launch(Dispatchers.IO) {
-            lock.withLock {
-                if (dao.state(fp) == null) indexFile(file, fp, password)
-                val s = dao.state(fp)?.copy(skipOcr = false) ?: return@withLock
-                dao.putState(s)
-                ocrFile(file, s, password, foreground = true)
-            }
+        if (_ocr.value?.fingerprint == fp && ocrJobs.any { it.isActive }) return
+        track(scope.launch(Dispatchers.IO) {
+            lock.withLock { if (dao.state(fp) == null) indexFile(file, fp, password) }
+            val s = dao.state(fp)?.copy(skipOcr = false) ?: return@launch
+            dao.putState(s)
+            ocrLock.withLock { ocrFile(file, dao.state(fp) ?: s, password, foreground = true) }
             _ocr.value = null
-        }
+        })
     }
 
-    fun stopReading() { ocrJob?.cancel(); _ocr.value = null }
+    private fun track(j: Job) { ocrJobs += j; j.invokeOnCompletion { ocrJobs -= j } }
+
+    /** Stop every reading that is running (2.0.2: Stop used to stop only the latest one). */
+    fun stopReading() { ocrJobs.toList().forEach { it.cancel() }; _ocr.value = null }
+
+    /** Scanned PDFs still to read, split into those PageOne can read now and those that need their password first. */
+    suspend fun pendingSummary(): Pair<Int, Int> = withContext(Dispatchers.IO) {
+        var readable = 0; var locked = 0
+        for (s in dao.states()) {
+            if (!needsOcr(s)) continue
+            val f = File(s.path); if (!f.canRead()) continue
+            if (PdfTools.needsPassword(f)) locked++ else readable++
+        }
+        readable to locked
+    }
 
     suspend fun notNow(fp: String) { dao.state(fp)?.let { dao.putState(it.copy(skipOcr = true)) } }
 
@@ -164,23 +191,31 @@ class Indexer(private val context: Context, private val db: PageOneDb, private v
             if (stopped()) return
             if (!needsOcr(s) || s.skipOcr) continue
             val f = File(s.path); if (!f.canRead()) continue
-            lock.withLock { ocrFile(f, dao.state(s.fingerprint) ?: s, null, foreground = false, stopped) }
+            if (PdfTools.needsPassword(f)) continue
+            ocrLock.withLock { ocrFile(f, dao.state(s.fingerprint) ?: s, null, foreground = false, stopped) }
         }
     }
 
+    /** True while some scanned PDF can still be read in the background. */
+    suspend fun hasPendingOcr(): Boolean = prefs.state.value.autoOcr && dao.states().any { needsOcr(it) && !it.skipOcr && File(it.path).canRead() && !PdfTools.needsPassword(File(it.path)) }
+
     /** Settings → "Read now": every pending scan, now, in the app. */
     fun readAllNow() {
-        if (ocrJob?.isActive == true) return
-        ocrJob = scope.launch(Dispatchers.IO) {
-            for (s in dao.states()) {
-                if (!isActive) break
-                if (!needsOcr(s)) continue
-                val f = File(s.path); if (!f.canRead()) continue
-                lock.withLock { ocrFile(f, dao.state(s.fingerprint) ?: s, null, foreground = true) }
+        if (ocrJobs.any { it.isActive }) return
+        track(scope.launch(Dispatchers.IO) {
+            val todo = dao.states().filter { needsOcr(it) && File(it.path).canRead() && !PdfTools.needsPassword(File(it.path)) }
+            todo.forEachIndexed { i, s ->
+                if (!isActive) return@forEachIndexed
+                _batch.value = i to todo.size
+                ocrLock.withLock { ocrFile(File(s.path), dao.state(s.fingerprint) ?: s, null, foreground = true) }
             }
+            _batch.value = null
             _ocr.value = null
-        }
+        })
     }
+    /** "PDF 1 of 2" while Read now works through several PDFs. */
+    private val _batch = MutableStateFlow<Pair<Int, Int>?>(null)
+    val batch: StateFlow<Pair<Int, Int>?> = _batch.asStateFlow()
 
     private suspend fun ocrFile(file: File, s: IndexStateEntity, password: String?, foreground: Boolean, stopped: () -> Boolean = { false }) {
         val pages = scanPagesOf(s)
@@ -193,15 +228,16 @@ class Indexer(private val context: Context, private val db: PageOneDb, private v
                     for (k in s.ocrDone until pages.size) {
                         if (stopped() || !coroutineContext.isActive) break
                         val pg = pages[k]
-                        if (foreground) _ocr.value = OcrRun(s.fingerprint, k, pages.size, pg)
+                        if (foreground) _ocr.value = OcrRun(s.fingerprint, k, pages.size, pg, file.name)
                         val lines = runCatching { r.openPage(pg).use { Ocr.read(it) } }.getOrDefault(emptyList())
-                        val text = lines.joinToString("\n") { it.text }
-                        val row = dao.rowOf(s.fingerprint, pg) ?: 0
-                        dao.putPages(listOf(PageTextEntity(id = row, fingerprint = s.fingerprint, page = pg, text = text, ocr = true, lines = Ocr.encode(lines))))
+                        val old = dao.page(s.fingerprint, pg)
+                        // the page's own few words (page number, footer) are kept after the words OCR read
+                        val text = lines.joinToString("\n") { it.text } + (old?.takeIf { !it.ocr && it.text.isNotBlank() }?.let { "\n" + it.text } ?: "")
+                        dao.putPages(listOf(PageTextEntity(id = old?.id ?: 0, fingerprint = s.fingerprint, page = pg, text = text, ocr = true, lines = Ocr.encode(lines))))
                         done = k + 1
                         dao.putState(s.copy(ocrDone = done, skipOcr = false))
                     }
-                    if (foreground) _ocr.value = OcrRun(s.fingerprint, done, pages.size, pages.getOrElse(done - 1) { 0 })
+                    if (foreground) _ocr.value = OcrRun(s.fingerprint, done, pages.size, pages.getOrElse(done - 1) { 0 }, file.name)
                 }
             }
         }.onFailure { Log.w(TAG, "ocr ${file.name}: ${it.message}") }
@@ -238,6 +274,8 @@ class OcrWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, p
     override suspend fun doWork(): Result {
         val app = applicationContext as PageOneApp
         app.indexer.ocrPending { isStopped }
-        return Result.success()
+        // stopped (unplugged, or Android's time limit for one run): WorkManager runs it again when it can.
+        // Finished with PDFs still waiting (a page failed): try again later, a few times at most.
+        return if (!isStopped && app.indexer.hasPendingOcr() && runAttemptCount < 5) Result.retry() else Result.success()
     }
 }

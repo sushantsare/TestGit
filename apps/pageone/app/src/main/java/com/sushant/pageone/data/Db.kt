@@ -145,25 +145,31 @@ interface ReadingDao {
     @Query("DELETE FROM find_history WHERE fingerprint = :fp AND `query` = :q")
     suspend fun removeFind(fp: String, q: String)
 
+    // 2.0.2: moving everything to a PDF's new fingerprint after it was saved over (OR REPLACE: the moved row wins)
+    @Query("UPDATE OR REPLACE recents SET fingerprint = :to WHERE fingerprint = :from") suspend fun moveRecent(from: String, to: String)
+    @Query("UPDATE OR REPLACE stars SET fingerprint = :to WHERE fingerprint = :from") suspend fun moveStar(from: String, to: String)
+    @Query("UPDATE OR REPLACE positions SET fingerprint = :to WHERE fingerprint = :from") suspend fun movePosition(from: String, to: String)
+    @Query("UPDATE OR REPLACE bookmarks SET fingerprint = :to WHERE fingerprint = :from") suspend fun moveBookmarks(from: String, to: String)
+    @Query("UPDATE OR REPLACE find_history SET fingerprint = :to WHERE fingerprint = :from") suspend fun moveFinds(from: String, to: String)
+
     @Query("DELETE FROM find_history")
     suspend fun clearFindHistory()
 }
 
 @Database(
     entities = [PdfEntity::class, RecentEntity::class, StarEntity::class, PositionEntity::class, BookmarkEntity::class, SearchHistoryEntity::class, FindHistoryEntity::class,
-        PageTextEntity::class, PageFts::class, IndexStateEntity::class, MarkEntity::class, CoverEntity::class],
-    version = 3,
+        MarkEntity::class, CoverEntity::class],
+    version = 4,
     exportSchema = true,
 )
 abstract class PageOneDb : RoomDatabase() {
     abstract fun pdfs(): PdfDao
     abstract fun reading(): ReadingDao
-    abstract fun index(): IndexDao
     abstract fun study(): StudyDao
 
     companion object {
         fun create(context: Context): PageOneDb =
-            Room.databaseBuilder(context, PageOneDb::class.java, "pageone.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+            Room.databaseBuilder(context, PageOneDb::class.java, "pageone.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
     }
 }
 
@@ -179,6 +185,14 @@ val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
 val MIGRATION_2_3 = object : androidx.room.migration.Migration(2, 3) {
     override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
         MIGRATION_2_3_SQL.forEach { db.execSQL(it) }
+    }
+}
+
+/** 2.0.2: the search index moved to its own database (see [IndexDb.importOld], which copies it first). */
+val MIGRATION_3_4 = object : androidx.room.migration.Migration(3, 4) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        listOf("BEFORE_UPDATE", "BEFORE_DELETE", "AFTER_UPDATE", "AFTER_INSERT").forEach { db.execSQL("DROP TRIGGER IF EXISTS room_fts_content_sync_page_fts_$it") }
+        db.execSQL("DROP TABLE IF EXISTS page_fts"); db.execSQL("DROP TABLE IF EXISTS page_text"); db.execSQL("DROP TABLE IF EXISTS index_state")
     }
 }
 

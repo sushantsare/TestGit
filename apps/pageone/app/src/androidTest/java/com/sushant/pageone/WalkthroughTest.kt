@@ -580,8 +580,8 @@ class WalkthroughTest {
         // ---------- 2.0.0: search inside every PDF, and a scanned PDF read by OCR
         run {
             val until = System.currentTimeMillis() + 60_000
-            while (System.currentTimeMillis() < until && kotlinx.coroutines.runBlocking { app.db.index().states().size } < 5) Thread.sleep(500)
-            log("index states: ${kotlinx.coroutines.runBlocking { app.db.index().states().map { it.path.substringAfterLast('/') + ":" + it.pages + ":" + it.scanPages } }}")
+            while (System.currentTimeMillis() < until && kotlinx.coroutines.runBlocking { app.indexDb.index().states().size } < 5) Thread.sleep(500)
+            log("index states: ${kotlinx.coroutines.runBlocking { app.indexDb.index().states().map { it.path.substringAfterLast('/') + ":" + it.pages + ":" + it.scanPages } }}")
             clickTab("home"); click("bar_search"); type("search_field", "indefinite")
             if (!waitTag("inside_0", 15_000, soft = true)) problem("search did not find words inside PDFs")
             else {
@@ -607,7 +607,7 @@ class WalkthroughTest {
                 click("scan_read")
                 if (waitTag("ocr_pill", 10_000, soft = true)) shot("reader_ocr_pill")
                 val end = System.currentTimeMillis() + 120_000
-                while (System.currentTimeMillis() < end && kotlinx.coroutines.runBlocking { app.db.index().states().firstOrNull { it.path.contains("British") }?.ocrDone ?: 0 } < 3) {
+                while (System.currentTimeMillis() < end && kotlinx.coroutines.runBlocking { app.indexDb.index().states().firstOrNull { it.path.contains("British") }?.ocrDone ?: 0 } < 3) {
                     runCatching { compose.waitForIdle() }; Thread.sleep(500)
                 }
                 Thread.sleep(1500)
@@ -722,87 +722,79 @@ class WalkthroughTest {
                 Thread.sleep(500); shot("organise_dragged")
                 if (has("org_rot_left")) { click("org_select_all"); if (has("org_rot_left")) click("org_select_all") }
                 click("org_add"); if (waitTag("org_add_blank", 3_000, soft = true)) { shot("organise_add_menu"); click("org_add_blank") }
-                click("org_save"); if (!waitTag("org_save_copy", 3_000, soft = true)) problem("organise: no save choice") else {
-                    shot("organise_save"); click("org_save_copy")
-                    val made = poll(20_000) { java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "PageOne").listFiles()?.any { it.name.contains("(organised)") } == true }
-                    if (!made) problem("organise: saving a copy failed") else { poll(8_000) { !has("organise") }; shot("organise_saved") }
+                // 2.0.2: an on-phone PDF is saved in place (old version kept 30 days); Save as copy opens the folder picker
+                click("org_save"); if (!waitTag("org_save_replace", 3_000, soft = true)) problem("organise: no save choice") else {
+                    shot("organise_save")
+                    val versions = java.io.File(app.filesDir, "versions")
+                    val before = versions.listFiles()?.count { it.name.endsWith(".pdf") } ?: 0
+                    click("org_save_replace")
+                    val kept = poll(20_000) { (versions.listFiles()?.count { it.name.endsWith(".pdf") } ?: 0) > before }
+                    if (!kept) problem("organise: saving did not keep the old version") else {
+                        poll(8_000) { !has("organise") }
+                        if (!waitPage(10_000, soft = true)) problem("organise: the saved PDF did not open again") else shot("organise_saved")
+                    }
                 }
             }
             toHome()
         }
 
 
-        // ---------- 2.0.0: Edit PDF, every tool
+        // ---------- 2.0.2: tools (watermark, page numbers, password), colour picker, selection, zoom, save dialog
         run {
-            openReaderFor("Lucent Gener"); waitPage(); chrome(true)
-            menu("m_edit_pdf")
-            if (!waitTag("edit_page_0", 15_000, soft = true)) { problem("Edit PDF did not open"); return@run }
-            Thread.sleep(3000)
-            if (has("rep_list")) { shot("edit_repeated_auto"); back(); Thread.sleep(500) }
-            shot("edit_mode")
-            fun tool(t: String) { if (has("format_strip")) click("fmt_done"); click(t); Thread.sleep(500) }
-            fun sheetBack() { if (has("edit_toolbar") && !has("rep_list")) Unit; back(); Thread.sleep(400) }
-            // edit a paragraph
-            compose.onNodeWithTag("edit_page_0").performTouchInput { click(Offset(width * 0.3f, height * 0.2f)) }
-            if (!waitTag("edit_text_field", 5_000, soft = true)) problem("tapping a paragraph did not open it for editing")
-            else {
-                shot("edit_text")
-                compose.onNodeWithTag("edit_text_field").performTextInput(" These extra words make the paragraph longer than before so it has to fit.")
-                Thread.sleep(800); shot("edit_text_longer")
-                if (has("fit_warning")) shot("edit_fit_warning")
-                click("fmt_bold"); click("fmt_bigger"); shot("edit_text_format")
-                click("fmt_done"); Thread.sleep(800); shot("edit_text_done")
-                if (has("edit_text_field")) problem("paragraph editor did not close")
-            }
-            tool("et_image"); shot("edit_images")
-            tool("et_add"); if (!waitTag("add_0", 4_000, soft = true)) problem("Add sheet did not open") else {
-                shot("edit_add"); click("add_0")
-                if (waitTag("tb_text", 4_000, soft = true)) { shot("edit_textbox_editor"); click("tb_done"); Thread.sleep(500); shot("edit_textbox_placed") } else problem("text box editor did not open")
-            }
-            click("et_add"); if (waitTag("add_2", 4_000, soft = true)) { click("add_2"); if (waitTag("shape_1", 4_000, soft = true)) { click("shape_1"); shot("edit_shape") }; sheetBack() }
-            click("et_add"); if (waitTag("add_3", 4_000, soft = true)) { click("add_3"); if (waitTag("stamp_3", 4_000, soft = true)) { shot("edit_stamps"); click("stamp_3"); Thread.sleep(400); shot("edit_stamp_placed") } }
-            click("et_add"); if (waitTag("add_5", 4_000, soft = true)) { click("add_5"); Thread.sleep(400)
-                compose.onNodeWithTag("edit_page_0").performTouchInput { swipe(Offset(width * 0.2f, height * 0.5f), Offset(width * 0.6f, height * 0.53f), 400) }
-                if (waitTag("link_url", 4_000, soft = true)) { shot("edit_link"); click("link_cancel") } else problem("link: drawing an area did not ask for the address")
-            }
-            tool("et_redact"); if (!waitTag("redact_mode_2", 4_000, soft = true)) problem("Redact sheet did not open") else {
-                shot("edit_redact"); click("redact_mode_2"); type("redact_find", "article")
-                if (!waitText("Found", 15_000, soft = true)) problem("find & remove found nothing") else shot("edit_find_remove")
-                sheetBack()
-            }
-            tool("et_more"); if (!waitTag("more_0", 4_000, soft = true)) problem("More tools did not open") else {
-                shot("edit_more"); click("more_0")
-                if (waitTag("wm_apply", 4_000, soft = true)) { Thread.sleep(800); shot("edit_watermark"); click("wm_apply"); Thread.sleep(800); shot("edit_watermarked") } else problem("watermark sheet did not open")
-            }
-            click("et_more"); if (waitTag("more_1", 4_000, soft = true)) { click("more_1")
-                if (waitTag("sign_pad", 4_000, soft = true)) {
-                    compose.onNodeWithTag("sign_pad").performTouchInput { swipe(Offset(width * 0.15f, height * 0.6f), Offset(width * 0.85f, height * 0.4f), 500) }
-                    shot("edit_sign"); click("sign_place"); Thread.sleep(400); shot("edit_signed")
-                } else problem("sign sheet did not open")
-            }
-            click("et_more"); if (waitTag("more_2", 4_000, soft = true)) { click("more_2"); if (waitTag("pn_apply", 4_000, soft = true)) { shot("edit_numbers"); click("pn_apply"); Thread.sleep(400) } }
-            click("et_more"); if (waitTag("more_3", 4_000, soft = true)) { click("more_3"); if (waitTag("pw_field", 4_000, soft = true)) { shot("edit_password"); sheetBack() } }
-            click("et_more"); if (waitTag("more_4", 4_000, soft = true)) { click("more_4"); Thread.sleep(1500); shot("edit_repeated"); sheetBack() }
-            click("et_more"); if (waitTag("more_5", 4_000, soft = true)) { click("more_5"); if (waitTag("clean_preview", 4_000, soft = true)) { Thread.sleep(1500); shot("edit_clean_scan") }; sheetBack() }
-            click("edit_done")
-            if (!waitTag("edit_save_copy", 4_000, soft = true)) problem("Done did not ask how to save") else {
-                shot("edit_save_dialog"); click("edit_save_copy")
-                if (!waitText("Saved as", 30_000, soft = true)) problem("saving the edited PDF failed") else {
-                    Thread.sleep(1500); shot("edit_saved_reopened")
-                    // the saved file: edited words there, the rest of the page untouched
-                    val f = java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "PageOne").listFiles()?.firstOrNull { it.name.contains("(edited)") }
-                    if (f == null) problem("edited copy not found") else runCatching {
-                        com.tom_roush.pdfbox.pdmodel.PDDocument.load(f).use { d ->
-                            val t = com.tom_roush.pdfbox.text.PDFTextStripper().apply { startPage = 1; endPage = 1 }.getText(d)
-                            log("edited page 1 text: ${t.replace("\n", " | ").take(400)}")
-                            if (!t.contains("These extra words")) problem("edited text missing from the saved PDF")
-                            if (!t.contains("5.3 Articles rule 3") || !t.contains("5.2 Articles rule 2")) problem("other text on the page was damaged by the edit")
-                        }
-                    }.onFailure { problem("could not read the edited copy: ${it.message}") }
+            openReaderFor("TRE 3.0 Engl"); waitPage(); chrome(true)
+            menu("m_watermark")
+            if (!waitTag("wm_apply", 8_000, soft = true)) problem("watermark tool did not open") else {
+                Thread.sleep(800); shot("tool_watermark"); click("wm_apply")
+                if (!waitTag("stamp_save", 5_000, soft = true)) problem("watermark: no save choice") else {
+                    shot("tool_watermark_save"); click("stamp_save")
+                    if (!waitText("Saved", 30_000, soft = true)) problem("watermark: saving failed") else { waitPage(10_000, soft = true); Thread.sleep(1200); shot("tool_watermarked") }
                 }
             }
-            poll(5_000) { !has("edit_screen") }
+            chrome(true); menu("m_numbers")
+            if (!waitTag("pn_apply", 6_000, soft = true)) problem("page numbers tool did not open") else {
+                shot("tool_numbers"); click("pn_apply")
+                if (waitTag("stamp_copy", 5_000, soft = true)) { shot("tool_numbers_save"); click("choice_cancel") } else problem("page numbers: no save choice")
+            }
+            chrome(true); menu("m_password")
+            if (!waitTag("pw_lock", 6_000, soft = true)) problem("password tool did not open") else { shot("tool_password"); back() }
+
+            // any colour for the pen
+            chrome(true); click("pen_fab")
+            if (!waitTag("annotate_bar", 5_000, soft = true)) problem("annotate bar did not open") else {
+                click("tool_pen"); if (!has("tool_options")) click("tool_pen")
+                if (!waitTag("color_custom", 4_000, soft = true)) problem("pen options: no custom colour button") else {
+                    shot("pen_options"); click("color_custom")
+                    if (!waitTag("picker_square", 4_000, soft = true)) problem("colour picker did not open") else {
+                        compose.onNodeWithTag("picker_square").performTouchInput { click(Offset(width * 0.8f, height * 0.3f)) }
+                        compose.onNodeWithTag("picker_hue").performTouchInput { click(Offset(width * 0.6f, height * 0.5f)) }
+                        Thread.sleep(400); shot("colour_picker"); click("picker_done"); Thread.sleep(400); shot("pen_custom_colour")
+                    }
+                }
+                // a stroke, then leave: the save dialog must not squeeze its buttons
+                if (has("tool_options")) click("tool_pen")
+                page().performTouchInput { swipe(Offset(width * 0.2f, height * 0.4f), Offset(width * 0.7f, height * 0.45f), 400) }
+                Thread.sleep(500); click("annotate_done", soft = true); back()
+                if (waitTag("save_discard", 5_000, soft = true)) { shot("save_dialog"); click("save_discard"); Thread.sleep(800) } else problem("leaving with marks did not ask to save")
+            }
+
+            // long-press a word: selection with handles and the Copy menu
+            openReaderFor("Lucent Gener"); waitPage(); Thread.sleep(1500)
+            page().performTouchInput { longClick(Offset(width * 0.3f, height * 0.2f)) }
+            if (!waitTag("selection_popup", 5_000, soft = true)) problem("long-press did not select a word") else { Thread.sleep(300); shot("word_selected"); back() }
+
+            // zoom out to the strip view and back; the % pill shows while pinching
+            chrome(false)
+            compose.onNodeWithTag(if (has("pages")) "pages" else "pager").performTouchInput {
+                pinch(Offset(centerX - 300f, centerY), Offset(centerX - 40f, centerY), Offset(centerX + 300f, centerY), Offset(centerX + 40f, centerY), 500)
+            }
+            Thread.sleep(300); shot("zoomed_out")
+            compose.onNodeWithTag(if (has("pages")) "pages" else "pager").performTouchInput { doubleClick(center) }
+            Thread.sleep(600); shot("zoom_back")
             toHome()
+
+            // Settings › Read now: no chevron, a real count
+            clickTab("home"); click("open_settings", soft = true)
+            if (waitTag("set_read_now", 5_000, soft = true)) { shot("settings_read_now"); back() }
             // many PDFs at once
             clickTab("home"); Thread.sleep(600)
             if (waitTag("folder_list", 3_000, soft = true) || true) {

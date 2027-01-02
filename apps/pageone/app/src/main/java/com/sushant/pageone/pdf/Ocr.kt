@@ -11,8 +11,8 @@ import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.devanagari.DevanagariTextRecognizerOptions
 
-/** One OCR line in page points. */
-data class OcrLine(val box: RectF, val text: String)
+/** One OCR line in page points. [words]: a box per word of [text] (2.0.2; empty for text read before). */
+data class OcrLine(val box: RectF, val text: String, val words: List<RectF> = emptyList())
 
 /**
  * Reads printed text from a scanned page on the phone (ML Kit, bundled model: Hindi and English).
@@ -34,7 +34,10 @@ object Ocr {
             val r = b.boundingBox ?: return@mapNotNull null
             Blk(RectF(r.left / sc, r.top / sc, r.right / sc, r.bottom / sc), b.lines.mapNotNull { l ->
                 val lb = l.boundingBox ?: return@mapNotNull null
-                OcrLine(RectF(lb.left / sc, lb.top / sc, lb.right / sc, lb.bottom / sc), l.text)
+                val els = l.elements.mapNotNull { e -> e.boundingBox?.let { eb -> e.text to RectF(eb.left / sc, eb.top / sc, eb.right / sc, eb.bottom / sc) } }
+                // the line's text is rebuilt from its words, so each word lines up with its box
+                if (els.isNotEmpty()) OcrLine(RectF(lb.left / sc, lb.top / sc, lb.right / sc, lb.bottom / sc), els.joinToString(" ") { it.first }, els.map { it.second })
+                else OcrLine(RectF(lb.left / sc, lb.top / sc, lb.right / sc, lb.bottom / sc), l.text)
             })
         }
         return order(blocks, w).flatMap { it.lines }
@@ -60,13 +63,17 @@ object Ocr {
         return out
     }
 
+    private fun box(r: RectF) = "${r.left.toInt()},${r.top.toInt()},${r.right.toInt()},${r.bottom.toInt()}"
+
     fun encode(lines: List<OcrLine>): String = lines.joinToString("\n") {
-        "${it.box.left.toInt()},${it.box.top.toInt()},${it.box.right.toInt()},${it.box.bottom.toInt()}\t${it.text.replace('\n', ' ')}"
+        box(it.box) + "\t" + it.text.replace('\n', ' ').replace('\t', ' ') + (if (it.words.isNotEmpty()) "\t" + it.words.joinToString(";") { w -> box(w) } else "")
     }
 
     fun decode(s: String): List<OcrLine> = s.lineSequence().mapNotNull { row ->
-        val tab = row.indexOf('\t'); if (tab < 0) return@mapNotNull null
-        val n = row.substring(0, tab).split(',').mapNotNull { it.toFloatOrNull() }
-        if (n.size != 4) null else OcrLine(RectF(n[0], n[1], n[2], n[3]), row.substring(tab + 1))
+        val parts = row.split('\t'); if (parts.size < 2) return@mapNotNull null
+        fun rect(t: String): RectF? = t.split(',').mapNotNull { it.toFloatOrNull() }.takeIf { it.size == 4 }?.let { n -> RectF(n[0], n[1], n[2], n[3]) }
+        val b = rect(parts[0]) ?: return@mapNotNull null
+        val words = parts.getOrNull(2)?.split(';')?.mapNotNull { rect(it) } ?: emptyList()
+        OcrLine(b, parts[1], words)
     }.toList()
 }

@@ -108,8 +108,7 @@ object PdfTools {
                     val pageObj = w.page
                     var idx = if (pageObj != null) d.pages.indexOf(pageObj) else -1
                     if (idx < 0) idx = (0 until d.numberOfPages).firstOrNull { i -> d.getPage(i).annotations.any { it.cosObject == w.cosObject } } ?: continue
-                    val crop = d.getPage(idx).cropBox
-                    val rect = RectF(r.lowerLeftX - crop.lowerLeftX, crop.upperRightY - r.upperRightY, r.upperRightX - crop.lowerLeftX, crop.upperRightY - r.lowerLeftY)
+                    val rect = PageSpace(d.getPage(idx)).rectToDisplay(r)
                     out += when (f) {
                         is PDTextField -> FormField(f.fullyQualifiedName, idx, rect, FormField.Kind.TEXT, f.valueAsString ?: "", false, f.isReadOnly, f.isMultiline)
                         is PDCheckBox -> FormField(f.fullyQualifiedName, idx, rect, FormField.Kind.CHECKBOX, "", f.isChecked, f.isReadOnly, false)
@@ -135,10 +134,13 @@ object PdfTools {
             for ((pageIdx, list) in annots.groupBy { it.page }) {
                 if (pageIdx !in 0 until d.numberOfPages) continue
                 val page = d.getPage(pageIdx)
-                val crop = page.cropBox
-                fun x(v: Float) = crop.lowerLeftX + v
-                fun y(v: Float) = crop.upperRightY - v
+                // marks are in page points as the page is shown (PdfRenderer turns /Rotate pages upright), so the
+                // drawing is turned back to the page's own space (2.0.2: highlights on turned pages were misplaced)
+                val space = PageSpace(page)
+                fun x(v: Float) = v
+                fun y(v: Float) = space.dh - v
                 PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                    cs.saveGraphicsState(); cs.transform(space.matrix)
                     for (a in list) {
                         when (a) {
                             is Annot.Mark -> {
@@ -179,10 +181,11 @@ object PdfTools {
                             }
                         }
                     }
+                    cs.restoreGraphicsState()
                 }
                 for (n in list.filterIsInstance<Annot.Note>()) runCatching {
                     page.annotations.add(PDAnnotationText().apply {
-                        rectangle = PDRectangle(x(n.at.x), y(n.at.y + Annot.NOTE_SIZE), Annot.NOTE_SIZE, Annot.NOTE_SIZE)
+                        rectangle = space.rectToUser(RectF(n.at.x, n.at.y, n.at.x + Annot.NOTE_SIZE, n.at.y + Annot.NOTE_SIZE))
                         contents = n.text
                     })
                 }
@@ -191,7 +194,57 @@ object PdfTools {
         }
     }
 
+    /**
+     * A page's own coordinates vs. the page as shown (points, y down from the top-left), taking /Rotate and the crop box
+     * into account. [matrix] maps shown coordinates (y up) onto the page's own space.
+     */
+    internal class PageSpace(page: com.tom_roush.pdfbox.pdmodel.PDPage) {
+        private val c = page.cropBox
+        val rot = ((page.rotation % 360) + 360) % 360
+        private val x0 = c.lowerLeftX; private val y0 = c.lowerLeftY; private val w = c.width; private val h = c.height
+        val dw = if (rot == 90 || rot == 270) h else w
+        val dh = if (rot == 90 || rot == 270) w else h
+        val matrix: com.tom_roush.pdfbox.util.Matrix = when (rot) {
+            90 -> com.tom_roush.pdfbox.util.Matrix(0f, 1f, -1f, 0f, x0 + w, y0)
+            180 -> com.tom_roush.pdfbox.util.Matrix(-1f, 0f, 0f, -1f, x0 + w, y0 + h)
+            270 -> com.tom_roush.pdfbox.util.Matrix(0f, -1f, 1f, 0f, x0, y0 + h)
+            else -> com.tom_roush.pdfbox.util.Matrix(1f, 0f, 0f, 1f, x0, y0)
+        }
+        /** Shown point (y down) → page space. */
+        fun toUser(dx: Float, dy: Float): android.graphics.PointF { val yu = dh - dy
+            return when (rot) { 90 -> android.graphics.PointF(x0 + w - yu, y0 + dx); 180 -> android.graphics.PointF(x0 + w - dx, y0 + h - yu)
+                270 -> android.graphics.PointF(x0 + yu, y0 + h - dx); else -> android.graphics.PointF(x0 + dx, y0 + yu) } }
+        /** Page space → shown point (y down). */
+        fun toDisplay(ux: Float, uy: Float): android.graphics.PointF = when (rot) {
+            90 -> android.graphics.PointF(uy - y0, ux - x0); 180 -> android.graphics.PointF(x0 + w - ux, uy - y0)
+            270 -> android.graphics.PointF(y0 + h - uy, w - (ux - x0)); else -> android.graphics.PointF(ux - x0, y0 + h - uy) }
+        fun rectToUser(r: RectF): PDRectangle { val a = toUser(r.left, r.top); val b = toUser(r.right, r.bottom)
+            return PDRectangle(minOf(a.x, b.x), minOf(a.y, b.y), kotlin.math.abs(a.x - b.x), kotlin.math.abs(a.y - b.y)) }
+        fun rectToDisplay(r: PDRectangle): RectF { val a = toDisplay(r.lowerLeftX, r.lowerLeftY); val b = toDisplay(r.upperRightX, r.upperRightY)
+            return RectF(minOf(a.x, b.x), minOf(a.y, b.y), maxOf(a.x, b.x), maxOf(a.y, b.y)) }
+    }
+
     private fun rgb(c: Int) = Triple(Color.red(c) / 255f, Color.green(c) / 255f, Color.blue(c) / 255f)
+
+    /** True when a PDF can't be read without its password. */
+    fun needsPassword(f: File): Boolean = runCatching {
+        android.os.ParcelFileDescriptor.open(f, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { pfd -> android.graphics.pdf.PdfRenderer(pfd).close() }; false
+    }.getOrElse { it is SecurityException }
+
+    /** True when a picture covers at least half of the page (a scan, a photo of a page). */
+    internal fun mostlyPicture(page: com.tom_roush.pdfbox.pdmodel.PDPage): Boolean {
+        val res = page.resources ?: return false
+        val area = page.cropBox.width * page.cropBox.height
+        if (area <= 0f) return false
+        for (n in res.xObjectNames) {
+            val x = runCatching { res.getXObject(n) }.getOrNull()
+            if (x is com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject) {
+                // the image's own size is a good guide: scans are drawn (nearly) full page
+                if (x.width * x.height >= 250_000) return true
+            }
+        }
+        return false
+    }
 
     /** Merge PDFs and images in order into [out]. */
     fun merge(context: Context, items: List<MergeItem>, out: OutputStream, progress: (Int, Int) -> Unit) {
@@ -233,6 +286,9 @@ object PdfTools {
                     val p = dest.importPage(docOf(s.file).getPage(s.index))
                     p.rotation = ((p.rotation + s.rot) % 360 + 360) % 360
                 }
+                // a locked PDF stays locked with the same password (2.0.2)
+                if (password != null) dest.protect(com.tom_roush.pdfbox.pdmodel.encryption.StandardProtectionPolicy(password, password,
+                    com.tom_roush.pdfbox.pdmodel.encryption.AccessPermission()).apply { encryptionKeyLength = 256 })
                 dest.save(out)
             }
         } finally { docs.values.forEach { runCatching { it.close() } } }
@@ -277,22 +333,40 @@ object PdfTools {
     fun compress(src: File, password: String?, level: CompressLevel, out: OutputStream, progress: (Int, Int) -> Unit) {
         load(src, password).use { d ->
             val n = d.numberOfPages
+            // 2.0.2: an image used on many pages (a logo, a letterhead) is squeezed once and the same result reused,
+            // and images inside form XObjects are reached too. Each form is walked only once.
+            val done = HashMap<com.tom_roush.pdfbox.cos.COSBase, PDImageXObject?>()
+            val seenForms = HashSet<com.tom_roush.pdfbox.cos.COSBase>()
+            fun squeeze(x: PDImageXObject, where: String): PDImageXObject? {
+                val key = x.cosObject
+                if (done.containsKey(key)) return done[key]
+                var result: PDImageXObject? = null
+                if (x.softMask == null && x.bitsPerComponent > 1 && !x.isStencil) runCatching {
+                    val bmp = x.image ?: return@runCatching
+                    val scale = minOf(1f, level.maxDim.toFloat() / maxOf(bmp.width, bmp.height))
+                    val scaled = if (scale < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt().coerceAtLeast(1), (bmp.height * scale).toInt().coerceAtLeast(1), true) else bmp
+                    val jpg = JPEGFactory.createFromImage(d, scaled, level.quality)
+                    if (jpg.cosObject.length < x.cosObject.length) result = jpg
+                    if (scaled !== bmp) scaled.recycle()
+                    bmp.recycle()
+                }.onFailure { Log.w(TAG, "image $where: ${it.message}") }
+                done[key] = result
+                return result
+            }
+            fun walk(res: com.tom_roush.pdfbox.pdmodel.PDResources, where: String) {
+                for (name in res.xObjectNames.toList()) {
+                    when (val x = runCatching { res.getXObject(name) }.getOrNull()) {
+                        is PDImageXObject -> squeeze(x, "$name $where")?.let { res.put(name, it) }
+                        is com.tom_roush.pdfbox.pdmodel.graphics.form.PDFormXObject ->
+                            if (seenForms.add(x.cosObject)) x.resources?.let { walk(it, "$where/$name") }
+                        else -> {}
+                    }
+                }
+            }
             for (i in 0 until n) {
                 progress(i, n)
                 val res = d.getPage(i).resources ?: continue
-                for (name in res.xObjectNames.toList()) {
-                    val x = runCatching { res.getXObject(name) }.getOrNull() as? PDImageXObject ?: continue
-                    if (x.softMask != null || x.bitsPerComponent <= 1 || x.isStencil) continue
-                    runCatching {
-                        val bmp = x.image ?: return@runCatching
-                        val scale = minOf(1f, level.maxDim.toFloat() / maxOf(bmp.width, bmp.height))
-                        val scaled = if (scale < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt().coerceAtLeast(1), (bmp.height * scale).toInt().coerceAtLeast(1), true) else bmp
-                        val jpg = JPEGFactory.createFromImage(d, scaled, level.quality)
-                        if (jpg.cosObject.length < x.cosObject.length) res.put(name, jpg)
-                        if (scaled !== bmp) scaled.recycle()
-                        bmp.recycle()
-                    }.onFailure { Log.w(TAG, "image $name p$i: ${it.message}") }
-                }
+                walk(res, "p$i")
             }
             progress(n, n)
             d.save(out)

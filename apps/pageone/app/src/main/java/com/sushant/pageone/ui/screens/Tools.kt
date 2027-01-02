@@ -435,10 +435,16 @@ fun DuplicatesScreen(vm: MainVm, nav: NavHostController) {
         onDismissRequest = { confirm = false },
         icon = { Icon(Ic.Delete, null) },
         title = { Text("Delete ${toDelete.size} cop${if (toDelete.size == 1) "y" else "ies"}?") },
-        text = { Text("One copy of each PDF stays. This frees ${Format.size(freed)} and can't be undone.") },
+        text = { Text("One copy of each PDF stays. This frees ${Format.size(freed)}. You can undo it from the message that follows.") },
         confirmButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = {
             confirm = false
-            scope.launch { val n = deleteFiles(context, toDelete.map { it.path }); vm.lib.scan(force = true); vm.message("Deleted $n cop${if (n == 1) "y" else "ies"}") }
+            scope.launch {
+                // 2.0.2: the quick fingerprint (size + first/last 64 KB) found the groups; before anything is removed,
+                // each copy is compared byte for byte with the one being kept, and any that differ are left alone
+                val sure = kotlinx.coroutines.withContext(Dispatchers.IO) { toDelete.filter { p -> keep[p.fingerprint]?.let { k -> sameBytes(File(k), File(p.path)) } == true } }
+                val skipped = toDelete.size - sure.size
+                trashFiles(vm, sure.map { it.path }, "Deleted ${sure.size} cop${if (sure.size == 1) "y" else "ies"}" + if (skipped > 0) " · $skipped looked alike but differ, so they stay" else "")
+            }
         }, modifier = Modifier.testTag("confirm_dup_delete")) { Text("Delete") } },
         dismissButton = { TextButton(shapes = androidx.compose.material3.ButtonDefaults.shapes(), onClick = { confirm = false }) { Text("Cancel") } },
     )
@@ -449,4 +455,21 @@ fun keepScore(p: PdfEntity): Long {
     val f = p.folder.lowercase()
     val penalty = when { "whatsapp" in f || "telegram" in f -> 2L; "/download" in f -> 1L; else -> 0L }
     return penalty * 10_000_000_000_000L + p.modified
+}
+
+
+/** True when two files have exactly the same bytes. */
+internal fun sameBytes(a: File, b: File): Boolean {
+    if (a.length() != b.length()) return false
+    java.io.DataInputStream(a.inputStream().buffered(1 shl 16)).use { x -> java.io.DataInputStream(b.inputStream().buffered(1 shl 16)).use { y ->
+        val ba = ByteArray(1 shl 16); val bb = ByteArray(1 shl 16)
+        var left = a.length()
+        while (left > 0) {
+            val n = minOf(left, ba.size.toLong()).toInt()
+            x.readFully(ba, 0, n); y.readFully(bb, 0, n)
+            if (!java.util.Arrays.equals(ba, 0, n, bb, 0, n)) return false
+            left -= n
+        }
+        return true
+    } }
 }
