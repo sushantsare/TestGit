@@ -747,7 +747,7 @@ private fun InsideCard(vm: MainVm, h: com.sushant.pageone.data.DocHits, index: I
                     Text(snippetText(ph.snip), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 }
             }
-            if (h.pages.size > 3) TextButton({ all = !all }, Modifier.padding(start = 4.dp + com.sushant.pageone.ui.theme.Sizes.pdfThumbW + 14.dp).testTag("inside_${index}_more"), shapes = ButtonDefaults.shapes()) {
+            if (h.pages.size > 3) TextButton({ all = !all }, modifier = Modifier.padding(start = 4.dp + com.sushant.pageone.ui.theme.Sizes.pdfThumbW + 14.dp).testTag("inside_${index}_more"), shapes = ButtonDefaults.shapes()) {
                 Text(if (all) "Show fewer" else "Show all ${h.pages.size} pages")
             }
         }

@@ -540,7 +540,7 @@ class ReaderVm(app: Application, initial: DocRef, private val startPage: Int = -
             saving = false
             r.onSuccess { (newRef, msg, folder) ->
                 history.clear(); formValues.clear(); formChecks.clear(); annotVersion++; clearDraft(oldFp)
-                showSave = false; mode = Mode.READ
+                showSave = false; this@ReaderVm.mode = Mode.READ
                 val keepPage = page; val keepZoom = zoom
                 moveStudyOnOpen = newRef == ref
                 ref = newRef

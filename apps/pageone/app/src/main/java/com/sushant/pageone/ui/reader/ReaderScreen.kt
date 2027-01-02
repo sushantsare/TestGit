@@ -2,6 +2,7 @@
 
 package com.sushant.pageone.ui.reader
 
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
@@ -257,7 +258,7 @@ fun ReaderScreen(main: MainVm, nav: NavHostController, ref: DocRef, startPage: I
                     list.forEachIndexed { i, v ->
                         ListItem({ Text(java.text.SimpleDateFormat("d MMM yyyy, h:mm a", java.util.Locale.ENGLISH).format(java.util.Date(v.at))) },
                             supportingContent = { Text(com.sushant.pageone.data.Format.size(v.file.length())) },
-                            trailingContent = { TextButton({ vm.versions = null; vm.restoreVersion(v) { main.message(it) } }, Modifier.testTag("version_restore_$i"), shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text("Put back") } })
+                            trailingContent = { TextButton({ vm.versions = null; vm.restoreVersion(v) { main.message(it) } }, modifier = Modifier.testTag("version_restore_$i"), shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text("Put back") } })
                     }
                 }
             }, confirmButton = { TextButton({ vm.versions = null }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text("Close") } })

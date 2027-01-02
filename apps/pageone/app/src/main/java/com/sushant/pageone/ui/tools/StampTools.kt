@@ -179,9 +179,9 @@ fun NumbersPanel(pages: Int, onApply: (NumberSpec) -> Unit) {
             Text(listOf("Top · left", "Top · centre", "Top · right", "Bottom · left", "Bottom · centre", "Bottom · right")[s.position], style = MaterialTheme.typography.bodyLarge)
             Text("Start at", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalIconButton({ s = s.copy(start = (s.start - 1).coerceAtLeast(0)) }, Modifier.size(36.dp).testTag("pn_minus"), shapes = IconButtonDefaults.shapes()) { Icon(Ic.Remove, "Less") }
+                FilledTonalIconButton({ s = s.copy(start = (s.start - 1).coerceAtLeast(0)) }, modifier = Modifier.size(36.dp).testTag("pn_minus"), shapes = IconButtonDefaults.shapes()) { Icon(Ic.Remove, "Less") }
                 Text("${s.start}", style = MaterialTheme.typography.titleMediumEmphasized, modifier = Modifier.padding(horizontal = 12.dp).testTag("pn_start"))
-                FilledTonalIconButton({ s = s.copy(start = s.start + 1) }, Modifier.size(36.dp).testTag("pn_plus"), shapes = IconButtonDefaults.shapes()) { Icon(Ic.Add, "More") }
+                FilledTonalIconButton({ s = s.copy(start = s.start + 1) }, modifier = Modifier.size(36.dp).testTag("pn_plus"), shapes = IconButtonDefaults.shapes()) { Icon(Ic.Add, "More") }
             }
         }
     }
@@ -211,7 +211,7 @@ fun PasswordPanel(isProtected: Boolean, onApply: (PasswordSpec) -> Unit) {
         OutlinedTextField(again, { again = it }, singleLine = true, label = { Text("Type it again") }, visualTransformation = PasswordVisualTransformation(),
             isError = again.isNotEmpty() && again != pw, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth().testTag("pw_again"))
         Text("Without the password, people can…", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 24.dp, top = 6.dp))
-        val sw = com.sushant.pageone.ui.components::switchThumb
+        val sw: (Boolean) -> (@Composable () -> Unit)? = { on -> com.sushant.pageone.ui.components.switchThumb(on) }
         Row2("Print") { Switch(print, { print = it }, thumbContent = sw(print), modifier = Modifier.testTag("pw_print")) }
         Row2("Copy text") { Switch(copy, { copy = it }, thumbContent = sw(copy), modifier = Modifier.testTag("pw_copy")) }
         Row2("Edit or fill in") { Switch(edit, { edit = it }, thumbContent = sw(edit), modifier = Modifier.testTag("pw_edit")) }

@@ -184,7 +184,6 @@ fun OrganiseScreen(vm: MainVm, nav: NavHostController, seed: String) {
     }
     val scan = rememberScanner(onPdf = { u -> scope.launch { insert(withContext(Dispatchers.IO) { copyIn(u) }) } }, onError = { vm.message(it) })
 
-    val pickCopy = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { u -> if (u != null) save(SaveMode.TO_URI, u) }
     fun save(mode: SaveMode, target: Uri? = null) {
         val f = srcFile ?: return
         val specs = pages.map { PdfTools.PageSpec(it.src, it.index, it.rot, it.w, it.h) }
@@ -231,6 +230,7 @@ fun OrganiseScreen(vm: MainVm, nav: NavHostController, seed: String) {
             }
         }
     }
+    val pickCopy = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { u -> if (u != null) save(SaveMode.TO_URI, u) }
 
     BackHandler { when { selected.isNotEmpty() -> selected = emptySet(); dirty -> askLeave = true; else -> nav.popBackStack() } }
     val grid = rememberLazyGridState()
@@ -329,8 +329,7 @@ fun OrganiseScreen(vm: MainVm, nav: NavHostController, seed: String) {
             onDismiss = { askSave = false }, saveLabel = if (onPhone) "Save" else "Save to phone",
             onSave = { askSave = false; save(if (onPhone) SaveMode.REPLACE else SaveMode.TO_PHONE) },
             onCopy = { askSave = false; pickCopy.launch(com.sushant.pageone.data.Format.fileName(srcName.removeSuffix(".pdf") + " (organised)")) },
-            saveTag = "org_save_replace", copyTag = "org_save_copy",
-            saveTag = "org_save_over", copyTag = "org_save_copy")
+            saveTag = "org_save_replace", copyTag = "org_save_copy")
     }
     if (askLeave) AlertDialog(onDismissRequest = { askLeave = false }, title = { Text("Leave without saving?") }, text = { Text("Your page changes will be lost.") },
         confirmButton = { com.sushant.pageone.ui.components.DialogActions(listOf(

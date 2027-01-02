@@ -9,6 +9,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.ui.layout.layout
 import com.sushant.pageone.ui.theme.Ic
 
 import android.graphics.BitmapFactory
@@ -414,10 +416,21 @@ fun DialogActions(actions: List<Triple<String, String, () -> Unit>>, enabled: Bo
 fun ValueSlider(value: Float, onChange: (Float) -> Unit, range: ClosedFloatingPointRange<Float>, label: String, modifier: Modifier = Modifier, steps: Int = 0) {
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Slider(value, onChange, valueRange = range, steps = steps, interactionSource = source, modifier = Modifier.weight(1f),
-            thumb = {
-                Label(label = { PlainTooltip { Text(label) } }, interactionSource = source) {
+        val pressed by source.collectIsPressedAsState()
+        val dragged by source.collectIsDraggedAsState()
+        Slider(value = value, onValueChange = onChange, modifier = Modifier.weight(1f), valueRange = range, steps = steps, interactionSource = source,
+            thumb = { _: androidx.compose.material3.SliderState ->
+                // M3 Expressive: a value bubble rises above the thumb while it is held or dragged
+                Box(contentAlignment = Alignment.Center) {
                     SliderDefaults.Thumb(interactionSource = source)
+                    if (pressed || dragged) Surface(shape = CircleShape, color = MaterialTheme.colorScheme.inverseSurface,
+                        modifier = Modifier.layout { m, c ->
+                            val p = m.measure(c.copy(minWidth = 0, maxWidth = androidx.compose.ui.unit.Constraints.Infinity, minHeight = 0))
+                            layout(0, 0) { p.place(-p.width / 2, -p.height - 14.dp.roundToPx()) }
+                        }.testTag("slider_bubble")) {
+                        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.inverseOnSurface,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), maxLines = 1)
+                    }
                 }
             })
         Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp).widthIn(min = 40.dp), maxLines = 1)

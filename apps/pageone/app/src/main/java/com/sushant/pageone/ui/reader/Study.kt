@@ -301,7 +301,7 @@ fun BookmarkNameDialog(page: Int, current: String?, onSave: (String) -> Unit, on
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { onSave(name) }),
                 modifier = Modifier.fillMaxWidth().testTag("bm_name_field"))
         },
-        confirmButton = { TextButton({ onSave(name) }, Modifier.testTag("bm_name_save"), shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text("Save") } },
+        confirmButton = { TextButton({ onSave(name) }, modifier = Modifier.testTag("bm_name_save"), shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text("Save") } },
         dismissButton = { TextButton(onDismiss, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text("Cancel") } })
 }
 
