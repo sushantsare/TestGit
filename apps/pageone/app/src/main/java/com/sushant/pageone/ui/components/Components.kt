@@ -418,23 +418,23 @@ fun ValueSlider(value: Float, onChange: (Float) -> Unit, range: ClosedFloatingPo
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         val pressed by source.collectIsPressedAsState()
         val dragged by source.collectIsDraggedAsState()
-        val state = remember(range, steps) { androidx.compose.material3.SliderState(value = value, steps = steps, valueRange = range) }
-        androidx.compose.runtime.SideEffect { if (state.value != value) state.value = value }
-        Slider(state = state, onValueChange = onChange, modifier = Modifier.weight(1f), interactionSource = source,
-            thumb = { _ ->
-                // M3 Expressive: a value bubble rises above the thumb while it is held or dragged
-                Box(contentAlignment = Alignment.Center) {
-                    SliderDefaults.Thumb(interactionSource = source)
-                    if (pressed || dragged) Surface(shape = CircleShape, color = MaterialTheme.colorScheme.inverseSurface,
-                        modifier = Modifier.layout { m, c ->
-                            val p = m.measure(c.copy(minWidth = 0, maxWidth = androidx.compose.ui.unit.Constraints.Infinity, minHeight = 0))
-                            layout(0, 0) { p.place(-p.width / 2, -p.height - 14.dp.roundToPx()) }
-                        }.testTag("slider_bubble")) {
-                        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.inverseOnSurface,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), maxLines = 1)
-                    }
+        // M3 Expressive: a value bubble rises above the thumb while it is held or dragged
+        BoxWithConstraints(Modifier.weight(1f)) {
+            Slider(value = value, onValueChange = onChange, modifier = Modifier.fillMaxWidth(), valueRange = range, steps = steps, interactionSource = source)
+            if (pressed || dragged) {
+                val frac = ((value - range.start) / (range.endInclusive - range.start).coerceAtLeast(0.0001f)).coerceIn(0f, 1f)
+                val inset = 10.dp
+                val x = inset + (maxWidth - inset * 2) * frac
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.inverseSurface,
+                    modifier = Modifier.layout { m, c ->
+                        val p = m.measure(c.copy(minWidth = 0, maxWidth = androidx.compose.ui.unit.Constraints.Infinity, minHeight = 0))
+                        layout(0, 0) { p.place(x.roundToPx() - p.width / 2, -p.height - 4.dp.roundToPx()) }
+                    }.testTag("slider_bubble")) {
+                    Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.inverseOnSurface,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), maxLines = 1)
                 }
-            })
+            }
+        }
         Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp).widthIn(min = 40.dp), maxLines = 1)
     }
 }
