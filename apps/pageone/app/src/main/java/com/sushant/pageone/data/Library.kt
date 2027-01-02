@@ -425,8 +425,12 @@ class Library(private val context: Context, private val db: PageOneDb, private v
                         ?.use { c -> if (c.moveToFirst()) c.getString(0) to c.getLong(1) else null } ?: (null to -1L)
                     if (name != null) {
                         val dl = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
-                        dl.walk().maxDepth(3).firstOrNull { it.isFile && it.name == name && (size < 0 || it.length() == size) && System.currentTimeMillis() - it.lastModified() < 10 * 60_000L }
-                            ?.takeIf { it.canRead() }?.let { return it.path }
+                        // the picker may still be finishing the file (it shows up under its name a moment later)
+                        repeat(8) { attempt ->
+                            dl.walk().maxDepth(3).firstOrNull { it.isFile && it.name == name && (size <= 0 || it.length() == size) && System.currentTimeMillis() - it.lastModified() < 10 * 60_000L }
+                                ?.takeIf { it.canRead() }?.let { return it.path }
+                            if (attempt < 7) Thread.sleep(250)
+                        }
                     }
                 }
             }
