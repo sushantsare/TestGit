@@ -770,7 +770,7 @@ class WalkthroughTest {
                     shot("tool_watermark_save"); click("stamp_save")
                     if (!waitText("Saved", 30_000, soft = true)) problem("watermark: saving failed") else {
                         waitPage(10_000, soft = true); Thread.sleep(1500); shot("tool_watermarked")
-                        val f = java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)).walk().firstOrNull { it.name.startsWith("TRE 3.0 Engl") && it.name.endsWith(".pdf") }
+                        val f = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).walk().firstOrNull { it.name.startsWith("TRE 3.0 Engl") && it.name.endsWith(".pdf") }
                         val has = f != null && com.sushant.pageone.pdf.Stamps.hasOurWatermark(f, null)
                         log("watermark in saved file ${f?.path}: $has")
                         if (!has) problem("watermark missing from the saved PDF")
