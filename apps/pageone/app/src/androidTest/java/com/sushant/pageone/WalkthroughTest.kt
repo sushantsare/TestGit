@@ -191,6 +191,8 @@ class WalkthroughTest {
     @Test
     fun walkEveryScreen() {
         shell("appops set ${app.packageName} MANAGE_EXTERNAL_STORAGE allow")
+        // read aloud asks for notifications once; the system dialog would hide the app from the test
+        shell("pm grant ${app.packageName} android.permission.POST_NOTIFICATIONS")
         val seeded = seed()
         app.prefs.update { it.copy(setupDone = false, themeMode = ThemeMode.LIGHT, pureBlack = false, wallpaperColors = false) }
         val scenario = ActivityScenario.launch(MainActivity::class.java)
@@ -293,15 +295,16 @@ class WalkthroughTest {
         Thread.sleep(2000); shot("reader_zoomed")
         val w1 = pw(); log("zoom: fit $w0 -> pinch $w1")
         if (w1 < w0 * 2f) problem("pinch zoom did not hold")
+        // 2.0.2: double-tap goes back to 100 % (fit width) from any other zoom, and from 100 % to 250 %
         area().performTouchInput { doubleClick(center) }; Thread.sleep(900)
         val w2 = pw(); log("zoom: double-tap -> $w2")
-        if (w2 < w1 * 1.05f) problem("double tap did not zoom closer")
-        area().performTouchInput { doubleClick(center) }; Thread.sleep(900)
-        val w3 = pw(); log("zoom: double-tap -> $w3")
-        if (kotlin.math.abs(w3 - w0) > w0 * 0.05f) problem("double tap did not return to fit")
+        if (kotlin.math.abs(w2 - w0) > w0 * 0.05f) problem("double tap did not return to fit")
         area().performTouchInput { doubleClick(center) }; Thread.sleep(900); shot("reader_double_tap")
+        val w3 = pw(); log("zoom: double-tap -> $w3")
+        if (w3 < w0 * 2.2f || w3 > w0 * 2.8f) problem("double tap from fit did not zoom to 250 %")
+        area().performTouchInput { doubleClick(center) }; Thread.sleep(900)
         val w4 = pw(); log("zoom: double-tap -> $w4")
-        if (w4 < w0 * 1.7f) problem("double tap from fit did not zoom")
+        if (kotlin.math.abs(w4 - w0) > w0 * 0.05f) problem("second double tap did not return to fit")
         area().performTouchInput { doubleClick(center) }; Thread.sleep(900)
         area().performTouchInput { doubleClick(center) }; Thread.sleep(900)
         if (kotlin.math.abs(pw() - w0) > w0 * 0.05f) problem("zoom not back to fit")
