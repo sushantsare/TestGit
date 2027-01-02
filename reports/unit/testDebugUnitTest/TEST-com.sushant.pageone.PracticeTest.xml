@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.pageone.PracticeTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2027-01-02T11:33:21.270Z" hostname="runnervmtxfie" time="6.473">
+  <properties/>
+  <testcase name="answerKeyHidesTheRestOfThePage" classname="com.sushant.pageone.PracticeTest" time="3.74"/>
+  <testcase name="aBigGapEndsTheAnswer" classname="com.sushant.pageone.PracticeTest" time="0.064"/>
+  <testcase name="answerLinesAreRecognised" classname="com.sushant.pageone.PracticeTest" time="0.04"/>
+  <testcase name="anAnswerAndItsExplanationAreOneCoverUntilTheNextQuestion" classname="com.sushant.pageone.PracticeTest" time="0.049"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

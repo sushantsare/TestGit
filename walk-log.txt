@@ -1,0 +1,372 @@
+01-02 11:37:48.937   507   507 I adbd    : adbd service requested 'shell,v2,raw:am instrument -w -r com.sushant.pageone.test/androidx.test.runner.AndroidJUnitRunner'
+01-02 11:37:54.236  3049  3049 I AndroidJUnitRunner: newApplication com.sushant.pageone.PageOneApp
+01-02 11:37:55.645  3049  3049 I AndroidJUnitRunner: onCreate Bundle[EMPTY_PARCEL]
+01-02 11:37:55.708  3049  3049 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+01-02 11:37:56.200  3049  3471 D AndroidJUnitRunner: onStart is called.
+01-02 11:37:57.159  3049  3471 W ScanningTestLoader: Could not load class: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+01-02 11:37:57.159  3049  3471 W ScanningTestLoader: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+01-02 11:37:57.159  3049  3471 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+01-02 11:37:57.159  3049  3471 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+01-02 11:37:57.159  3049  3471 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: androidx.test.uiautomator.UiAutomatorInstrumentationTestRunner
+01-02 11:37:57.159  3049  3471 W ScanningTestLoader: Caused by: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/test/InstrumentationTestRunner;
+01-02 11:37:57.159  3049  3471 W ScanningTestLoader: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.test.InstrumentationTestRunner" on path: DexPathList[[zip file "/data/app/~~cJH16fg2tWSQJoEWf1mYnQ==/com.sushant.pageone.test-FMJALZU_ypcKuCh8mW-0Ig==/base.apk", zip file "/data/app/~~1mJYW_9FlgrUGAE4SThmVA==/com.sushant.pageone-x0gpRDopeWx5s_TTmpCS4Q==/base.apk"],nativeLibraryDirectories=[/data/app/~~cJH16fg2tWSQJoEWf1mYnQ==/com.sushant.pageone.test-FMJALZU_ypcKuCh8mW-0Ig==/lib/x86_64, /data/app/~~1mJYW_9FlgrUGAE4SThmVA==/com.sushant.pageone-x0gpRDopeWx5s_TTmpCS4Q==/lib/x86_64, /data/app/~~cJH16fg2tWSQJoEWf1mYnQ==/com.sushant.pageone.test-FMJALZU_ypcKuCh8mW-0Ig==/base.apk!/lib/x86_64, /data/app/~~1mJYW_9FlgrUGAE4SThmVA==/com.sushant.pageone-x0gpRDopeWx5s_TTmpCS4Q==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+01-02 11:37:57.160  3049  3471 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.buildRequest(AndroidJUnitRunner.java:672)
+01-02 11:37:57.160  3049  3471 W ScanningTestLoader: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:453)
+01-02 11:37:57.190  3049  3471 I TestRunner: run started: 4 tests
+01-02 11:37:57.191  3049  3471 I TestRunner: started: upgradeFrom3CopiesTheIndexOut(com.sushant.pageone.MigrationTest)
+01-02 11:37:57.451  3049  3471 I TestRunner: finished: upgradeFrom3CopiesTheIndexOut(com.sushant.pageone.MigrationTest)
+01-02 11:37:57.453  3049  3471 I TestRunner: started: upgradeFrom2To4KeepsDataAndIndexSearchWorks(com.sushant.pageone.MigrationTest)
+01-02 11:37:58.119  3049  3471 I TestRunner: finished: upgradeFrom2To4KeepsDataAndIndexSearchWorks(com.sushant.pageone.MigrationTest)
+01-02 11:37:58.132  3049  3471 I TestRunner: started: upgradeFrom1To2KeepsDataAndAddsFindHistory(com.sushant.pageone.MigrationTest)
+01-02 11:37:58.528  3049  3471 I TestRunner: finished: upgradeFrom1To2KeepsDataAndAddsFindHistory(com.sushant.pageone.MigrationTest)
+01-02 11:37:58.529  3049  3471 I TestRunner: started: walkEveryScreen(com.sushant.pageone.WalkthroughTest)
+01-02 11:38:00.405  3049  3471 I Walk    : seeded 7 PDFs
+01-02 11:38:05.541  3049  3471 I Walk    : shot 01_setup_1_welcome.png
+01-02 11:38:05.957  3049  3471 I Walk    : click setup_next
+01-02 11:38:08.880  3049  3471 I Walk    : shot 02_setup_2_files.png
+01-02 11:38:09.018  3049  3471 I Walk    : click setup_next
+01-02 11:38:10.593  3049  3471 I Walk    : shot 03_setup_3_look.png
+01-02 11:38:10.669  3049  3471 I Walk    : click setup_next
+01-02 11:38:12.276  3049  3471 I Walk    : shot 04_setup_4_done.png
+01-02 11:38:12.426  3049  3471 I Walk    : click setup_next
+01-02 11:38:14.407  3049  3471 I Walk    : shot 05_home.png
+01-02 11:38:15.823  3049  3471 I Walk    : shot 06_home_scrolled.png
+01-02 11:38:16.509  3049  3471 I Walk    : sort row: chip Rect.fromLTRB(429.0, 332.0, 612.0, 421.0) arrow Rect.fromLTRB(938.0, 332.0, 1038.0, 421.0)
+01-02 11:38:16.682  3049  3471 I Walk    : click folder_sort_1
+01-02 11:38:18.372  3049  3471 I Walk    : shot 07_home_sort_date.png
+01-02 11:38:18.389  3049  3471 I Walk    : click folder_sort_0
+01-02 11:38:20.645  3049  3471 I Walk    : shot 08_home_bar_collapsed.png
+01-02 11:38:24.566  3049  3471 I Walk    : shot 09_home_drag_back.png
+01-02 11:38:28.484  3049  3471 I Walk    : click bar_search
+01-02 11:38:30.810  3049  3471 I Walk    : shot 10_home_search_open.png
+01-02 11:38:37.205  3049  3471 I Walk    : shot 11_home_refreshing.png
+01-02 11:38:39.846  3049  3471 I Walk    : click tools_fab
+01-02 11:38:41.874  3049  3471 I Walk    : shot 12_home_tools_menu.png
+01-02 11:38:41.954  3049  3471 I Walk    : click tool_1
+01-02 11:38:43.192  3049  3471 I Walk    : shot 13_tool_merge.png
+01-02 11:38:45.061  3049  3471 I Walk    : click tools_fab
+01-02 11:38:45.297  3049  3471 I Walk    : click tool_2
+01-02 11:38:46.497  3049  3471 I Walk    : shot 14_tool_split.png
+01-02 11:38:48.313  3049  3471 I Walk    : click tools_fab
+01-02 11:38:48.544  3049  3471 I Walk    : click tool_3
+01-02 11:38:49.743  3049  3471 I Walk    : shot 15_tool_compress.png
+01-02 11:38:51.716  3049  3471 I Walk    : click tools_fab
+01-02 11:38:51.951  3049  3471 I Walk    : click tool_0
+01-02 11:38:58.353  3049  3471 I Walk    : scan: foreground package = com.google.android.gms
+01-02 11:38:58.369  3049  3471 I Walk    : scan ui: <node index="1" text="Something went wrong" resource-id="com.google.android.gms:id/suc_layout_title" class="android.widget.TextView" package
+01-02 11:38:58.369  3049  3471 I Walk    : scan ui: <node index="2" text="Try again later" resource-id="com.google.android.gms:id/sud_layout_subtitle" class="android.widget.TextView" package="
+01-02 11:38:58.369  3049  3471 I Walk    : scan ui: <node index="0" text="Cancel" resource-id="" class="android.widget.Button" package="com.google.android.gms" content-desc="" checkable="false
+01-02 11:38:58.369  3049  3471 I Walk    : scan ui: <node index="0" text="11:38" resource-id="com.android.systemui:id/clock" class="android.widget.TextView" package="com.android.systemui" cont
+01-02 11:39:01.378  3049  3471 I Walk    : shot 16_scan_opened.png
+01-02 11:39:05.790  3049  3471 I Walk    : clickText Lucent Books
+01-02 11:39:07.030  3049  3471 I Walk    : shot 17_folder.png
+01-02 11:39:08.196  3049  3471 I Walk    : shot 18_folder_selected.png
+01-02 11:39:09.984  3049  3471 I Walk    : click pdf_sort_0
+01-02 11:39:11.127  3049  3471 I Walk    : shot 19_folder_sort_name.png
+01-02 11:39:14.040  3049  3471 I Walk    : shot 20_reader.png
+01-02 11:39:17.613  3049  3471 I Walk    : shot 21_reader_fullscreen.png
+01-02 11:39:18.827  3049  3471 I Walk    : shot 22_reader_scroll_pill.png
+01-02 11:39:24.285  3049  3471 I Walk    : shot 23_reader_zoomed.png
+01-02 11:39:24.324  3049  3471 I Walk    : zoom: fit 1028.0 -> pinch 3188.0
+01-02 11:39:25.563  3049  3471 I Walk    : zoom: double-tap -> 1028.0
+01-02 11:39:27.708  3049  3471 I Walk    : shot 24_reader_double_tap.png
+01-02 11:39:27.724  3049  3471 I Walk    : zoom: double-tap -> 2648.0
+01-02 11:39:28.852  3049  3471 I Walk    : zoom: double-tap -> 1028.0
+01-02 11:39:31.049  3049  3471 I Walk    : click reader_find
+01-02 11:39:32.324  3049  3471 I Walk    : shot 25_reader_find_empty.png
+01-02 11:39:34.304  3049  3471 I Walk    : shot 26_reader_find.png
+01-02 11:39:34.354  3049  3471 I Walk    : click find_next
+01-02 11:39:35.589  3049  3471 I Walk    : shot 27_reader_find_next.png
+01-02 11:39:35.612  3049  3471 I Walk    : click find_options
+01-02 11:39:37.706  3049  3471 I Walk    : shot 28_reader_find_options.png
+01-02 11:39:37.736  3049  3471 I Walk    : click find_whole
+01-02 11:39:39.939  3049  3471 I Walk    : click find_options
+01-02 11:39:41.796  3049  3471 I Walk    : shot 29_reader_find_options_on.png
+01-02 11:39:45.685  3049  3471 I Walk    : shot 30_reader_find_whole_on.png
+01-02 11:39:45.725  3049  3471 I Walk    : click find_options
+01-02 11:39:46.963  3049  3471 I Walk    : click find_whole
+01-02 11:39:48.036  3049  3471 I Walk    : click find_all
+01-02 11:39:50.473  3049  3471 I Walk    : shot 31_reader_find_results.png
+01-02 11:39:51.335  3049  3471 I Walk    : click find_clear
+01-02 11:39:53.624  3049  3471 I Walk    : shot 32_reader_find_recent.png
+01-02 11:39:55.614  3049  3471 I Walk    : shot 33_reader_find_none.png
+01-02 11:39:55.653  3049  3471 I Walk    : click find_clear
+01-02 11:39:56.392  3049  3471 I Walk    : click find_recent_remove_0
+01-02 11:39:57.216  3049  3471 I Walk    : click find_close
+01-02 11:40:02.857  3049  3471 I Walk    : no text selection on this API
+01-02 11:40:02.874  3049  3471 I Walk    : click tb_bookmark
+01-02 11:40:03.462  3049  3471 I Walk    : click tb_bookmark
+01-02 11:40:03.693  3049  3471 I Walk    : clickText Undo
+01-02 11:40:04.644  3049  3471 I Walk    : click tb_bookmark
+01-02 11:40:04.897  3049  3471 I Walk    : clickText Undo
+01-02 11:40:05.648  3049  3471 I Walk    : click tb_pages
+01-02 11:40:07.446  3049  3471 I Walk    : shot 34_sheet_pages.png
+01-02 11:40:07.498  3049  3471 I Walk    : click sheet_tab_1
+01-02 11:40:08.849  3049  3471 I Walk    : shot 35_sheet_contents.png
+01-02 11:40:08.869  3049  3471 I Walk    : click sheet_tab_2
+01-02 11:40:10.112  3049  3471 I Walk    : shot 36_sheet_bookmarks.png
+01-02 11:40:11.859  3049  3471 I Walk    : click reader_menu
+01-02 11:40:13.034  3049  3471 I Walk    : click m_options
+01-02 11:40:14.666  3049  3471 I Walk    : shot 37_sheet_options.png
+01-02 11:40:15.760  3049  3471 I Walk    : shot 38_sheet_options_more.png
+01-02 11:40:15.818  3049  3471 I Walk    : click opt_reflow
+01-02 11:40:19.313  3049  3471 I Walk    : shot 39_reader_reflow.png
+01-02 11:40:19.343  3049  3471 I Walk    : click reader_menu
+01-02 11:40:20.277  3049  3471 I Walk    : click m_options
+01-02 11:40:21.163  3049  3471 I Walk    : click opt_reflow
+01-02 11:40:21.796  3049  3471 I Walk    : click opt_crop
+01-02 11:40:25.285  3049  3471 I Walk    : shot 40_reader_crop.png
+01-02 11:40:25.308  3049  3471 I Walk    : click reader_menu
+01-02 11:40:26.260  3049  3471 I Walk    : click m_options
+01-02 11:40:27.237  3049  3471 I Walk    : click opt_crop
+01-02 11:40:27.910  3049  3471 I Walk    : click scroll_mode_1
+01-02 11:40:31.134  3049  3471 I Walk    : shot 41_reader_paged.png
+01-02 11:40:31.162  3049  3471 I Walk    : click reader_menu
+01-02 11:40:32.003  3049  3471 I Walk    : click m_options
+01-02 11:40:32.954  3049  3471 I Walk    : click scroll_mode_0
+01-02 11:40:35.372  3049  3471 I Walk    : click tb_night
+01-02 11:40:36.661  3049  3471 I Walk    : shot 42_reader_night.png
+01-02 11:40:36.668  3049  3471 I Walk    : click tb_night
+01-02 11:40:36.884  3049  3471 I Walk    : click reader_menu
+01-02 11:40:37.884  3049  3471 I Walk    : click m_read_aloud
+01-02 11:40:38.623  3049  3471 I Walk    : click speak_rate_3
+01-02 11:40:40.383  3049  3471 I Walk    : shot 43_reader_read_aloud.png
+01-02 11:40:40.436  3049  3471 I Walk    : click speak_close
+01-02 11:40:40.597  3049  3471 I Walk    : click pen_fab
+01-02 11:40:41.813  3049  3471 I Walk    : shot 44_annotate.png
+01-02 11:40:41.827  3049  3471 I Walk    : click tool_highlight
+01-02 11:40:43.132  3049  3471 I Walk    : shot 45_annotate_highlighter_options.png
+01-02 11:40:43.155  3049  3471 I Walk    : click color_2
+01-02 11:40:43.418  3049  3471 I Walk    : click hl_style_1
+01-02 11:40:44.657  3049  3471 I Walk    : shot 46_annotate_underline_style.png
+01-02 11:40:44.667  3049  3471 I Walk    : click hl_style_0
+01-02 11:40:45.468  3049  3471 I Walk    : click tool_pen
+01-02 11:40:45.709  3049  3471 I Walk    : click tool_pen
+01-02 11:40:47.086  3049  3471 I Walk    : shot 47_annotate_pen_options.png
+01-02 11:40:48.334  3049  3471 I Walk    : shot 48_annotate_drawn.png
+01-02 11:40:48.360  3049  3471 I Walk    : click tool_undo
+01-02 11:40:49.944  3049  3471 I Walk    : shot 49_annotate_undone.png
+01-02 11:40:49.951  3049  3471 I Walk    : click tool_redo
+01-02 11:40:50.187  3049  3471 I Walk    : click annotate_done
+01-02 11:40:51.608  3049  3471 I Walk    : shot 50_save_dialog.png
+01-02 11:40:51.664  3049  3471 I Walk    : click save_copy
+01-02 11:40:56.428  3049  3471 I Walk    : shot 51_save_copy_picker.png
+01-02 11:41:02.197  3049  3471 I Walk    : shot 52_after_save.png
+01-02 11:41:02.226  3049  3471 I Walk    : click reader_menu
+01-02 11:41:03.770  3049  3471 I Walk    : shot 53_reader_menu.png
+01-02 11:41:06.200  3049  3471 I Walk    : click reader_menu
+01-02 11:41:07.149  3049  3471 I Walk    : click m_details
+01-02 11:41:08.826  3049  3471 I Walk    : shot 54_details.png
+01-02 11:41:11.129  3049  3471 I Walk    : click reader_menu
+01-02 11:41:12.086  3049  3471 I Walk    : click m_star
+01-02 11:41:12.920  3049  3471 I Walk    : click reader_menu
+01-02 11:41:13.800  3049  3471 I Walk    : click m_star
+01-02 11:41:13.990  3049  3471 I Walk    : clickText Undo
+01-02 11:41:14.973  3049  3471 I Walk    : click reader_menu
+01-02 11:41:21.800  3049  3471 I Walk    : click tab_home
+01-02 11:41:23.008  3049  3471 I Walk    : shot 55_home_continue.png
+01-02 11:41:24.113  3049  3471 I Walk    : shot 56_home_continue_swiping.png
+01-02 11:41:25.171  3049  3471 I Walk    : clickText Undo
+01-02 11:41:26.957  3049  3471 I Walk    : clickText Undo
+01-02 11:41:29.798  3049  3471 I Walk    : shot 57_home_continue_hidden.png
+01-02 11:41:30.758  3049  3471 I Walk    : click tab_recent
+01-02 11:41:31.959  3049  3471 I Walk    : shot 58_recent.png
+01-02 11:41:32.090  3049  3471 I Walk    : clickText Undo
+01-02 11:41:33.859  3049  3471 I Walk    : clickText Undo
+01-02 11:41:35.616  3049  3471 I Walk    : click tab_starred
+01-02 11:41:36.790  3049  3471 I Walk    : shot 59_starred.png
+01-02 11:41:36.860  3049  3471 I Walk    : click tab_home
+01-02 11:41:38.354  3049  3471 I Walk    : shot 60_search_opening.png
+01-02 11:41:38.355  3049  3471 I Walk    : search opening: button Rect.fromLTRB(769.0, 116.0, 906.0, 242.0), view Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0)
+01-02 11:41:40.505  3049  3471 I Walk    : shot 61_search.png
+01-02 11:41:41.283  3049  3471 I Walk    : click search_filter_1
+01-02 11:41:42.529  3049  3471 I Walk    : shot 62_search_starred.png
+01-02 11:41:42.582  3049  3471 I Walk    : click search_filter_0
+01-02 11:41:42.765  3049  3471 I Walk    : click search_clear
+01-02 11:41:44.428  3049  3471 I Walk    : shot 63_search_recent.png
+01-02 11:41:44.491  3049  3471 I Walk    : click search_filter_2
+01-02 11:41:45.985  3049  3471 I Walk    : shot 64_search_this_week.png
+01-02 11:41:49.015  3049  3471 I Walk    : click tab_home
+01-02 11:41:54.724  3049  3471 I Walk    : shot 65_search_transform_frames.png
+01-02 11:41:56.660  3049  3471 I Walk    : click tab_home
+01-02 11:41:56.868  3049  3471 I Walk    : click bar_search
+01-02 11:41:59.213  3049  3471 I Walk    : shot 66_password.png
+01-02 11:42:00.717  3049  3471 I Walk    : click password_open
+01-02 11:42:03.452  3049  3471 I Walk    : shot 67_password_wrong.png
+01-02 11:42:03.770  3049  3471 I Walk    : click password_open
+01-02 11:42:05.307  3049  3471 I Walk    : shot 68_password_opened.png
+01-02 11:42:10.312  3049  3471 I Walk    : click tab_home
+01-02 11:42:10.511  3049  3471 I Walk    : click bar_search
+01-02 11:42:13.590  3049  3471 I Walk    : shot 69_one_page_centred.png
+01-02 11:42:13.623  3049  3471 I Walk    : one page: page Rect.fromLTRB(26.0, 453.0, 1054.0, 1906.0) area Rect.fromLTRB(0.0, 0.0, 1080.0, 2400.0)
+01-02 11:42:15.084  3049  3471 I Walk    : shot 70_form_filled.png
+01-02 11:42:19.501  3049  3471 I Walk    : shot 71_form_unsaved_prompt.png
+01-02 11:42:19.939  3049  3471 I Walk    : click save_discard
+01-02 11:42:25.681  3049  3471 I Walk    : click tab_home
+01-02 11:42:25.850  3049  3471 I Walk    : click open_settings
+01-02 11:42:27.048  3049  3471 I Walk    : shot 72_settings.png
+01-02 11:42:28.112  3049  3471 I Walk    : shot 73_settings_scrolled.png
+01-02 11:42:28.136  3049  3471 I Walk    : click set_duplicates
+01-02 11:42:29.324  3049  3471 I Walk    : shot 74_duplicates.png
+01-02 11:42:31.069  3049  3471 I Walk    : click set_about
+01-02 11:42:32.225  3049  3471 I Walk    : shot 75_about.png
+01-02 11:42:33.913  3049  3471 I Walk    : shot 76_diagnostics.png
+01-02 11:42:37.369  3049  3471 I Walk    : click set_theme
+01-02 11:42:38.752  3049  3471 I Walk    : shot 77_theme_dialog.png
+01-02 11:42:43.064  3049  3471 I Walk    : shot 78_opened_from_other_app.png
+01-02 11:42:46.050  3049  3471 I Walk    : shot 79_opened_from_hint.png
+01-02 11:42:46.072  3049  3471 I Walk    : click reader_menu
+01-02 11:42:47.586  3049  3471 I Walk    : shot 80_reader_menu_shared.png
+01-02 11:42:47.622  3049  3471 I Walk    : click m_save_phone
+01-02 11:42:48.974  3049  3471 I Walk    : shot 81_save_to_phone_dialog.png
+01-02 11:42:49.014  3049  3471 I Walk    : click save_phone_go
+01-02 11:42:50.270  3049  3471 I Walk    : shot 82_saved_to_phone.png
+01-02 11:42:54.816  3049  3471 I Walk    : click tab_home
+01-02 11:42:56.842  3049  3471 I Walk    : shot 83_landscape_home.png
+01-02 11:42:56.970  3049  3471 I Walk    : click tab_recent
+01-02 11:42:58.958  3049  3471 I Walk    : shot 84_landscape_recent.png
+01-02 11:42:59.082  3049  3471 I Walk    : click tab_starred
+01-02 11:43:01.023  3049  3471 I Walk    : shot 85_landscape_starred.png
+01-02 11:43:01.144  3049  3471 I Walk    : click tab_home
+01-02 11:43:03.146  3049  3471 I Walk    : shot 86_landscape_home.png
+01-02 11:43:06.018  3049  3471 I Walk    : click tab_home
+01-02 11:43:07.184  3049  3471 I Walk    : shot 87_home_dark.png
+01-02 11:43:07.256  3049  3471 I Walk    : click tab_recent
+01-02 11:43:08.462  3049  3471 I Walk    : shot 88_recent_dark.png
+01-02 11:43:08.551  3049  3471 I Walk    : click tab_home
+01-02 11:43:08.762  3049  3471 I Walk    : click open_settings
+01-02 11:43:09.949  3049  3471 I Walk    : shot 89_settings_dark.png
+01-02 11:43:11.815  3049  3471 I Walk    : click tab_home
+01-02 11:43:11.961  3049  3471 I Walk    : click bar_search
+01-02 11:43:14.382  3049  3471 I Walk    : shot 90_reader_dark.png
+01-02 11:43:19.464  3049  3471 I Walk    : click tab_home
+01-02 11:43:20.649  3049  3471 I Walk    : shot 91_home_black.png
+01-02 11:43:20.654  3049  3471 I Walk    : click open_settings
+01-02 11:43:21.869  3049  3471 I Walk    : shot 92_settings_black.png
+01-02 11:43:23.664  3049  3471 I Walk    : index states: [Lucent General English.pdf:30:, STET 2025 Paper 2 English.pdf:6:, Admit Card - Sushant Kumar.pdf:1:, British Drama Notes (scan).pdf:3:0,1,2, TRE 3.0 English PYQ (with answers).pdf:2:, Lucent General English (edited).pdf:30:, SBI Statement Oct 2026.pdf:1:, 7743f0eefff7a52c8c166222.pdf:6:]
+01-02 11:43:23.789  3049  3471 I Walk    : click tab_home
+01-02 11:43:23.986  3049  3471 I Walk    : click bar_search
+01-02 11:43:26.086  3049  3471 I Walk    : shot 93_search_inside.png
+01-02 11:43:26.140  3049  3471 I Walk    : click inside_0_page_0
+01-02 11:43:28.243  3049  3471 I Walk    : shot 94_search_inside_opened.png
+01-02 11:43:33.494  3049  3471 I Walk    : click tab_home
+01-02 11:43:34.097  3049  3471 I Walk    : click bar_search
+01-02 11:43:35.757  3049  3471 I Walk    : shot 95_search_inside_none.png
+01-02 11:43:38.961  3049  3471 I Walk    : click tab_home
+01-02 11:43:39.145  3049  3471 I Walk    : click bar_search
+01-02 11:43:40.564  3049  3471 I Walk    : click reader_find
+01-02 11:43:56.423  3049  3471 I Walk    : scan already read in the background
+01-02 11:43:57.459  3049  3471 I Walk    : shot 96_reader_scan_found_background.png
+01-02 11:44:05.543  3049  3471 I Walk    : click tab_home
+01-02 11:44:05.730  3049  3471 I Walk    : click bar_search
+01-02 11:44:07.153  3049  3471 I Walk    : click reader_menu
+01-02 11:44:08.071  3049  3471 I Walk    : click m_practice
+01-02 11:44:09.523  3049  3471 I Walk    : practice covers on screen: 16
+01-02 11:44:10.552  3049  3471 I Walk    : shot 97_practice_hidden.png
+01-02 11:44:11.630  3049  3471 I Walk    : shot 98_practice_one_shown.png
+01-02 11:44:11.653  3049  3471 I Walk    : click practice_toggle_all
+01-02 11:44:12.951  3049  3471 I Walk    : shot 99_practice_all_shown.png
+01-02 11:44:12.960  3049  3471 I Walk    : click practice_toggle_all
+01-02 11:44:13.234  3049  3471 I Walk    : click practice_cover
+01-02 11:44:14.378  3049  3471 I Walk    : shot 100_practice_cover_mode.png
+01-02 11:44:16.268  3049  3471 I Walk    : shot 101_practice_cover_added.png
+01-02 11:44:16.287  3049  3471 I Walk    : click practice_cover
+01-02 11:44:16.436  3049  3471 I Walk    : click practice_end
+01-02 11:44:17.095  3049  3471 I Walk    : click tb_bookmark
+01-02 11:44:17.294  3049  3471 I Walk    : clickText Name it
+01-02 11:44:18.652  3049  3471 I Walk    : shot 102_bookmark_name_dialog.png
+01-02 11:44:19.797  3049  3471 I Walk    : click bm_name_save
+01-02 11:44:20.873  3049  3471 I Walk    : click tb_pages
+01-02 11:44:21.755  3049  3471 I Walk    : click sheet_tab_2
+01-02 11:44:23.000  3049  3471 I Walk    : shot 103_bookmarks_named.png
+01-02 11:44:31.411  3049  3471 I Walk    : click reader_menu
+01-02 11:44:32.269  3049  3471 I Walk    : click m_marks
+01-02 11:44:38.855  3049  3471 I Walk    : shot 104_my_marks_empty.png
+01-02 11:44:52.451  3049  3471 I Walk    : click tab_home
+01-02 11:44:52.620  3049  3471 I Walk    : click bar_search
+01-02 11:44:54.103  3049  3471 I Walk    : click reader_menu
+01-02 11:44:55.065  3049  3471 I Walk    : click m_ruler
+01-02 11:44:56.320  3049  3471 I Walk    : shot 105_ruler.png
+01-02 11:44:56.349  3049  3471 I Walk    : click ruler_taller
+01-02 11:44:57.534  3049  3471 I Walk    : shot 106_ruler_moved_taller.png
+01-02 11:44:57.552  3049  3471 I Walk    : click ruler_close
+01-02 11:44:57.684  3049  3471 I Walk    : click reader_menu
+01-02 11:44:58.635  3049  3471 I Walk    : shot 107_auto_scroll.png
+01-02 11:44:58.657  3049  3471 I Walk    : auto-scroll: page 1 top 273.0 → 0.0
+01-02 11:44:58.922  3049  3471 I Walk    : click auto_close
+01-02 11:44:59.078  3049  3471 I Walk    : click reader_menu
+01-02 11:44:59.985  3049  3471 I Walk    : click m_side
+01-02 11:45:01.556  3049  3471 I Walk    : shot 108_side_pick.png
+01-02 11:45:01.593  3049  3471 I Walk    : click side_pick_0
+01-02 11:45:04.543  3049  3471 I Walk    : shot 109_side_by_side.png
+01-02 11:45:04.557  3049  3471 I Walk    : click side_swap
+01-02 11:45:06.614  3049  3471 I Walk    : shot 110_side_swapped.png
+01-02 11:45:08.098  3049  3471 I Walk    : shot 111_side_resized.png
+01-02 11:45:09.859  3049  3471 I Walk    : click reader_menu
+01-02 11:45:10.735  3049  3471 I Walk    : click m_organise
+01-02 11:45:12.176  3049  3471 I Walk    : shot 112_organise.png
+01-02 11:45:12.199  3049  3471 I Walk    : click org_page_0
+01-02 11:45:12.317  3049  3471 I Walk    : click org_rot_right
+01-02 11:45:13.709  3049  3471 I Walk    : shot 113_organise_turned.png
+01-02 11:45:13.715  3049  3471 I Walk    : click org_duplicate
+01-02 11:45:14.039  3049  3471 I Walk    : click org_page_0
+01-02 11:45:16.386  3049  3471 I Walk    : shot 114_organise_dragged.png
+01-02 11:45:16.413  3049  3471 I Walk    : click org_select_all
+01-02 11:45:16.763  3049  3471 I Walk    : click org_select_all
+01-02 11:45:17.065  3049  3471 I Walk    : click org_add
+01-02 11:45:18.458  3049  3471 I Walk    : shot 115_organise_add_menu.png
+01-02 11:45:18.513  3049  3471 I Walk    : click org_add_blank
+01-02 11:45:19.228  3049  3471 I Walk    : click org_save
+01-02 11:45:20.697  3049  3471 I Walk    : shot 116_organise_save.png
+01-02 11:45:20.731  3049  3471 I Walk    : click org_save_replace
+01-02 11:45:22.851  3049  3471 I Walk    : shot 117_organise_saved.png
+01-02 11:45:27.913  3049  3471 I Walk    : click tab_home
+01-02 11:45:28.118  3049  3471 I Walk    : click bar_search
+01-02 11:45:29.516  3049  3471 I Walk    : click reader_menu
+01-02 11:45:30.414  3049  3471 I Walk    : click m_watermark
+01-02 11:45:32.738  3049  3471 I Walk    : shot 118_tool_watermark.png
+01-02 11:45:32.765  3049  3471 I Walk    : click wm_apply
+01-02 11:45:34.195  3049  3471 I Walk    : shot 119_tool_watermark_save.png
+01-02 11:45:34.222  3049  3471 I Walk    : click stamp_save
+01-02 11:45:37.002  3049  3471 I Walk    : shot 120_tool_watermarked.png
+01-02 11:45:37.009  3049  3471 I Walk    : watermark in saved file /storage/emulated/0/Download/Telegram/TRE 3.0 English PYQ (with answers).pdf: true
+01-02 11:45:37.039  3049  3471 I Walk    : click reader_menu
+01-02 11:45:37.902  3049  3471 I Walk    : click m_numbers
+01-02 11:45:39.405  3049  3471 I Walk    : shot 121_tool_numbers.png
+01-02 11:45:39.452  3049  3471 I Walk    : click pn_apply
+01-02 11:45:40.748  3049  3471 I Walk    : shot 122_tool_numbers_save.png
+01-02 11:45:40.824  3049  3471 I Walk    : click choice_cancel
+01-02 11:45:41.467  3049  3471 I Walk    : click reader_menu
+01-02 11:45:42.323  3049  3471 I Walk    : click m_password
+01-02 11:45:43.876  3049  3471 I Walk    : shot 123_tool_password.png
+01-02 11:45:46.226  3049  3471 I Walk    : click pen_fab
+01-02 11:45:46.411  3049  3471 I Walk    : click tool_pen
+01-02 11:45:46.623  3049  3471 I Walk    : click tool_pen
+01-02 11:45:47.901  3049  3471 I Walk    : shot 124_pen_options.png
+01-02 11:45:47.910  3049  3471 I Walk    : click color_custom
+01-02 11:45:50.262  3049  3471 I Walk    : shot 125_colour_picker.png
+01-02 11:45:50.296  3049  3471 I Walk    : click picker_done
+01-02 11:45:51.857  3049  3471 I Walk    : shot 126_pen_custom_colour.png
+01-02 11:45:51.889  3049  3471 I Walk    : click tool_pen
+01-02 11:45:52.673  3049  3471 I Walk    : click annotate_done
+01-02 11:45:54.202  3049  3471 I Walk    : shot 127_save_dialog_new.png
+01-02 11:45:54.250  3049  3471 I Walk    : click save_discard
+01-02 11:45:57.243  3049  3471 I Walk    : click tab_home
+01-02 11:45:57.858  3049  3471 I Walk    : click bar_search
+01-02 11:46:00.623  3049  3471 I Walk    : letters on page 3: 748 · 'Chapter 5 · Articles | 5.4 Articles rule 4 | An article is used '
+01-02 11:46:00.623  3049  3471 I Walk    : word at 120,150: is [RectF(117.29715, 137.47409, 124.63415, 147.48409)]
+01-02 11:46:05.189  3049  3471 I Walk    : shot 128_word_selected.png
+01-02 11:46:08.866  3049  3471 I Walk    : shot 129_zoomed_out.png
+01-02 11:46:10.622  3049  3471 I Walk    : shot 130_zoom_back.png
+01-02 11:46:15.742  3049  3471 I Walk    : click tab_home
+01-02 11:46:15.962  3049  3471 I Walk    : click open_settings
+01-02 11:46:17.168  3049  3471 I Walk    : shot 131_settings_read_now.png
+01-02 11:46:19.016  3049  3471 I Walk    : click tab_home
+01-02 11:46:26.024  3049  3471 I Walk    : app lock round 1: prompt shown by itself = true
+01-02 11:46:27.160  3049  3471 I Walk    : shot 132_lock_prompt.png
+01-02 11:46:29.273  3049  3471 I Walk    : app lock round 1: unlocked = true
+01-02 11:46:32.464  3049  3471 I Walk    : app lock round 2: prompt shown by itself = true
+01-02 11:46:34.573  3049  3471 I Walk    : app lock round 2: unlocked = true
+01-02 11:47:19.901  3049  3471 I Walk    : walkthrough done: 132 screenshots, 0 problems
+01-02 11:47:19.904  3049  3471 I TestRunner: finished: walkEveryScreen(com.sushant.pageone.WalkthroughTest)
+01-02 11:47:19.905  3049  3471 I TestRunner: run finished: 4 tests, 0 failed, 0 ignored

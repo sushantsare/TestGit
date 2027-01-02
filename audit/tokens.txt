@@ -1,0 +1,217 @@
+E6 app/src/main/java/com/sushant/pageone/data/Prefs.kt:46  SharedPreferences in app code; use Preferences DataStore
+E6 app/src/main/java/com/sushant/pageone/data/Prefs.kt:114  SharedPreferences in app code; use Preferences DataStore
+E6 app/src/main/java/com/sushant/pageone/ui/components/ColorPicker.kt:35  SharedPreferences in app code; use Preferences DataStore
+E11 app/src/main/java/com/sushant/pageone/ui/reader/Parts.kt:238  clipboard use; only when Sushant asked (mark the file // clipboard-approved: <reason>)
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:195  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:202  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:225  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:228  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:257  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:275  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:362  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:458  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:466  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:484  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:486  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:596  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:634  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:637  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:672  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:674  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:676  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:692  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:696  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:698  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:701  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:709  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E1 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:710  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:712  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:715  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:717  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E6 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:158  SharedPreferences in app code; use Preferences DataStore
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:95  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:96  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:99  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:125  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:180  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:194  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:197  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:209  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:283  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:291  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:295  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:296  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:297  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:301  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:307  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:308  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:324  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:325  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:326  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:327  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:329  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:332  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:334  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:336  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:344  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:345  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:347  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:356  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:399  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:402  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:450  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:487  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:516  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:525  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:528  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:598  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:599  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:600  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:614  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:615  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:619  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:621  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:624  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:625  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:628  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:630  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:636  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:661  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:667  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:669  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:673  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:692  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:703  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:709  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:710  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:713  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:717  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:729  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:730  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:732  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:733  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:744  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:746  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:750  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:794  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:802  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:805  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:822  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:854  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:881  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:885  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:888  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:893  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:895  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:905  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E7 app/src/main/java/com/sushant/pageone/ui/screens/Library.kt:330  privacy/offline claim line: "PageOne needs “All files access” to list your folders. Your files neve"
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:253  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:257  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:276  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:277  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:286  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:291  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:295  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:346  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:347  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:347  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:355  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:356  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:357  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:61  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:143  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:154  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:155  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:173  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E1 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:174  raw colour in a screen; use MaterialTheme.colorScheme / LocalSemanticColors
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:174  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:175  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:177  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:179  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:180  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:188  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:204  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:222  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:223  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:226  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:228  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E3 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:228  fontSize in a screen; use MaterialTheme.typography
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:230  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Settings.kt:237  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:71  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:77  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:78  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:79  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:81  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:84  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:85  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:93  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:94  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:98  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:101  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:102  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:107  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:113  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:137  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:138  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:139  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:140  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:143  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:179  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:182  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E4 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:194  hard-coded motion in a screen; use Motion.kt (AppNavTransitions / AppGestureSpecs / MaterialTheme.motionScheme)
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:198  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:200  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:270  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:271  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:273  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:274  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:275  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E7 app/src/main/java/com/sushant/pageone/ui/screens/Setup.kt:128  privacy/offline claim line: "Allow “All files access” so PageOne can list PDFs from WhatsApp, Teleg"
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:88  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:99  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:105  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:107  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:117  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:143  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:182  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:186  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:193  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:197  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:210  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:212  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:214  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:217  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:218  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:271  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:277  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:278  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:279  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:284  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:318  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:341  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:347  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:348  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:351  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:353  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:362  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:364  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:365  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:367  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:369  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:374  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:375  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:379  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:419  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E2 app/src/main/java/com/sushant/pageone/ui/screens/Tools.kt:425  raw .dp in a screen; use LocalSpacing / Dimens tokens
+E6 app/src/main/java/com/sushant/pageone/ui/tools/StampTools.kt:58  SharedPreferences in app code; use Preferences DataStore
+E7 app/src/main/res/values/strings.xml:0  privacy/offline claim line in "setup2_body": "Allow “All files access” so PageOne can list PDFs from WhatsApp, Teleg"
+W1 app/src/main/java/com/sushant/pageone/ui/reader/ReaderScreen.kt:289  review wording: "Save changes this PDF; the old version is kept for 30 days. Save as co"
+W1 app/src/main/java/com/sushant/pageone/ui/reader/ReaderVm.kt:506  review wording: "Not a file on this phone"
+W1 app/src/main/java/com/sushant/pageone/ui/reader/Study.kt:244  review wording: "Couldn’t translate. The first time needs internet to get the Hindi mod"
+W1 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:197  review wording: "Not a file on this phone"
+W1 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:334  review wording: "Leave without saving?"
+W1 app/src/main/java/com/sushant/pageone/ui/screens/Organise.kt:337  review wording: "Leave"
+W1 app/src/main/res/values/strings.xml:0  review wording in "home_subtitle": "%1$d PDFs · %2$s on this phone"
+
+check_design_tokens: 208 error(s), 7 warning(s) to review

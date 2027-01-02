@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sushant.pageone.SearchLogicTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2027-01-02T11:33:27.915Z" hostname="runnervmtxfie" time="0.203">
+  <properties/>
+  <testcase name="matchAcrossOcrLinesGetsOneRectPerLine" classname="com.sushant.pageone.SearchLogicTest" time="0.028"/>
+  <testcase name="ocrLinesSurviveStorage" classname="com.sushant.pageone.SearchLogicTest" time="0.041"/>
+  <testcase name="ocrSelectionAndWord" classname="com.sushant.pageone.SearchLogicTest" time="0.028"/>
+  <testcase name="ftsQueryQuotesAndPrefixesEveryWord" classname="com.sushant.pageone.SearchLogicTest" time="0.028"/>
+  <testcase name="snippetPartsMarkTheWords" classname="com.sushant.pageone.SearchLogicTest" time="0.04"/>
+  <testcase name="twoColumnPagesReadLeftColumnFirst" classname="com.sushant.pageone.SearchLogicTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
