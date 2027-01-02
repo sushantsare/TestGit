@@ -418,8 +418,10 @@ fun ValueSlider(value: Float, onChange: (Float) -> Unit, range: ClosedFloatingPo
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         val pressed by source.collectIsPressedAsState()
         val dragged by source.collectIsDraggedAsState()
-        Slider(value = value, onValueChange = onChange, modifier = Modifier.weight(1f), valueRange = range, steps = steps, interactionSource = source,
-            thumb = { _: androidx.compose.material3.SliderState ->
+        val state = remember(range, steps) { androidx.compose.material3.SliderState(value = value, steps = steps, valueRange = range) }
+        androidx.compose.runtime.SideEffect { if (state.value != value) state.value = value }
+        Slider(state = state, onValueChange = onChange, modifier = Modifier.weight(1f), interactionSource = source,
+            thumb = { _ ->
                 // M3 Expressive: a value bubble rises above the thumb while it is held or dragged
                 Box(contentAlignment = Alignment.Center) {
                     SliderDefaults.Thumb(interactionSource = source)
