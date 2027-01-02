@@ -820,9 +820,11 @@ class WalkthroughTest {
             }.onFailure { log("letters check failed: $it") }
             // page 1 was turned by the Organise step above; page 3 is upright with a body line near the top
             var selected = false
-            for (y in listOf(0.17f, 0.15f, 0.19f, 0.13f)) {
+            // the node may be cut off at the bottom of the screen, so place the press by the page's width (A4 = 595 pt):
+            // around 120,150 pt is the word "is" in "An article is used…"
+            for (y in listOf(150f, 142f, 158f)) {
                 if (selected || !has("page_2")) break
-                compose.onNodeWithTag("page_2", useUnmergedTree = true).performTouchInput { longClick(Offset(width * 0.3f, height * y)) }
+                compose.onNodeWithTag("page_2", useUnmergedTree = true).performTouchInput { longClick(Offset(width * 120f / 595f, width * y / 595f)) }
                 selected = waitTag("selection_popup", 3_000, soft = true)
             }
             if (!selected) problem("long-press did not select a word") else { Thread.sleep(300); shot("word_selected"); back() }
