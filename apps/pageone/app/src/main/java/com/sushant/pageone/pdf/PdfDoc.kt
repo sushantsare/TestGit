@@ -73,10 +73,10 @@ class PdfDoc private constructor(
             glyphCache[page] ?: run {
                 if (closed || textDocFailed) return@run PageGlyphs.EMPTY
                 val d = textDoc ?: runCatching { PdfTools.load(sourceFile, password) }
-                    .onFailure { textDocFailed = true; android.util.Log.w("WalkSelText", "couldn't open for letters: ${it.message}") }.getOrNull()?.also { textDoc = it }
+                    .onFailure { textDocFailed = true; android.util.Log.w("PageOneText", "couldn't open for letters: ${it.message}") }.getOrNull()?.also { textDoc = it }
                     ?: return@run PageGlyphs.EMPTY
                 runCatching { PdfTools.glyphs(d, page) }
-                    .onFailure { android.util.Log.w("WalkSelText", "letters of page $page failed", it) }
+                    .onFailure { android.util.Log.w("PageOneText", "letters of page $page failed", it) }
                     .getOrDefault(PageGlyphs.EMPTY).also { glyphCache[page] = it }
             }
         }
