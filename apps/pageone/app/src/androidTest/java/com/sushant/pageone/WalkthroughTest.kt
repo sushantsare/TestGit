@@ -378,7 +378,21 @@ class WalkthroughTest {
         shot("annotate_drawn")
         click("tool_undo"); Thread.sleep(300); shot("annotate_undone"); click("tool_redo")
         click("annotate_done"); waitTag("save_copy"); shot("save_dialog")
-        click("save_copy"); waitText("Saved as", 15_000, soft = true); Thread.sleep(1500); shot("after_save")
+        // 2.0.2: Save as copy opens the system folder picker; press its Save button
+        click("save_copy")
+        run {
+            val dev = UiDevice.getInstance(inst)
+            val saveBtn = dev.wait(androidx.test.uiautomator.Until.findObject(By.text(java.util.regex.Pattern.compile("(?i)save"))), 10_000)
+            if (saveBtn == null) problem("Save as copy did not open the folder picker") else {
+                shot("save_copy_picker"); saveBtn.click()
+                // a same-named file may exist: accept the replace prompt if DocumentsUI shows one
+                dev.wait(androidx.test.uiautomator.Until.findObject(By.text(java.util.regex.Pattern.compile("(?i)ok|replace"))), 2_000)?.click()
+                var back = false; val until = System.currentTimeMillis() + 15_000
+                while (!back && System.currentTimeMillis() < until) { Thread.sleep(300); back = runCatching { hasText("Saved as") }.getOrDefault(false) }
+                if (!back) problem("saving a copy through the picker failed")
+            }
+        }
+        Thread.sleep(1500); shot("after_save")
         // menu
         chrome(true); click("reader_menu"); waitTag("reader_menu_list"); shot("reader_menu")
         if (!has("m_options") || !has("m_read_aloud") || !has("m_merge") || !has("m_details")) problem("⋮ menu groups incomplete")
