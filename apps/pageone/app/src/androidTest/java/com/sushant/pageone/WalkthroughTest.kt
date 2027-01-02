@@ -716,9 +716,10 @@ class WalkthroughTest {
             chrome(true); click("reader_menu"); waitTag("reader_menu_list")
             val before = compose.onAllNodes(hasTestTag("page_0"), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.top
             val ud = UiDevice.getInstance(inst)
-            val item = ud.wait(androidx.test.uiautomator.Until.findObject(By.text("Auto-scroll")), 4_000)
-            if (item == null) problem("auto-scroll menu item not found") else {
-                item.click(); Thread.sleep(4000)
+            if (!has("m_autoscroll")) problem("auto-scroll menu item not found") else {
+                // a Compose click does not wait for idle afterwards; anything after it that would wait uses UiAutomator
+                compose.onAllNodesWithTag("m_autoscroll", useUnmergedTree = true).onFirst().performClick()
+                Thread.sleep(4000)
                 inst.uiAutomation.takeScreenshot()?.let { saveBitmap("auto_scroll", it) }
                 val pause = ud.wait(androidx.test.uiautomator.Until.findObject(By.desc("Pause")), 4_000)
                 if (pause == null) problem("auto-scroll bar did not show") else {
