@@ -808,8 +808,14 @@ class WalkthroughTest {
 
             // long-press a word: selection with handles and the Copy menu
             openReaderFor("Lucent Gener"); waitPage(); Thread.sleep(1500)
-            page().performTouchInput { longClick(Offset(width * 0.3f, height * 0.2f)) }
-            if (!waitTag("selection_popup", 5_000, soft = true)) problem("long-press did not select a word") else { Thread.sleep(300); shot("word_selected"); back() }
+            // page 1 was turned by the Organise step above; page 3 is upright with a body line near the top
+            var selected = false
+            for (y in listOf(0.17f, 0.15f, 0.19f, 0.13f)) {
+                if (selected || !has("page_2")) break
+                compose.onNodeWithTag("page_2", useUnmergedTree = true).performTouchInput { longClick(Offset(width * 0.3f, height * y)) }
+                selected = waitTag("selection_popup", 3_000, soft = true)
+            }
+            if (!selected) problem("long-press did not select a word") else { Thread.sleep(300); shot("word_selected"); back() }
 
             // zoom out to the strip view and back; the % pill shows while pinching
             chrome(false)

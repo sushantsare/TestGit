@@ -420,6 +420,14 @@ class Library(private val context: Context, private val db: PageOneDb, private v
                         else -> null
                     }
                     if (path != null && File(path).canRead()) return path
+                    // numeric Downloads ids can't be mapped; a file just written there is found by its name and size
+                    val (name, size) = cr.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME, android.provider.OpenableColumns.SIZE), null, null, null)
+                        ?.use { c -> if (c.moveToFirst()) c.getString(0) to c.getLong(1) else null } ?: (null to -1L)
+                    if (name != null) {
+                        val dl = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
+                        dl.walk().maxDepth(3).firstOrNull { it.isFile && it.name == name && (size < 0 || it.length() == size) && System.currentTimeMillis() - it.lastModified() < 10 * 60_000L }
+                            ?.takeIf { it.canRead() }?.let { return it.path }
+                    }
                 }
             }
             return runCatching {
